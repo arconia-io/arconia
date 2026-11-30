@@ -11,10 +11,13 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.actuate.endpoint.SanitizingFunction;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionMessage;
+import org.springframework.boot.autoconfigure.condition.ConditionOutcome;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication.Type;
+import org.springframework.boot.autoconfigure.condition.SpringBootCondition;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.logging.LoggerGroups;
 import org.springframework.boot.logging.LoggingSystem;
@@ -26,9 +29,14 @@ import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ConditionContext;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.core.env.ConfigurableEnvironment;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.ResourceLoader;
+import org.springframework.core.type.AnnotatedTypeMetadata;
 import org.springframework.http.server.observation.ServerRequestObservationContext;
 import org.springframework.util.Assert;
 
@@ -37,6 +45,7 @@ import io.arconia.core.bootstrap.autoconfigure.ConditionalOnDevMode;
 import io.arconia.dev.ui.api.DevUiModule;
 import io.arconia.dev.ui.api.DevUiPage;
 import io.arconia.dev.ui.api.TablePage;
+import io.arconia.dev.ui.server.pages.DependenciesPage;
 import io.arconia.dev.ui.server.pages.EnvironmentPage;
 import io.arconia.dev.ui.server.pages.LoggersPage;
 import io.arconia.dev.ui.server.pages.PropertiesPage;
@@ -104,6 +113,14 @@ public final class DevUiAutoConfiguration {
     @ConditionalOnBean(LoggingSystem.class)
     TablePage devUiLoggersPage(LoggingSystem loggingSystem, ObjectProvider<LoggerGroups> loggerGroups) {
         return LoggersPage.create(loggingSystem, loggerGroups.getIfAvailable(LoggerGroups::new));
+    }
+
+    @Bean
+    @Conditional(OnSbomCondition.class)
+    TablePage devUiDependenciesPage(ResourceLoader resourceLoader) {
+        Resource sbom = DependenciesPage.findSbom(resourceLoader);
+        Assert.state(sbom != null, "The SBOM of the application was not found");
+        return DependenciesPage.create(sbom);
     }
 
     @Bean
@@ -175,6 +192,21 @@ public final class DevUiAutoConfiguration {
     ObservationPredicate devUiObservationPredicate() {
         return (name, context) -> !(context instanceof ServerRequestObservationContext serverContext
                 && isDevUiRequest(serverContext.getCarrier()));
+    }
+
+    /**
+     * Matches when the application has an SBOM at one of the locations Spring Boot looks at.
+     */
+    static final class OnSbomCondition extends SpringBootCondition {
+
+        @Override
+        public ConditionOutcome getMatchOutcome(ConditionContext context, AnnotatedTypeMetadata metadata) {
+            ConditionMessage.Builder message = ConditionMessage.forCondition("SBOM");
+            Resource sbom = DependenciesPage.findSbom(context.getResourceLoader());
+            return (sbom != null) ? ConditionOutcome.match(message.found("SBOM").items(sbom))
+                    : ConditionOutcome.noMatch(message.didNotFind("an SBOM at").items(DependenciesPage.LOCATIONS));
+        }
+
     }
 
     private static boolean isDevUiRequest(@Nullable HttpServletRequest request) {

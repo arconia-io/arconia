@@ -44,7 +44,7 @@ All the cards are loaded together each time the Modules page is opened, and the 
 
 ## Consequences
 
-The Modules page shows a handful of cards, each worth opening, and not the dependencies of the application. Each layer has its card, so an application with Spring Data JPA has three for its database: JDBC, JPA, and Spring Data JPA. Each shows its own part, and stays true whatever is above it. A developer who looks for a library there may not find it. The Dev UI doesn't show which libraries an application has: the build does.
+The Modules page shows a handful of cards, each worth opening, and not the dependencies of the application. Each layer has its card, so an application with Spring Data JPA has three for its database: JDBC, JPA, and Spring Data JPA. Each shows its own part, and stays true whatever is above it. A developer who looks for a library there may not find it. Which libraries an application has is a different question, answered by its build. When the build generates a software bill of materials, the Dev UI lists them from it on a page of their own, and the Modules page stays what it is.
 
 Each card is written and maintained by hand. The cards for the technologies of others live in a library of Arconia that knows about many of them, which is what Arconia otherwise avoids: an auto-configuration belongs with the library it configures. Here there is no such place, and keeping each module apart inside the library is what limits the cost. When the owner of a technology comes to contribute its own module, the one in the library goes. Until it does, the two have the same identifier and only one is shown, with a warning in the log about the other.
 

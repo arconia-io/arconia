@@ -27,6 +27,16 @@ Shows what Spring Boot set up for your application, which is otherwise only in t
 
 image::auto-configurations.png[The Auto-configurations page of the Spring Boot module, with the conditions of one auto-configuration]
 
+== Actuator
+
+Available when your application uses Spring Boot Actuator. The card shows the path its endpoints are under, and their port when they have a server of their own.
+
+image::actuator-card.png[The card of the Actuator module, width=380]
+
+The Endpoints page lists the endpoints your application exposes over HTTP, each with its path and the HTTP methods it answers. A path you can open in a browser is a link. Open a row to see every operation of the endpoint. An endpoint that is not exposed is not listed: by default Spring Boot only exposes `health`, and `management.endpoints.web.exposure.include` exposes more.
+
+image::actuator-endpoints.png[The Endpoints page of the Actuator module, with the operations of one endpoint]
+
 == Cache
 
 Available when your application has a cache manager. The card shows the kind of each cache manager and a button to clear all the caches.

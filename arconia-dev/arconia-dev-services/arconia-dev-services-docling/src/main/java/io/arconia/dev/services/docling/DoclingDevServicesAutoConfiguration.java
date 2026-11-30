@@ -42,7 +42,7 @@ public final class DoclingDevServicesAutoConfiguration {
                 service.name("docling")
                         .title("Docling")
                         .description("Document processing service that parses PDFs, Office files, and other formats to get documents ready for generative AI.")
-                        .icon("scan-text")
+                        .icon("origami")
                         .properties(properties)
                         .container(DoclingServeContainer.class, () -> createContainer(properties))
                         .port(DoclingServeContainer.DEFAULT_DOCLING_PORT)

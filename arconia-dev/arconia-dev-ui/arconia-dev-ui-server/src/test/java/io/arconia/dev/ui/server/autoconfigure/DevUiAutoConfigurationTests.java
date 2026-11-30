@@ -1,5 +1,7 @@
 package io.arconia.dev.ui.server.autoconfigure;
 
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -60,6 +62,22 @@ class DevUiAutoConfigurationTests {
                 .withBean(LoggingSystem.class, () -> LoggingSystem.get(getClass().getClassLoader()))
                 .run(context -> assertThat(context.getBean("devUiLoggersPage", TablePage.class).getRows().get())
                         .extracting(TableRow::getId).contains("ROOT"));
+    }
+
+    @Test
+    void dependenciesPageIsAvailableWhenTheApplicationHasAnSbom() {
+        contextRunner
+                .withSystemProperties("arconia.bootstrap.mode=dev")
+                .withClassLoader(new URLClassLoader(new URL[] { getClass().getResource("/sbom/") }, getClass().getClassLoader()))
+                .run(context -> assertThat(context.getBean("devUiDependenciesPage", TablePage.class).getRows().get())
+                        .extracting(row -> row.getCells().getFirst().text()).contains("spring-core"));
+    }
+
+    @Test
+    void dependenciesPageIsNotAvailableWithoutAnSbom() {
+        contextRunner
+                .withSystemProperties("arconia.bootstrap.mode=dev")
+                .run(context -> assertThat(context).doesNotHaveBean("devUiDependenciesPage"));
     }
 
     @Test

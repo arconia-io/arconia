@@ -1,0 +1,54 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "metadata": {
+    "component": { "type": "application", "bom-ref": "pkg:maven/com.example/bookshop@1.4.0", "group": "com.example", "name": "bookshop", "version": "1.4.0" }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework/spring-core@7.0.11?type=jar",
+      "group": "org.springframework",
+      "name": "spring-core",
+      "version": "7.0.11",
+      "description": "Spring Core",
+      "publisher": "Spring IO",
+      "scope": "required",
+      "purl": "pkg:maven/org.springframework/spring-core@7.0.11?type=jar",
+      "licenses": [ { "license": { "id": "Apache-2.0" } } ],
+      "externalReferences": [
+        { "type": "website", "url": "https://github.com/spring-projects/spring-framework" },
+        { "type": "vcs", "url": "https://github.com/spring-projects/spring-framework" }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/ch.qos.logback/logback-classic@1.5.20?type=jar",
+      "group": "ch.qos.logback",
+      "name": "logback-classic",
+      "version": "1.5.20",
+      "licenses": [ { "license": { "id": "EPL-1.0" } }, { "license": { "name": "GNU Lesser General Public License" } } ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.acme/Catalog-Client@2.0.0?type=jar",
+      "group": "com.acme",
+      "name": "Catalog-Client",
+      "version": "2.0.0",
+      "licenses": [ { "expression": "MIT OR Apache-2.0" } ]
+    },
+    { "type": "library", "group": "com.acme", "name": "orders-client", "version": "1.0.0" },
+    { "type": "library", "group": "com.acme", "name": "orders-client", "version": "1.0.0" }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:maven/com.example/bookshop@1.4.0",
+      "dependsOn": [ "pkg:maven/com.acme/Catalog-Client@2.0.0?type=jar", "pkg:maven/org.springframework/spring-core@7.0.11?type=jar" ]
+    },
+    {
+      "ref": "pkg:maven/com.acme/Catalog-Client@2.0.0?type=jar",
+      "dependsOn": [ "pkg:maven/org.springframework/spring-core@7.0.11?type=jar", "pkg:maven/ch.qos.logback/logback-classic@1.5.20?type=jar" ]
+    },
+    { "ref": "pkg:maven/org.springframework/spring-core@7.0.11?type=jar", "dependsOn": [] }
+  ]
+}

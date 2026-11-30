@@ -138,6 +138,38 @@ What counts as a secret is decided by the sanitizer of Spring Boot, the one the 
 
 Hiding a value protects it from someone looking at your screen. It doesn't protect it from anyone who can use the Dev UI, which is why the Dev UI only accepts requests from your own machine (see <<_accessing_the_dev_ui>>).
 
+== Dependencies
+
+The Dependencies page lists the libraries your application is built with, each with its version, its group, and its license. That is where to check which version of a library you really run, or which licenses your dependencies come with. Choose a license to see only the libraries under it, and open a row to see what requires a library, which is how you find out where it comes from.
+
+image::dependencies.png[The Dependencies page, filtered, with the details of one library]
+
+The page reads the software bill of materials (SBOM) of your application, a CycloneDX file that your build generates. Spring Boot sets that up when the build applies the CycloneDX plugin (see https://docs.spring.io/spring-boot/reference/actuator/endpoints.html#actuator.endpoints.sbom[SBOM] in the Spring Boot documentation), and the file is then generated as part of your build. Without it, the Dev UI has no Dependencies page.
+
+[tabs]
+======
+Gradle::
++
+[source,groovy]
+----
+plugins {
+    id 'org.cyclonedx.bom' version '<version>'
+}
+----
+
+Maven::
++
+[source,xml]
+----
+<plugin>
+    <groupId>org.cyclonedx</groupId>
+    <artifactId>cyclonedx-maven-plugin</artifactId>
+</plugin>
+----
+======
+
+The page shows what the SBOM describes. Which libraries that covers, for example whether the ones used only during development are in it, depends on how your build configures the CycloneDX plugin.
+
 == Logs
 
 The logs of your application are in a console at the bottom of every page. Click Logs to open or close it, and drag its top edge to change its height.
