@@ -88,7 +88,8 @@ class ArconiaCardsPage extends ArconiaElement {
         const close = () => { this.confirming = undefined; };
         const agree = () => {
             close();
-            this.act(confirming.card, confirming.item);
+            // Not awaited: the dialog closes right away, and the action reports its own failure.
+            void this.act(confirming.card, confirming.item);
         };
         return html`
             <vaadin-dialog class="arconia-confirmation" header-title=${confirming ? (confirming.item.confirmationTitle ?? `${confirming.item.label}: ${confirming.card.title}`) : ''}

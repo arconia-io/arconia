@@ -341,7 +341,7 @@ public final class PropertiesPage {
         }
     }
 
-    private static final Pattern PACKAGE = Pattern.compile("\\b(?:[a-z_][a-z0-9_]*\\.)+(?=[A-Z])");
+    private static final Pattern PACKAGE = Pattern.compile("\\b(?:[a-z_][a-z0-9_]*\\.)++(?=[A-Z])");
 
     /**
      * A type as it would be written in code, without package names, which make it long
@@ -356,7 +356,7 @@ public final class PropertiesPage {
      * A property name in the Spring Boot canonical form, including list indexes: lowercase
      * letters and digits, separated by periods and dashes.
      */
-    private static final Pattern CANONICAL_NAME = Pattern.compile("[a-z0-9]+(?:[.-][a-z0-9]+|\\[\\d+])*");
+    private static final Pattern CANONICAL_NAME = Pattern.compile("[a-z0-9]+(?:[.-][a-z0-9]+|\\[\\d+])*+");
 
     /**
      * Adds the environment variable that sets the property, when its name can be derived
