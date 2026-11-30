@@ -16,6 +16,7 @@ dependencies {
 
     implementation "org.slf4j:slf4j-api"
 
+    optional project(":arconia-dev-ui-api")
     optional "org.springframework.boot:spring-boot-autoconfigure"
     optional "org.springframework.boot:spring-boot-health"
 

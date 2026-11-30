@@ -264,14 +264,14 @@ final class OpenTelemetryDevUi {
          * endpoint, which is too long for a card.
          */
         List<String> summary() {
-            if (!this.enabled) {
+            if (!enabled) {
                 return List.of(OFF);
             }
-            if (this.exporters.isEmpty()) {
+            if (exporters.isEmpty()) {
                 return List.of(NO_EXPORTER);
             }
             List<String> summary = new ArrayList<>();
-            for (Exporter exporter : this.exporters) {
+            for (Exporter exporter : exporters) {
                 summary.add(exporter.kind());
                 if (exporter.endpoint() != null) {
                     summary.add(hostAndPort(exporter.endpoint()));

@@ -42,7 +42,7 @@ class OpenTelemetryDevUiAutoConfigurationTests {
 
     @Test
     void moduleIsContributedToAnApplicationWithTheDevUi() {
-        this.contextRunner.run(context -> {
+        contextRunner.run(context -> {
             DevUiModule module = context.getBean(DevUiModule.class);
             assertThat(module.getId()).isEqualTo("opentelemetry");
             assertThat(module.getTitle()).isEqualTo("OpenTelemetry");
@@ -56,14 +56,14 @@ class OpenTelemetryDevUiAutoConfigurationTests {
 
     @Test
     void moduleIsNotContributedWithoutTheDevUi() {
-        this.contextRunner
+        contextRunner
                 .withClassLoader(new FilteredClassLoader(DevUiModule.class))
                 .run(context -> assertThat(context).doesNotHaveBean(OpenTelemetryDevUiAutoConfiguration.class));
     }
 
     @Test
     void cardTellsWhereEachSignalIsExportedTo() {
-        this.contextRunner.run(context -> {
+        contextRunner.run(context -> {
             List<CardItem> items = context.getBean(DevUiModule.class).getItems().get();
 
             assertThat(items).extracting(CardItem::getLabel).containsExactly("Service name", "Traces", "Metrics", "Logs", "Sampling");
@@ -78,7 +78,7 @@ class OpenTelemetryDevUiAutoConfigurationTests {
 
     @Test
     void cardFollowsTheProtocolAndTheEndpointOfEachSignal() {
-        this.contextRunner
+        contextRunner
                 .withPropertyValues("arconia.otel.exporter.otlp.endpoint=http://collector:4318",
                         "arconia.otel.traces.exporter.otlp.protocol=grpc",
                         "arconia.otel.traces.exporter.otlp.endpoint=http://user:secret@traces:4317")
@@ -89,7 +89,7 @@ class OpenTelemetryDevUiAutoConfigurationTests {
 
     @Test
     void signalThatIsOffAndSignalWrittenToTheConsoleAreToldApart() {
-        this.contextRunner
+        contextRunner
                 .withPropertyValues("arconia.otel.traces.enabled=false", "arconia.otel.metrics.exporter.type=console",
                         "arconia.otel.logs.exporter.type=none")
                 .run(context -> {
@@ -106,7 +106,7 @@ class OpenTelemetryDevUiAutoConfigurationTests {
      */
     @Test
     void cardOfADisabledOpenTelemetryOnlyTellsThatItIsDisabled() {
-        this.contextRunner
+        contextRunner
                 .withPropertyValues("arconia.otel.enabled=false")
                 .run(context -> {
                     DevUiModule module = context.getBean(DevUiModule.class);
@@ -120,7 +120,7 @@ class OpenTelemetryDevUiAutoConfigurationTests {
 
     @Test
     void resourcePageListsTheAttributesOfTheResource() {
-        this.contextRunner.run(context -> {
+        contextRunner.run(context -> {
             DevUiModule module = context.getBean(DevUiModule.class);
             List<TableRow> rows = rows(module, 0);
 
@@ -133,7 +133,7 @@ class OpenTelemetryDevUiAutoConfigurationTests {
 
     @Test
     void exportersPageTellsTheSettingsOfEachExporterWithoutTheValuesOfItsHeaders() {
-        this.contextRunner
+        contextRunner
                 .withPropertyValues("arconia.otel.exporter.otlp.headers.Authorization=Bearer s3cret",
                         "arconia.otel.logs.exporter.otlp.timeout=3s")
                 .run(context -> {

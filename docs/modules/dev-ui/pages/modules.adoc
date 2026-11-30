@@ -35,6 +35,12 @@ image::cache-card.png[The card of the Cache module, width=380]
 
 The Caches page lists the caches, with the number of entries when the cache store reports it, and a button to clear each one. A cache that is created on first use appears once it has been used.
 
+== Docling
+
+Available when your application uses xref:integrations:docling.adoc[Arconia Docling]. The card shows the Docling Serve server your application talks to, which is where to check that it is the one you expect, such as the one a Dev Service started. It also shows how your application authenticates with the server, with an API key or a bearer token, and links to the OpenAPI page of the server. The credentials themselves are never shown.
+
+image::docling-card.png[The card of the Docling module, width=380]
+
 == Flyway
 
 Available when your application migrates its database with Flyway. The card shows whether the database is up to date, how many migrations are pending, whether one failed, or whether the database is out of sync with your application, as it can be after you switch to another branch.
