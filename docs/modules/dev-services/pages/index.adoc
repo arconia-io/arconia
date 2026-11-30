@@ -67,8 +67,10 @@ Your `@SpringBootTest` tests use the same Dev Service, with no further setup.
 
 [TIP]
 ====
-Want to verify which Dev Services are running? When running the application in dev mode with Spring Boot Actuator in your classpath, check the `/actuator/devservices` endpoint (see xref:index.adoc#_actuator[Actuator]). With the xref:dev-ui:index.adoc[Arconia Dev UI], you can see them in your browser instead, together with their links.
+Want to verify which Dev Services are running? When running the application in dev mode with Spring Boot Actuator in your classpath, check the `/actuator/devservices` endpoint (see xref:index.adoc#_actuator[Actuator]). With the xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI], you can see them in your browser instead, together with their links and their logs.
 ====
+
+image::dev-ui:dev-services.png[The Dev Services page of the Arconia Dev UI, with a card for each Dev Service]
 
 == Using Dev Services
 
@@ -291,6 +293,8 @@ The `framework` strategy lets multiple applications running simultaneously durin
 * Resource efficiency: Avoid running duplicate containers for the same service, especially for resource-intensive services (e.g., Docling, Ollama).
 
 It works out of the box, with no additional setup required. Every Dev Service container is labeled, and the application first looks for a running container that already provides the same Dev Service. If one is found, the application connects to it instead of starting a new container. Otherwise, the application starts its own container, which other applications can discover in turn.
+
+The xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI] shows which is the case for each Dev Service: its card is tagged _Discovered_ when another application started the container, and _Shared_ when other applications can connect to the one this application started.
 
 The application that started the container owns its lifecycle: the container is stopped when that application stops. Applications that were connected to it lose access to the service at that point. The next time they start, they look for a running container again and start their own if none is found.
 
@@ -550,6 +554,10 @@ When the configured reuse strategy could not be applied, the line says so and gi
 
 The links are declared by each Dev Service and resolved against the container it runs in, whether the application started it or discovered it. They point to the endpoints you use yourself, from a browser or a tool. The endpoints the application is connected to automatically, such as the ones receiving its telemetry, are not among them. The same information is available programmatically through the `devservices` actuator endpoint (see xref:index.adoc#_actuator[Actuator]), for each service under a `links` list of `label` and `url`, together with all the host ports the container publishes.
 
+The xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI] shows the same on the card of each Dev Service: its container, the ports to connect to, and its links, ready to open in your browser.
+
+image::dev-ui:dev-service-card.png[The card of the Grafana LGTM Dev Service in the Arconia Dev UI, width=570]
+
 The messages are written by the `io.arconia.dev.services.startup` logger. To keep only them, quiet the logging of Testcontainers (see xref:index.adoc#_troubleshooting[Troubleshooting]).
 
 === Ahead-of-Time Processing and Native Images
@@ -593,6 +601,8 @@ Is the service you need not in the list? You can xref:custom-dev-services.adoc[b
 == Actuator
 
 When running the application in dev mode, a `devservices` actuator endpoint is auto-configured if https://docs.spring.io/spring-boot/reference/actuator/enabling.html[Spring Boot Actuator] is present in the classpath. This endpoint exposes information about the running Dev Services containers, helping you inspect and debug your development environment.
+
+The endpoint is for tools. To look at the Dev Services yourself, the xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI] shows the same information in your browser, with nothing to expose.
 
 By default, Spring Boot exposes only the `health` endpoint over HTTP. To access the `devservices` endpoint, include it in the https://docs.spring.io/spring-boot/reference/actuator/endpoints.html#actuator.endpoints.exposing[web exposure configuration]:
 
@@ -808,7 +818,11 @@ To run the application or the tests without a container runtime, disable the Dev
 
 === Showing the Logs of a Container
 
-Dev Services don't forward the logs of their containers to the application log, except when a container fails to start. To follow the logs of a container while the application runs, attach a log consumer to it with a `DevServiceContainerCustomizer` (see xref:index.adoc#_programmatic_customization[Programmatic Customization]):
+Dev Services don't forward the logs of their containers to the application log, except when a container fails to start. The quickest way to read them is the xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI]: the card of each Dev Service opens the logs of its container and follows them live, with no code.
+
+image::dev-ui:dev-service-logs.png[The logs of the PostgreSQL container, in a dialog of the Arconia Dev UI]
+
+To have the logs of a container in the application log instead, attach a log consumer to it with a `DevServiceContainerCustomizer` (see xref:index.adoc#_programmatic_customization[Programmatic Customization]):
 
 [source,java]
 ----

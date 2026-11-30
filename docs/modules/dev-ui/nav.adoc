@@ -1,2 +1,3 @@
 .xref:index.adoc[Dev UI]
-* xref:contributing-pages.adoc[Contributing Pages]
+* xref:modules.adoc[Modules]
+* xref:extending.adoc[Extending the Dev UI]

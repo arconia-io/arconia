@@ -1,15 +1,16 @@
 /*
  * The theme of the Dev UI: the Vaadin Aura theme with the Arconia brand applied to it.
  *
- * It is loaded after the stylesheet of Aura and the one of the brand (brand.css), which
- * defines the properties prefixed with "--arconia". The brand is applied through the style
- * properties of Aura and of the Vaadin components wherever one exists.
+ * It is loaded after the Aura stylesheet and the brand stylesheet (brand.css), which defines
+ * the properties prefixed with "--arconia". The brand is applied through the style properties
+ * of Aura and of the Vaadin components wherever one exists.
  *
  * The elements of the Dev UI have no shadow root, so that the theme applies to the Vaadin
- * components they contain. Their styles are all here, each rule starting with the name of
- * the element it belongs to.
+ * components they contain. Their styles are all here, and each rule starts with the name of
+ * its element.
  *
- * What the rules rely on in the Vaadin components, to check when Vaadin is upgraded:
+ * The rules rely on the following parts of the Vaadin components. Check them when Vaadin is
+ * upgraded:
  *
  * - the style properties prefixed with "--vaadin" and "--aura", which are the documented way
  *   to style the components and the theme;
@@ -20,13 +21,16 @@
  *   element that the card creates;
  * - the class "aura-accent-neutral" of the Aura theme.
  *
- * Two rules go against what Aura does and are the first to look at if a layout breaks: the
+ * Two rules override what Aura does and are the first place to look if a layout breaks. The
  * content part of the app layout is turned into a column that doesn't scroll, so that the page
- * scrolls above the console, and the padding of the drawer is set for both of its states.
+ * scrolls above the console. And the padding of the drawer is set for both of its states.
  */
 
 html {
-    /* Aura: the accent and the background of the brand. */
+    /* Aura: the base size that every text of the Dev UI is derived from.. */
+    --aura-base-font-size: 15;
+
+    /* Aura: the brand accent and background. */
     --aura-accent-color-light: var(--arconia-accent-color-light);
     --aura-accent-color-dark: var(--arconia-accent-color-dark);
     --aura-background-color-light: var(--arconia-background-color-light);
@@ -58,8 +62,8 @@ arconia-dev-ui {
     height: 100%;
 }
 
-/* The application the Dev UI belongs to, at the end of the top bar: its name, which is cut
-   short when there is not enough room, and its version. */
+/* The application the Dev UI belongs to, at the end of the top bar: its name, which is
+   truncated when there is not enough room, and its version. */
 
 arconia-dev-ui vaadin-app-layout > .application {
     display: flex;
@@ -78,10 +82,22 @@ arconia-dev-ui vaadin-app-layout > .application > .name {
     white-space: nowrap;
 }
 
-/* The buttons at the end of the top bar: the one that restarts the application, whose icon
-   turns while the restart is going on, and the one that switches the color scheme. */
+/* The buttons at the end of the top bar: the restart button, whose icon spins while the
+   restart is in progress, and the color scheme button. The first acts on the application and
+   sits next to its name. The second only changes how the Dev UI looks, and a line separates
+   it, so that the two are not confused. */
+
+arconia-dev-ui vaadin-app-layout > .divider {
+    flex: none;
+    align-self: center;
+    width: 1px;
+    height: 1.25rem;
+    margin-inline: var(--vaadin-gap-s);
+    background: var(--arconia-border-color);
+}
 
 arconia-dev-ui .restart,
+arconia-dev-ui .help,
 arconia-dev-ui .color-scheme {
     flex: none;
     color: var(--arconia-chrome-accent-color);
@@ -103,8 +119,8 @@ arconia-dev-ui .restart > .spinning {
     }
 }
 
-/* The icons of the top bar are a little smaller than the ones of the navigation. An icon that
-   fills its box, such as a monitor, looks too heavy otherwise. */
+/* The icons of the top bar are a little smaller than the icons of the navigation. Otherwise
+   an icon that fills its box, such as a monitor, looks too heavy. */
 
 arconia-dev-ui .restart > vaadin-icon,
 arconia-dev-ui .color-scheme > vaadin-icon {
@@ -139,27 +155,44 @@ arconia-dev-ui vaadin-app-layout > arconia-console {
     flex: none;
 }
 
-/* The button that shows and hides the navigation is a plain icon in the accent of the chrome. */
+/* The button that shows and hides the navigation is a plain icon in the chrome accent color. */
 
 arconia-dev-ui vaadin-drawer-toggle {
     color: var(--arconia-chrome-accent-color);
 }
 
 /* The navigation: a fixed width, and a soft tint of the accent for the item under the
-   pointer and for the current item, which is also set in a stronger text. */
+   pointer and for the current item, which also has a stronger text. */
 
-/* The same padding all around, next to the content or over it on a narrow screen. At the top
-   it is the gap that the content area also leaves below the top bar, so that the first item
-   starts level with it. Both states of the drawer are named on purpose: a rule of Aura for one
-   of them would win over a rule that names neither. */
+/* The same padding all around, whether the drawer is next to the content or over it on a
+   narrow screen. At the top it matches the gap that the content area leaves below the top
+   bar, so that the first item is level with it. Both states of the drawer are named on
+   purpose: an Aura rule for one of them would win over a rule that names neither. */
 arconia-dev-ui vaadin-app-layout:not([overlay])::part(drawer),
 arconia-dev-ui vaadin-app-layout[overlay]::part(drawer) {
     padding: var(--vaadin-padding-s);
 }
 
+/* The navigation is wide enough for the titles of the built-in pages of the Dev UI, inside a
+   section, at its text size. */
 arconia-dev-ui vaadin-side-nav {
     box-sizing: border-box;
-    width: 12rem;
+    width: 13rem;
+}
+
+/* The versions the application runs on, at the bottom of the navigation, as subtle as a
+   footnote. The text starts where the navigation icons do, and is as tall as the bar of the
+   closed console next to it. */
+
+arconia-dev-ui vaadin-app-layout > .platform {
+    display: flex;
+    align-items: center;
+    min-height: 2.25rem;
+    margin-top: auto;
+    padding-inline: 21px;
+    color: var(--vaadin-text-color-secondary);
+    font-size: var(--aura-font-size-s);
+    white-space: nowrap;
 }
 
 arconia-dev-ui vaadin-side-nav-item {
@@ -180,8 +213,8 @@ arconia-dev-ui vaadin-side-nav-item:not([current])::part(content):hover {
     --vaadin-side-nav-item-text-color: var(--arconia-chrome-text-color-strong);
 }
 
-/* A closed section that holds the current page is set like the current item, so that the
-   navigation still tells where the developer is. */
+/* A collapsed section that contains the current page is styled like the current item, so
+   that the navigation still shows where the developer is. */
 
 arconia-dev-ui vaadin-side-nav-item[holds-current]:not([expanded])::part(content),
 arconia-dev-ui vaadin-side-nav-item[current]::part(content) {
@@ -205,7 +238,8 @@ arconia-page {
     padding: var(--vaadin-padding-xl);
 }
 
-arconia-page > h1 {
+arconia-page > h1,
+arconia-page > .module > h1 {
     margin: 0 0 var(--vaadin-gap-l);
     font-family: var(--arconia-font-family-display);
     font-size: calc(var(--aura-font-size-xl) * 1.35);
@@ -214,15 +248,96 @@ arconia-page > h1 {
     color: var(--arconia-heading-color);
 }
 
-/* The overview of the application. What identifies the application is set apart in a band in
-   the colors of the brand, the same in both color schemes, with the facts worth seeing at a
-   glance as tiles. The details follow as cards, as wide as the band. */
+/* The header of a module page. The link back to the modules comes first, in a small text. */
+
+arconia-page > .back {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--vaadin-gap-xs);
+    margin-bottom: var(--vaadin-gap-s);
+    border-radius: var(--vaadin-radius-s);
+    color: var(--vaadin-text-color-secondary);
+    font-size: var(--aura-font-size-s);
+    font-weight: var(--aura-font-weight-medium);
+    text-decoration: none;
+    --vaadin-icon-size: 1rem;
+}
+
+arconia-page > .back:hover {
+    color: var(--aura-accent-text-color);
+}
+
+/* The module itself: its icon and its title, the versions of its libraries, and at the end
+   the links to read more about it, as on its card. */
+
+arconia-page > .module {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--vaadin-gap-xs) var(--vaadin-gap-m);
+    margin-bottom: var(--vaadin-gap-m);
+}
+
+arconia-page > .module > vaadin-icon {
+    --vaadin-icon-size: 1.5rem;
+    color: var(--arconia-chrome-accent-color);
+}
+
+/* The title takes the available space, which pushes what comes after it to the end. */
+
+arconia-page > .module > h1 {
+    margin: 0;
+    margin-inline-end: auto;
+}
+
+/* The pages of a module, as tabs on one line. The current tab is underlined. */
+
+arconia-page > .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--vaadin-gap-xs) var(--vaadin-gap-l);
+    margin-bottom: var(--vaadin-gap-l);
+    border-bottom: 1px solid var(--arconia-border-color);
+}
+
+arconia-page > .tabs > a {
+    display: flex;
+    align-items: center;
+    gap: var(--vaadin-gap-s);
+    margin-bottom: -1px;
+    padding: var(--vaadin-padding-s) var(--vaadin-padding-xs);
+    border-bottom: 2px solid transparent;
+    color: var(--vaadin-text-color-secondary);
+    font-weight: var(--aura-font-weight-medium);
+    text-decoration: none;
+    --vaadin-icon-size: 1.125rem;
+}
+
+arconia-page > .tabs > a:hover {
+    color: var(--arconia-heading-color);
+}
+
+arconia-page > .tabs > a[aria-current='page'] {
+    border-bottom-color: var(--aura-accent-color);
+    color: var(--aura-accent-text-color);
+}
+
+arconia-page > .back:focus-visible,
+arconia-page > .tabs > a:focus-visible {
+    outline: 2px solid var(--aura-accent-color);
+    outline-offset: 2px;
+}
+
+/* The overview of the application. The identity of the application is set apart in a band in
+   the brand colors, the same in both color schemes, with the key facts as tiles. The details
+   follow as cards, laid out as on any cards page: as many in a row as fit, with the band as
+   wide as the page above them. */
 
 arconia-overview-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--vaadin-gap-l);
-    max-width: calc(2 * 32rem + var(--vaadin-gap-l));
 }
 
 arconia-overview-page > .summary {
@@ -233,8 +348,8 @@ arconia-overview-page > .summary {
     gap: var(--vaadin-gap-l) var(--vaadin-gap-xl);
     padding: var(--vaadin-padding-xl);
     border-radius: var(--vaadin-radius-l);
-    background: linear-gradient(120deg, #001545 0%, #06307A 55%, var(--arconia-accent-color-light) 100%);
-    color: #FFFFFF;
+    background: var(--arconia-band-background);
+    color: var(--arconia-band-text-color);
 }
 
 arconia-overview-page .identity > h2 {
@@ -253,16 +368,16 @@ arconia-overview-page .identity > h2 {
 }
 
 arconia-overview-page .identity > h2 > vaadin-badge {
-    --vaadin-badge-background: rgba(255, 255, 255, 0.16);
-    --vaadin-badge-border-color: rgba(255, 255, 255, 0.3);
-    --vaadin-badge-text-color: #FFFFFF;
+    --vaadin-badge-background: var(--arconia-band-tile-background);
+    --vaadin-badge-border-color: var(--arconia-band-tile-border-color);
+    --vaadin-badge-text-color: var(--arconia-band-text-color);
     font-family: var(--aura-font-family);
     letter-spacing: 0;
 }
 
 arconia-overview-page .identity > p {
     margin: var(--vaadin-gap-s) 0 0;
-    color: rgba(255, 255, 255, 0.78);
+    color: var(--arconia-band-text-color-secondary);
 }
 
 arconia-overview-page > .summary > dl {
@@ -275,13 +390,13 @@ arconia-overview-page > .summary > dl {
 arconia-overview-page > .summary > dl > div {
     min-width: 5.5rem;
     padding: var(--vaadin-padding-s) var(--vaadin-padding-m);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    border: 1px solid var(--arconia-band-tile-border-color);
     border-radius: var(--vaadin-radius-m);
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--arconia-band-tile-background);
 }
 
 arconia-overview-page > .summary dt {
-    color: rgba(255, 255, 255, 0.72);
+    color: var(--arconia-band-text-color-secondary);
     font-size: var(--aura-font-size-s);
 }
 
@@ -292,40 +407,26 @@ arconia-overview-page > .summary dd {
     font-weight: var(--aura-font-weight-semibold);
 }
 
-/* The cards of the overview differ a lot in height, and in a grid a short card would leave
-   a hole next to a tall one. Here they are stacked in columns of about the same height, each
-   card right below the one before it. */
-
-arconia-overview-page > arconia-cards-page {
-    display: block;
-    max-width: none;
-    columns: 2 22rem;
-    column-gap: var(--gap);
-}
-
-arconia-overview-page > arconia-cards-page > vaadin-card {
-    break-inside: avoid;
-    margin-bottom: var(--gap);
-}
-
-/* The cards of a page, in as many columns as the page asks for, or fewer when there is not
-   enough room for cards of a readable width. A card is never wider than the page, and on a
-   wide screen it doesn't stretch beyond the width its content reads well at. */
+/* The cards of a page, in as many columns as fit. A column is added whenever one more card of
+   the minimum readable width fits, and the cards of a row share the remaining space. A page
+   whose cards have a lot of content asks for wider cards. A card is never wider than the
+   page. */
 
 arconia-cards-page {
     --gap: var(--vaadin-gap-l);
+    --card-width: 20rem;
     display: grid;
-    max-width: calc(var(--columns, 3) * 32rem + (var(--columns, 3) - 1) * var(--gap));
-    grid-template-columns: repeat(
-        auto-fill,
-        minmax(max(min(20rem, 100%), (100% - (var(--columns, 3) - 1) * var(--gap)) / var(--columns, 3)), 1fr)
-    );
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--card-width), 100%), 1fr));
     gap: var(--gap);
 }
 
-/* The cards of a row are as tall as the tallest one. Inside a card, what it has to show is
-   in groups with the same space between them: its description, its information, its links,
-   and its footer, which stays at the bottom so that the footers of a row line up. */
+arconia-cards-page.wide {
+    --card-width: 26rem;
+}
+
+/* The cards of a row are as tall as the tallest one. Inside a card, the content is in groups
+   with the same space between them: its description, its information, its links, and its
+   footer, which stays at the bottom so that the footers of a row line up. */
 
 arconia-cards-page vaadin-card {
     --vaadin-card-title-font-weight: var(--aura-font-weight-semibold);
@@ -345,8 +446,8 @@ arconia-cards-page .description {
     color: var(--vaadin-text-color-secondary);
 }
 
-/* The icon of a card sits closer to the title than the gap the card leaves between its
-   parts, so that the two read as one. */
+/* The icon of a card is closer to the title than the usual gap between the parts of a card,
+   so that the two read as one. */
 
 arconia-cards-page vaadin-card > [slot='header-prefix'] {
     --vaadin-icon-size: 1.25rem;
@@ -359,78 +460,253 @@ arconia-cards-page vaadin-card > [slot='title'] {
     letter-spacing: -0.005em;
 }
 
-/* The links of a card, in a row below its information. */
+/* The tags and the status of a card, side by side at the end of its header. The meaning of a
+   tag is shown when the developer points at it. */
 
-arconia-cards-page .links {
+arconia-cards-page vaadin-card > .badges {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     align-items: center;
-    gap: var(--vaadin-gap-s) var(--vaadin-gap-l);
+    gap: var(--vaadin-gap-xs);
 }
 
-arconia-cards-page .links > a {
+arconia-cards-page vaadin-card > .badges > .tag {
+    cursor: help;
+}
+
+/* The things a card can open, one row each: the pages of a module, the links to pages outside
+   the Dev UI, and the logs. A row is as wide as the card and is highlighted as a whole. It
+   starts with an icon for what it opens, and ends with an icon for how it opens. */
+
+arconia-cards-page .open {
+    display: grid;
+    gap: var(--vaadin-gap-xs);
+    margin: 0 calc(-1 * var(--vaadin-padding-s));
+    padding: 0;
+    list-style: none;
+}
+
+arconia-cards-page .open a,
+arconia-cards-page .open button {
     display: flex;
     align-items: center;
     gap: var(--vaadin-gap-s);
-    border-radius: var(--vaadin-radius-s);
-    color: var(--aura-accent-text-color);
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--vaadin-padding-xs) var(--vaadin-padding-s);
+    border: 0;
+    border-radius: var(--vaadin-radius-m);
+    background: none;
+    color: inherit;
+    font: inherit;
     font-weight: var(--aura-font-weight-medium);
+    text-align: start;
     text-decoration: none;
-}
-
-arconia-cards-page .links > a:hover {
-    text-decoration: underline;
-}
-
-arconia-cards-page .links > a:focus-visible,
-arconia-cards-page .footer > .about:focus-visible {
-    outline: 2px solid var(--aura-accent-color);
-    outline-offset: 2px;
-}
-
-arconia-cards-page .links > a > vaadin-icon,
-arconia-cards-page .footer vaadin-icon {
-    flex: none;
+    cursor: pointer;
     --vaadin-icon-size: 1.125rem;
 }
 
-/* The footer of a card, separated from the rest by a line: what there is to read about the
-   card at the start, as icons, and the buttons of its logs at the end. */
+arconia-cards-page .open .title {
+    margin-inline-end: auto;
+    overflow-wrap: anywhere;
+}
+
+arconia-cards-page .open vaadin-icon {
+    flex: none;
+}
+
+/* The icon for how a row opens, at its end, toned down and one step smaller than its icon. */
+
+arconia-cards-page .open .how {
+    color: var(--vaadin-text-color-secondary);
+    --vaadin-icon-size: 1rem;
+}
+
+arconia-cards-page .footer vaadin-icon {
+    --vaadin-icon-size: 1.125rem;
+}
+
+/* The actions of a module card, as buttons in a row in the middle of the card. */
+
+/* The message shown to the developer before an action that cannot be undone. */
+
+vaadin-dialog.arconia-confirmation p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+arconia-cards-page .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--vaadin-gap-s);
+}
+
+/* A card whose content could not be loaded shows the reason instead. */
+
+arconia-cards-page .error {
+    margin: 0;
+    color: var(--aura-red-text, var(--vaadin-text-color));
+    overflow-wrap: anywhere;
+}
+
+/* The button that shows the versions of the libraries of a module, at the end of the footer
+   of its card, the same size as the icons at its start. */
+
+arconia-cards-page .footer > .versions {
+    margin-inline-start: auto;
+}
+
+/* The versions themselves, shown next to the button: the name of each library and its
+   version on a line, in two columns. */
+
+.arconia-versions {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: var(--vaadin-gap-xs) var(--vaadin-gap-l);
+    margin: 0;
+    font-size: var(--aura-font-size-s);
+}
+
+.arconia-versions > div {
+    display: contents;
+}
+
+.arconia-versions dt {
+    color: var(--vaadin-text-color-secondary);
+}
+
+.arconia-versions dd {
+    margin: 0;
+    font-family: var(--arconia-font-family-code);
+    text-align: end;
+}
+
+/* A notice, such as the result of an action, is shown over the page and not inside it. On
+   the white of the page it would go unnoticed, so it has a tint of the accent color, the same
+   as the page selected in the navigation, and an edge of that color. */
+
+vaadin-notification-card {
+    --vaadin-notification-background: color-mix(in srgb, var(--arconia-chrome-accent-color) 12%, var(--vaadin-background-color, Canvas));
+    --vaadin-notification-border-width: 1px;
+    --vaadin-notification-border-color: color-mix(in srgb, var(--arconia-chrome-accent-color) 35%, transparent);
+    --vaadin-notification-width: fit-content;
+    max-width: min(48ch, 100%);
+    margin-inline: auto;
+}
+
+/* A notice is as wide as its text, up to a width at which a few lines read well. It stays in
+   the middle of the page. That takes centering twice: the card inside the area Vaadin keeps
+   for the notices, which can be wider than the card, and the content inside the card, when a
+   wider notice is shown at the same time. */
+
+vaadin-notification-card::part(overlay) {
+    margin-inline: auto;
+}
+
+/* The help panel, shown next to the help button of the top bar: one row for each link, like
+   the rows of a card, and below them, as subtle as a footnote, the Arconia version. */
+
+.arconia-help {
+    display: grid;
+    gap: var(--vaadin-gap-xs);
+    min-width: 14rem;
+}
+
+.arconia-help > a {
+    display: flex;
+    align-items: center;
+    gap: var(--vaadin-gap-s);
+    padding: var(--vaadin-padding-xs) var(--vaadin-padding-s);
+    border-radius: var(--vaadin-radius-m);
+    color: inherit;
+    font-weight: var(--aura-font-weight-medium);
+    text-decoration: none;
+    --vaadin-icon-size: 1.125rem;
+}
+
+.arconia-help > a > .title {
+    margin-inline-end: auto;
+}
+
+.arconia-help > a > .how {
+    color: var(--vaadin-text-color-secondary);
+    --vaadin-icon-size: 1rem;
+}
+
+.arconia-help > .version {
+    margin-top: var(--vaadin-gap-xs);
+    padding: var(--vaadin-padding-xs) var(--vaadin-padding-s) 0;
+    border-top: 1px solid var(--arconia-border-color);
+    color: var(--vaadin-text-color-secondary);
+    font-size: var(--aura-font-size-s);
+}
+
+/* The footer of a card, separated from the rest by a line: the links to read more about the
+   card at the start, as icons, and the button for the versions of its libraries at the end.
+   The footer is a strip of small icons and not a group of content, so it stays close to its
+   line and to the bottom of the card, and extends into the padding of the card. */
 
 arconia-cards-page .footer {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--vaadin-gap-s) var(--vaadin-gap-m);
-    min-height: 2.25rem;
+    min-height: 2rem;
     margin-top: auto;
-    padding-top: var(--card-group-gap);
+    margin-bottom: -0.5rem;
+    padding-top: var(--vaadin-gap-s);
     border-top: 1px solid var(--arconia-border-color);
 }
 
-arconia-cards-page .footer > .about {
-    display: grid;
-    place-items: center;
+/* Styles shared by several parts of the Dev UI, written once. */
+
+/* The small links to read more about a module or a card, and the button for the versions of
+   its libraries, in the footer of a card and above the pages of a module: icons of the same
+   size, each in a square. */
+
+arconia-dev-ui .about,
+arconia-dev-ui .versions {
     width: 2rem;
     height: 2rem;
-    border-radius: var(--vaadin-radius-m);
     color: var(--vaadin-text-color-secondary);
+    --vaadin-icon-size: 1.125rem;
 }
 
-arconia-cards-page .footer > .about:hover {
+arconia-dev-ui .about {
+    display: grid;
+    place-items: center;
+    border-radius: var(--vaadin-radius-m);
+}
+
+arconia-dev-ui .versions {
+    min-height: 0;
+    padding: 0;
+}
+
+/* A row or an icon that links somewhere is tinted when the pointer is over it. */
+
+arconia-dev-ui .about:hover,
+arconia-cards-page .open a:hover,
+arconia-cards-page .open button:hover,
+.arconia-help > a:hover {
     background: color-mix(in srgb, var(--arconia-chrome-accent-color) 10%, transparent);
     color: var(--aura-accent-text-color);
 }
 
-arconia-cards-page .logs {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--vaadin-gap-s) var(--vaadin-gap-m);
-    margin-inline-start: auto;
+/* An element that fills its row or its square shows the focus ring inside its edge. */
+
+arconia-dev-ui .about:focus-visible,
+arconia-cards-page .open a:focus-visible,
+arconia-cards-page .open button:focus-visible,
+.arconia-help > a:focus-visible,
+arconia-console .loggers:focus-visible {
+    outline: 2px solid var(--aura-accent-color);
+    outline-offset: -2px;
 }
 
-/* A text for assistive technologies only, such as what a masked secret is. */
+/* A text for assistive technologies only, such as the description of a masked secret. */
 arconia-dev-ui .visually-hidden {
     position: absolute;
     width: 1px;
@@ -441,7 +717,7 @@ arconia-dev-ui .visually-hidden {
     white-space: nowrap;
 }
 
-/* The table of a page: the tools above it, and the table itself in the rest of the height
+/* The table of a page: the toolbar above it, and the table itself in the rest of the height
    of the page, where it scrolls on its own. */
 
 arconia-table-page {
@@ -452,7 +728,7 @@ arconia-table-page {
     min-height: 16rem;
 }
 
-/* The tools of a table and of a log: a filter, with the number of rows or lines next to it.
+/* The toolbar of a table and of a log: a filter, with the number of rows or lines next to it.
    The rules they share come first. */
 
 arconia-table-page > .toolbar,
@@ -494,18 +770,69 @@ arconia-table-page > vaadin-grid {
     border-radius: var(--vaadin-radius-l);
 }
 
-/* The first column is never cut short: a long name continues on the next line. */
+/* The first column is never truncated: a long name wraps to the next line. */
 
 arconia-table-page .name {
     overflow-wrap: anywhere;
     white-space: normal;
 }
 
+/* A link in a cell uses the accent color, and is underlined when the pointer is over it. */
+
+arconia-table-page .link {
+    color: var(--aura-accent-text-color);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+arconia-table-page .link:hover {
+    text-decoration: underline;
+}
+
+arconia-table-page .link:focus-visible {
+    outline: 2px solid var(--aura-accent-color);
+    outline-offset: 2px;
+    border-radius: var(--vaadin-radius-s);
+}
+
+/* The emphasis of a badge in a cell sets how much it stands out, in shades of the accent
+   color: from a tint with the text in the accent color to the accent color itself. */
+
+arconia-table-page vaadin-badge[data-emphasis] {
+    --badge-color: var(--arconia-chrome-accent-color);
+    --vaadin-badge-border-color: transparent;
+    --vaadin-badge-text-color: var(--badge-color);
+}
+
+arconia-table-page vaadin-badge[data-emphasis='low'] {
+    --vaadin-badge-background: color-mix(in srgb, var(--badge-color) 10%, transparent);
+}
+
+arconia-table-page vaadin-badge[data-emphasis='medium'] {
+    --vaadin-badge-background: color-mix(in srgb, var(--badge-color) 24%, transparent);
+}
+
+arconia-table-page vaadin-badge[data-emphasis='high'] {
+    --vaadin-badge-background: color-mix(in srgb, var(--badge-color) 70%, var(--vaadin-background-color));
+    --vaadin-badge-text-color: var(--vaadin-background-color);
+}
+
+arconia-table-page vaadin-badge[data-emphasis='highest'] {
+    --vaadin-badge-background: var(--badge-color);
+    --vaadin-badge-text-color: var(--vaadin-background-color);
+}
+
+arconia-table-page .code {
+    font-family: var(--arconia-font-family-code);
+    font-size: 0.92em;
+}
+
 arconia-table-page [slot='empty-state'] {
     color: var(--vaadin-text-color-secondary);
 }
 
-/* The button that opens the details of a row is small enough for its row to be as tall as the
+/* The button that opens the details of a row is small enough to keep its row as tall as the
    others. */
 
 arconia-table-page .toggle {
@@ -520,7 +847,7 @@ arconia-table-page .toggle vaadin-icon {
     --vaadin-icon-size: 1rem;
 }
 
-/* A cell with a secret: its text, hidden behind dots until the developer asks for it, and the
+/* A cell with a secret: its text, hidden behind dots until the developer reveals it, and the
    button that shows and hides it. */
 
 arconia-table-page .secret {
@@ -539,13 +866,20 @@ arconia-table-page .secret vaadin-icon {
     --vaadin-icon-size: 1rem;
 }
 
-/* The button of a secret is small enough for its row to be as tall as the others. */
+/* The button of a secret is small enough to keep its row as tall as the others. */
 
 arconia-table-page .secret > vaadin-button {
     width: 1.5rem;
     height: 1.5rem;
     min-height: 0;
     padding: 0;
+}
+
+/* A cell with a choice: as wide as its column allows, up to the width its options need. */
+
+arconia-table-page .choice {
+    width: 100%;
+    max-width: 11rem;
 }
 
 /* The details of a row, shown below it: a label and its value on each line, in a text that
@@ -559,14 +893,41 @@ arconia-table-page .details {
     white-space: normal;
 }
 
-arconia-table-page .details > dl {
+arconia-table-page .details > arconia-info-list > dl {
     row-gap: var(--vaadin-gap-xs);
 }
 
+/* The description of the row comes first, at a width at which a sentence reads well, with
+   some space before the details. */
+
+arconia-table-page .details > .description {
+    max-width: 80ch;
+    margin: 0;
+}
+
+arconia-table-page .details > .description + arconia-info-list {
+    margin-top: var(--vaadin-gap-s);
+}
+
+/* A value of a detail can be a sentence, which wraps to the next line. */
+
+arconia-table-page .details .values > span {
+    white-space: normal;
+}
+
+/* Many values of one detail, such as the properties of an entity, are shown one per line.
+   Side by side they would be a block of text that nobody reads. */
+
+arconia-table-page .details .values.many {
+    flex-direction: column;
+    gap: var(--vaadin-gap-xs);
+}
+
 /* Pieces of information: a label and its value on each line. A label can have an icon before
-   it, and the labels without one keep its space when others have one. Values that are code
-   are in a fixed-width font, and several values of one piece are side by side, each on one
-   line. */
+   it, and the labels without one keep the same space when others have one. Code values use a
+   fixed-width font, and several values of one piece are side by side. A value moves to its
+   own line before it is broken, and is broken only when it is wider than the available space,
+   as a class name can be in a narrow card. It never overflows its card. */
 
 arconia-info-list {
     display: block;
@@ -595,6 +956,7 @@ arconia-info-list dt > .no-icon {
 }
 
 arconia-info-list dd {
+    min-width: 0;
     margin: 0;
     overflow-wrap: anywhere;
 }
@@ -611,12 +973,54 @@ arconia-info-list .values {
 }
 
 arconia-info-list .values > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Values that are not code are words, such as the names of failing components. Side by side,
+   two of them would read as one, so they are shown one per line. */
+
+arconia-info-list dd:not(.code) > .values {
+    flex-direction: column;
+}
+
+/* Mappings, each a chip that is never split over two lines. The source is toned down, and the
+   target stands out. */
+
+arconia-info-list dd.mappings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--vaadin-gap-xs);
+    font-family: var(--arconia-font-family-code);
+    font-size: 0.92em;
+}
+
+arconia-info-list .mapping {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--vaadin-gap-xs);
+    padding: 0 var(--vaadin-padding-s);
+    border: 1px solid var(--arconia-border-color);
+    border-radius: var(--vaadin-radius-m);
     white-space: nowrap;
 }
 
-/* The console, docked at the bottom of every page. Closed, it is a bar with its title. Open,
-   it is a log view with the title and the choice of level at the start of its toolbar, and
-   an edge at the top to drag. */
+arconia-info-list .mapping > .from,
+arconia-info-list .mapping > vaadin-icon {
+    color: var(--vaadin-text-color-secondary);
+}
+
+arconia-info-list .mapping > vaadin-icon {
+    --vaadin-icon-size: 0.85em;
+}
+
+arconia-info-list .mapping > .to {
+    font-weight: 600;
+}
+
+/* The console, docked at the bottom of every page. When closed, it is a bar with its title.
+   When open, it is a log view with the title and the level selector at the start of its
+   toolbar, and an edge at the top to drag. */
 
 arconia-console {
     position: relative;
@@ -642,7 +1046,8 @@ arconia-console > .bar {
     padding: 0 var(--vaadin-padding-m);
 }
 
-/* Whatever height was chosen on another window, there is always a page above the console. */
+/* Whatever height was chosen in another window, part of the page always stays visible above
+   the console. */
 
 arconia-console > arconia-log-view {
     max-height: 60dvh;
@@ -656,6 +1061,27 @@ arconia-console > arconia-log-view > .toolbar {
 
 arconia-console > arconia-log-view > .lines {
     border-radius: 0;
+}
+
+/* The link from the logs to the Loggers page, where log levels are changed. The console
+   stays open below that page too, because it is part of every page. */
+
+arconia-console .loggers {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--vaadin-gap-xs);
+    padding: var(--vaadin-padding-xs) var(--vaadin-padding-s);
+    border-radius: var(--vaadin-radius-m);
+    color: var(--aura-accent-text-color);
+    font-size: var(--aura-font-size-s);
+    font-weight: var(--aura-font-weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+    --vaadin-icon-size: 1rem;
+}
+
+arconia-console .loggers:hover {
+    background: color-mix(in srgb, var(--arconia-chrome-accent-color) 10%, transparent);
 }
 
 arconia-console .title {
@@ -674,9 +1100,9 @@ arconia-console .title > .chevron {
     color: var(--vaadin-text-color-secondary);
 }
 
-/* A message shown in place of content: a panel with the mark of Arconia in a soft tint above
-   the text, all centered. A message that is only there for a moment, while a page loads, has
-   no mark. */
+/* A message shown in place of content: a panel with the Arconia mark in a soft tint above
+   the text, all centered. A message that is only shown briefly, while a page loads, has no
+   mark. */
 
 arconia-message {
     display: block;
@@ -688,7 +1114,6 @@ arconia-message {
     text-align: center;
 }
 
-arconia-dev-ui vaadin-app-layout > arconia-message,
 arconia-dev-ui vaadin-app-layout > main > arconia-message {
     margin: var(--vaadin-padding-xl);
 }
@@ -697,6 +1122,10 @@ arconia-cards-page > arconia-message {
     grid-column: 1 / -1;
 }
 
+/* The mark above a message is drawn here instead of being loaded from its file,
+   images/arconia-mark.svg, which holds the same drawing. A message is also shown while the
+   application cannot be reached, when nothing can be loaded from it. */
+
 arconia-message::before {
     content: '';
     display: block;
@@ -704,7 +1133,7 @@ arconia-message::before {
     aspect-ratio: 276 / 226;
     margin: var(--vaadin-padding-s) auto var(--vaadin-padding-l);
     background: color-mix(in srgb, var(--arconia-chrome-accent-color) 30%, transparent);
-    mask: url('images/arconia-mark.svg') center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='112 132.5 276 226'%3E%3Cpath d='M250 202.444C194.035 202.444 148.667 247.813 148.667 303.778V358.444H191.333V303.778C191.333 271.377 217.599 245.111 250 245.111C282.401 245.111 308.667 271.377 308.667 303.778V358.444H351.333V303.778C351.333 247.813 305.965 202.444 250 202.444Z M112.222 132.667V175.333H387.778V132.667H112.222Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 arconia-message[plain] {
@@ -732,9 +1161,13 @@ arconia-message > p {
     overflow-wrap: anywhere;
 }
 
-/* A log: its tools above its lines. The lines are in a fixed-width font on a dark surface in
-   both color schemes, in an area that scrolls on its own. The log fills what it is in: a
-   dialog, whose size the developer can change, or the console. */
+arconia-message a {
+    color: var(--aura-accent-text-color);
+}
+
+/* A log: its toolbar above its lines. The lines use a fixed-width font on a dark surface in
+   both color schemes, in an area that scrolls on its own. The log fills its container: a
+   dialog, which the developer can resize, or the console. */
 
 arconia-log-view {
     display: flex;
@@ -773,7 +1206,7 @@ arconia-log-view > .lines {
     line-height: 1.5;
 }
 
-/* Whether there are no lines yet or the filters let none through, the log says so. */
+/* The log shows a message when it has no lines yet, and when no line passes the filters. */
 
 arconia-log-view > .lines[data-empty]::before {
     content: 'No lines to show.';
@@ -797,8 +1230,26 @@ arconia-log-view .line a:focus-visible {
     outline-offset: 1px;
 }
 
-/* A line of the logs of the application: its time and logger step back, and its level has
-   the color of what it means. */
+/* The filter text, highlighted where it appears in the lines that are shown. */
+
+::highlight(arconia-log-match) {
+    background-color: #facc15;
+    color: #0b1020;
+}
+
+/* A line of the application logs: its time and logger are toned down, and its level has the
+   color of its severity. A line too long for the console wraps below its logger, past the
+   time and the level, so that the times stay in a column of their own. */
+
+arconia-console arconia-log-view .line {
+    --hang: calc(12ch + 4.6em);
+    padding-inline-start: var(--hang);
+    text-indent: calc(-1 * var(--hang));
+}
+
+arconia-console arconia-log-view .line > * {
+    text-indent: 0;
+}
 
 arconia-log-view .line > span {
     margin-inline-end: 0.75em;
@@ -833,7 +1284,7 @@ arconia-log-view .line.trace {
     opacity: 0.75;
 }
 
-/* The stack trace of a line: the exception, which opens the frames with a click. */
+/* The stack trace of a line: the exception, which expands the frames on a click. */
 
 arconia-log-view details {
     margin-inline-start: 1.5em;

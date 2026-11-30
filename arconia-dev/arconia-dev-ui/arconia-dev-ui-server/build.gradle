@@ -23,6 +23,7 @@ dependencies {
 
     compileOnly "jakarta.servlet:jakarta.servlet-api"
 
+    optional "org.springframework.boot:spring-boot-web-server"
     optional "org.springframework.boot:spring-boot-webmvc"
     optional "ch.qos.logback:logback-classic"
     optional "org.springframework.boot:spring-boot-devtools"
@@ -38,6 +39,7 @@ dependencies {
     runtimeOnly "org.mvnpm.at.vaadin:grid:${vaadinVersion}"
     runtimeOnly "org.mvnpm.at.vaadin:icon:${vaadinVersion}"
     runtimeOnly "org.mvnpm.at.vaadin:notification:${vaadinVersion}"
+    runtimeOnly "org.mvnpm.at.vaadin:popover:${vaadinVersion}"
     runtimeOnly "org.mvnpm.at.vaadin:select:${vaadinVersion}"
     runtimeOnly "org.mvnpm.at.vaadin:side-nav:${vaadinVersion}"
     runtimeOnly "org.mvnpm.at.vaadin:text-field:${vaadinVersion}"
@@ -45,6 +47,7 @@ dependencies {
     testImplementation "com.microsoft.playwright:playwright:${playwrightVersion}"
     testImplementation "org.springframework.boot:spring-boot-starter-test"
     testImplementation "org.springframework.boot:spring-boot-micrometer-observation"
+    testImplementation "org.springframework.boot:spring-boot-starter-jetty"
     testImplementation "org.springframework.boot:spring-boot-starter-security"
     testImplementation "org.springframework.boot:spring-boot-starter-webmvc"
     testImplementation "jakarta.servlet:jakarta.servlet-api"

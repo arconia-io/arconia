@@ -281,7 +281,8 @@ public final class DevServiceSpec {
     }
 
     /**
-     * A link the dev service exposes at the given container port and path.
+     * A link the dev service exposes at the given container port and path. The path is
+     * empty or starts with a slash.
      */
     public DevServiceSpec link(String label, int port, String path) {
         links.add(new LinkDefinition(label, port, path));

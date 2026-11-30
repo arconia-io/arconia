@@ -12,6 +12,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.View;
 import org.springframework.web.util.HtmlUtils;
 
@@ -19,18 +20,21 @@ import io.arconia.dev.ui.server.error.ApplicationEndpoints.Endpoint;
 import io.arconia.dev.ui.server.web.DevUiServlet;
 
 /**
- * A page that the Dev UI shows in place of the whitelabel error page: the welcome page, the
+ * A page that the Dev UI shows instead of the whitelabel error page: the welcome page, the
  * page for a path that doesn't exist, or the page for a failed request.
  * <p>
- * The page is plain HTML written here, with no template engine, so that it can be shown
- * whatever the state of the application and of the rest of the Dev UI. It is complete without
- * a script. The one it has adds the button that copies a stack trace.
+ * The page is plain HTML built here, without a template engine, so that it can be shown
+ * whatever state the application and the rest of the Dev UI are in.
  */
 final class DevUiErrorPage implements View {
 
     /**
-     * The button that copies a stack trace, with the icon it has at rest and the one it has
-     * for a moment after copying.
+     * The button that copies a stack trace, with its normal icon and the icon it shows for a
+     * moment after copying.
+     * <p>
+     * The two icons are the "copy" and "check" icons of the Lucide icon set. They are inlined
+     * here so that the page doesn't need to load anything to show them. The Lucide licenses
+     * that apply to them are in {@code lucide-LICENSE.txt}, next to this class in the jar.
      */
     private static final String COPY_BUTTON = """
             <button type="button" class="copy" aria-label="Copy the stack trace" title="Copy the stack trace" hidden>
@@ -39,6 +43,12 @@ final class DevUiErrorPage implements View {
             <svg class="copied-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
             </button>
             """;
+
+    /**
+     * The maximum length, in characters, of the message of the root cause shown above the
+     * stack trace. The same limit applies to the messages kept with the logs.
+     */
+    static final int MAX_MESSAGE_LENGTH = 16_000;
 
     private static final String CONTENT_TYPE = new MediaType(MediaType.TEXT_HTML, StandardCharsets.UTF_8).toString();
 
@@ -53,8 +63,8 @@ final class DevUiErrorPage implements View {
     private final String contextPath;
 
     /**
-     * Whether the page welcomes the developer, with an invitation to open the Dev UI, or
-     * reports that something is missing or failed.
+     * Whether this is the welcome page, which invites the developer to open the Dev UI, or a
+     * page that reports something missing or failed.
      */
     private final boolean welcome;
 
@@ -74,45 +84,45 @@ final class DevUiErrorPage implements View {
      * The page for the root path of an application that has nothing there yet.
      */
     static DevUiErrorPage welcome(List<Endpoint> endpoints, String contextPath) {
-        String content = endpoints.isEmpty() ? firstEndpoint() : endpoints("Endpoints of this application", endpoints, contextPath);
-        return new DevUiErrorPage("Your application is running",
-                "Nothing is served at the root path yet. " + (endpoints.isEmpty()
-                        ? "Add a first endpoint, and this page makes way for it."
-                        : "Add an endpoint for it, or open one of the endpoints below."),
+        String content = endpoints.isEmpty() ? firstEndpoint() : endpoints("Your endpoints", endpoints, contextPath);
+        return new DevUiErrorPage("Your application is up and running",
+                "There's nothing at <code>/</code> yet. " + (endpoints.isEmpty()
+                        ? "Add your first endpoint and it will show up here instead of this page."
+                        : "Add an endpoint for it, or try one of the endpoints below."),
                 content, contextPath, true);
     }
 
     /**
-     * The page for a path that the application doesn't serve.
+     * The page for a path that the application doesn't handle.
      */
     static DevUiErrorPage notFound(String path, List<Endpoint> endpoints, String contextPath) {
-        String content = endpoints.isEmpty() ? "" : endpoints("Endpoints of this application", endpoints, contextPath);
+        String content = endpoints.isEmpty() ? "" : endpoints("Your endpoints", endpoints, contextPath);
         return new DevUiErrorPage("Nothing here",
-                "The application serves nothing at <code>" + escape(path) + "</code>.", content, contextPath);
+                "Your application has nothing at <code>" + escape(path) + "</code>.", content, contextPath);
     }
 
     /**
-     * The page for the error path of Spring Boot when it is opened directly. Spring Boot sends
-     * a failed request there to show its error, and no request failed in this case, so a page
-     * about a failure would be misleading.
+     * The page for the Spring Boot error path when it is opened directly. Spring Boot forwards
+     * a failed request there to show its error. Here no request failed, so a page about a
+     * failure would be misleading.
      */
     static DevUiErrorPage nothingFailed(String errorPath, String contextPath) {
-        return new DevUiErrorPage("Nothing failed",
-                "<code>" + escape(errorPath) + "</code> is where Spring Boot shows the error of a request that failed. "
-                        + "No request failed here, so there is nothing to show.",
+        return new DevUiErrorPage("Nothing went wrong",
+                "<code>" + escape(errorPath) + "</code> is where Spring Boot sends a request that failed. "
+                        + "You opened it directly, so there's no error to show.",
                 "", contextPath);
     }
 
     /**
-     * The page for a request that failed, with the exception that made it fail when there is
-     * one. The exception that explains the failure comes first: the root cause, with its
-     * message.
+     * The page for a failed request, with the exception that caused the failure when there is
+     * one. The root cause comes first, with its message, because it explains the failure.
      * <p>
-     * Its stack trace follows. It is open for a failure of the application, and closed for a
-     * request the application rejected, where the message usually says it all. When the root
-     * cause is wrapped in other exceptions, the stack trace can also be read in the order Java
-     * prints it. Both choices are made with plain HTML and CSS, so that they work without a script.
-     * A button copies the stack trace on screen. It needs a script, and is hidden without it.
+     * The stack trace follows. It is expanded for a failure of the application, and collapsed
+     * for a request the application rejected, where the message is usually enough. When the
+     * root cause is wrapped in other exceptions, the stack trace can also be shown in the
+     * order Java prints it. Expanding and switching the order use plain HTML and CSS, so they
+     * work without a script. A button copies the stack trace that is shown. It needs a script
+     * and stays hidden without one.
      */
     static DevUiErrorPage error(HttpStatus status, String method, String path, @Nullable Throwable exception,
             List<String> applicationPackages, String contextPath) {
@@ -121,8 +131,8 @@ final class DevUiErrorPage implements View {
             DevUiStackTrace stackTrace = new DevUiStackTrace(exception, applicationPackages);
             Throwable rootCause = stackTrace.rootCause();
             content.append("<section><div class=\"failure\"><h2>").append(escape(rootCause.getClass().getName())).append("</h2>");
-            if (rootCause.getMessage() != null) {
-                content.append("<p class=\"message\">").append(escape(rootCause.getMessage())).append("</p>");
+            if (StringUtils.hasText(rootCause.getMessage())) {
+                content.append("<p class=\"message\">").append(escape(shortened(rootCause.getMessage()))).append("</p>");
             }
             content.append("</div>");
             content.append(status.is4xxClientError() ? "<details class=\"trace\">" : "<details class=\"trace\" open>")
@@ -141,17 +151,19 @@ final class DevUiErrorPage implements View {
                     .append("<script type=\"module\" src=\"").append(escape(contextPath)).append(DevUiServlet.BASE_PATH)
                     .append("/static/app/error-pages.js\"></script>");
         }
+        // A request the application rejected is not one it failed to handle.
+        String lead = status.is4xxClientError() ? "Your application rejected" : "Your application failed to handle";
         return new DevUiErrorPage(status.value() + " " + status.getReasonPhrase(),
-                "<code>" + escape(method) + " " + escape(path) + "</code> failed.", content.toString(), contextPath);
+                lead + " <code>" + escape(method) + " " + escape(path) + "</code>.", content.toString(), contextPath);
     }
 
     private static String firstEndpoint() {
         return """
                 <section>
-                <h2>Add a first endpoint</h2>
-                <p>Create a controller in the package of your application, next to its main class:</p>
+                <h2>Add your first endpoint</h2>
+                <p>Create a controller next to your main class:</p>
                 <pre tabindex="0" aria-label="Example of a controller">%s</pre>
-                <p>Then restart the application and reload this page.</p>
+                <p>Restart your application and reload this page.</p>
                 </section>
                 """.formatted(escape("""
                 @RestController
@@ -159,7 +171,7 @@ final class DevUiErrorPage implements View {
 
                     @GetMapping("/")
                     String home() {
-                        return "Hello from my application!";
+                        return "Hello, my friend!";
                     }
 
                 }"""));
@@ -180,6 +192,13 @@ final class DevUiErrorPage implements View {
         return list.append("</ul></section>").toString();
     }
 
+    private static String shortened(String text) {
+        if (text.length() <= MAX_MESSAGE_LENGTH) {
+            return text;
+        }
+        return text.substring(0, MAX_MESSAGE_LENGTH) + "... (" + (text.length() - MAX_MESSAGE_LENGTH) + " more characters)";
+    }
+
     private static String escape(String text) {
         return HtmlUtils.htmlEscape(text);
     }
@@ -194,7 +213,7 @@ final class DevUiErrorPage implements View {
         byte[] page = html().getBytes(StandardCharsets.UTF_8);
         response.setContentType(CONTENT_TYPE);
         response.setHeader(HttpHeaders.CACHE_CONTROL, CacheControl.noStore().getHeaderValue());
-        // Like the Dev UI, the page may not be shown inside a frame by another page.
+        // Like the Dev UI, the page must not be embedded in a frame by another page.
         response.setHeader(CONTENT_SECURITY_POLICY_HEADER, "frame-ancestors 'none'");
         response.setContentLength(page.length);
         response.getOutputStream().write(page);
@@ -228,8 +247,8 @@ final class DevUiErrorPage implements View {
     }
 
     /**
-     * What the page says. The welcome page says it in a band of its own, with what the Dev UI
-     * is for and a button to open it, above what the application has to offer.
+     * The body of the page. The welcome page puts its title in a banner, with a short
+     * description of the Dev UI and a button to open it, above the content.
      */
     private String body(String devUiPath) {
         if (!this.welcome) {
@@ -245,8 +264,8 @@ final class DevUiErrorPage implements View {
                     <div>
                         <h1>%s</h1>
                         <p class="lead">%s</p>
-                        <p>The Arconia Dev UI shows what your application is made of while you develop it: \
-                its configuration, its logs, and the services it uses.</p>
+                        <p>The Arconia Dev UI lets you look inside your application while you build it: \
+                configuration, logs, and the services it uses.</p>
                         <a class="open" href="%s/">Open the Dev UI</a>
                     </div>
                 </div>

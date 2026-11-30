@@ -13,24 +13,26 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.web.servlet.DispatcherServlet;
 
 import io.arconia.core.annotations.Incubating;
+import io.arconia.core.bootstrap.autoconfigure.ConditionalOnDevMode;
 import io.arconia.dev.ui.server.error.DevUiErrorViewResolver;
-import io.arconia.dev.ui.server.web.DevUiHosts;
+import io.arconia.dev.ui.server.web.DevUiAccess;
 
 /**
  * Auto-configuration for the welcome page and the error pages of the Dev UI, in applications
  * that use the error handling of Spring MVC.
  */
 @AutoConfiguration(after = { DevUiAutoConfiguration.class, ErrorMvcAutoConfiguration.class })
+@ConditionalOnDevMode
 @ConditionalOnClass({ DispatcherServlet.class, ErrorViewResolver.class })
-@ConditionalOnBean(DevUiHosts.class)
+@ConditionalOnBean(DevUiAccess.class)
 @ConditionalOnBooleanProperty(prefix = DevUiProperties.CONFIG_PREFIX, name = "error-pages.enabled", matchIfMissing = true)
 @Incubating
 public final class DevUiErrorPagesAutoConfiguration {
 
     @Bean
     DevUiErrorViewResolver devUiErrorViewResolver(ApplicationContext applicationContext, ObjectProvider<ErrorViewResolver> errorViewResolvers,
-            ObjectProvider<ErrorAttributes> errorAttributes, DevUiHosts devUiHosts) {
-        return new DevUiErrorViewResolver(applicationContext, errorViewResolvers, errorAttributes, devUiHosts);
+            ObjectProvider<ErrorAttributes> errorAttributes, DevUiAccess devUiAccess) {
+        return new DevUiErrorViewResolver(applicationContext, errorViewResolvers, errorAttributes, devUiAccess);
     }
 
 }

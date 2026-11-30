@@ -50,9 +50,9 @@ h1 {
     color: var(--secondary-text-color);
 }
 
-/* The welcome page opens with a band in a tint of the accent: what the page has to say, what
-   the Dev UI is for, and a button to open it. The mark of Arconia is drawn large and faint at
-   the end of the band, when there is room for it. */
+/* The welcome page starts with a band in a tint of the accent color: the message of the page,
+   what the Dev UI is for, and a button to open it. The Arconia mark is drawn large and faint
+   at the end of the band, when there is room for it. */
 
 .welcome {
     --accent: light-dark(var(--arconia-accent-color-light), var(--arconia-accent-color-dark));
@@ -139,8 +139,8 @@ section p:last-child {
     margin-bottom: 0;
 }
 
-/* The exception that explains a failed request: its type and, standing out, its message, in
-   a box marked with a bar in the color of errors. */
+/* The exception behind a failed request: its type and, more prominent, its message, in a box
+   marked with a bar in the error color. */
 
 .failure {
     margin: 0 0 1rem;
@@ -231,7 +231,7 @@ header > .dev-ui:hover {
 }
 
 /* The stack trace of a failed request. It is as long as it needs to be and scrolls with the
-   page. The frames of the application stand out from the ones of the libraries. */
+   page. The frames of the application stand out from the frames of the libraries. */
 
 .trace > summary {
     width: fit-content;
@@ -265,7 +265,7 @@ header > .dev-ui:hover {
     font-weight: 600;
 }
 
-/* The two orders of a stack trace, with a pair of radio buttons to choose the one to show.
+/* The two orders of a stack trace, with a pair of radio buttons to pick which one is shown.
    The buttons themselves are hidden, and their labels look like the two halves of a switch. */
 
 .trace > pre.root-cause,

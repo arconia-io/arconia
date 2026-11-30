@@ -3,6 +3,7 @@ package io.arconia.dev.ui.server.web;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -19,6 +20,34 @@ class DevUiStaticResourcesTests {
         assertThat(response.getStatus()).isEqualTo(200);
         assertThat(response.getContentType()).isEqualTo("text/css;charset=UTF-8");
         assertThat(response.getHeader("Cache-Control")).isEqualTo("no-cache");
+        assertThat(response.getHeader("ETag")).matches("\"[0-9a-f]+-[0-9a-f]+\"");
+        assertThat(response.getContentAsString()).contains("color-scheme");
+    }
+
+    @Test
+    void fileOfTheDevUiThatTheBrowserHasIsNotSentAgain() throws Exception {
+        String eTag = write("/static/app/app.css").getHeader("ETag");
+        assertThat(eTag).isNotNull();
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/static/app/app.css");
+        request.addHeader("If-None-Match", eTag);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        DevUiStaticResources.write("/static/app/app.css", request, response);
+
+        assertThat(response.getStatus()).isEqualTo(304);
+        assertThat(response.getContentAsByteArray()).isEmpty();
+        assertThat(response.getHeader("Cache-Control")).isEqualTo("no-cache");
+    }
+
+    @Test
+    void fileOfTheDevUiThatChangedIsSentAgain() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/static/app/app.css");
+        request.addHeader("If-None-Match", "\"0-0\"");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        DevUiStaticResources.write("/static/app/app.css", request, response);
+
+        assertThat(response.getStatus()).isEqualTo(200);
         assertThat(response.getContentAsString()).contains("color-scheme");
     }
 
@@ -29,6 +58,7 @@ class DevUiStaticResourcesTests {
         assertThat(response.getStatus()).isEqualTo(200);
         assertThat(response.getContentType()).isEqualTo("text/javascript;charset=UTF-8");
         assertThat(response.getHeader("Cache-Control")).isEqualTo("max-age=31536000, public, immutable");
+        assertThat(response.getHeader("ETag")).isNull();
     }
 
     @Test
@@ -68,7 +98,7 @@ class DevUiStaticResourcesTests {
 
     private static MockHttpServletResponse write(String path) throws Exception {
         MockHttpServletResponse response = new MockHttpServletResponse();
-        DevUiStaticResources.write(path, response);
+        DevUiStaticResources.write(path, new MockHttpServletRequest("GET", path), response);
         return response;
     }
 

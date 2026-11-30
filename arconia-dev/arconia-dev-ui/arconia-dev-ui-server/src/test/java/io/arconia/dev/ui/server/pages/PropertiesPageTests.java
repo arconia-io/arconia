@@ -10,6 +10,8 @@ import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.actuate.endpoint.SanitizingFunction;
 import org.springframework.boot.env.OriginTrackedMapPropertySource;
@@ -21,11 +23,11 @@ import org.springframework.core.env.SystemEnvironmentPropertySource;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mock.env.MockEnvironment;
 
-import io.arconia.dev.ui.api.page.DevUiSection;
-import io.arconia.dev.ui.api.page.InfoItem;
-import io.arconia.dev.ui.api.page.TableCell;
-import io.arconia.dev.ui.api.page.TablePage;
-import io.arconia.dev.ui.api.page.TableRow;
+import io.arconia.dev.ui.api.DevUiSection;
+import io.arconia.dev.ui.api.InfoItem;
+import io.arconia.dev.ui.api.TableCell;
+import io.arconia.dev.ui.api.TablePage;
+import io.arconia.dev.ui.api.TableRow;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
@@ -36,7 +38,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 class PropertiesPageTests {
 
     /**
-     * Compares details by what they say. Their icons have a test of their own.
+     * Compares details by their text. Their icons have their own test.
      */
     private static final Comparator<InfoItem> LABEL_AND_VALUES = Comparator.comparing(InfoItem::getLabel)
             .thenComparing(item -> String.join("\n", item.getValues()));
@@ -113,7 +115,7 @@ class PropertiesPageTests {
         assertThat(page.getId()).isEqualTo("properties");
         assertThat(page.getTitle()).isEqualTo("Properties");
         assertThat(page.getSection()).isSameAs(DevUiSection.CONFIGURATION);
-        assertThat(page.getIcon()).isEqualTo("sliders-horizontal");
+        assertThat(page.getIcon()).isEqualTo("file-sliders");
         assertThat(page.getColumns()).containsExactly("Property", "Value", "Status", "Source");
     }
 
@@ -125,9 +127,10 @@ class PropertiesPageTests {
                 .containsExactly("logging.level", "server.port", "shop.currencies", "shop.mode", "shop.password", "shop.token");
         assertThat(row(rows, "server.port").getCells()).containsExactly(TableCell.text("server.port"), TableCell.text("8080"),
                 TableCell.text("Default"), TableCell.text(""));
+        assertThat(row(rows, "server.port").getDescription()).isEqualTo("Server HTTP port.");
         assertThat(row(rows, "server.port").getDetails()).usingElementComparator(LABEL_AND_VALUES).containsExactly(
-                InfoItem.of("Description", "Server HTTP port."),
-                InfoItem.of("Type", "java.lang.Integer"));
+                InfoItem.of("Environment variable", "SERVER_PORT"),
+                InfoItem.of("Type", "Integer"));
         assertThat(row(rows, "shop.currencies").getCells().get(1)).isEqualTo(TableCell.text("EUR, USD"));
     }
 
@@ -140,15 +143,24 @@ class PropertiesPageTests {
     }
 
     @Test
+    void propertyThatIsSetSaysWhenItsDefaultIsNotDocumented() {
+        TableRow row = row(rows(new MapPropertySource("commandLineArgs", Map.of("shop.password", "s3cret"))), "shop.password");
+
+        assertThat(row.getDetails()).usingElementComparator(LABEL_AND_VALUES).contains(InfoItem.of("Default value", "Not documented"));
+    }
+
+    @Test
     void propertyThatIsSetShowsItsValueItsSourceAndItsDefault() {
         TableRow row = row(rows(new MapPropertySource("commandLineArgs", Map.of("server.port", "9090"))), "server.port");
 
         assertThat(row.getCells()).containsExactly(TableCell.text("server.port"), TableCell.text("9090"), TableCell.text("Set"),
                 TableCell.text("commandLineArgs"));
+        // The details the developer acts on come before the reference details.
+        assertThat(row.getDescription()).isEqualTo("Server HTTP port.");
         assertThat(row.getDetails()).usingElementComparator(LABEL_AND_VALUES).containsExactly(
-                InfoItem.of("Description", "Server HTTP port."),
-                InfoItem.of("Type", "java.lang.Integer"),
-                InfoItem.of("Default value", "8080"));
+                InfoItem.of("Default value", "8080"),
+                InfoItem.of("Environment variable", "SERVER_PORT"),
+                InfoItem.of("Type", "Integer"));
     }
 
     @Test
@@ -231,8 +243,9 @@ class PropertiesPageTests {
 
         assertThat(row.getCells()).containsExactly(TableCell.text("shop.greeting"), TableCell.text("hello"), TableCell.text("Set"),
                 TableCell.text("defaultProperties"));
+        assertThat(row.getDescription()).isEqualTo("This property is not documented by the application or its libraries.");
         assertThat(row.getDetails()).usingElementComparator(LABEL_AND_VALUES).containsExactly(
-                InfoItem.of("Description", "This property is not documented by the application or its libraries."));
+                InfoItem.of("Environment variable", "SHOP_GREETING"));
     }
 
     @Test
@@ -241,7 +254,37 @@ class PropertiesPageTests {
                 "logging.level.org.springframework.web");
 
         assertThat(row.getCells().get(1)).isEqualTo(TableCell.text("DEBUG"));
-        assertThat(row.getDetails()).usingElementComparator(LABEL_AND_VALUES).contains(InfoItem.of("Description", "Log levels severity mapping."));
+        assertThat(row.getDescription()).isEqualTo("Log levels severity mapping.");
+    }
+
+    @Test
+    void entriesWhoseKeysDifferOnlyInCaseAreBothListed() {
+        List<TableRow> rows = rows(new MapPropertySource("defaultProperties",
+                Map.of("logging.level[com.example.Shop]", "DEBUG", "logging.level[com.example.shop]", "WARN")));
+
+        assertThat(rows).extracting(TableRow::getId).containsSubsequence("logging.level[com.example.Shop]", "logging.level[com.example.shop]");
+    }
+
+    @Test
+    void propertySetThroughItsEntriesIsListedByThemOnly() {
+        List<TableRow> rows = rows(new MapPropertySource("defaultProperties",
+                Map.of("logging.level.org.springframework.web", "DEBUG", "shop.currencies[0]", "CHF", "shop.currencies[1]", "SEK")));
+
+        assertThat(rows).extracting(TableRow::getId)
+                .contains("logging.level.org.springframework.web", "shop.currencies[0]", "shop.currencies[1]")
+                .doesNotContain("logging.level", "shop.currencies");
+    }
+
+    @Test
+    void whatSpringBootWritesAboutTheRunningApplicationIsListedOnlyWhenItSetsDocumentedProperty() {
+        List<TableRow> rows = rows(
+                new MapPropertySource("server.ports", Map.of("local.server.port", 8080)),
+                new MapPropertySource("Management Server", Map.of("local.management.port", "8081")),
+                new MapPropertySource("applicationInfo", Map.of("spring.application.pid", 4242L, "shop.token", "from-the-build")));
+
+        assertThat(rows).extracting(TableRow::getId).contains("shop.token")
+                .doesNotContain("local.server.port", "local.management.port", "spring.application.pid");
+        assertThat(row(rows, "shop.token").getCells().get(3)).isEqualTo(TableCell.text("applicationInfo"));
     }
 
     @Test
@@ -280,13 +323,54 @@ class PropertiesPageTests {
     }
 
     @Test
-    void detailsHaveTheirIconsAndTellWhichAreCode() {
+    void detailsHaveNoIconsAndTellWhichAreCode() {
         TableRow row = row(rows(new MapPropertySource("commandLineArgs", Map.of("server.port", "9090"))), "server.port");
 
         assertThat(row.getDetails()).containsExactly(
-                InfoItem.builder().label("Description").value("Server HTTP port.").icon("text").build(),
-                InfoItem.builder().label("Type").value("java.lang.Integer").icon("braces").code(true).build(),
-                InfoItem.builder().label("Default value").value("8080").icon("undo-2").code(true).build());
+                InfoItem.builder().label("Default value").value("8080").code(true).build(),
+                InfoItem.builder().label("Environment variable").value("SERVER_PORT").code(true).build(),
+                InfoItem.builder().label("Type").value("Integer").code(true).build());
+    }
+
+    @Test
+    void environmentVariableOfAMapIsTheOneOfItsEntries() {
+        List<TableRow> rows = rows();
+
+        assertThat(row(rows, "logging.level").getDetails()).usingElementComparator(LABEL_AND_VALUES)
+                .contains(InfoItem.of("Environment variable", "LOGGING_LEVEL_<KEY>"), InfoItem.of("Type", "Map<String, String>"));
+        assertThat(row(rows, "shop.currencies").getDetails()).usingElementComparator(LABEL_AND_VALUES)
+                .contains(InfoItem.of("Environment variable", "SHOP_CURRENCIES"), InfoItem.of("Type", "List<String>"));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            java.lang.Integer | Integer
+            java.util.Map<java.lang.String,java.lang.String> | Map<String, String>
+            java.util.List<java.time.Duration> | List<Duration>
+            org.springframework.boot.web.server.Ssl$ClientAuth | Ssl.ClientAuth
+            boolean | boolean
+            java.lang.String[] | String[]
+            """)
+    void typeIsWrittenWithoutThePackagesOfItsClasses(String type, String shortType) {
+        assertThat(PropertiesPage.shortType(type)).isEqualTo(shortType);
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "server.port, SERVER_PORT", "spring.main.log-startup-info, SPRING_MAIN_LOGSTARTUPINFO",
+            "my.service[0].other, MY_SERVICE_0_OTHER", "my.main-project.person.first-name, MY_MAINPROJECT_PERSON_FIRSTNAME" })
+    void environmentVariableOfAPropertyFollowsTheRulesOfSpringBoot(String property, String environmentVariable) {
+        assertThat(PropertiesPage.environmentVariable(property)).isEqualTo(environmentVariable);
+    }
+
+    @Test
+    void propertyThatNoEnvironmentVariableCanSetSaysNothingAboutOne() {
+        List<TableRow> rows = rows(new MapPropertySource("commandLineArgs",
+                Map.of("logging.level.com.example.ShopService", "DEBUG", "logging.level.org.springframework.web", "DEBUG")));
+
+        assertThat(row(rows, "logging.level.com.example.shopservice").getDetails()).extracting(InfoItem::getLabel)
+                .doesNotContain("Environment variable");
+        assertThat(row(rows, "logging.level.org.springframework.web").getDetails()).usingElementComparator(LABEL_AND_VALUES)
+                .contains(InfoItem.of("Environment variable", "LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB"));
     }
 
     @Test
@@ -294,7 +378,7 @@ class PropertiesPageTests {
         List<TableRow> rows = rows();
 
         assertThat(row(rows, "shop.token").getDetails())
-                .contains(InfoItem.builder().label("Declared in").value("com.example.ShopProperties").icon("file-code").code(true).build());
+                .contains(InfoItem.builder().label("Declared in").value("com.example.ShopProperties").code(true).build());
         assertThat(row(rows, "server.port").getDetails()).extracting(InfoItem::getLabel).doesNotContain("Declared in");
     }
 

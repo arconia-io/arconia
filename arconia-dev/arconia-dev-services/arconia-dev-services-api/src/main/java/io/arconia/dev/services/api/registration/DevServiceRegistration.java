@@ -1,7 +1,5 @@
 package io.arconia.dev.services.api.registration;
 
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
@@ -53,7 +51,7 @@ public final class DevServiceRegistration {
                 "name must contain only lowercase letters, digits, and single dashes between them: " + builder.name);
         Assert.hasText(builder.title, "title cannot be null or empty");
         Assert.isTrue(builder.description == null || !builder.description.isBlank(), "description cannot be empty");
-        Assert.isTrue(builder.documentation == null || isHttpUrl(builder.documentation), "documentation must be an HTTP or HTTPS URL");
+        Assert.isTrue(builder.documentation == null || HttpUrls.isHttpUrl(builder.documentation), "documentation must be an HTTP or HTTPS URL");
         Assert.isTrue(builder.propertiesPrefix == null || !builder.propertiesPrefix.isBlank(), "propertiesPrefix cannot be empty");
         Assert.isTrue(builder.icon == null || NAME_PATTERN.matcher(builder.icon).matches(),
                 () -> "icon must contain only lowercase letters, digits, and single dashes between them: " + builder.icon);
@@ -121,16 +119,6 @@ public final class DevServiceRegistration {
     @Nullable
     public String getIcon() {
         return icon;
-    }
-
-    private static boolean isHttpUrl(String url) {
-        try {
-            URI uri = new URI(url);
-            return uri.getHost() != null && ("http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme()));
-        }
-        catch (URISyntaxException ex) {
-            return false;
-        }
     }
 
     /**

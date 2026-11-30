@@ -20,20 +20,20 @@ import org.springframework.web.servlet.ModelAndView;
 
 import io.arconia.core.annotations.Internal;
 import io.arconia.dev.ui.server.error.ApplicationEndpoints.Endpoint;
-import io.arconia.dev.ui.server.web.DevUiHosts;
+import io.arconia.dev.ui.server.web.DevUiAccess;
 
 /**
- * Shows the welcome page and the error pages of the Dev UI in place of the whitelabel error
- * page of Spring Boot, and only in place of it.
+ * Shows the welcome page and the error pages of the Dev UI instead of the Spring Boot
+ * whitelabel error page, and only instead of that page.
  * <p>
- * Spring Boot asks the error view resolvers for a page when a browser request fails, and falls
- * back to the whitelabel error page when none of them has one. This resolver steps in at that
- * point: it first asks the other resolvers, and has a page only when none of them does, so
- * that an error page of the application is used first, and only when the whitelabel error
- * page is what the application would show. Spring Boot doesn't define that page when
- * the application turns it off or has an error template of its own.
+ * When a browser request fails, Spring Boot asks the error view resolvers for a page, and
+ * falls back to the whitelabel error page when none of them has one. This resolver takes
+ * that place. It asks the other resolvers first and only returns a page when none of them
+ * does, so an error page of the application always wins. It also only returns a page when
+ * the application would otherwise show the whitelabel error page. Spring Boot doesn't define
+ * that page when the application turns it off or has its own error template.
  * <p>
- * The pages are only shown for the requests the Dev UI accepts, since the page for a failed
+ * The pages are only shown for requests the Dev UI accepts, because the page for a failed
  * request includes its stack trace.
  */
 @Internal
@@ -51,61 +51,62 @@ public final class DevUiErrorViewResolver implements ErrorViewResolver, Ordered 
 
     private final ObjectProvider<ErrorAttributes> errorAttributes;
 
-    private final DevUiHosts hosts;
+    private final DevUiAccess access;
 
     public DevUiErrorViewResolver(ApplicationContext applicationContext, ObjectProvider<ErrorViewResolver> errorViewResolvers,
-            ObjectProvider<ErrorAttributes> errorAttributes, DevUiHosts hosts
+            ObjectProvider<ErrorAttributes> errorAttributes, DevUiAccess access
     ) {
         this.applicationContext = applicationContext;
         this.errorViewResolvers = errorViewResolvers;
         this.errorAttributes = errorAttributes;
-        this.hosts = hosts;
+        this.access = access;
     }
 
     @Override
     public @Nullable ModelAndView resolveErrorView(HttpServletRequest request, HttpStatus status, Map<String, Object> model) {
-        if (!this.hosts.accepts(request) || !isWhitelabelErrorPageInUse() || hasErrorPageOfItsOwn(request, status, model)) {
+        if (!access.accepts(request) || !isWhitelabelErrorPageInUse() || hasErrorPageOfItsOwn(request, status, model)) {
             return null;
         }
         String contextPath = request.getContextPath();
         String path = path(request);
         if (request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI) == null) {
-            // Nothing was sent to the error path: it was requested directly.
+            // No request was forwarded to the error path: it was requested directly.
             return new ModelAndView(DevUiErrorPage.nothingFailed(path, contextPath));
         }
         if (status != HttpStatus.NOT_FOUND) {
             return new ModelAndView(DevUiErrorPage.error(status, request.getMethod(), path, exception(request), applicationPackages(), contextPath));
         }
-        List<Endpoint> endpoints = ApplicationEndpoints.find(this.applicationContext);
+        List<Endpoint> endpoints = ApplicationEndpoints.find(applicationContext);
         return new ModelAndView(path.equals("/") ? DevUiErrorPage.welcome(endpoints, contextPath)
                 : DevUiErrorPage.notFound(path, endpoints, contextPath));
     }
 
     /**
-     * Looks at the view itself and not at its declared type, which says nothing about where
-     * the view comes from until it has been created, as with lazy initialization.
+     * Checks the view itself, not its declared type. The declared type doesn't reveal where
+     * the view comes from until the view has been created, for example with lazy
+     * initialization.
      */
     private boolean isWhitelabelErrorPageInUse() {
-        if (!this.applicationContext.containsBean(ERROR_VIEW)) {
+        if (!applicationContext.containsBean(ERROR_VIEW)) {
             return false;
         }
-        Class<?> type = this.applicationContext.getBean(ERROR_VIEW).getClass();
+        Class<?> type = applicationContext.getBean(ERROR_VIEW).getClass();
         return ErrorMvcAutoConfiguration.class.equals(type.getEnclosingClass());
     }
 
     /**
-     * Whether another resolver has a page for the error, in which case it is left to show it
-     * when its turn comes.
+     * Whether another resolver has a page for the error. If so, that resolver shows it when
+     * Spring Boot calls it.
      */
     private boolean hasErrorPageOfItsOwn(HttpServletRequest request, HttpStatus status, Map<String, Object> model) {
-        return this.errorViewResolvers.orderedStream()
+        return errorViewResolvers.orderedStream()
                 .filter(resolver -> resolver != this)
                 .anyMatch(resolver -> resolver.resolveErrorView(request, status, model) != null);
     }
 
     /**
-     * The path that was requested, without the context path of the application. During the
-     * handling of an error, the request itself is the one for the error path.
+     * The path that was originally requested, without the context path of the application.
+     * While an error is being handled, the request itself points at the error path.
      */
     private static String path(HttpServletRequest request) {
         Object errorPath = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI);
@@ -118,11 +119,11 @@ public final class DevUiErrorViewResolver implements ErrorViewResolver, Ordered 
     }
 
     /**
-     * The packages of the application, which tell its frames apart from the ones of the
-     * libraries in a stack trace.
+     * The packages of the application, used to distinguish its frames from library frames in
+     * a stack trace.
      */
     private List<String> applicationPackages() {
-        return AutoConfigurationPackages.has(this.applicationContext) ? AutoConfigurationPackages.get(this.applicationContext) : List.of();
+        return AutoConfigurationPackages.has(applicationContext) ? AutoConfigurationPackages.get(applicationContext) : List.of();
     }
 
     private @Nullable Throwable exception(HttpServletRequest request) {

@@ -1,6 +1,7 @@
 package io.arconia.dev.ui.server.autoconfigure;
 
 import io.micrometer.observation.ObservationPredicate;
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.jspecify.annotations.Nullable;
@@ -9,30 +10,39 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.actuate.endpoint.SanitizingFunction;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication.Type;
-import org.springframework.boot.cloud.CloudPlatform;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.logging.LoggerGroups;
+import org.springframework.boot.logging.LoggingSystem;
+import org.springframework.boot.web.server.Ssl;
+import org.springframework.boot.web.server.autoconfigure.ServerProperties;
+import org.springframework.boot.web.server.servlet.context.ServletWebServerInitializedEvent;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.core.env.ConfigurableEnvironment;
-import org.springframework.core.env.Environment;
 import org.springframework.http.server.observation.ServerRequestObservationContext;
 import org.springframework.util.Assert;
 
 import io.arconia.core.annotations.Incubating;
 import io.arconia.core.bootstrap.autoconfigure.ConditionalOnDevMode;
-import io.arconia.dev.ui.api.page.DevUiPage;
-import io.arconia.dev.ui.api.page.TablePage;
+import io.arconia.dev.ui.api.DevUiModule;
+import io.arconia.dev.ui.api.DevUiPage;
+import io.arconia.dev.ui.api.TablePage;
 import io.arconia.dev.ui.server.pages.EnvironmentPage;
+import io.arconia.dev.ui.server.pages.LoggersPage;
 import io.arconia.dev.ui.server.pages.PropertiesPage;
 import io.arconia.dev.ui.server.web.DevUiApplication;
 import io.arconia.dev.ui.server.web.DevUiFilter;
-import io.arconia.dev.ui.server.web.DevUiHosts;
+import io.arconia.dev.ui.server.web.DevUiAccess;
 import io.arconia.dev.ui.server.web.DevUiLogs;
 import io.arconia.dev.ui.server.web.DevUiServlet;
 
@@ -52,29 +62,32 @@ public final class DevUiAutoConfiguration {
     private static final String URL_MAPPING = DevUiServlet.BASE_PATH + "/*";
 
     /**
-     * The Dev UI is served by its own servlet instead of the Spring MVC infrastructure of the
-     * application, so that it is not affected by how the application configures Spring MVC
-     * (servlet path, interceptors, message converters, error handling) and adds nothing to it.
+     * The Dev UI has its own servlet and doesn't use the Spring MVC setup of the application.
+     * That way, the application's Spring MVC configuration (servlet path, interceptors,
+     * message converters, error handling) doesn't affect the Dev UI, and the Dev UI adds
+     * nothing to it.
      * <p>
-     * The servlet is initialized when the application starts. Its requests reach it through
-     * the Dev UI filter and not through the web server, which would otherwise initialize it on
-     * the first one.
+     * The servlet is initialized when the application starts. Requests reach it through the
+     * Dev UI filter, not through the web server, which would otherwise initialize it on the
+     * first request.
+     * <p>
+     * The pages and the modules are looked up when the servlet is initialized, not here.
+     * Spring Boot creates this bean while it creates the web server, before the other beans.
+     * Looking them up here would create everything they depend on, such as a data source,
+     * too early.
      */
     @Bean
-    ServletRegistrationBean<DevUiServlet> devUiServlet(ObjectProvider<DevUiPage> pages, DevUiLogs devUiLogs,
+    ServletRegistrationBean<DevUiServlet> devUiServlet(ObjectProvider<DevUiPage> pages, ObjectProvider<DevUiModule> modules, DevUiLogs devUiLogs,
             ApplicationContext applicationContext
     ) {
         ServletRegistrationBean<DevUiServlet> registration = new ServletRegistrationBean<>(
-                new DevUiServlet(pages.stream().toList(), devUiLogs, new DevUiApplication(applicationContext)), URL_MAPPING);
+                new DevUiServlet(() -> pages.stream().toList(), () -> modules.stream().toList(), devUiLogs, new DevUiApplication(applicationContext)),
+                URL_MAPPING);
         registration.setName("arconiaDevUiServlet");
         registration.setLoadOnStartup(1);
         return registration;
     }
 
-    /**
-     * The Dev UI contributes the pages about any Spring Boot application the same way a
-     * library contributes its own.
-     */
     @Bean
     TablePage devUiPropertiesPage(ConfigurableEnvironment environment, ApplicationContext applicationContext,
             ObjectProvider<SanitizingFunction> sanitizingFunctions
@@ -88,29 +101,14 @@ public final class DevUiAutoConfiguration {
     }
 
     @Bean
-    DevUiHosts devUiHosts(DevUiProperties properties, Environment environment) {
-        boolean remoteAccess = properties.getRemoteAccess().isEnabled();
-        boolean nativeForwardedHeaders = usesNativeForwardedHeaders(environment);
-        if (nativeForwardedHeaders && !remoteAccess) {
-            logger.warn("The web server replaces the address of a request with the one forwarded headers claim "
-                    + "(server.forward-headers-strategy=native), so the Dev UI cannot tell which requests come from this machine "
-                    + "and rejects the ones addressed to it. Set 'arconia.dev.ui.remote-access.enabled' to 'true' to accept them "
-                    + "wherever they come from, or use 'server.forward-headers-strategy=framework'.");
-        }
-        return new DevUiHosts(properties.getAllowedHosts(), remoteAccess, !nativeForwardedHeaders);
+    @ConditionalOnBean(LoggingSystem.class)
+    TablePage devUiLoggersPage(LoggingSystem loggingSystem, ObjectProvider<LoggerGroups> loggerGroups) {
+        return LoggersPage.create(loggingSystem, loggerGroups.getIfAvailable(LoggerGroups::new));
     }
 
-    /**
-     * Whether the web server is the one that applies forwarded headers, as Spring Boot
-     * decides it: when asked, or by default on a cloud platform.
-     */
-    private static boolean usesNativeForwardedHeaders(Environment environment) {
-        String strategy = environment.getProperty("server.forward-headers-strategy");
-        if (strategy != null) {
-            return strategy.trim().equalsIgnoreCase("native");
-        }
-        CloudPlatform platform = CloudPlatform.getActive(environment);
-        return platform != null && platform.isUsingForwardHeaders();
+    @Bean
+    DevUiAccess devUiAccess() {
+        return new DevUiAccess();
     }
 
     @Bean
@@ -119,27 +117,59 @@ public final class DevUiAutoConfiguration {
     }
 
     /**
-     * The filter runs ahead of the other filters of the application, Spring Security included,
-     * and hands the requests it accepts over to the servlet, so that none of those filters
-     * gets in the way of the Dev UI.
+     * The filter runs before the other filters of the application, including Spring Security,
+     * and passes the requests it accepts straight to the servlet, so that none of those
+     * filters gets in the way of the Dev UI.
      */
     @Bean
-    FilterRegistrationBean<DevUiFilter> devUiFilter(ServletRegistrationBean<DevUiServlet> devUiServlet, DevUiHosts devUiHosts) {
+    FilterRegistrationBean<DevUiFilter> devUiFilter(ServletRegistrationBean<DevUiServlet> devUiServlet, DevUiAccess devUiAccess) {
         DevUiServlet servlet = devUiServlet.getServlet();
         Assert.notNull(servlet, "servlet cannot be null");
-        FilterRegistrationBean<DevUiFilter> registration = new FilterRegistrationBean<>(new DevUiFilter(servlet, devUiHosts));
+        FilterRegistrationBean<DevUiFilter> registration = new FilterRegistrationBean<>(new DevUiFilter(servlet, devUiAccess));
         registration.setName("arconiaDevUiFilter");
-        // The pattern also matches the path of the Dev UI itself, without a slash at its end.
+        // The pattern also matches the path of the Dev UI itself, without a trailing slash.
         registration.addUrlPatterns(URL_MAPPING);
         registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 10);
         return registration;
     }
 
     /**
-     * The requests to the Dev UI are left out of the metrics and traces of the application,
-     * where they would be noise: they are not requests to the application, and a log being
-     * followed is a request that stays open for minutes.
+     * Logs the address of the Dev UI when the application has started, so that the developer
+     * can open it from the log. The web server reports its port once it is ready, which also
+     * covers a port chosen at random. The management server reports its own port the same
+     * way when it runs separately, and it has no Dev UI.
+     * <p>
+     * An application deployed to a web server of its own doesn't start one, and may not have
+     * these classes. It then has no address to log.
      */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(ServletWebServerInitializedEvent.class)
+    static class AddressLogConfiguration {
+
+        @Bean
+        ApplicationListener<ServletWebServerInitializedEvent> devUiAddressLogger(ApplicationContext applicationContext,
+                ObjectProvider<ServerProperties> serverProperties
+        ) {
+            return event -> {
+                if (event.getApplicationContext() != applicationContext) {
+                    return;
+                }
+                ServerProperties properties = serverProperties.getIfAvailable();
+                ServletContext servletContext = event.getApplicationContext().getServletContext();
+                logger.info("The Arconia Dev UI is available at {}", address(properties != null && Ssl.isEnabled(properties.getSsl()),
+                        event.getWebServer().getPort(), (servletContext != null) ? servletContext.getContextPath() : ""));
+            };
+        }
+
+    }
+
+    /**
+     * The address of the Dev UI on the local machine, the only one it accepts requests from.
+     */
+    static String address(boolean secure, int port, String contextPath) {
+        return "%s://localhost:%d%s%s".formatted(secure ? "https" : "http", port, contextPath, DevUiServlet.BASE_PATH);
+    }
+
     @Bean
     @ConditionalOnBooleanProperty(prefix = DevUiProperties.CONFIG_PREFIX, name = "observations.enabled", havingValue = false, matchIfMissing = true)
     ObservationPredicate devUiObservationPredicate() {
@@ -151,7 +181,12 @@ public final class DevUiAutoConfiguration {
         if (request == null) {
             return false;
         }
-        String path = request.getRequestURI().substring(request.getContextPath().length());
+        String uri = request.getRequestURI();
+        String contextPath = request.getContextPath();
+        if (!uri.startsWith(contextPath)) {
+            return false;
+        }
+        String path = uri.substring(contextPath.length());
         return path.equals(DevUiServlet.BASE_PATH) || path.startsWith(DevUiServlet.BASE_PATH + "/");
     }
 

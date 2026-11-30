@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.arconia.dev.ui.api.page.DevUiPage;
+import io.arconia.dev.ui.api.DevUiPage;
 
 /**
  * The pages contributed to the Dev UI, in the order they appear in the navigation.
@@ -21,14 +21,13 @@ final class DevUiPages {
     private static final Logger logger = LoggerFactory.getLogger(DevUiPages.class);
 
     /**
-     * The identifier of the overview of the application, the page the Dev UI itself provides
-     * and opens on.
+     * The identifier of the Overview, the page the Dev UI provides itself and starts on.
      */
     static final String OVERVIEW_ID = "overview";
 
     /**
-     * The pages without a section and the sections come by order and then by title. The pages
-     * of a section stay together, by order and then by title among themselves.
+     * Pages without a section and sections are sorted by order, then by title. The pages of
+     * a section stay together and are sorted the same way among themselves.
      */
     private static final Comparator<DevUiPage> NAVIGATION_ORDER = Comparator
             .comparingInt((DevUiPage page) -> (page.getSection() != null) ? page.getSection().getOrder() : page.getOrder())
@@ -41,17 +40,20 @@ final class DevUiPages {
 
     private final Map<String, String> icons = new HashMap<>();
 
-    private final DevUiIcons iconSet;
-
     /**
-     * When two pages have the same identifier, the first one in navigation order is kept and
-     * the other is left out with a warning. A page with an icon that the icon set doesn't have
-     * gets a generic one, also with a warning. Neither must stop the application from starting.
+     * A page that uses an identifier reserved by the Dev UI is left out with a warning. When
+     * two pages have the same identifier, the first one in navigation order is kept and the
+     * other is left out with a warning. A page whose icon doesn't exist in the icon set gets
+     * a generic icon, also with a warning. None of these problems must prevent the
+     * application from starting.
      */
     DevUiPages(Collection<DevUiPage> pages, DevUiIcons icons) {
-        this.iconSet = icons;
-        // No page can have the identifier of the overview: the builders of the pages reject it.
         pages.stream().sorted(NAVIGATION_ORDER).forEach(page -> {
+            if (page.getId().equals(OVERVIEW_ID) || page.getId().equals(DevUiModules.PAGE_ID)) {
+                logger.warn("The Dev UI page '{}' is left out because the identifier '{}' is reserved by the Dev UI",
+                        page.getTitle(), page.getId());
+                return;
+            }
             DevUiPage existingPage = this.pages.putIfAbsent(page.getId(), page);
             if (existingPage != null) {
                 logger.warn("The Dev UI page '{}' is left out because the page '{}' has the same identifier '{}'",
@@ -71,17 +73,10 @@ final class DevUiPages {
     }
 
     /**
-     * The icon to show for the given page, which is always one that the icon set has.
+     * The icon to show for the given page, which always exists in the icon set.
      */
     String icon(DevUiPage page) {
         return this.icons.getOrDefault(page.getId(), DevUiIcons.FALLBACK);
-    }
-
-    /**
-     * Whether the icon set has an icon with the given name.
-     */
-    boolean hasIcon(String name) {
-        return this.iconSet.has(name);
     }
 
     @Nullable

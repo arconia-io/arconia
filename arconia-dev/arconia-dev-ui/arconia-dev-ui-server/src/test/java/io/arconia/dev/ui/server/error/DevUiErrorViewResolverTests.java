@@ -39,7 +39,7 @@ class DevUiErrorViewResolverTests {
     @Test
     void welcomePageIsShownForTheRootPath() {
         contextRunner.run(context -> assertThat(page(context, "localhost", "/", HttpStatus.NOT_FOUND))
-                .contains("<h1>Your application is running</h1>"));
+                .contains("<h1>Your application is up and running</h1>"));
     }
 
     @Test
@@ -47,7 +47,7 @@ class DevUiErrorViewResolverTests {
         contextRunner
                 .withInitializer(context -> context.addBeanFactoryPostProcessor(new LazyInitializationBeanFactoryPostProcessor()))
                 .run(context -> assertThat(page(context, "localhost", "/", HttpStatus.NOT_FOUND))
-                        .contains("<h1>Your application is running</h1>"));
+                        .contains("<h1>Your application is up and running</h1>"));
     }
 
     @Test
@@ -61,7 +61,7 @@ class DevUiErrorViewResolverTests {
     void errorPageIsShownForAnyOtherStatus() {
         contextRunner.run(context -> assertThat(page(context, "localhost", "/books", HttpStatus.INTERNAL_SERVER_ERROR))
                 .contains("<h1>500 Internal Server Error</h1>")
-                .contains("<code>GET /books</code> failed."));
+                .contains("Your application failed to handle <code>GET /books</code>."));
     }
 
     @Test
@@ -71,8 +71,8 @@ class DevUiErrorViewResolverTests {
             request.setContextPath("/shop");
 
             assertThat(render(resolver(context).resolveErrorView(request, HttpStatus.NOT_FOUND, Map.of())))
-                    .contains("<h1>Your application is running</h1>")
-                    .contains("href=\"/shop/a/dev-ui/\"");
+                    .contains("<h1>Your application is up and running</h1>")
+                    .contains("href=\"/shop/a/dev/\"");
         });
     }
 
@@ -84,7 +84,7 @@ class DevUiErrorViewResolverTests {
 
             String page = render(resolver(context).resolveErrorView(request, HttpStatus.INTERNAL_SERVER_ERROR, Map.of()));
 
-            assertThat(page).contains("<h1>Nothing failed</h1>").contains("<code>/error</code>");
+            assertThat(page).contains("<h1>Nothing went wrong</h1>").contains("<code>/error</code>");
         });
     }
 
@@ -141,8 +141,8 @@ class DevUiErrorViewResolverTests {
     }
 
     /**
-     * A request as Spring Boot sees it when it handles an error: for the error path, with the
-     * path that was requested as an attribute.
+     * A request as Spring Boot sees it when it handles an error: a request for the error path, with
+     * the originally requested path as an attribute.
      */
     private static MockHttpServletRequest request(String host, String path) {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/error");

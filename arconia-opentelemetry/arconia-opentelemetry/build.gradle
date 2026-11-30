@@ -19,6 +19,7 @@ dependencies {
 
     compileOnly "jakarta.servlet:jakarta.servlet-api"
 
+    optional project(":arconia-dev-ui-api")
     optional "io.micrometer:micrometer-tracing-bridge-otel"
     optional "org.springframework.boot:spring-boot-autoconfigure"
     optional "org.springframework:spring-web"

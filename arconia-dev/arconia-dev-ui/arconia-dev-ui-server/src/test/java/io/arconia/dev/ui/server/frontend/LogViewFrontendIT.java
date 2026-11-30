@@ -20,14 +20,14 @@ class LogViewFrontendIT extends BaseFrontendIT {
 
         assertThat(line(page, "GET /orders 200")).isVisible();
         assertThat(line(page, "GET /orders/42 404")).isVisible();
-        assertThat(count(page)).hasText("3 lines. The log has ended.");
+        assertThat(count(page)).hasText("4 lines. The log has ended.");
     }
 
     @Test
     void logThatCannotBeFollowedSaysWhy(Page page) {
         openLog(page, "Audit log");
 
-        assertThat(count(page)).hasText("0 lines. The log cannot be followed: The audit trail is offline");
+        assertThat(count(page)).hasText("0 lines. Can't follow this log: The audit trail is offline");
     }
 
     @Test
@@ -43,7 +43,7 @@ class LogViewFrontendIT extends BaseFrontendIT {
     }
 
     /**
-     * What ends the sentence after a web address is not part of it.
+     * Punctuation that ends the sentence after a web address is not part of the address.
      */
     @Test
     void webAddressInALineIsALink(Page page) {
@@ -54,6 +54,18 @@ class LogViewFrontendIT extends BaseFrontendIT {
         assertThat(line(page, "See the guide at")).hasText("See the guide at https://shop.example.com/guide.");
     }
 
+    /**
+     * The log of a card is written somewhere else, such as in a container, where "localhost" and
+     * its ports are not those of this machine. A link to them would lead somewhere else.
+     */
+    @Test
+    void addressOfThisMachineInTheLogOfACardIsNotALink(Page page) {
+        openLog(page, "Access log");
+
+        assertThat(line(page, "Console at")).hasText("Console at http://localhost:8001/console and http://127.0.0.1:8001");
+        assertThat(line(page, "Console at").getByRole(AriaRole.LINK)).hasCount(0);
+    }
+
     private static void openLog(Page page, String label) {
         page.navigate(pageUrl("services"));
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(label).setExact(true)).click();
@@ -61,11 +73,11 @@ class LogViewFrontendIT extends BaseFrontendIT {
     }
 
     /**
-     * The dialog of the log. Its content is shown in an overlay, so the dialog itself never
+     * Finds the dialog of the log. Its content is shown in an overlay, so the dialog itself never
      * counts as visible.
      */
     private static Locator dialog(Page page) {
-        return page.locator("vaadin-dialog");
+        return page.locator("vaadin-dialog:not(.arconia-confirmation)");
     }
 
     private static Locator count(Page page) {

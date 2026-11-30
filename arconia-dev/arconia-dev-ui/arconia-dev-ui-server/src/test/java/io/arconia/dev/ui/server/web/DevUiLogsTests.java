@@ -8,6 +8,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import jakarta.servlet.ServletOutputStream;
 
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,7 +18,7 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.mock.web.DelegatingServletOutputStream;
 import org.springframework.mock.web.MockHttpServletResponse;
 
-import io.arconia.dev.ui.api.page.LogSource;
+import io.arconia.dev.ui.api.LogSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -133,11 +134,11 @@ class DevUiLogsTests {
         MockHttpServletResponse response = new MockHttpServletResponse() {
 
             @Override
-            public ServletOutputStream getOutputStream() {
+            public @NonNull ServletOutputStream getOutputStream() {
                 return new DelegatingServletOutputStream(OutputStream.nullOutputStream()) {
 
                     @Override
-                    public void write(byte[] bytes) throws IOException {
+                    public void write(byte @NonNull [] bytes) throws IOException {
                         throw new IOException("Broken pipe");
                     }
 

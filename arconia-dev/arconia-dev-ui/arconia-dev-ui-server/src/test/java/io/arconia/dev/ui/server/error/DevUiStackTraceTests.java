@@ -106,6 +106,31 @@ class DevUiStackTraceTests {
     }
 
     /**
+     * A long chain of causes would make a page too large to build and show, so each order of
+     * the trace stops at a limit and says it was cut short.
+     */
+    @Test
+    void stackTraceTooLongToShowIsCutShortInBothOrders() {
+        Exception exception = new IllegalStateException("The catalog is closed");
+        for (int i = 0; i < 2_000; i++) {
+            exception = new IllegalStateException("The catalog failed at step %d of a very long process".formatted(i), exception);
+        }
+        DevUiStackTrace stackTrace = new DevUiStackTrace(exception, List.of());
+        // The trace, then a line break and the note.
+        int maxLength = DevUiStackTrace.MAX_LENGTH + 1 + DevUiStackTrace.CUT_SHORT.length();
+
+        assertThat(stackTrace.original()).endsWith(DevUiStackTrace.CUT_SHORT).hasSizeLessThanOrEqualTo(maxLength);
+        assertThat(stackTrace.rootCauseFirst()).startsWith("java.lang.IllegalStateException: The catalog is closed")
+                .endsWith(DevUiStackTrace.CUT_SHORT)
+                .hasSizeLessThanOrEqualTo(maxLength);
+    }
+
+    @Test
+    void stackTraceWithinTheLimitIsShownInFull() {
+        assertThat(new DevUiStackTrace(exception(), List.of()).original()).doesNotContain(DevUiStackTrace.CUT_SHORT);
+    }
+
+    /**
      * An exception thrown by a controller of the application, caused by one thrown by the code
      * the controller called.
      */

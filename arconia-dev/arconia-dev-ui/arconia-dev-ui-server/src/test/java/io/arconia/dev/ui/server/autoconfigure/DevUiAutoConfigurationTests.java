@@ -1,5 +1,8 @@
 package io.arconia.dev.ui.server.autoconfigure;
 
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationPredicate;
 
@@ -9,18 +12,24 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.actuate.endpoint.SanitizingFunction;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.boot.logging.LoggingSystem;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.Ordered;
 import org.springframework.http.server.observation.ServerRequestObservationContext;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletConfig;
+import org.springframework.mock.web.MockServletContext;
 
-import io.arconia.dev.ui.api.page.TableCell;
-import io.arconia.dev.ui.api.page.TablePage;
+import io.arconia.dev.ui.api.TableCell;
+import io.arconia.dev.ui.api.TablePage;
+import io.arconia.dev.ui.api.TableRow;
 
-import io.arconia.dev.ui.server.web.DevUiHosts;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -42,6 +51,22 @@ class DevUiAutoConfigurationTests {
                     assertThat(context).hasBean("devUiPropertiesPage");
                     assertThat(context).hasBean("devUiEnvironmentPage");
                 });
+    }
+
+    @Test
+    void loggersPageIsAvailableWhenTheApplicationHasALoggingSystem() {
+        contextRunner
+                .withSystemProperties("arconia.bootstrap.mode=dev")
+                .withBean(LoggingSystem.class, () -> LoggingSystem.get(getClass().getClassLoader()))
+                .run(context -> assertThat(context.getBean("devUiLoggersPage", TablePage.class).getRows().get())
+                        .extracting(TableRow::getId).contains("ROOT"));
+    }
+
+    @Test
+    void loggersPageIsNotAvailableWithoutALoggingSystem() {
+        contextRunner
+                .withSystemProperties("arconia.bootstrap.mode=dev")
+                .run(context -> assertThat(context).doesNotHaveBean("devUiLoggersPage"));
     }
 
     @Test
@@ -75,13 +100,36 @@ class DevUiAutoConfigurationTests {
     }
 
     @Test
+    void addressIsTheOneOfTheDevUiOnTheLocalMachine() {
+        assertThat(DevUiAutoConfiguration.address(false, 8080, "")).isEqualTo("http://localhost:8080/a/dev");
+        assertThat(DevUiAutoConfiguration.address(false, 9000, "/shop")).isEqualTo("http://localhost:9000/shop/a/dev");
+        assertThat(DevUiAutoConfiguration.address(true, 8443, "")).isEqualTo("https://localhost:8443/a/dev");
+    }
+
+    @Test
     void servletIsMappedToTheDevUiPath() {
         contextRunner
                 .withSystemProperties("arconia.bootstrap.mode=dev")
                 .run(context -> {
                     ServletRegistrationBean<?> registration = context.getBean("devUiServlet", ServletRegistrationBean.class);
-                    assertThat(registration.getUrlMappings()).containsExactly("/a/dev-ui/*");
+                    assertThat(registration.getUrlMappings()).containsExactly("/a/dev/*");
                     assertThat(registration).extracting("loadOnStartup").isEqualTo(1);
+                });
+    }
+
+    @Test
+    void pagesAreLookedUpWhenTheServletIsInitializedAndNotWhenItIsCreated() {
+        LazyPageConfiguration.created.set(0);
+        contextRunner
+                .withSystemProperties("arconia.bootstrap.mode=dev")
+                .withUserConfiguration(LazyPageConfiguration.class)
+                .run(context -> {
+                    ServletRegistrationBean<?> registration = context.getBean("devUiServlet", ServletRegistrationBean.class);
+                    assertThat(LazyPageConfiguration.created).hasValue(0);
+
+                    registration.getServlet().init(new MockServletConfig(new MockServletContext()));
+
+                    assertThat(LazyPageConfiguration.created).hasValue(1);
                 });
     }
 
@@ -91,29 +139,21 @@ class DevUiAutoConfigurationTests {
                 .withSystemProperties("arconia.bootstrap.mode=dev")
                 .run(context -> {
                     FilterRegistrationBean<?> registration = context.getBean("devUiFilter", FilterRegistrationBean.class);
-                    assertThat(registration.getUrlPatterns()).containsExactly("/a/dev-ui/*");
+                    assertThat(registration.getUrlPatterns()).containsExactly("/a/dev/*");
                     assertThat(registration.getOrder()).isEqualTo(Ordered.HIGHEST_PRECEDENCE + 10);
                 });
     }
 
-    @Test
-    void allowedHostsAreBound() {
-        contextRunner
-                .withSystemProperties("arconia.bootstrap.mode=dev")
-                .withPropertyValues("arconia.dev.ui.allowed-hosts=dev.example.com,workspace.example.com")
-                .run(context -> assertThat(context.getBean(DevUiProperties.class).getAllowedHosts())
-                        .containsExactly("dev.example.com", "workspace.example.com"));
-    }
-
     @ParameterizedTest
     @CsvSource(textBlock = """
-            '',     /a/dev-ui,                    false
-            '',     /a/dev-ui/,                   false
-            '',     /a/dev-ui/api/pages,          false
-            /app,   /app/a/dev-ui/static/app.js,  false
-            '',     /a/dev-ui-of-the-application, true
-            '',     /books,                       true
-            /app,   /app/books,                   true
+            '',     /a/dev,                    false
+            '',     /a/dev/,                   false
+            '',     /a/dev/api/pages,          false
+            /app,   /app/a/dev/static/app.js,  false
+            '',     /a/dev-of-the-application, true
+            '',     /books,                    true
+            /app,   /app/books,                true
+            /app,   /,                         true
             """)
     void requestsToTheDevUiAreNotObserved(String contextPath, String uri, boolean observed) {
         contextRunner
@@ -151,22 +191,23 @@ class DevUiAutoConfigurationTests {
                 .withPropertyValues("app.customer-number=12345")
                 .withBean(SanitizingFunction.class, () -> SanitizingFunction.sanitizeValue().ifKeyEquals("app.customer-number"))
                 .run(context -> assertThat(context.getBean("devUiEnvironmentPage", TablePage.class).getRows().get())
-                        .filteredOn(row -> row.getCells().getFirst().getText().equals("app.customer-number"))
+                        .filteredOn(row -> row.getCells().getFirst().text().equals("app.customer-number"))
                         .singleElement()
                         .satisfies(row -> assertThat(row.getCells().get(1)).isEqualTo(TableCell.secret("12345"))));
     }
 
-    @Test
-    void requestsFromOtherMachinesAreNotAcceptedUnlessRemoteAccessIsEnabled() {
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/a/dev-ui/");
-        request.setRemoteAddr("172.17.0.1");
-        contextRunner
-                .withSystemProperties("arconia.bootstrap.mode=dev")
-                .run(context -> assertThat(context.getBean(DevUiHosts.class).accepts(request)).isFalse());
-        contextRunner
-                .withSystemProperties("arconia.bootstrap.mode=dev")
-                .withPropertyValues("arconia.dev.ui.remote-access.enabled=true")
-                .run(context -> assertThat(context.getBean(DevUiHosts.class).accepts(request)).isTrue());
+    @Configuration(proxyBeanMethods = false)
+    static class LazyPageConfiguration {
+
+        static final AtomicInteger created = new AtomicInteger();
+
+        @Bean
+        @Lazy
+        TablePage lazyPage() {
+            created.incrementAndGet();
+            return TablePage.builder().id("lazy").title("Lazy").columns("Name").rows(List::of).build();
+        }
+
     }
 
 }

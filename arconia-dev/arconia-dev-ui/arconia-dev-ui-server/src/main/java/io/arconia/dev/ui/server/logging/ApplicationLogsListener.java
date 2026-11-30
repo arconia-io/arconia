@@ -11,13 +11,11 @@ import io.arconia.core.annotations.Internal;
 import io.arconia.core.bootstrap.BootstrapMode;
 
 /**
- * Starts capturing the logs of the application for the console of the Dev UI, as early as the
- * application has set up its logging, so that the console also shows how the application
- * started. It does so for the applications the Dev UI is served in: servlet web applications
- * in dev mode, unless the Dev UI is turned off.
+ * Starts capturing the logs of the application for the Dev UI console as soon as the
+ * application has set up its logging, so that the console also shows the startup.
  * <p>
- * Spring Boot sets up logging again each time the application is restarted, which drops the
- * capture, and this listener puts it back.
+ * Spring Boot sets up logging again each time the application restarts, which removes the
+ * capture. This listener adds it back.
  */
 @Internal
 public final class ApplicationLogsListener implements ApplicationListener<ApplicationEnvironmentPreparedEvent>, Ordered {
@@ -36,7 +34,7 @@ public final class ApplicationLogsListener implements ApplicationListener<Applic
     }
 
     /**
-     * After the listener of Spring Boot that sets up logging.
+     * Runs after the Spring Boot listener that sets up logging.
      */
     @Override
     public int getOrder() {

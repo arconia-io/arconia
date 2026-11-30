@@ -1,101 +1,74 @@
 import { applicationStartedAt, basePath } from './paths.js';
 
 /**
- * The header of the responses of the API that carries when the application started.
+ * The response header of the API that holds the start time of the application.
  */
 const STARTED_AT_HEADER = 'Arconia-Dev-UI-Started-At';
 
 /**
- * Where the Dev UI notes, across a reload of the page, that it reloaded because the
- * application was restarted.
- */
-const RESTARTED_KEY = 'arconia-dev-ui-restarted';
-
-/**
- * How long to wait, in milliseconds, before asking again an application that cannot be
- * reached, as while it is being restarted.
+ * How long to wait, in milliseconds, before retrying when the application cannot be reached,
+ * for example while it is restarting.
  */
 export const RETRY_DELAY = 1500;
 
 /**
- * What the Dev UI says when the application cannot be reached, and while it waits for it.
+ * The texts the Dev UI shows when the application cannot be reached, and while it waits for it.
  */
-export const UNREACHABLE = 'The application is not responding. It may be restarting.';
+export const UNREACHABLE = "Can't reach your application. It may be restarting.";
 export const WAITING_HEADING = 'Waiting for the application';
 
 /**
- * Reads JSON from the API of the Dev UI. When the request fails, the error carries the message
- * the server reports and the status of the response. When the application cannot be reached at all, as while it is being
- * restarted, the error says so with its "unreachable" property, so that the caller can try
- * again.
+ * Sends a request to the API of the Dev UI. When the request fails, the error carries the
+ * message reported by the server and the status of the response. When the application cannot
+ * be reached at all, for example while it is restarting, the error has its "unreachable"
+ * property set, so that the caller can retry.
  */
-export async function getJson(path) {
+async function request(path, options) {
     let response;
     try {
-        response = await fetch(`${basePath}/api/${path}`, { headers: { Accept: 'application/json' } });
+        response = await fetch(`${basePath}/api/${path}`, options);
     } catch {
-        throw unreachable();
-    }
-    if (response.status === 503) {
         throw unreachable();
     }
     await reloadIfRestarted(response);
     if (!response.ok) {
         throw Object.assign(new Error(await errorMessage(response)), { status: response.status });
     }
-    return response.json();
+    return response;
 }
 
 /**
- * Asks the Dev UI to do something that changes the application, such as restarting it. The
- * request carries the header by which the server knows that it comes from the Dev UI itself.
- * Errors are reported as for reading.
+ * Reads JSON from the API of the Dev UI.
  */
-export async function post(path) {
-    let response;
-    try {
-        response = await fetch(`${basePath}/api/${path}`, { method: 'POST', headers: { Accept: 'application/json', 'Arconia-Dev-UI': '1' } });
-    } catch {
-        throw unreachable();
-    }
-    if (!response.ok) {
-        throw new Error(await errorMessage(response));
-    }
+export async function getJson(path) {
+    return (await request(path, { headers: { Accept: 'application/json' } })).json();
 }
 
 /**
- * Whether the page was just reloaded because the application was restarted. The answer is
- * given once.
+ * Sends a request that changes the application, such as restarting it, with an optional JSON
+ * body. The request carries the header that proves to the server that it comes from the Dev
+ * UI itself. Errors are reported in the same way as for reading.
  */
-export function reloadedAfterRestart() {
-    try {
-        const restarted = sessionStorage.getItem(RESTARTED_KEY) !== null;
-        sessionStorage.removeItem(RESTARTED_KEY);
-        return restarted;
-    } catch {
-        return false;
+export async function post(path, content) {
+    const headers = { Accept: 'application/json', 'Arconia-Dev-UI': '1' };
+    if (content !== undefined) {
+        headers['Content-Type'] = 'application/json';
     }
+    await request(path, { method: 'POST', headers, body: content === undefined ? undefined : JSON.stringify(content) });
 }
 
 /**
- * A restarted application may have other pages, another version, and other content than the
- * one this page was loaded from. The page is loaded again, at the same address, and the
- * request that found out never completes.
+ * A restarted application may have different pages, a different version, and different
+ * content than the application this page was loaded from. So the page is reloaded at the same
+ * address, and the request that detected the restart never completes.
  */
 function reloadIfRestarted(response) {
     const startedAt = response.headers.get(STARTED_AT_HEADER);
     if (!startedAt || startedAt === applicationStartedAt) {
         return Promise.resolve();
     }
-    restarted(startedAt);
-    return new Promise(() => {});
-}
-
-function restarted(startedAt) {
-    try {
-        sessionStorage.setItem(RESTARTED_KEY, String(startedAt));
-    } catch { /* The page is reloaded without saying why. */ }
     location.reload();
+    return new Promise(() => {});
 }
 
 function unreachable() {

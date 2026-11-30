@@ -1,5 +1,7 @@
 package io.arconia.dev.ui.server.web;
 
+import java.time.Duration;
+
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -7,11 +9,7 @@ import org.springframework.boot.devtools.restart.Restarter;
 import org.springframework.util.ClassUtils;
 
 /**
- * Restarts the application with Spring Boot DevTools, the way DevTools itself does after a
- * change in the code.
- * <p>
- * That takes DevTools on the class path, and its restart support in use: DevTools leaves it
- * out when the application turns it off, runs from a jar, or is started by a test.
+ * Restarts the application with Spring Boot DevTools.
  */
 final class DevToolsRestart {
 
@@ -20,40 +18,32 @@ final class DevToolsRestart {
     private static final String RESTARTER_CLASS = "org.springframework.boot.devtools.restart.Restarter";
 
     /**
-     * How long to wait, in milliseconds, before restarting, so that the request asking for
-     * the restart is answered first. DevTools waits for the requests in progress when it stops
-     * the application.
+     * How long to wait before restarting, so that the restart request gets its response
+     * first. DevTools waits for requests in progress when it stops the application.
      */
-    private static final long DELAY = 250;
+    private static final Duration DELAY = Duration.ofMillis(250);
 
     private DevToolsRestart() {}
 
-    /**
-     * Whether the application uses Spring Boot DevTools.
-     */
     static boolean isPresent(@Nullable ClassLoader classLoader) {
         return ClassUtils.isPresent(RESTARTER_CLASS, classLoader);
     }
 
-    /**
-     * Whether the application can be restarted.
-     */
     static boolean isAvailable(@Nullable ClassLoader classLoader) {
         return isPresent(classLoader) && Restart.isInUse();
     }
 
-    /**
-     * Restarts the application, a moment from now and without waiting for it.
-     */
-    static void restart() {
+    static void restart(Runnable whenItFails) {
         Thread.ofVirtual().name("arconia-dev-ui-restart").start(() -> {
             try {
                 Thread.sleep(DELAY);
                 Restart.now();
             } catch (InterruptedException ex) {
                 Thread.currentThread().interrupt();
+                whenItFails.run();
             } catch (RuntimeException ex) {
                 logger.warn("The application could not be restarted from the Dev UI", ex);
+                whenItFails.run();
             }
         });
     }

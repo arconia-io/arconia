@@ -10,14 +10,6 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
 
-/**
- * A Playwright server in a container, for the browser tests to drive a browser without one
- * installed on the machine that runs them. The image brings the browsers and what they need
- * from the system, but not Playwright itself, which the container fetches when it starts.
- * Client and server must run the same version of Playwright, and the browsers in the image
- * are the ones that version expects, so the version of the Playwright library on the class
- * path picks both the image and the server.
- */
 final class PlaywrightServerContainer extends GenericContainer<PlaywrightServerContainer> {
 
     static final String VERSION = playwrightVersion();
@@ -26,7 +18,7 @@ final class PlaywrightServerContainer extends GenericContainer<PlaywrightServerC
 
     private static final long SHARED_MEMORY_SIZE = 1024L * 1024 * 1024;
 
-    // The server has no authentication, so it is served at a path hard to guess.
+    // The server has no authentication, so it is served at a path that is hard to guess.
     private final String path = "/" + UUID.randomUUID();
 
     PlaywrightServerContainer() {
@@ -44,7 +36,7 @@ final class PlaywrightServerContainer extends GenericContainer<PlaywrightServerC
     }
 
     /**
-     * The address the Playwright library connects to.
+     * Returns the address the Playwright library connects to.
      */
     String wsEndpoint() {
         return "ws://%s:%d%s".formatted(getHost(), getMappedPort(PORT), this.path);

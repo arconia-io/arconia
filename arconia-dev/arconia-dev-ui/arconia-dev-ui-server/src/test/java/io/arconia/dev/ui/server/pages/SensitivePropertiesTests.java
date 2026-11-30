@@ -33,13 +33,23 @@ class SensitivePropertiesTests {
 
     @ParameterizedTest
     @ValueSource(strings = { "postgresql://app:s3cret@localhost:5432/catalog", "jdbc:postgresql://app:s3cret@localhost/catalog",
-            "https://user:token@example.com/repository.git" })
+            "https://user:token@example.com/repository.git", "redis://:s3cret@localhost:6379", "mongodb://app:s3/cret@localhost/catalog",
+            "jdbc:postgresql://localhost:5432/catalog?user=app&password=s3cret",
+            "jdbc:sqlserver://localhost:1433;databaseName=catalog;user=sa;password=s3cret", "jdbc:h2:mem:catalog;PWD=s3cret",
+            "jdbc:sqlserver://localhost;trustStore=/certs/ca.jks;trustStorePassword=s3cret",
+            "jdbc:mysql://(host=localhost,port=3306,user=app,password=s3cret)/catalog",
+            "jdbc:mysql://address=(host=localhost)(port=3306)(user=app)(password=s3cret)/catalog",
+            "jdbc:oracle:thin:app/s3cret@localhost:1521/XEPDB1", "jdbc:oracle:thin:app/s3@cret@//localhost:1521/catalog" })
     void valueThatIsUrlWithCredentialsIsSensitiveWhateverThePropertyIsNamed(String value) {
         assertThat(this.sensitiveProperties.isSensitive(null, "app.location", value)).isTrue();
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "jdbc:postgresql://localhost:5432/catalog", "http://localhost:11434", "mailto:someone@example.com" })
+    @ValueSource(strings = { "jdbc:postgresql://localhost:5432/catalog", "http://localhost:11434", "mailto:someone@example.com",
+            "jdbc:postgresql://localhost:5432/catalog?user=app@local&ssl=true", "jdbc:mysql://one:3306,two:3306/catalog?user=app@local",
+            "jdbc:postgresql://localhost/catalog?search=a:b@c", "jdbc:postgresql://localhost/catalog?sslkey=/certs/key.pk8",
+            "jdbc:oracle:thin:@localhost:1521/catalog", "jdbc:oracle:thin:@//localhost:1521/catalog",
+            "jdbc:sqlserver://localhost:1433;user=app@example.com" })
     void valueThatIsUrlWithoutCredentialsIsNot(String value) {
         assertThat(this.sensitiveProperties.isSensitive(null, "spring.datasource.url", value)).isFalse();
     }

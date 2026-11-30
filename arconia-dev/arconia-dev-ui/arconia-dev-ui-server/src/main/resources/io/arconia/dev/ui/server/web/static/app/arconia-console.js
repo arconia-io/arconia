@@ -2,22 +2,22 @@ import { html, nothing } from 'lit';
 import '@vaadin/button';
 import '@vaadin/icon';
 import '@vaadin/select';
-import { getJson, RETRY_DELAY, WAITING_HEADING } from './api.js';
+import { RETRY_DELAY, WAITING_HEADING } from './api.js';
 import { ArconiaElement } from './arconia-element.js';
 import { linked } from './arconia-log-view.js';
-import { basePath, iconPath } from './paths.js';
+import { basePath, iconPath, pagePath } from './paths.js';
 
 /**
- * The levels of a line, from the least to the most severe. The console can be set to show the
- * lines from a level up.
+ * The log levels, from the least to the most severe. The console can be set to show only the
+ * lines at a given level and above.
  */
 const LEVELS = ['TRACE', 'DEBUG', 'INFO', 'WARN', 'ERROR'];
 
 const LEVEL_ITEMS = LEVELS.map((level, index) => ({ label: index ? `${level} and above` : 'All levels', value: level }));
 
 /**
- * Where the choices of the developer are remembered in the browser: whether the console is
- * open, and how tall.
+ * The browser storage key for the choices of the developer: whether the console is open, and
+ * how tall it is.
  */
 const STORAGE_KEY = 'arconia-dev-ui-console';
 
@@ -26,16 +26,16 @@ const DEFAULT_HEIGHT = 280;
 const MIN_HEIGHT = 120;
 
 /**
- * The most of the height of the window the console can take, so that there is always a page
- * above it.
+ * The largest share of the window height the console can take, so that part of the page
+ * always stays visible above it.
  */
 const MAX_HEIGHT = 0.6;
 
 /**
  * The console of the Dev UI, docked at the bottom of every page: the logs of the application,
- * followed live while the console is open. Closed, it is a bar that takes one line.
+ * followed live while the console is open. When closed, it is a one-line bar.
  * <p>
- * The lines are shown by a log view, which the console adds a choice of level to. The
+ * The lines are shown by a log view, and the console adds a level selector to it. The
  * developer can change the height of the console by dragging its top edge.
  */
 class ArconiaConsole extends ArconiaElement {
@@ -46,6 +46,8 @@ class ArconiaConsole extends ArconiaElement {
         // The least severe level to show.
         level: { state: true },
         status: { state: true },
+        // Whether to link to the Loggers page: it exists, and is not the current page.
+        loggers: { type: Boolean },
     };
 
     constructor() {
@@ -90,20 +92,16 @@ class ArconiaConsole extends ArconiaElement {
     }
 
     /**
-     * Follows the logs. Each time it connects, the server sends the lines it has kept first, so
-     * the console starts over from them and misses none. When the connection is lost, the
-     * console connects again on its own, and once the application is back it asks it
-     * something: any answer tells the Dev UI whether the application was restarted.
+     * Follows the logs. On each connection, the server first sends the lines it has kept, so the
+     * console starts again from those and misses none. When the connection is lost, the console
+     * reconnects on its own.
      */
     follow() {
         this.unfollow();
         this.events = new EventSource(`${basePath}/api/logs`);
         this.events.onopen = () => {
             this.view?.clear();
-            if (this.status) {
-                this.status = undefined;
-                getJson('pages').catch(() => {});
-            }
+            this.status = undefined;
         };
         this.events.onmessage = (event) => this.view?.append(JSON.parse(event.data));
         this.events.onerror = () => {
@@ -120,15 +118,15 @@ class ArconiaConsole extends ArconiaElement {
     }
 
     /**
-     * Whether the level of a line is one to show. A marker always is: it tells where one run
-     * of the application ends and the next begins.
+     * Whether a line should be shown, given its level. A marker is always shown: it marks where
+     * one run of the application ends and the next begins.
      */
     accepts(line) {
         return line.marker || LEVELS.indexOf(line.level) >= LEVELS.indexOf(this.level);
     }
 
     /**
-     * Dragging the top edge of the console changes its height, between a few lines and a good
+     * Dragging the top edge of the console changes its height, between a few lines and a large
      * part of the window.
      */
     startResizing(event) {
@@ -166,9 +164,17 @@ class ArconiaConsole extends ArconiaElement {
                     @value-changed=${(event) => { this.level = event.detail.value; this.view?.refilter(); }}>
             </vaadin-select>
         `;
+        // The controls that reduce the lines come before the line count. The other controls
+        // for the logs come after it, starting with the link to the loggers.
+        const trailing = this.loggers ? html`
+            <a class="loggers" href=${pagePath('loggers')} title="Change log levels">
+                <vaadin-icon src=${iconPath('logs')} aria-hidden="true"></vaadin-icon>
+                Loggers
+            </a>
+        ` : nothing;
         return html`
             <div class="resizer" @pointerdown=${(event) => this.startResizing(event)}></div>
-            <arconia-log-view style="height: ${this.height}px" .leading=${leading} .status=${this.status}
+            <arconia-log-view style="height: ${this.height}px" .leading=${leading} .trailing=${trailing} .status=${this.status}
                     .lineElement=${lineElement} .lineText=${lineText} .lineCopy=${lineCopy} .accepts=${(line) => this.accepts(line)}>
             </arconia-log-view>
         `;
@@ -185,9 +191,9 @@ function readChoices() {
 }
 
 /**
- * The element of a line of the logs of the application: its time, its level, its logger,
+ * The element for one line of the application logs: its time, its level, its logger,
  * shortened to its last part, and its message, with the stack trace folded below when there
- * is one. A marker is a line of its own kind.
+ * is one. A marker has its own kind of line.
  */
 function lineElement(line) {
     const element = document.createElement('div');
@@ -214,8 +220,8 @@ function lineElement(line) {
 }
 
 /**
- * A logger named after a class is shown as the name of the class, without its package. Any
- * other name is shown whole, such as the one of a container, named after its image.
+ * A logger named after a class is shown as the class name, without its package. Any other
+ * name is shown in full, such as the name of a container, which comes from its image.
  */
 const CLASS_NAME = /^[\w$]+(\.[\w$]+)*$/;
 
@@ -228,7 +234,7 @@ function lineText(line) {
 }
 
 /**
- * A line as plain text, the way a log file would have it, with its stack trace in full.
+ * A line as plain text, as it would appear in a log file, with its full stack trace.
  */
 function lineCopy(line) {
     const text = line.marker ? `${time(line.time)} ${line.message}` : `${time(line.time)} ${line.level.padEnd(5)} ${line.logger} : ${line.message}`;
@@ -246,7 +252,8 @@ function span(className, text, title) {
 }
 
 /**
- * The time of day of a line, to the millisecond, which is what tells the lines of a burst apart.
+ * The time of day of a line, to the millisecond, which is needed to distinguish the lines of
+ * a burst.
  */
 function time(milliseconds) {
     const date = new Date(milliseconds);

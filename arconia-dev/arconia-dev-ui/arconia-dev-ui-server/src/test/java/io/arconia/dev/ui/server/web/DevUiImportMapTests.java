@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class DevUiImportMapTests {
 
-    private static final String BASE_PATH = "/app/a/dev-ui";
+    private static final String BASE_PATH = "/app/a/dev";
 
     private static final String LIBRARIES_PATH = BASE_PATH + "/_static/";
 
@@ -49,13 +49,6 @@ class DevUiImportMapTests {
         assertThat(imports()).isNotEmpty().allSatisfy((specifier, target) -> assertThat(target).startsWith(LIBRARIES_PATH));
     }
 
-    /**
-     * Follows the imports of the frontend, starting from its own scripts and going through
-     * the ones of the libraries, the way the browser does. An import that the import map
-     * doesn't resolve, or that leads to a file that is not there, stops the Dev UI from
-     * loading. That is what happens when the new version of a library depends on a library
-     * that is not among the dependencies of the Dev UI.
-     */
     @Test
     void everyImportOfTheFrontendLeadsToFileOnTheClassPath() throws Exception {
         Map<String, String> imports = imports();
@@ -86,9 +79,9 @@ class DevUiImportMapTests {
     }
 
     /**
-     * Resolves an import the way the browser does: a relative one against the script that
-     * imports it, any other one through the entry of the import map that matches it exactly
-     * or the longest entry for a directory that it starts with.
+     * Resolves an import the way the browser does. A relative import is resolved against the script
+     * that imports it. Any other import is resolved through the import map entry that matches it
+     * exactly, or the longest directory entry that it starts with.
      */
     private static String resolve(String specifier, String importer, Map<String, String> imports) {
         if (specifier.startsWith("./") || specifier.startsWith("../")) {

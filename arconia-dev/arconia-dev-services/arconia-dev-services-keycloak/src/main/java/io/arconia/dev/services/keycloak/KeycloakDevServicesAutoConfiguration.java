@@ -1,5 +1,7 @@
 package io.arconia.dev.services.keycloak;
 
+import java.util.List;
+
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
@@ -39,8 +41,11 @@ public final class KeycloakDevServicesAutoConfiguration {
                     .port(ArconiaKeycloakContainer.HTTP_PORT)
                     .discovery(KeycloakConnectionDetails.class, container -> new KeycloakDiscoveredConnectionDetails(container, properties))
                     .link("Keycloak Admin Console", ArconiaKeycloakContainer.HTTP_PORT, "/admin");
-                for (String realm : KeycloakRealmMetadata.resolveRealmNames(properties)) {
-                    service.link("OpenID Connect Issuer", ArconiaKeycloakContainer.HTTP_PORT, "/realms/" + realm);
+                // With several realms, each link says which realm it is for, to tell them apart.
+                List<String> realms = KeycloakRealmMetadata.resolveRealmNames(properties);
+                for (String realm : realms) {
+                    String label = (realms.size() == 1) ? "OpenID Connect Issuer" : "OpenID Connect Issuer (%s)".formatted(realm);
+                    service.link(label, ArconiaKeycloakContainer.HTTP_PORT, "/realms/" + realm);
                 }
             });
         }

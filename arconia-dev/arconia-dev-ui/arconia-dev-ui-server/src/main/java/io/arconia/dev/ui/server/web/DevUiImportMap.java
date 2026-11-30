@@ -11,9 +11,7 @@ import org.springframework.util.Assert;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The import map of the Dev UI, which tells the browser where to load each frontend library
- * from. Each library ships its own import map in its jar, and the Dev UI merges the ones on
- * the class path.
+ * The import map of the Dev UI, which tells the browser where to load each frontend library from.
  */
 final class DevUiImportMap {
 
@@ -30,16 +28,18 @@ final class DevUiImportMap {
     }
 
     /**
-     * Merges the import maps of the libraries on the class path. The files of each library
-     * are relative to the path the Dev UI is served at.
+     * Each library ships its own import map in its jar. The Dev UI merges the import maps
+     * found on the class path. The file paths of each library are relative to the path the
+     * Dev UI is served at.
      */
     static DevUiImportMap load() {
         return new DevUiImportMap(new TreeMap<>(new Aggregator().aggregate().getImports()));
     }
 
     /**
-     * Where the files of the library with the given import specifier are, relative to the path
-     * of the Dev UI, or {@code null} when the library is not on the class path.
+     * Returns the location of the files of the library with the given import specifier,
+     * relative to the path of the Dev UI, or {@code null} when the library is not on the
+     * class path.
      */
     @Nullable
     String path(String specifier) {
@@ -48,24 +48,30 @@ final class DevUiImportMap {
 
     /**
      * The import map as JSON, to write into the HTML page of a Dev UI served at the given path.
-     * <p>
-     * The Vaadin components collect usage statistics and send them to Vaadin when they run on
-     * a development machine. The Dev UI turns that off by resolving the module that collects
-     * them to the one Vaadin provides for opting out, which does nothing.
      */
     String toJson(String basePath) {
         Map<String, String> resolvedImports = new TreeMap<>();
         this.imports.forEach((specifier, path) -> resolvedImports.put(specifier, basePath + path));
+
+        // The Vaadin components collect usage statistics in the browser and send them to Vaadin
+        // when they run on a development machine. The Dev UI turns that off, so that using it
+        // sends nothing to anyone. Vaadin ships two modules: one that collects, and an opt-out
+        // one that does nothing. Opting out means using the second instead of the first. The
+        // Dev UI does that here, by resolving the collecting module to the opt-out one.
         String usageStatisticsPath = resolvedImports.get(USAGE_STATISTICS);
         if (usageStatisticsPath != null) {
             resolvedImports.put(USAGE_STATISTICS + "vaadin-usage-statistics.js", usageStatisticsPath + "vaadin-usage-statistics-optout.js");
         }
-        // A closing tag in the map must not end the script of the page early.
+
+        // The map is written inside a script element of the page. The browser ends that element
+        // at the first closing script tag it finds, even inside a JSON string. No value should
+        // contain one, but the paths come from outside, so every "<" is written as its JSON
+        // escape, which parses to the same character.
         return jsonMapper.writeValueAsString(Map.of("imports", resolvedImports)).replace("<", "\\u003c");
     }
 
     /**
-     * The path of the stylesheet of the theme, for a Dev UI served at the given path.
+     * The path of the theme stylesheet, for a Dev UI served at the given path.
      */
     String themeStylesheet(String basePath) {
         String themePath = this.imports.get(THEME);

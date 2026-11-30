@@ -3,6 +3,7 @@ package io.arconia.dev.ui.server.web;
 import java.io.IOException;
 import java.util.List;
 
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
@@ -11,7 +12,9 @@ import jakarta.servlet.http.HttpServlet;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.boot.test.json.BasicJsonTester;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.mock.web.MockFilterChain;
@@ -27,9 +30,11 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 @ExtendWith(OutputCaptureExtension.class)
 class DevUiFilterTests {
 
+    private final BasicJsonTester json = new BasicJsonTester(getClass());
+
     private final RecordingServlet servlet = new RecordingServlet();
 
-    private final DevUiFilter filter = new DevUiFilter(this.servlet, new DevUiHosts(List.of("Dev.Example.com"), false, true));
+    private final DevUiFilter filter = new DevUiFilter(this.servlet, new DevUiAccess());
 
     @Test
     void rejectedRequestGetsForbiddenStatusWithoutErrorDispatch() throws Exception {
@@ -90,7 +95,7 @@ class DevUiFilterTests {
         assertThat(response.getContentAsString())
                 .isEqualTo("The Dev UI failed to handle the request. See the application log for the reason.");
         assertThat(response.getErrorMessage()).isNull();
-        assertThat(output).contains("The Dev UI failed to handle the request '/a/dev-ui'").contains(failure.getMessage());
+        assertThat(output).contains("The Dev UI failed to handle the request '/a/dev'").contains(failure.getMessage());
     }
 
     static List<Throwable> failures() {
@@ -98,10 +103,6 @@ class DevUiFilterTests {
                 new ServletException("Broken servlet"));
     }
 
-    /**
-     * What happens when the browser goes away before it has the whole response, as when the
-     * developer moves to another page.
-     */
     @Test
     void responseThatCannotBeWrittenIsNotReportedAsFailure(CapturedOutput output) throws Exception {
         this.servlet.failure = new IOException("Broken pipe");
@@ -111,6 +112,17 @@ class DevUiFilterTests {
         this.filter.doFilter(request("localhost"), response, new MockFilterChain());
 
         assertThat(output).doesNotContain("Broken pipe").doesNotContain("failed to handle");
+    }
+
+    @Test
+    void responseThatCannotBeWrittenBeforeItStartsGetsServerErrorStatus() throws Exception {
+        this.servlet.failure = new IOException("Broken pipe");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        this.filter.doFilter(request("localhost"), response, new MockFilterChain());
+
+        assertThat(response.getStatus()).isEqualTo(500);
+        assertThat(response.getContentAsString()).isEmpty();
     }
 
     @Test
@@ -132,14 +144,48 @@ class DevUiFilterTests {
         }
         this.filter.doFilter(request("other.example.com"), new MockHttpServletResponse(), new MockFilterChain());
 
-        assertThat(output.getOut().split("the host 'evil.example.com' is not allowed", -1)).hasSize(2);
-        assertThat(output).contains("the host 'other.example.com' is not allowed")
-                .contains("To allow another host, add it to 'arconia.dev.ui.allowed-hosts'.");
+        assertThat(output.getOut().split("the host 'evil.example.com' is not the local machine", -1)).hasSize(2);
+        assertThat(output).contains("the host 'other.example.com' is not the local machine");
+    }
+
+    /**
+     * A page reported as the error of another request, or resumed after asynchronous handling,
+     * must still come from the local machine.
+     */
+    @ParameterizedTest
+    @EnumSource(value = DispatcherType.class, names = { "ERROR", "ASYNC" })
+    void requestDispatchedAgainIsCheckedAgain(DispatcherType dispatcherType) throws Exception {
+        MockHttpServletRequest request = request("evil.example.com");
+        request.setDispatcherType(dispatcherType);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        this.filter.doFilter(request, response, new MockFilterChain());
+
+        assertThat(response.getStatus()).isEqualTo(403);
+        assertThat(this.servlet.request).isNull();
     }
 
     @Test
-    void requestThatChangesSomethingGoesToTheServletWithTheHeaderOfTheDevUi() throws Exception {
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/a/dev-ui/api/actions/restart");
+    void reportedRejectionsAreCappedSoThatTheLogCannotBeFilled(CapturedOutput output) throws Exception {
+        for (int i = 0; i < 60; i++) {
+            this.filter.doFilter(request("evil" + i + ".example.com"), new MockHttpServletResponse(), new MockFilterChain());
+        }
+
+        assertThat(output.getOut().split("Rejected a Dev UI request", -1)).hasSize(51);
+    }
+
+    @Test
+    void headRequestGoesToTheServletWithoutTheHeaderOfTheDevUi() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("HEAD", "/a/dev/");
+
+        this.filter.doFilter(request, new MockHttpServletResponse(), new MockFilterChain());
+
+        assertThat(this.servlet.request).isSameAs(request);
+    }
+
+    @Test
+    void mutatingRequestGoesToTheServletWithTheHeaderOfTheDevUi() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/a/dev/api/actions/restart");
         request.addHeader("Arconia-Dev-UI", "1");
 
         this.filter.doFilter(request, new MockHttpServletResponse(), new MockFilterChain());
@@ -148,45 +194,68 @@ class DevUiFilterTests {
     }
 
     @Test
-    void requestThatChangesSomethingIsForbiddenWithoutTheHeaderOfTheDevUi(CapturedOutput output) throws Exception {
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/a/dev-ui/api/actions/restart");
+    void mutatingRequestIsForbiddenWithoutTheHeaderOfTheDevUi(CapturedOutput output) throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/a/dev/api/actions/restart");
+        request.setServerPort(8080);
         request.addHeader("Origin", "http://localhost:8080");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         this.filter.doFilter(request, response, new MockFilterChain());
 
         assertThat(response.getStatus()).isEqualTo(403);
-        assertThat(response.getContentAsString()).isEqualTo("The Dev UI only accepts a request that changes something from the Dev UI itself");
+        assertThat(response.getContentAsString()).isEqualTo("The Dev UI only accepts a mutating request from the Dev UI itself");
         assertThat(this.servlet.request).isNull();
-        assertThat(output).contains("a POST request changes something, and is only accepted from the Dev UI itself, with the 'Arconia-Dev-UI' header.")
-                .doesNotContain("allowed-hosts");
+        assertThat(output).contains("a POST request changes something, and is only accepted from the Dev UI itself, with the 'Arconia-Dev-UI' header.");
     }
 
     @Test
-    void requestThatChangesSomethingIsForbiddenFromAnotherWebsiteEvenWithTheHeader() throws Exception {
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/a/dev-ui/api/actions/restart");
-        request.addHeader("Origin", "https://evil.example.com");
+    void requestSentByAPageOfAnotherOriginIsForbidden(CapturedOutput output) throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/a/dev/api/actions/restart");
         request.addHeader("Arconia-Dev-UI", "1");
+        request.addHeader("Origin", "https://evil.example.com");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         this.filter.doFilter(request, response, new MockFilterChain());
 
         assertThat(response.getStatus()).isEqualTo(403);
+        assertThat(response.getContentAsString()).isEqualTo("The Dev UI only accepts requests sent by its own pages");
+        assertThat(this.servlet.request).isNull();
+        assertThat(output).contains("the request was sent by a page of 'https://evil.example.com', another origin.");
+    }
+
+    @Test
+    void requestToTheApiIsForbiddenWithTheJsonOfAnError() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/a/dev/api/pages/loggers/actions/level");
+        request.setPathInfo("/api/pages/loggers/actions/level");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        this.filter.doFilter(request, response, new MockFilterChain());
+
+        assertThat(response.getStatus()).isEqualTo(403);
+        assertThat(response.getContentType()).isEqualTo("application/json");
+        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+                {
+                  "error": {
+                    "status": 403,
+                    "message": "The Dev UI only accepts a mutating request from the Dev UI itself"
+                  }
+                }
+                """);
         assertThat(this.servlet.request).isNull();
     }
 
     @Test
     void servletCannotBeNull() {
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> new DevUiFilter(null, new DevUiHosts(List.of(), false, true)))
+                .isThrownBy(() -> new DevUiFilter(null, new DevUiAccess()))
                 .withMessage("servlet cannot be null");
     }
 
     @Test
-    void hostsCannotBeNull() {
+    void accessCannotBeNull() {
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> new DevUiFilter(this.servlet, null))
-                .withMessage("hosts cannot be null");
+                .withMessage("access cannot be null");
     }
 
     private static final class RecordingServlet extends HttpServlet {
@@ -214,7 +283,7 @@ class DevUiFilterTests {
     }
 
     private static MockHttpServletRequest request(String host) {
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/a/dev-ui");
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/a/dev");
         request.setServerName(host);
         return request;
     }

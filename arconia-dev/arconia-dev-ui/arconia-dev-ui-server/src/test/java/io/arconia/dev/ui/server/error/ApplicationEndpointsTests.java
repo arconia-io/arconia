@@ -68,7 +68,7 @@ class ApplicationEndpointsTests {
     }
 
     /**
-     * A controller that Spring Boot brings along, which is not an endpoint of the application.
+     * A controller that comes with Spring Boot, which is not an endpoint of the application.
      */
     @Configuration(proxyBeanMethods = false)
     static class SpringControllerConfiguration {

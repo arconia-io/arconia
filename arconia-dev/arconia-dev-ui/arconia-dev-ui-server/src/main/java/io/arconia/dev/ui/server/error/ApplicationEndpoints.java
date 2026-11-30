@@ -12,18 +12,18 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 /**
- * Finds the endpoints the application defines with Spring MVC controllers, leaving out the
- * ones that the libraries it uses bring along.
+ * Finds the endpoints that the application defines with Spring MVC controllers. Endpoints
+ * that come from its libraries are left out.
  */
 final class ApplicationEndpoints {
 
     private ApplicationEndpoints() {}
 
     /**
-     * The endpoints of the controllers in the packages of the application, sorted by path.
-     * When the packages of the application are not known, the endpoints of Spring itself are
-     * the only ones left out. A path is the one under the context path of the application: it
-     * starts with the path of Spring MVC, when one is configured.
+     * Returns the endpoints of the controllers in the packages of the application, sorted by
+     * path. When the packages of the application are unknown, only the endpoints of Spring
+     * itself are left out. Paths are relative to the context path of the application, so they
+     * start with the Spring MVC servlet path when one is configured.
      */
     static List<Endpoint> find(ApplicationContext applicationContext) {
         List<String> packages = AutoConfigurationPackages.has(applicationContext)
@@ -55,15 +55,15 @@ final class ApplicationEndpoints {
     /**
      * An endpoint of the application.
      *
-     * @param methods the HTTP methods the endpoint answers to, or an empty text when it
-     * answers to all of them
-     * @param path the path of the endpoint under the context path of the application
+     * @param methods the HTTP methods the endpoint accepts, or an empty text when it accepts
+     * all of them
+     * @param path the path of the endpoint, relative to the context path of the application
      */
     record Endpoint(String methods, String path) {
 
         /**
-         * Whether the endpoint can be opened from a link: it answers to GET requests, and its
-         * path has no variable or pattern in it.
+         * Whether the endpoint can be opened from a link: it accepts GET requests, and its
+         * path has no variable or pattern.
          */
         boolean canBeOpened() {
             boolean answersToGet = this.methods.isEmpty() || this.methods.contains(RequestMethod.GET.name());

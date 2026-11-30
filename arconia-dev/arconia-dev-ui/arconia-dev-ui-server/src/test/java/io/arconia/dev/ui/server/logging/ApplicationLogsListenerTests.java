@@ -45,11 +45,6 @@ class ApplicationLogsListenerTests {
         assertThat(ApplicationLogs.get().isCapturing()).isTrue();
     }
 
-    /**
-     * Spring Boot DevTools restarts the application in the same JVM, and Spring Boot sets up
-     * Logback again, which removes every appender. The capture is put back with the logs of the
-     * run that ended, followed by a marker.
-     */
     @Test
     void logsAreCapturedAcrossRestarts() throws Exception {
         System.setProperty(BootstrapMode.SYSTEM_PROPERTY, "dev");
@@ -69,7 +64,7 @@ class ApplicationLogsListenerTests {
                     .containsSubsequence("Before the restart", "The application was restarted", "After the restart")
                     .doesNotContain("While Logback is set up again");
         } finally {
-            // The other tests log as Logback is set up by default.
+            // The other tests log with the default Logback setup.
             loggerContext.reset();
             new ContextInitializer(loggerContext).autoConfig();
         }

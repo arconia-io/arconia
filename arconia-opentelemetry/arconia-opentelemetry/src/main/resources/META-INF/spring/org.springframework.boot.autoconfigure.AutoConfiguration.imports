@@ -1,3 +1,5 @@
+io.arconia.opentelemetry.autoconfigure.devui.OpenTelemetryDevUiAutoConfiguration
+
 io.arconia.opentelemetry.autoconfigure.exporter.OpenTelemetryExporterAutoConfiguration
 
 io.arconia.opentelemetry.autoconfigure.logs.exporter.OpenTelemetryLoggingExporterAutoConfiguration

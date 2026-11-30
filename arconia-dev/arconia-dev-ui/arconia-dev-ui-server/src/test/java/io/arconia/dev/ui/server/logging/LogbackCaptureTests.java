@@ -43,6 +43,24 @@ class LogbackCaptureTests {
         assertThat(line.marker()).isFalse();
     }
 
+    /**
+     * A line is often logged with the message of an exception, which can be missing. Logback
+     * writes such a message as {@code null}, and so does the console.
+     */
+    @Test
+    void lineLoggedWithoutMessageIsCapturedToo() {
+        this.rootLogger.detachAppender(LogbackCapture.APPENDER_NAME);
+        LogbackCapture.start(this.logs);
+        IllegalStateException exception = new IllegalStateException();
+
+        this.logger.error(exception.getMessage(), exception);
+
+        assertThat(this.logs.lines()).hasSize(1);
+        LogLine line = this.logs.lines().getLast();
+        assertThat(line.message()).isEqualTo("null");
+        assertThat(line.stackTrace()).startsWith("java.lang.IllegalStateException");
+    }
+
     @Test
     void exceptionLoggedWithLineIsCapturedAsItsStackTrace() {
         this.rootLogger.detachAppender(LogbackCapture.APPENDER_NAME);

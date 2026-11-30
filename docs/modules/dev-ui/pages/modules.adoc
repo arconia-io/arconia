@@ -1,0 +1,142 @@
+= Dev UI Modules
+
+The Modules page of the xref:index.adoc[Arconia Dev UI] has a card for each technology of your application that has something to show while it runs, such as Spring Boot, your database migrations, or your caches. A module appears when your application uses its technology.
+
+image::modules.png[The Modules page, with a card for each technology of the application]
+
+== Cards and Pages
+
+A card shows the status of the technology when it has one, a few facts about it, and the links to its pages. When there is something you can do, such as applying the pending migrations, the card has a button for it.
+
+image::module-card.png[The card of the Flyway module, with a pending migration, width=380]
+
+The icons in the footer open the documentation of the technology and its configuration properties on the Properties page. Click the information icon to see the versions of the libraries behind it.
+
+The pages of a module open under the module, with tabs to move between them. They are not listed in the navigation, but each one has its own address, so you can bookmark it or share it. Every table can be filtered and sorted, and most rows open to show more details.
+
+image::module-page.png[The Request mappings page of the Spring Web MVC module, with the details of one mapping]
+
+The cards are loaded together each time you open the Modules page. If a module fails to load, its card shows the error. If it takes more than a few seconds, for example because a database doesn't respond, its card shows that it took too long. In both cases the other cards are shown as usual, and you can still open the pages of the module.
+
+== Spring Boot
+
+Shows what Spring Boot set up for your application, which is otherwise only in the conditions report logged with `--debug`.
+
+* The Beans page lists the beans of your application, with their type and whether your application or one of its libraries defines them. A bean counts as yours when one of your classes declares it, even when its type comes from a library. The beans Spring uses internally are left out. A bean that is created lazily shows what it depends on once it has been used.
+* The Auto-configurations page lists the configuration classes Spring Boot considered, and whether each one matched, didn't match, or was excluded. Open a row to see the conditions that decided. That is where to look when a bean you expected is missing, or when one you didn't expect is there.
+
+image::auto-configurations.png[The Auto-configurations page of the Spring Boot module, with the conditions of one auto-configuration]
+
+== Cache
+
+Available when your application has a cache manager. The card shows the kind of each cache manager and a button to clear all the caches.
+
+image::cache-card.png[The card of the Cache module, width=380]
+
+The Caches page lists the caches, with the number of entries when the cache store reports it, and a button to clear each one. A cache that is created on first use appears once it has been used.
+
+== Flyway
+
+Available when your application migrates its database with Flyway. The card shows whether the database is up to date, how many migrations are pending, whether one failed, or whether the database is out of sync with your application, as it can be after you switch to another branch.
+
+While migrations are pending, a Migrate button applies them. A Clean button drops everything in the schemas Flyway manages, after asking you to confirm. It is only there when your application allows it with `spring.flyway.clean-disabled=false`.
+
+The Versioned migrations and Repeatable migrations pages list the migrations with their state. Open a row to see the script, its checksum, and when and by whom it was applied. The pages show what the `flyway` endpoint of Spring Boot Actuator reports, whether or not your application has that endpoint.
+
+image::flyway-migrations.png[The Versioned migrations page of the Flyway module, with one pending migration]
+
+== Health
+
+Available when your application has the health support of Spring Boot, as it does with Spring Boot Actuator. The card shows the overall status, as the `health` endpoint reports it, and names the parts that don't work.
+
+The Components page lists every part whose health is checked, with its status and a summary, problems first. Open a row to see all the details of the check. They are always shown in full, whatever your application configures for the `health` endpoint, and whether or not the endpoint is exposed.
+
+image::health-components.png[The Components page of the Health module]
+
+The health checks run each time the card or the page is loaded. A slow check makes the card show that it took too long, and the page takes as long as the slowest check.
+
+== JDBC
+
+Available when your application has a data source, whatever it uses to work with it. The card shows the database, its JDBC URL, and the user, as Spring Boot resolved them. That is where to check that your application talks to the database you expect, such as the one a Dev Service started. Passwords inside the URL are hidden. The card also shows the connection pool, and the versions of the driver and of the pool are behind the information icon.
+
+image::jdbc-card.png[The card of the JDBC module, width=380]
+
+When your application has several data sources, each one shows its own JDBC URL under the name of its bean.
+
+== JPA
+
+Available when your application uses JPA. The card shows the JPA provider and how the schema is managed when your application starts, such as `create-drop`, `validate`, or `none`.
+
+image::jpa-card.png[The card of the JPA module, width=380]
+
+* The Entities page lists your JPA entities with the table and the identifier of each. Open a row to see its attributes and the columns they are stored in. The names of the tables and columns come from Hibernate, with your naming strategy applied, and are left out with another JPA provider.
+* The Schema page shows the schema your entities map to, as SQL statements for your database. The Update statements are what would bring the database in line with your entities, such as the column for an attribute you just added, which makes them the draft of your next migration. The Create and Drop statements create and drop the whole schema. Click Copy to get the statements shown as a script.
+
+Generating the statements changes nothing in the database. They cover the schema only: a script that loads data, such as `import.sql`, is left out. The Update statements are written by Hibernate each time the page is loaded, which adds a few lines to the log of your application, and they are not available with another JPA provider.
+
+== OpenTelemetry
+
+Available when your application uses xref:opentelemetry:index.adoc[Arconia OpenTelemetry]. The card shows whether OpenTelemetry is enabled, the service name your application reports, and where its traces, metrics, and logs go: the exporter of each signal and the host and port it sends to. That is where to check that your telemetry reaches the platform you expect, such as the one a Dev Service started. A signal that is turned off shows Off, and the card stays there when OpenTelemetry is disabled, so that you can see why no telemetry arrives.
+
+image::opentelemetry-card.png[The card of the OpenTelemetry module, width=380]
+
+* The Resource page lists the attributes that describe your application in its telemetry, such as the service name and version, which is what you search by in an observability platform.
+* The Exporters page lists the exporter of each signal with its whole endpoint. Open a row to see its protocol, compression, timeouts, and the names of its headers. The values of the headers are not shown, since they often hold credentials.
+
+image::opentelemetry-exporters.png[The Exporters page of the OpenTelemetry module, with the settings of the exporter of traces]
+
+== Spring Data JDBC
+
+Available when your application uses Spring Data JDBC.
+
+image::spring-data-jdbc-card.png[The card of the Spring Data JDBC module, width=380]
+
+* The Entities page lists the entities Spring Data JDBC maps, with their table, their identifier, and the repository that manages each aggregate root.
+* The Repositories page lists your repositories, with the entity each one manages. Open a row to see its query methods, and the query of the ones declared with `@Query`.
+
+== Spring Data JPA
+
+Available when your application has Spring Data JPA repositories. The Entities page lists the same entities as the JPA module, each with the repository that manages it, and the Repositories page works like the one for Spring Data JDBC. What is about JPA itself, such as the schema, is in the JPA module.
+
+image::entities.png[The Entities page of the Spring Data JPA module]
+
+image::repositories.png[The Repositories page of the Spring Data JPA module, with the queries of a repository]
+
+== Spring Data Redis
+
+Available when your application connects to Redis with Spring Data Redis, whatever it uses Redis for: repositories, a template, a cache, or its sessions. The card shows the server as Spring Boot resolved it: whether it is a standalone server, a cluster, a master with replicas, or sentinels, with its hosts and ports, the database index, the user, whether the connection uses SSL, and the client, Lettuce or Jedis. The password is never shown.
+
+image::spring-data-redis-card.png[The card of the Spring Data Redis module, width=380]
+
+The Entities and Repositories pages list the entities stored in Redis and their repositories. They are not there when your application turns the Redis repositories off with `spring.data.redis.repositories.enabled=false`.
+
+== Spring Session
+
+Available when your application keeps its HTTP sessions with Spring Session. The card shows the store, such as Redis or JDBC.
+
+image::spring-session-card.png[The card of the Spring Session module, width=380]
+
+When Spring Boot sets Spring Session up, the card also shows the session timeout, where the sessions are in the store, and when changes to a session are written. When your application sets Spring Session up itself, with `@EnableRedisHttpSession` or similar, the card shows only the store, because Spring Boot doesn't apply its properties then.
+
+== Spring Web MVC
+
+Shows how your application handles requests. The card shows whether errors are returned as problem details and whether the API is versioned, when your application turns those on, and the servlet path when you set one.
+
+image::spring-web-mvc-card.png[The card of the Spring Web MVC module, width=380]
+
+* The Request mappings page lists the paths your application responds to, with the HTTP method and the handler of each, your own endpoints first. A path that a browser can open directly is a link. The page shows what the `mappings` endpoint of Spring Boot Actuator reports, whether or not your application has that endpoint.
+* The Exception handlers page lists the `@ExceptionHandler` methods and the controllers each one applies to.
+* The Interceptors page lists the interceptors a request goes through, in order.
+* The CORS page lists what your application allows pages of other origins to request, and where each rule is declared. That is where to look when a browser blocks a call from a frontend served elsewhere. The rules of the Actuator endpoints are not listed.
+* The Message converters page lists what reads and writes request and response bodies, in the order Spring tries them. That order shows which converter is used when a response comes out in a format you didn't expect.
+
+image::request-mappings.png[The Request mappings page of the Spring Web MVC module]
+
+== Web Server
+
+Shows the server that receives the requests of your application. The card shows which server it is, whether it uses HTTP or HTTPS, whether HTTP/2 is on, the port, and the context path.
+
+* The Filters page lists the servlet filters a request goes through before it reaches your application, in order. That is where to look when a request never reaches a controller, as can happen with Spring Security, whose filter is one of them.
+* The Servlets page lists the servlets registered with the web server and the paths each one handles.
+
+image::web-server-filters.png[The Filters page of the Web Server module]

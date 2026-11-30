@@ -1,0 +1,61 @@
+plugins {
+    id "java-conventions"
+    id "nullability-conventions"
+    id "sbom-conventions"
+    id "release-conventions"
+}
+
+dependencies {
+    annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
+
+    api project(":arconia-core-annotations")
+    api project(":arconia-core-bootstrap")
+    api project(":arconia-dev-ui-api")
+    api "org.springframework.boot:spring-boot-autoconfigure"
+
+    implementation "org.slf4j:slf4j-api"
+
+    // The health types of Spring Boot carry annotations of Jackson, which the compiler looks for.
+    compileOnly "com.fasterxml.jackson.core:jackson-annotations"
+    compileOnly "jakarta.servlet:jakarta.servlet-api"
+
+    optional "org.springframework.boot:spring-boot-actuator"
+    optional "org.springframework.boot:spring-boot-data-jdbc"
+    optional "org.springframework.boot:spring-boot-data-jpa"
+    optional "org.springframework.boot:spring-boot-data-redis"
+    optional "org.springframework.boot:spring-boot-flyway"
+    optional "org.springframework.boot:spring-boot-health"
+    optional "org.springframework.boot:spring-boot-hibernate"
+    optional "org.springframework.boot:spring-boot-jdbc"
+    optional "org.springframework.boot:spring-boot-jpa"
+    optional "org.springframework.boot:spring-boot-session"
+    optional "org.springframework.boot:spring-boot-session-data-redis"
+    optional "org.springframework.boot:spring-boot-session-jdbc"
+    optional "org.springframework.boot:spring-boot-web-server"
+    optional "org.springframework.boot:spring-boot-webmvc"
+
+    testImplementation project(":arconia-dev-ui-server")
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testImplementation "org.springframework.boot:spring-boot-starter-webmvc"
+    testImplementation "org.springframework.boot:spring-boot-cache"
+    testImplementation "org.springframework.boot:spring-boot-health"
+    testImplementation "org.springframework.boot:spring-boot-starter-data-jdbc"
+    testImplementation "org.springframework.boot:spring-boot-starter-data-jpa"
+    testImplementation "org.springframework.boot:spring-boot-starter-data-redis"
+    testImplementation "org.springframework.boot:spring-boot-starter-flyway"
+    testImplementation "org.springframework.boot:spring-boot-starter-session-data-redis"
+    testImplementation "org.springframework.boot:spring-boot-starter-session-jdbc"
+    testRuntimeOnly "com.h2database:h2"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            pom {
+                name = "Arconia Dev UI Modules"
+                description = "Arconia Dev UI Modules."
+            }
+        }
+    }
+}

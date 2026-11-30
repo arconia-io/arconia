@@ -4,8 +4,8 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.List;
 import java.util.Properties;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringBootConfiguration;
@@ -19,9 +19,8 @@ import org.springframework.context.support.GenericApplicationContext;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockServletContext;
 
-import io.arconia.dev.ui.api.page.Card;
-import io.arconia.dev.ui.api.page.InfoItem;
-import io.arconia.dev.ui.api.page.LinkItem;
+import io.arconia.dev.ui.api.Card;
+import io.arconia.dev.ui.api.InfoItem;
 import io.arconia.dev.ui.server.web.DevUiApplication.Fact;
 import io.arconia.dev.ui.server.web.DevUiApplication.Overview;
 
@@ -32,6 +31,34 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
  * Unit tests for {@link DevUiApplication}.
  */
 class DevUiApplicationTests {
+
+    /**
+     * A second request while the application is restarting changes nothing.
+     */
+    @Test
+    void applicationIsRestartedOnceHoweverOftenItIsAsked() {
+        AtomicInteger restarts = new AtomicInteger();
+        DevUiApplication application = new DevUiApplication(new GenericApplicationContext(), () -> true, whenItFails -> restarts.incrementAndGet());
+
+        application.restart();
+        application.restart();
+
+        assertThat(restarts).hasValue(1);
+    }
+
+    @Test
+    void applicationThatCouldNotBeRestartedCanBeAskedAgain() {
+        AtomicInteger restarts = new AtomicInteger();
+        DevUiApplication application = new DevUiApplication(new GenericApplicationContext(), () -> true, whenItFails -> {
+            restarts.incrementAndGet();
+            whenItFails.run();
+        });
+
+        application.restart();
+        application.restart();
+
+        assertThat(restarts).hasValue(2);
+    }
 
     @Test
     void nameIsTheOneTheApplicationSets() {
@@ -63,9 +90,6 @@ class DevUiApplicationTests {
         assertThat(application(CatalogApplication.class).version()).isNull();
     }
 
-    /**
-     * A point in time stays true for as long as the page is open, which a duration would not.
-     */
     @Test
     void startTimeIsTimeOfDayWithTheDateWhenItWasNotToday() {
         Instant start = LocalDateTime.of(2026, 11, 21, 9, 5).atZone(ZoneId.systemDefault()).toInstant();
@@ -97,18 +121,21 @@ class DevUiApplicationTests {
         assertThat(overview.cards().get(0).getItems()).containsExactly(
                 InfoItem.of("Name", "CatalogApplication"),
                 InfoItem.of("Main class", CatalogApplication.class.getName()));
-        assertThat(overview.cards().get(1).getItems()).contains(
+        assertThat(overview.cards().get(1).getItems()).containsExactly(
                 InfoItem.of("Spring Boot", SpringBootVersion.getVersion()),
-                InfoItem.of("Mode", "Development"),
                 InfoItem.of("Profiles", "None"),
-                InfoItem.of("Web server", "MockServletContext"),
                 InfoItem.of("Port", "8080"),
-                InfoItem.of("Context path", "/shop"),
                 InfoItem.of("Virtual threads", "Disabled"),
-                LinkItem.of("Arconia documentation", "https://docs.arconia.io"));
-        assertThat(overview.cards().get(2).getItems()).extracting("label").containsExactly("Version", "Vendor", "Runtime", "Virtual machine");
+                // Spring Boot DevTools is on the class path of these tests.
+                InfoItem.of("DevTools", "Present"));
+        assertThat(overview.cards().get(2).getItems()).extracting("label")
+                .containsSubsequence("Version", "Vendor", "Runtime").isSubsetOf("Version", "Vendor", "Vendor version", "Runtime");
+        assertThat(overview.cards().get(2).getItems()).contains(InfoItem.of("Version", System.getProperty("java.version")));
         assertThat(overview.cards().get(3).getItems()).extracting("label")
-                .containsExactly("Operating system", "Architecture", "Processors", "Process ID", "Heap memory");
+                .containsExactly("Operating system", "Architecture", "Process ID", "Working directory", "Time zone", "Processors");
+        assertThat(overview.cards().get(3).getItems()).contains(
+                InfoItem.of("Working directory", System.getProperty("user.dir")),
+                InfoItem.of("Time zone", ZoneId.systemDefault().getId()));
     }
 
     @Test
@@ -142,7 +169,7 @@ class DevUiApplicationTests {
 
     private static MockHttpServletRequest request() {
         MockServletContext servletContext = new MockServletContext();
-        MockHttpServletRequest request = new MockHttpServletRequest(servletContext, "GET", "/shop/a/dev-ui/api/pages/overview");
+        MockHttpServletRequest request = new MockHttpServletRequest(servletContext, "GET", "/shop/a/dev/api/pages/overview");
         request.setContextPath("/shop");
         request.setLocalPort(8080);
         return request;

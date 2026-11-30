@@ -6,9 +6,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.junit.UsePlaywright;
 
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.server.context.WebServerApplicationContext;
@@ -19,44 +17,66 @@ import io.arconia.core.bootstrap.BootstrapMode;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The base of the frontend tests: a real browser opens the Dev UI of a running application the
- * way a developer does, so that what only happens in the browser, such as routing and
+ * The base of the frontend tests. A real browser opens the Dev UI of a running application the way
+ * a developer does, so that behavior that only happens in the browser, such as routing and
  * filtering, is covered too.
  * <p>
- * Each test class gets its own application, with the pages of {@link FrontendTestApplication},
- * served under a context path. Each test gets its own page, and fails when the browser reports
- * an error, which no page of the Dev UI should cause.
+ * The test classes share one application, with the pages of {@link FrontendTestApplication},
+ * served under a context path. It starts with the first test that needs it and stops with the
+ * JVM, so a test that changes what the application shows puts it back afterwards. A class whose
+ * tests stop the application starts one of its own instead. Each test gets its own page, and
+ * fails when the browser reports an error, which no page of the Dev UI should cause.
  */
 @UsePlaywright(DevUiBrowser.class)
 abstract class BaseFrontendIT {
 
-    private static ConfigurableApplicationContext context;
+    private static ConfigurableApplicationContext shared;
 
-    private static int port;
+    private static ConfigurableApplicationContext own;
 
     private final List<String> errors = new CopyOnWriteArrayList<>();
 
     private final List<String> expectedFailedRequests = new CopyOnWriteArrayList<>();
 
-    @BeforeAll
-    static void startApplication() {
-        context = run(0);
-        port = ((WebServerApplicationContext) context).getWebServer().getPort();
+    /**
+     * Starts an application for the tests of the current class only, in place of the shared one,
+     * for tests that stop it.
+     */
+    static void startOwnApplication() {
+        own = run(0);
     }
 
-    @AfterAll
-    static void stopApplication() {
-        context.close();
+    static void stopOwnApplication() {
+        if (own != null) {
+            own.close();
+            own = null;
+        }
     }
 
     /**
-     * Stops the application and starts it again on the same port, as a restart during
-     * development does. What is given runs while the application is away.
+     * Stops the application of the current class and starts it again on the same port, as a
+     * restart during development does. The given code runs while the application is away.
      */
     static void restartApplication(Runnable whileAway) {
-        context.close();
+        int port = port();
+        own.close();
+        own = null;
         whileAway.run();
-        context = run(port);
+        own = run(port);
+    }
+
+    private static ConfigurableApplicationContext application() {
+        if (own != null) {
+            return own;
+        }
+        if (shared == null) {
+            shared = run(0);
+        }
+        return shared;
+    }
+
+    private static int port() {
+        return ((WebServerApplicationContext) application()).getWebServer().getPort();
     }
 
     /**
@@ -90,8 +110,8 @@ abstract class BaseFrontendIT {
     }
 
     /**
-     * Expects a request of the Dev UI to fail, which the browser reports as an error, such as the
-     * one for a page the application doesn't have.
+     * Expects a request of the Dev UI to fail, which the browser reports as an error,
+     * such as the request for a page the application doesn't have.
      */
     void expectFailedRequest(String path) {
         this.expectedFailedRequests.add(devUi(path));
@@ -103,21 +123,21 @@ abstract class BaseFrontendIT {
     }
 
     /**
-     * A bean of the application, for a test to change what a page shows.
+     * Returns a bean of the application, so that a test can change what a page shows.
      */
     static <T> T bean(Class<T> type) {
-        return context.getBean(type);
+        return application().getBean(type);
     }
 
     /**
-     * The address of a path of the Dev UI, as the browser opens it.
+     * Returns the address of a Dev UI path, as the browser opens it.
      */
     static String devUi(String path) {
-        return "http://localhost:" + port + "/app/a/dev-ui" + path;
+        return "http://localhost:" + port() + "/app/a/dev" + path;
     }
 
     /**
-     * The address of a page of the Dev UI, as the browser opens it.
+     * Returns the address of a Dev UI page, as the browser opens it.
      */
     static String pageUrl(String pageId) {
         return devUi("/pages/" + pageId);

@@ -3,6 +3,8 @@ import '@vaadin/button';
 import '@vaadin/icon';
 import '@vaadin/text-field';
 import { ArconiaElement } from './arconia-element.js';
+import { copyText } from './clipboard.js';
+import { counted } from './counted.js';
 import { UNREACHABLE } from './api.js';
 import { iconPath } from './paths.js';
 
@@ -12,31 +14,37 @@ import { iconPath } from './paths.js';
 const MAX_LINES = 5000;
 
 /**
- * Shows the lines of a log as they arrive: a toolbar to filter them by the text they contain,
- * to copy the ones shown, to clear the ones received so far and to jump back to the latest, above the lines
- * themselves, in an area that scrolls on its own.
+ * Shows the lines of a log as they arrive. A toolbar lets the developer filter the lines by
+ * text, copy the lines shown, clear the lines received so far and jump back to the latest
+ * line. The lines themselves are below it, in an area that scrolls on its own.
  * <p>
  * Given the address of a log in the API of the Dev UI, the element follows it for as long as
- * it is on the page. Otherwise whoever uses the element adds the lines to it, and can say how
- * a line is drawn, what text it is searched by, and what else decides whether it is shown.
+ * it is on the page. Otherwise the code that uses the element adds the lines to it, and can
+ * set how a line is rendered, which text it is searched by, and what else decides whether it
+ * is shown.
  */
 class ArconiaLogView extends ArconiaElement {
 
     static properties = {
         // The address of a log of plain lines to follow, if any.
         url: { type: String },
-        // What there is to say about the log, such as its having ended.
+        // Whether local addresses in the lines are left as plain text, for a log that was not
+        // written on this machine, such as the log of a container.
+        remoteLinksOnly: { type: Boolean, attribute: 'remote-links-only' },
+        // A status message about the log, for example that it has ended.
         status: { type: String },
-        // What comes first in the toolbar, before the filter.
+        // Extra content for the toolbar: "leading" goes before the filter, and "trailing" goes
+        // just before the buttons at the end.
         leading: { attribute: false },
+        trailing: { attribute: false },
         // The text the lines must contain to be shown.
         filter: { state: true },
-        // Whether the end of the log is in view, where new lines appear.
+        // Whether the end of the log, where new lines appear, is in view.
         atEnd: { state: true },
         // How many lines are kept, and how many of them are shown.
         total: { state: true },
         shown: { state: true },
-        // Whether the lines have just been copied, which the button says for a moment.
+        // Whether the lines have just been copied, which the button shows for a moment.
         copied: { state: true },
     };
 
@@ -49,9 +57,10 @@ class ArconiaLogView extends ArconiaElement {
         // The lines received since the last time the screen was updated. A log can produce
         // many lines at once, so they are added to the screen together, once per frame.
         this.pending = [];
-        // How a line is drawn, what text it is searched by and copied as, and what else decides
-        // whether it is shown. By default a line is a text.
-        this.lineElement = (line) => linked(Object.assign(document.createElement('div'), { className: 'line', textContent: line }));
+        // How a line is rendered, which text it is searched by and copied as, and what else
+        // decides whether it is shown. By default a line is a plain text.
+        this.lineElement = (line) => linked(Object.assign(document.createElement('div'), { className: 'line', textContent: line }),
+            this.remoteLinksOnly ? isRemote : undefined);
         this.lineText = (line) => line;
         this.lineCopy = (line) => line;
         this.accepts = () => true;
@@ -65,6 +74,7 @@ class ArconiaLogView extends ArconiaElement {
 
     disconnectedCallback() {
         this.events?.close();
+        this.unmark();
         cancelAnimationFrame(this.frame);
         this.frame = undefined;
         clearTimeout(this.copiedTimer);
@@ -78,8 +88,8 @@ class ArconiaLogView extends ArconiaElement {
         this.events = new EventSource(this.url);
         this.events.onmessage = (event) => this.append(event.data);
         this.events.addEventListener('end', () => this.stop('The log has ended.'));
-        this.events.addEventListener('failure', (event) => this.stop(`The log cannot be followed: ${event.data}`));
-        // The browser would connect again on its own and the log would start over.
+        this.events.addEventListener('failure', (event) => this.stop(`Can't follow this log: ${event.data}`));
+        // Otherwise the browser would reconnect on its own and the log would start over.
         this.events.onerror = () => this.stop(UNREACHABLE);
     }
 
@@ -97,7 +107,7 @@ class ArconiaLogView extends ArconiaElement {
      */
     append(line) {
         this.pending.push(line);
-        // A tab in the background is not drawn, and its lines wait. Only the most recent ones
+        // A background tab is not rendered, so its lines wait. Only the most recent ones
         // would be shown anyway.
         if (this.pending.length > 2 * MAX_LINES) {
             this.pending = this.pending.slice(-MAX_LINES);
@@ -111,20 +121,24 @@ class ArconiaLogView extends ArconiaElement {
 
     /**
      * Shows lines, drops the oldest ones beyond the limit, and keeps the end of the log in
-     * view unless the developer scrolled up. Each line is an element that knows its line, and
-     * is hidden when the filters don't let it through.
+     * view unless the developer scrolled up. Each line is an element that keeps a reference to
+     * its line, and is hidden when it doesn't pass the filters.
      */
     show(lines) {
         const output = this.output;
         const atEnd = this.isAtEnd();
-        output.append(...lines.map((line) => {
+        const elements = lines.map((line) => {
             const element = this.lineElement(line);
             element.line = line;
             element.hidden = !this.matches(line);
             return element;
-        }));
+        });
+        output.append(...elements);
+        this.mark(elements);
         while (output.childElementCount > MAX_LINES) {
-            output.firstElementChild.remove();
+            const oldest = output.firstElementChild;
+            this.unmark([oldest]);
+            oldest.remove();
         }
         this.count();
         if (atEnd) {
@@ -144,8 +158,50 @@ class ArconiaLogView extends ArconiaElement {
         for (const element of this.output.children) {
             element.hidden = !this.matches(element.line);
         }
+        this.unmark();
+        this.mark(this.output.children);
         this.count();
         this.jumpToEnd();
+    }
+
+    /**
+     * Highlights the filter text in the lines that are shown, so that it is easy to spot in a
+     * long line. The browser paints the highlights over the text without changing it. A line
+     * can match on text that is not on screen, such as the full name of its logger, and then
+     * has no highlight.
+     */
+    mark(elements) {
+        const filter = this.filter.trim().toLowerCase();
+        if (!filter || !matchHighlight) {
+            return;
+        }
+        for (const element of elements) {
+            if (element.hidden) {
+                continue;
+            }
+            const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+            for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+                const content = text.data.toLowerCase();
+                for (let at = content.indexOf(filter); at >= 0; at = content.indexOf(filter, at + filter.length)) {
+                    const range = new Range();
+                    range.setStart(text, at);
+                    range.setEnd(text, at + filter.length);
+                    (element.marks ??= []).push(range);
+                    matchHighlight.add(range);
+                }
+            }
+        }
+    }
+
+    /**
+     * Removes the highlights of the given lines, or of every line on screen. Each line keeps
+     * its own highlights, so they are released when the line leaves the screen.
+     */
+    unmark(elements = this.output?.children ?? []) {
+        for (const element of elements) {
+            element.marks?.forEach((range) => matchHighlight.delete(range));
+            element.marks = undefined;
+        }
     }
 
     count() {
@@ -164,16 +220,11 @@ class ArconiaLogView extends ArconiaElement {
     }
 
     /**
-     * Copies the lines that are shown, the ones the filters let through, as plain text.
+     * Copies the lines that are shown, which are the ones that pass the filters, as plain text.
      */
     async copy() {
         const lines = [...this.output.children].filter((element) => !element.hidden).map((element) => this.lineCopy(element.line));
-        try {
-            await navigator.clipboard.writeText(lines.join('\n'));
-            this.copied = true;
-            clearTimeout(this.copiedTimer);
-            this.copiedTimer = setTimeout(() => { this.copied = false; }, 2000);
-        } catch { /* The browser refused, and the button says nothing. */ }
+        await copyText(this, lines.join('\n'));
     }
 
     /**
@@ -182,6 +233,7 @@ class ArconiaLogView extends ArconiaElement {
      */
     clear() {
         this.pending = [];
+        this.unmark();
         this.output?.replaceChildren();
         this.total = 0;
         this.shown = 0;
@@ -189,7 +241,7 @@ class ArconiaLogView extends ArconiaElement {
     }
 
     render() {
-        const count = this.shown === this.total ? `${this.total} lines` : `${this.shown} of ${this.total} lines`;
+        const count = this.shown === this.total ? counted(this.total, 'line') : `${this.shown} of ${counted(this.total, 'line')}`;
         return html`
             <div class="toolbar">
                 ${this.leading ?? nothing}
@@ -204,6 +256,7 @@ class ArconiaLogView extends ArconiaElement {
                         Jump to latest
                     </vaadin-button>
                 `}
+                ${this.trailing ?? nothing}
                 ${navigator.clipboard ? html`
                     <vaadin-button theme="tertiary small" ?disabled=${!this.shown} @click=${() => this.copy()}>
                         <vaadin-icon slot="prefix" src=${iconPath(this.copied ? 'check' : 'copy')}></vaadin-icon>
@@ -222,17 +275,26 @@ class ArconiaLogView extends ArconiaElement {
 }
 
 /**
- * A web address in a text, up to the first space or quote. What ends a sentence or closes a
- * bracket right after it is not part of it.
+ * The highlights of the filter text in the lines of every log on the page. The stylesheet
+ * sets their color. A browser without support for them shows the lines without highlights.
+ */
+const matchHighlight = globalThis.Highlight && CSS.highlights ? new Highlight() : undefined;
+if (matchHighlight) {
+    CSS.highlights.set('arconia-log-match', matchHighlight);
+}
+
+/**
+ * A web address in a text, up to the first space or quote. Punctuation that ends a sentence
+ * or closes a bracket right after it is not part of the address.
  */
 const WEB_ADDRESS = /https?:\/\/[^\s<>"'`]+/g;
 
 const TRAILING_PUNCTUATION = '.,;:!?)]}';
 
 /**
- * A web address without what ends a sentence or closes a bracket right after it. The characters
- * are dropped one by one from the end, which takes no longer than the address is long, whatever
- * it contains.
+ * A web address without the punctuation that ends a sentence or closes a bracket right after
+ * it. The characters are dropped one by one from the end, so the time this takes is bounded
+ * by the length of the address, whatever it contains.
  */
 function withoutTrailingPunctuation(address) {
     let end = address.length;
@@ -243,15 +305,35 @@ function withoutTrailingPunctuation(address) {
 }
 
 /**
- * Turns the web addresses in the text of an element into links, which open in a new tab. The
- * rest of the text is left as it is.
+ * Whether a web address points to another machine. In a log written somewhere else, such as
+ * in a container, "localhost" means that container, and its ports are not the ports of this
+ * machine. A link to such an address would lead nowhere, or to something else.
  */
-export function linked(element) {
+function isRemote(address) {
+    let host;
+    try {
+        host = new URL(address).hostname;
+    } catch {
+        return false;
+    }
+    return !(host === 'localhost' || host.endsWith('.localhost') || host === '0.0.0.0' || host === '[::1]' || host === '[::]'
+        || host.startsWith('127.'));
+}
+
+/**
+ * Turns the web addresses in the text of an element into links that open in a new tab. The
+ * rest of the text is left unchanged, and so are the addresses rejected by the caller, when
+ * the caller passes a function to accept them.
+ */
+export function linked(element, accepts = () => true) {
     const text = element.textContent;
     const parts = [];
     let end = 0;
     for (const match of text.matchAll(WEB_ADDRESS)) {
         const address = withoutTrailingPunctuation(match[0]);
+        if (!accepts(address)) {
+            continue;
+        }
         const link = document.createElement('a');
         link.href = address;
         link.textContent = address;

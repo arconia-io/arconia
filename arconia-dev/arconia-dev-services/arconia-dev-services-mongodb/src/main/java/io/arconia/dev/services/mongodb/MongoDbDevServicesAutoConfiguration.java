@@ -83,7 +83,7 @@ public final class MongoDbDevServicesAutoConfiguration {
                     .name("mongodb")
                     .title("MongoDB")
                     .description("Document database for storing and querying JSON-like data.")
-                    .icon("leaf")
+                    .icon("file-json")
                     .category(DevServiceCategories.MONGODB)
                     .properties(properties)
                     .container(MongoDBContainer.class, () -> createContainer(properties))

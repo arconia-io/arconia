@@ -4,7 +4,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 
+import org.springframework.boot.SpringBootVersion;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.web.util.HtmlUtils;
 
@@ -18,18 +20,21 @@ final class DevUiShell {
     private DevUiShell() {}
 
     /**
-     * Renders the page for a Dev UI served at the given path, context path included. The page
-     * carries the name of the application, in its title too, so that the Dev UI of one
-     * application can be told from the one of another.
+     * Renders the page for a Dev UI served at the given path, which includes the context path.
      */
     static byte[] render(String basePath, DevUiImportMap importMap, DevUiIcons icons, DevUiApplication application) {
-        String version = application.version();
+        String arconiaVersion = DevUiHelp.arconiaVersion();
         return loadTemplate()
                 .replace("{{applicationName}}", HtmlUtils.htmlEscape(application.name()))
-                .replace("{{applicationVersion}}", HtmlUtils.htmlEscape((version != null) ? version : ""))
+                .replace("{{applicationVersion}}", HtmlUtils.htmlEscape(Objects.requireNonNullElse(application.version(), "")))
                 .replace("{{applicationStartedAt}}", String.valueOf(application.startedAt()))
                 .replace("{{applicationLogs}}", String.valueOf(ApplicationLogs.get().isCapturing()))
                 .replace("{{applicationRestart}}", String.valueOf(application.canRestart()))
+                .replace("{{springBootVersion}}", HtmlUtils.htmlEscape(SpringBootVersion.getVersion()))
+                .replace("{{arconiaVersion}}", HtmlUtils.htmlEscape(Objects.requireNonNullElse(arconiaVersion, "")))
+                .replace("{{documentation}}", HtmlUtils.htmlEscape(DevUiHelp.DOCUMENTATION))
+                .replace("{{bugReport}}", HtmlUtils.htmlEscape(DevUiHelp.bugReport(arconiaVersion, Runtime.version().toString())))
+                .replace("{{featureRequest}}", HtmlUtils.htmlEscape(DevUiHelp.featureRequest()))
                 .replace("{{basePath}}", HtmlUtils.htmlEscape(basePath))
                 .replace("{{iconsPath}}", HtmlUtils.htmlEscape(icons.path(basePath)))
                 .replace("{{staticPath}}", HtmlUtils.htmlEscape(basePath + DevUiStaticResources.PATH))

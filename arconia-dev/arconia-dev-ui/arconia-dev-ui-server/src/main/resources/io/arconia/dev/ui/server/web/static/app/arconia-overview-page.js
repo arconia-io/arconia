@@ -4,9 +4,10 @@ import '@vaadin/badge';
 import './arconia-cards-page.js';
 
 /**
- * Shows the overview of the application, the page the Dev UI opens on: what identifies the
- * application and the facts worth seeing at a glance, set apart from the rest, followed by
- * the details as cards.
+ * Shows the overview of the application, the start page of the Dev UI: the identity of the
+ * application and its key facts at the top, set apart from the rest, followed by the details
+ * as cards. The cards hold lists of facts, so they are wide, and come in the order sent by
+ * the server, row by row: two in a row on a laptop, more on a larger screen.
  */
 class ArconiaOverviewPage extends ArconiaElement {
 
@@ -23,13 +24,13 @@ class ArconiaOverviewPage extends ArconiaElement {
                         ${application.name}
                         ${application.version ? html`<vaadin-badge>${application.version}</vaadin-badge>` : nothing}
                     </h2>
-                    <p>Running in dev mode since ${application.startedAt}</p>
+                    <p>Started at ${application.startedAt}</p>
                 </div>
                 <dl>
                     ${application.facts.map((fact) => html`<div><dt>${fact.label}</dt><dd>${fact.value}</dd></div>`)}
                 </dl>
             </section>
-            <arconia-cards-page page-id=${this.page.id} .cards=${this.page.cards}></arconia-cards-page>
+            <arconia-cards-page class="wide" .cards=${this.page.cards}></arconia-cards-page>
         `;
     }
 

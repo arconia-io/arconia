@@ -1,15 +1,31 @@
 import { html, nothing } from 'lit';
 import '@vaadin/icon';
 import { ArconiaElement } from './arconia-element.js';
+import { breakable } from './breaks.js';
 import { iconPath } from './paths.js';
 
 /**
+ * The largest number of values of one piece of information that still counts as a few.
+ */
+const MANY = 3;
+
+/**
+ * The length from which a value reads better on its own line, such as a query.
+ */
+const LONG = 60;
+
+/**
  * Shows pieces of information, each with its label: the information of a card, or the details
- * of a row of a table.
+ * of a table row.
  * <p>
- * A label can have an icon before it. When only some of the labels have one, the others keep
- * its space, so that the labels stay aligned. Values that are code are in a fixed-width font,
- * and several values of one piece of information are laid out side by side.
+ * A label can have an icon before it. When only some labels have one, the others keep the
+ * same space, so that the labels stay aligned. Code values use a fixed-width font, and
+ * several values of one piece of information are laid out side by side.
+ * <p>
+ * A piece of information can hold mappings instead of values, such as the ports of a
+ * container and the ports of this machine they are published to. Each mapping is a chip with
+ * the source, toned down, and the target, which is what the developer needs. A mapping to the
+ * same value is shown once.
  */
 class ArconiaInfoList extends ArconiaElement {
 
@@ -23,8 +39,13 @@ class ArconiaInfoList extends ArconiaElement {
         return html`
             <dl>
                 ${items.map((item) => html`
-                    <dt>${this.renderIcon(item, icons)}${item.label}</dt>
-                    <dd class=${item.code ? 'code' : nothing}>${this.renderValues(item.values)}</dd>
+                    <dt title=${item.description ?? nothing}>
+                        ${this.renderIcon(item, icons)}${item.label}
+                        ${item.description ? html`<span class="visually-hidden">: ${item.description}</span>` : nothing}
+                    </dt>
+                    ${item.mappings
+                        ? html`<dd class="mappings">${item.mappings.map((mapping) => this.renderMapping(mapping))}</dd>`
+                        : html`<dd class=${item.code ? 'code' : nothing}>${this.renderValues(item.values)}</dd>`}
                 `)}
             </dl>
         `;
@@ -37,15 +58,31 @@ class ArconiaInfoList extends ArconiaElement {
         return icons ? html`<span class="no-icon"></span>` : nothing;
     }
 
+    renderMapping(mapping) {
+        if (mapping.from === mapping.to) {
+            return html`<span class="mapping"><span class="to">${mapping.to}</span></span>`;
+        }
+        return html`
+            <span class="mapping">
+                <span class="from">${mapping.from}</span>
+                <vaadin-icon src=${iconPath('arrow-right')} aria-hidden="true"></vaadin-icon>
+                <span class="visually-hidden">to</span>
+                <span class="to">${mapping.to}</span>
+            </span>
+        `;
+    }
+
     /**
      * Several values wrap as whole values, so that a value such as a port mapping is never
      * split over two lines.
      */
     renderValues(values) {
         if (values.length === 1) {
-            return values[0];
+            return breakable(values[0]);
         }
-        return html`<span class="values">${values.map((value) => html`<span>${value}</span>`)}</span>`;
+        // More than a few values, or long values, are marked as "many", so that the container
+        // can lay them out differently: the details of a row list them one per line.
+        return html`<span class=${values.length > MANY || values.some((value) => value.length > LONG) ? 'values many' : 'values'}>${values.map((value) => html`<span>${breakable(value)}</span>`)}</span>`;
     }
 
 }

@@ -63,6 +63,7 @@ module 'arconia-dev/arconia-dev-services/arconia-dev-services-redis'
 
 // Dev UI
 module 'arconia-dev/arconia-dev-ui/arconia-dev-ui-api'
+module 'arconia-dev/arconia-dev-ui/arconia-dev-ui-modules'
 module 'arconia-dev/arconia-dev-ui/arconia-dev-ui-server'
 
 // Integrations

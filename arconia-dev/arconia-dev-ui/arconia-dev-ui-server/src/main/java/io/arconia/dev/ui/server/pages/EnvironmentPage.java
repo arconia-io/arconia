@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -11,26 +12,28 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.actuate.endpoint.SanitizingFunction;
+import org.springframework.boot.context.properties.source.ConfigurationPropertyName;
+import org.springframework.boot.context.properties.source.ConfigurationPropertySource;
 import org.springframework.boot.context.properties.source.ConfigurationPropertySources;
 import org.springframework.boot.origin.Origin;
 import org.springframework.boot.origin.OriginLookup;
+import org.springframework.boot.origin.SystemEnvironmentOrigin;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.EnumerablePropertySource;
 import org.springframework.core.env.PropertySource;
 import org.springframework.util.Assert;
 
 import io.arconia.core.annotations.Internal;
-import io.arconia.dev.ui.api.page.DevUiSection;
-import io.arconia.dev.ui.api.page.InfoItem;
-import io.arconia.dev.ui.api.page.TableCell;
-import io.arconia.dev.ui.api.page.TablePage;
-import io.arconia.dev.ui.api.page.TableRow;
+import io.arconia.dev.ui.api.DevUiSection;
+import io.arconia.dev.ui.api.InfoItem;
+import io.arconia.dev.ui.api.TableCell;
+import io.arconia.dev.ui.api.TablePage;
+import io.arconia.dev.ui.api.TableRow;
 
 /**
- * The page of the Dev UI that shows the environment of the application: the sources its
- * properties come from, in the order Spring looks them up, with every property each of them
- * holds. A property that several sources hold gets its value from the first one, and the page
- * tells which ones are overridden.
+ * The Dev UI page that shows the environment of the application: its property sources, in
+ * the order Spring reads them, with every property each source holds. When several sources
+ * hold the same property, the first one wins, and the page marks the others as overridden.
  */
 @Internal
 public final class EnvironmentPage {
@@ -38,8 +41,8 @@ public final class EnvironmentPage {
     private static final Logger logger = LoggerFactory.getLogger(EnvironmentPage.class);
 
     /**
-     * The name Spring Boot gives to the source of a configuration file, which carries the
-     * description of the file between quotes and, for a file with several documents, the
+     * The name Spring Boot gives to the property source of a configuration file. It contains
+     * the description of the file in quotes and, for a file with several documents, the
      * number of the document.
      */
     private static final Pattern CONFIG_FILE_SOURCE = Pattern.compile("Config resource '(.+?)' via location '.*?'( \\(document #\\d+\\))?");
@@ -49,8 +52,8 @@ public final class EnvironmentPage {
     private EnvironmentPage() {}
 
     /**
-     * Creates the page for the given environment. The sanitizing functions are the ones the
-     * application defines to say which values are sensitive.
+     * Creates the page for the given environment. The sanitizing functions are those the
+     * application defines to mark values as sensitive.
      */
     public static TablePage create(ConfigurableEnvironment environment, Collection<SanitizingFunction> sanitizingFunctions) {
         Assert.notNull(environment, "environment cannot be null");
@@ -59,7 +62,7 @@ public final class EnvironmentPage {
         return TablePage.builder()
                 .id("environment")
                 .title("Environment")
-                .icon("variable")
+                .icon("gallery-vertical-end")
                 .section(DevUiSection.CONFIGURATION)
                 .order(-90)
                 .columns(List.of("Property", "Value", "Status", "Source"))
@@ -70,11 +73,11 @@ public final class EnvironmentPage {
 
     private static List<TableRow> rows(ConfigurableEnvironment environment, SensitiveProperties sensitiveProperties) {
         List<TableRow> rows = new ArrayList<>();
-        List<PropertySource<?>> earlierSources = new ArrayList<>();
+        List<EarlierSource> earlierSources = new ArrayList<>();
         int position = 0;
         for (PropertySource<?> propertySource : environment.getPropertySources()) {
             position++;
-            // The source Spring Boot adds to read all the others in its own way holds nothing itself.
+            // Spring Boot adds this source as a view over all the others. It holds nothing itself.
             if (ConfigurationPropertySources.isAttachedConfigurationPropertySource(propertySource)) {
                 continue;
             }
@@ -85,13 +88,13 @@ public final class EnvironmentPage {
                     logger.debug("Cannot read the property source '{}'", propertySource.getName(), ex);
                 }
             }
-            earlierSources.add(propertySource);
+            earlierSources.add(new EarlierSource(propertySource, ConfigurationPropertySource.from(propertySource)));
         }
         return rows;
     }
 
     private static void addRows(List<TableRow> rows, EnumerablePropertySource<?> propertySource, int position,
-            List<PropertySource<?>> earlierSources, SensitiveProperties sensitiveProperties
+            List<EarlierSource> earlierSources, SensitiveProperties sensitiveProperties
     ) {
         String source = sourceName(propertySource.getName());
         String[] names = propertySource.getPropertyNames().clone();
@@ -101,14 +104,16 @@ public final class EnvironmentPage {
             String effectiveSource = overridingSource(name, earlierSources);
             List<InfoItem> details = new ArrayList<>();
             if (!source.equals(propertySource.getName())) {
-                details.add(Details.text("Source", "layers", propertySource.getName()));
+                details.add(InfoItem.of("Source", propertySource.getName()));
             }
+            // Where in a file the property is set. The origin of an environment variable only
+            // repeats its name, which the row already shows.
             Origin origin = OriginLookup.getOrigin(propertySource, name);
-            if (origin != null) {
-                details.add(Details.text("Origin", "map-pin", origin.toString()));
+            if (origin != null && !(origin instanceof SystemEnvironmentOrigin)) {
+                details.add(InfoItem.of("Origin", origin.toString()));
             }
             if (effectiveSource != null) {
-                details.add(Details.text("Overridden by", "arrow-up-to-line", effectiveSource));
+                details.add(InfoItem.of("Overridden by", effectiveSource));
             }
             rows.add(TableRow.builder()
                     .id(position + ":" + name)
@@ -122,27 +127,46 @@ public final class EnvironmentPage {
     }
 
     /**
-     * The earlier source that holds the property with the given name, if any, which is then
-     * the one Spring takes its value from. Each source is asked in its own way, so that an
-     * environment variable named {@code SERVER_PORT} overrides {@code server.port}.
+     * Returns the earlier source that holds the property with the given name, if any. That
+     * source is where Spring takes the value from. Each source is read the way Spring Boot
+     * reads it when binding configuration, so that the environment variables
+     * {@code SERVER_PORT} and {@code SPRING_MAIN_LOGSTARTUPINFO} override {@code server.port}
+     * and {@code spring.main.log-startup-info}.
      */
-    private static @Nullable String overridingSource(String name, List<PropertySource<?>> earlierSources) {
-        for (PropertySource<?> earlierSource : earlierSources) {
+    private static @Nullable String overridingSource(String name, List<EarlierSource> earlierSources) {
+        ConfigurationPropertyName configurationName = ConfigurationPropertyName.ofIfValid(name);
+        for (EarlierSource earlierSource : earlierSources) {
             try {
-                if (earlierSource.containsProperty(name)) {
-                    return sourceName(earlierSource.getName());
+                if (earlierSource.holds(name, configurationName)) {
+                    return sourceName(earlierSource.source().getName());
                 }
             } catch (RuntimeException ex) {
-                logger.debug("Cannot read the property source '{}'", earlierSource.getName(), ex);
+                logger.debug("Cannot read the property source '{}'", earlierSource.source().getName(), ex);
             }
         }
         return null;
     }
 
     /**
-     * The name to show for a source: the one Spring gives it, which is also the one its
-     * documentation uses. The exception is a configuration file, whose name is a sentence
-     * about where it was found, and which is shown as the name of the file.
+     * A source that Spring reads before another one, together with the view Spring Boot uses
+     * to read it when binding configuration. Not every source has such a view.
+     */
+    private record EarlierSource(PropertySource<?> source, @Nullable ConfigurationPropertySource configurationSource) {
+
+        boolean holds(String name, @Nullable ConfigurationPropertyName configurationName) {
+            if (this.source.containsProperty(name)) {
+                return true;
+            }
+            return this.configurationSource != null && configurationName != null
+                    && this.configurationSource.getConfigurationProperty(configurationName) != null;
+        }
+
+    }
+
+    /**
+     * The name to show for a source. It is the name Spring gives it, which the Spring
+     * documentation uses too. The exception is a configuration file: its source name is a
+     * sentence about where the file was found, so the file name is shown instead.
      */
     static String sourceName(String name) {
         Matcher configFile = CONFIG_FILE_SOURCE.matcher(name);
@@ -152,7 +176,7 @@ public final class EnvironmentPage {
         String resource = configFile.group(1);
         Matcher path = RESOURCE_PATH.matcher(resource);
         String file = path.matches() ? path.group(1).substring(path.group(1).lastIndexOf('/') + 1) : resource;
-        return file + ((configFile.group(2) != null) ? configFile.group(2) : "");
+        return file + Objects.requireNonNullElse(configFile.group(2), "");
     }
 
 }

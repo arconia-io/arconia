@@ -13,17 +13,18 @@ import org.testcontainers.containers.output.OutputFrame.OutputType;
 final class ContainerLogs {
 
     /**
-     * How many of the lines already written are shown before following the log. The log of a
-     * container running for a long time can be very large.
+     * How many of the lines already written are shown before
+     * following the log. The log of a container running
+     * for a long time can be very large.
      */
     private static final int TAIL_LINES = 1000;
 
     private ContainerLogs() {}
 
     /**
-     * Passes the last lines of the log of the given container to the consumer, and then each
-     * new line as it is written, until the container stops or the calling thread is
-     * interrupted.
+     * Passes the last lines of the log of the given container to the consumer,
+     * and then each new line as it is written, until the container stops
+     * or the calling thread is interrupted.
      */
     static void follow(String containerId, Consumer<String> lines) throws Exception {
         try (FrameConsumerResultCallback callback = new FrameConsumerResultCallback()) {

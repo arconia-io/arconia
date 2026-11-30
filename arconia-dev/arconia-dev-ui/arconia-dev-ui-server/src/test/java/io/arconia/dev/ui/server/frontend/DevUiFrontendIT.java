@@ -1,18 +1,26 @@
 package io.arconia.dev.ui.server.frontend;
 
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Route;
 import com.microsoft.playwright.options.AriaRole;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.boot.SpringBootVersion;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Frontend tests of {@code app.js}, the root element of the Dev UI: its navigation between the
- * pages, what it shows for an address without a page, and the color scheme.
+ * Frontend tests of {@code app.js}, the root element of the Dev UI, and {@code arconia-page.js},
+ * the element that loads a page and shows it: the navigation between the pages, what the Dev UI
+ * shows for an address without a page, and the color scheme.
  */
 class DevUiFrontendIT extends BaseFrontendIT {
 
@@ -21,9 +29,34 @@ class DevUiFrontendIT extends BaseFrontendIT {
     @Nested
     class Navigation {
 
+        @Test
+        void devUiOpensOnTheOverviewOfTheApplication(Page page) {
+            page.navigate(devUi("/"));
+
+            assertThat(page).hasURL(pageUrl("overview"));
+            assertThat(heading(page, "Overview")).isVisible();
+            // The summary has its own name, separate from the card of the application.
+            assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Summary").setExact(true))).isVisible();
+            assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Application").setExact(true))).hasCount(1);
+        }
+
         /**
-         * Going to another page shows it without loading the Dev UI again, which would close
-         * the console and its log. What a script left on the window would be gone after a
+         * Each kind of page, built in or contributed, loads its content in the browser. A script
+         * that fails to load, such as one importing a library missing from the import map, is
+         * reported by the browser and fails the test.
+         */
+        @ParameterizedTest
+        @CsvSource({ "properties, Properties", "services, Services", "settings, Settings" })
+        void pageIsShownWithItsTitle(String pageId, String title, Page page) {
+            page.navigate(pageUrl(pageId));
+
+            assertThat(heading(page, title)).isVisible();
+            assertThat(page).hasTitle(title + " · " + BASE_TITLE);
+        }
+
+        /**
+         * Going to another page shows it without reloading the Dev UI, which would close the
+         * console and its log. A value that a script left on the window would be gone after a
          * reload.
          */
         @Test
@@ -38,6 +71,49 @@ class DevUiFrontendIT extends BaseFrontendIT {
             assertThat(heading(page, "Settings")).isVisible();
             assertThat(page).hasTitle("Settings · " + BASE_TITLE);
             assertThat(page.evaluate("window.loadedOnce")).isEqualTo(true);
+        }
+
+        /**
+         * The overview starts with what the application is and when it started, which is how to see
+         * that it has restarted. It doesn't mention dev mode, the only mode the Dev UI exists in.
+         */
+        @Test
+        void overviewStartsWithWhatTheApplicationIsAndWhenItStarted(Page page) {
+            page.navigate(pageUrl("overview"));
+
+            Locator summary = page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Summary"));
+            assertThat(summary.locator(".identity > p")).hasText(java.util.regex.Pattern.compile("^Started at (\\w{3} \\d{1,2}, )?\\d{2}:\\d{2}$"));
+            assertThat(summary).not().containsText("dev mode");
+        }
+
+        /**
+         * Help is one click away on every page: the documentation and the forms of the
+         * repository, each in a new tab.
+         */
+        @Test
+        void helpButtonShowsWhereToFindHelp(Page page) {
+            page.navigate(pageUrl("services"));
+
+            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Help").setExact(true)).click();
+
+            Locator links = page.locator(".arconia-help").getByRole(AriaRole.LINK);
+            assertThat(links).containsText(new String[] { "Documentation", "Report a bug", "Request a feature" });
+            for (int index = 0; index < 3; index++) {
+                assertThat(links.nth(index)).hasAttribute("target", "_blank");
+            }
+        }
+
+        /**
+         * What the application runs on is shown below the navigation, on every page.
+         */
+        @Test
+        void versionOfSpringBootIsBelowTheNavigation(Page page) {
+            page.navigate(pageUrl("services"));
+
+            Locator platform = page.locator(".platform");
+            assertThat(platform).hasText("Spring Boot " + SpringBootVersion.getVersion());
+            org.assertj.core.api.Assertions.assertThat(platform.boundingBox().y)
+                    .isGreaterThan(page.getByRole(AriaRole.NAVIGATION).boundingBox().y + page.getByRole(AriaRole.NAVIGATION).boundingBox().height - 1);
         }
 
         @Test
@@ -86,20 +162,19 @@ class DevUiFrontendIT extends BaseFrontendIT {
             page.navigate(pageUrl("missing"));
 
             assertThat(heading(page, "Page not found")).isVisible();
-            assertThat(page.getByText("There is no page at this address.")).isVisible();
-            assertThat(page).hasTitle(BASE_TITLE);
+            assertThat(page.getByText("There's no page at this address.")).isVisible();
         }
 
         /**
-         * An address that cannot be the one of a page isn't asked of the application, and
-         * is shown the same as a page it doesn't have.
+         * An address that cannot belong to a page isn't requested from the application, and is
+         * shown the same way as a page the application doesn't have.
          */
         @Test
         void addressThatCannotBeTheOneOfAPageIsNotFound(Page page) {
             page.navigate(pageUrl("Not_A_Page"));
 
             assertThat(heading(page, "Page not found")).isVisible();
-            assertThat(page.getByText("There is no page at this address.")).isVisible();
+            assertThat(page.getByText("There's no page at this address.")).isVisible();
         }
 
         @Test
@@ -113,15 +188,36 @@ class DevUiFrontendIT extends BaseFrontendIT {
             assertThat(page).hasTitle(BASE_TITLE);
         }
 
+        /**
+         * The content of a page can arrive after the developer has moved on to another page.
+         * It is then ignored, and the title stays the one of the page that is shown.
+         */
+        @Test
+        void titleOfAPageThatWasLeftBeforeItLoadedIsNotShown(Page page) {
+            List<Route> held = new CopyOnWriteArrayList<>();
+            page.navigate(pageUrl("queue"));
+            page.route("**/api/pages/settings", held::add);
+            page.evaluate("navigation.navigate('" + pageUrl("settings") + "')");
+            page.waitForCondition(() -> !held.isEmpty());
+
+            page.evaluate("navigation.navigate('" + pageUrl("queue") + "')");
+            assertThat(heading(page, "Queue")).isVisible();
+            page.waitForResponse("**/api/pages/settings", () -> held.getFirst().resume());
+            // Give the page that was left the time to handle its content, as it would.
+            page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
+
+            assertThat(page).hasTitle("Queue · " + BASE_TITLE);
+        }
+
     }
 
     @Nested
     class ColorScheme {
 
         /**
-         * The button goes from following the operating system to the light scheme, then the
-         * dark one, and back. The choice is remembered, and applied before the page is shown
-         * when it is loaded again.
+         * The button cycles from following the operating system to the light scheme, then the dark
+         * one, and back. The choice is remembered, and applied before the page is shown when it is
+         * reloaded.
          */
         @Test
         void chosenColorSchemeIsAppliedAndRemembered(Page page) {

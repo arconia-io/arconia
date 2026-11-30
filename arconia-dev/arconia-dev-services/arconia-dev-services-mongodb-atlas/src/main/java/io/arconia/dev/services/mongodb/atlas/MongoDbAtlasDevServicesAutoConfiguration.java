@@ -42,7 +42,7 @@ public final class MongoDbAtlasDevServicesAutoConfiguration {
                     .name("mongodb-atlas")
                     .title("MongoDB Atlas")
                     .description("Document database with built-in full-text and vector search.")
-                    .icon("leaf")
+                    .icon("file-json")
                     .category(DevServiceCategories.MONGODB)
                     .properties(properties)
                     .container(MongoDBAtlasLocalContainer.class, () -> createContainer(properties))

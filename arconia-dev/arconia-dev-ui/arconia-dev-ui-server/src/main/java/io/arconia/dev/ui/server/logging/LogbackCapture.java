@@ -11,26 +11,23 @@ import org.slf4j.ILoggerFactory;
 import org.slf4j.LoggerFactory;
 
 /**
- * Captures the logs of an application that logs with Logback, with an appender on the root
- * logger that passes every line to the logs kept for the Dev UI. The appender comes on top of
- * the ones of the application and changes nothing about them.
- * <p>
- * The class is only loaded when Logback is on the class path.
+ * Captures the logs of an application that uses Logback, with an appender on the root logger
+ * that passes every line to the logs kept for the Dev UI. The appender is added next to the
+ * application's appenders and doesn't change them.
  */
 final class LogbackCapture {
 
     static final String APPENDER_NAME = "ARCONIA_DEV_UI";
 
     /**
-     * The longest message or stack trace kept in full, in characters.
+     * The maximum length, in characters, of a message or stack trace kept in full.
      */
     static final int MAX_LENGTH = 16_000;
 
     private LogbackCapture() {}
 
     /**
-     * Starts capturing, unless Logback is not the logging system in use or the capture is
-     * already in place. Returns whether it started.
+     * Starts capturing and returns whether it started.
      */
     static boolean start(ApplicationLogs logs) {
         ILoggerFactory loggerFactory = LoggerFactory.getILoggerFactory();
@@ -50,8 +47,8 @@ final class LogbackCapture {
     }
 
     /**
-     * Cuts a text that is too long to keep. The lines are kept in memory, and an application
-     * can log whole documents.
+     * Shortens a text that is too long to keep. The lines are kept in memory, and an
+     * application can log whole documents.
      */
     static String shortened(String text) {
         if (text.length() <= MAX_LENGTH) {
@@ -61,8 +58,9 @@ final class LogbackCapture {
     }
 
     /**
-     * The appender doesn't make the threads of the application wait for each other: the logs
-     * it passes the lines to take care of that for the short time they need.
+     * The appender isn't synchronized, so the threads of the application don't wait for each
+     * other here. {@link ApplicationLogs} handles thread safety itself, for the short time it
+     * needs.
      */
     private static final class CapturingAppender extends UnsynchronizedAppenderBase<ILoggingEvent> {
 
@@ -75,8 +73,9 @@ final class LogbackCapture {
         @Override
         protected void append(ILoggingEvent event) {
             IThrowableProxy throwable = event.getThrowableProxy();
-            this.logs.add(new LogLine(event.getTimeStamp(), event.getLevel().toString(), event.getLoggerName(),
-                    shortened(event.getFormattedMessage()),
+            // A line can be logged without a message, which Logback writes as "null".
+            logs.add(new LogLine(event.getTimeStamp(), event.getLevel().toString(), event.getLoggerName(),
+                    shortened(String.valueOf(event.getFormattedMessage())),
                     (throwable != null) ? shortened(ThrowableProxyUtil.asString(throwable).strip()) : null, false));
         }
 

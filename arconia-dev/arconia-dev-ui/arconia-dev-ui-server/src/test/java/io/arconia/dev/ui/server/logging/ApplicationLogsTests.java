@@ -2,11 +2,13 @@ package io.arconia.dev.ui.server.logging;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.awaitility.Awaitility.await;
 
 /**
@@ -81,7 +83,7 @@ class ApplicationLogsTests {
     }
 
     @Test
-    void addingLineDoesNotWaitForFollowerThatHasStoppedReading() throws Exception {
+    void addingLineDoesNotWaitForFollowerThatHasStoppedReading() {
         Thread follower = Thread.ofVirtual().start(() -> {
             try {
                 this.logs.follow(line -> {
@@ -106,9 +108,47 @@ class ApplicationLogsTests {
         follower.interrupt();
     }
 
+    /**
+     * A follower that can't keep up misses lines. When it catches up, a marker tells how many
+     * lines it missed, where they would have been.
+     */
     @Test
-    void logsOfTheJvmAreShared() {
-        assertThat(ApplicationLogs.get()).isSameAs(ApplicationLogs.get());
+    void followerThatFellBehindIsToldHowManyLinesItMissed() throws Exception {
+        CountDownLatch holding = new CountDownLatch(1);
+        CountDownLatch reading = new CountDownLatch(1);
+        List<LogLine> received = new CopyOnWriteArrayList<>();
+        Thread follower = Thread.ofVirtual().start(() -> {
+            try {
+                this.logs.follow(line -> {
+                    holding.countDown();
+                    try {
+                        reading.await();
+                    } catch (InterruptedException ex) {
+                        Thread.currentThread().interrupt();
+                    }
+                    received.add(line);
+                });
+            } catch (InterruptedException ex) {
+                // Stopped following.
+            }
+        });
+        await().atMost(5, TimeUnit.SECONDS).until(() -> this.logs.followerCount() == 1);
+        this.logs.add(line("first"));
+        assertThat(holding.await(5, TimeUnit.SECONDS)).isTrue();
+        // The follower holds the first line, and its queue fills up with the next ones.
+        int queued = 1 + 2 * ApplicationLogs.CAPACITY;
+        for (int i = 1; i < queued + 3; i++) {
+            this.logs.add(line("line " + i));
+        }
+        reading.countDown();
+        await().atMost(5, TimeUnit.SECONDS).until(() -> received.size() == queued);
+
+        this.logs.add(line("caught up"));
+
+        await().atMost(5, TimeUnit.SECONDS).until(() -> received.size() == queued + 2);
+        assertThat(received.subList(queued, queued + 2)).extracting(LogLine::message, LogLine::marker).containsExactly(
+                tuple("3 lines were missed because the console fell behind", true), tuple("caught up", false));
+        follower.interrupt();
     }
 
     private static LogLine line(String message) {

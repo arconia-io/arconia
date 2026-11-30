@@ -12,9 +12,9 @@ import org.springframework.context.annotation.Configuration;
 
 import io.arconia.dev.services.api.registration.ContainerInfo;
 import io.arconia.dev.services.api.registration.DevServiceRegistration;
-import io.arconia.dev.ui.api.page.Card;
-import io.arconia.dev.ui.api.page.CardsPage;
-import io.arconia.dev.ui.api.page.DevUiPage;
+import io.arconia.dev.ui.api.Card;
+import io.arconia.dev.ui.api.CardsPage;
+import io.arconia.dev.ui.api.DevUiPage;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

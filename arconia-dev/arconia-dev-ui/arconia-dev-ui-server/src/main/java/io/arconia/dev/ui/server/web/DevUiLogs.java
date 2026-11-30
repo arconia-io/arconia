@@ -20,17 +20,18 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 
 import io.arconia.core.annotations.Internal;
-import io.arconia.dev.ui.api.page.LogSource;
+import io.arconia.dev.ui.api.LogSource;
 
 /**
  * Streams logs to the browser as server-sent events, for as long as someone is watching.
  * <p>
- * Each viewer is served on the thread of its request. The log is followed on a thread of its
- * own, which passes the lines on through a bounded queue, so that a browser reading slowly
- * holds back the log it is watching and nothing else.
+ * Each viewer is served on the thread of its request. The log is followed on a separate
+ * thread, which passes the lines on through a bounded queue. That way a slow browser only
+ * slows down the log it is watching, and nothing else.
  * <p>
- * The streams are closed as soon as the application context starts to stop. Otherwise, the
- * web server would wait for them to end on their own before shutting down, and they never do.
+ * The streams are closed as soon as the application context starts to stop. Otherwise the
+ * web server would wait for them to end before shutting down, and they never end on their
+ * own.
  */
 @Internal
 public final class DevUiLogs implements SmartLifecycle {
@@ -42,8 +43,8 @@ public final class DevUiLogs implements SmartLifecycle {
     private static final int QUEUE_CAPACITY = 1000;
 
     /**
-     * How long a stream stays silent before a comment is sent to find out whether the browser
-     * is still there.
+     * How long a stream stays silent before a comment is sent to check that the browser is
+     * still connected.
      */
     private static final long HEARTBEAT_SECONDS = 15;
 
@@ -73,8 +74,8 @@ public final class DevUiLogs implements SmartLifecycle {
                 Object next = viewer.queue.poll(HEARTBEAT_SECONDS, TimeUnit.SECONDS);
                 if (next == null) {
                     output.write(HEARTBEAT);
-                } else if (next instanceof End end) {
-                    output.write(event(end.failure() == null ? "end" : "failure", end.failure() == null ? "" : end.failure()));
+                } else if (next instanceof End(String failure)) {
+                    output.write(event(failure == null ? "end" : "failure", failure == null ? "" : failure));
                     output.flush();
                     return;
                 } else {
@@ -88,8 +89,8 @@ public final class DevUiLogs implements SmartLifecycle {
         } catch (IOException ex) {
             // The browser closed the stream.
         } catch (InterruptedException ex) {
-            // The application is stopping. The interruption is consumed, since the thread goes
-            // back to the web server.
+            // The application is stopping. The interrupt is not restored, because the thread
+            // goes back to the web server.
         } finally {
             viewer.leave();
             this.viewers.remove(viewer);
@@ -98,9 +99,9 @@ public final class DevUiLogs implements SmartLifecycle {
     }
 
     /**
-     * Answers a request for a log that cannot be followed with a stream that only tells why. A
-     * browser doesn't read the body of an answer that is not a stream, and would only say that
-     * the connection failed.
+     * Responds to a request for a log that can't be followed with a stream that only carries
+     * the reason. A browser doesn't read the body of a response that is not a stream, so it
+     * would only report that the connection failed.
      */
     void writeFailure(String reason, HttpServletResponse response) throws IOException {
         startStream(response);
@@ -126,7 +127,7 @@ public final class DevUiLogs implements SmartLifecycle {
         } catch (Exception | LinkageError ex) {
             if (!viewer.gone) {
                 logger.warn("A log shown in the Dev UI cannot be followed", ex);
-                viewer.accept(new End(ex.getMessage() != null ? ex.getMessage() : ex.getClass().getName()));
+                viewer.accept(new End(DevUiResponses.reason(ex)));
             }
         }
     }
@@ -163,7 +164,7 @@ public final class DevUiLogs implements SmartLifecycle {
     }
 
     /**
-     * Someone watching a log: the thread serving them, and the lines waiting to be sent.
+     * Someone watching a log: the thread that serves them and the lines waiting to be sent.
      */
     private static final class Viewer {
 
@@ -178,8 +179,9 @@ public final class DevUiLogs implements SmartLifecycle {
         }
 
         /**
-         * Interrupts the thread serving the viewer, unless it has already moved on. The thread
-         * belongs to the web server, and must not be interrupted while it serves something else.
+         * Interrupts the thread that serves the viewer, unless it has already finished. The
+         * thread belongs to the web server and must not be interrupted while it handles
+         * another request.
          */
         private synchronized void interrupt() {
             if (!this.gone) {
@@ -188,8 +190,8 @@ public final class DevUiLogs implements SmartLifecycle {
         }
 
         /**
-         * Called by the thread serving the viewer when it is done, which also clears an
-         * interruption it has not noticed yet.
+         * Called by the thread that serves the viewer when it is done. This also clears an
+         * interrupt the thread has not noticed yet.
          */
         private synchronized void leave() {
             this.gone = true;
@@ -197,7 +199,7 @@ public final class DevUiLogs implements SmartLifecycle {
         }
 
         /**
-         * Waits for room in the queue, for as long as the viewer is there.
+         * Waits for room in the queue, for as long as the viewer is still watching.
          */
         private void accept(Object item) {
             try {
@@ -212,7 +214,7 @@ public final class DevUiLogs implements SmartLifecycle {
     }
 
     /**
-     * The end of a log, with the reason when it could not be followed any longer.
+     * The end of a log, with the reason when it ended because of a failure.
      */
     private record End(@Nullable String failure) {}
 

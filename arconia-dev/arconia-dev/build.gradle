@@ -5,6 +5,7 @@ plugins {
 }
 
 dependencies {
+    api project(":arconia-dev-ui-modules")
     api project(":arconia-dev-ui-server")
 }
 

@@ -2,6 +2,8 @@ package io.arconia.dev.ui.server.web;
 
 import java.io.IOException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
@@ -21,7 +23,9 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockServletConfig;
 import org.springframework.mock.web.MockServletContext;
 
-import io.arconia.dev.ui.api.page.CardsPage;
+import io.arconia.dev.ui.api.CardsPage;
+import io.arconia.dev.ui.api.DevUiModule;
+import io.arconia.dev.ui.api.TablePage;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -33,8 +37,22 @@ class DevUiServletTests {
 
     private final BasicJsonTester json = new BasicJsonTester(getClass());
 
-    private final DevUiServlet servlet = new DevUiServlet(List.of(
-            CardsPage.builder().id("dev-services").title("Dev Services").cards(List::of).build()), new DevUiLogs(), application());
+    private final List<String> performed = new ArrayList<>();
+
+    private final DevUiServlet servlet = new DevUiServlet(() -> List.of(
+            CardsPage.builder().id("dev-services").title("Dev Services").cards(List::of).build(),
+            TablePage.builder()
+                    .id("loggers")
+                    .title("Loggers")
+                    .columns("Logger", "Level")
+                    .rows(List::of)
+                    .action("level", (rowId, value) -> this.performed.add(rowId + "=" + value))
+                    .build()),
+            () -> List.of(DevUiModule.builder().id("cache").title("Cache")
+                    .page(TablePage.builder().id("caches").title("Caches").columns("Cache").rows(List::of).build())
+                    .action("clear-all", () -> this.performed.add("clear-all"))
+                    .build()),
+            new DevUiLogs(), application());
 
     @BeforeEach
     void initializeServlet() throws Exception {
@@ -48,7 +66,7 @@ class DevUiServletTests {
         MockHttpServletResponse response = get(null);
 
         assertThat(response.getStatus()).isEqualTo(302);
-        assertThat(response.getRedirectedUrl()).isEqualTo("/app/a/dev-ui/");
+        assertThat(response.getRedirectedUrl()).isEqualTo("/app/a/dev/");
     }
 
     @ParameterizedTest
@@ -62,34 +80,19 @@ class DevUiServletTests {
         assertThat(response.getHeader("Content-Security-Policy")).isEqualTo("frame-ancestors 'none'");
         assertThat(response.getContentAsString())
                 .contains("<title>catalog-service · Arconia Dev UI</title>")
-                .contains("src=\"/app/a/dev-ui/static/app/app.js\"");
+                .contains("src=\"/app/a/dev/static/app/app.js\"");
     }
 
-    @Test
-    void staticResourceIsServed() throws Exception {
-        MockHttpServletResponse response = get("/static/app/app.js");
+    /**
+     * What each of them answers is up to {@link DevUiStaticResources} and {@link DevUiApi}.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = { "/static/app/app.js", "/_static/dedupe-mixin/index.js", "/api/pages/dev-services" })
+    void filesAndApiAreServed(String pathInfo) throws Exception {
+        MockHttpServletResponse response = get(pathInfo);
 
         assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(response.getContentType()).isEqualTo("text/javascript;charset=UTF-8");
-    }
-
-    @Test
-    void apiIsServed() throws Exception {
-        MockHttpServletResponse response = get("/api/pages/dev-services");
-
-        assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(response.getContentType()).isEqualTo("application/json");
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
-                { "id": "dev-services", "title": "Dev Services", "type": "cards", "icon": "layout-grid", "columns": 3, "cards": [] }
-                """);
-    }
-
-    @Test
-    void libraryFileIsServed() throws Exception {
-        MockHttpServletResponse response = get("/_static/dedupe-mixin/index.js");
-
-        assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(response.getContentType()).isEqualTo("text/javascript;charset=UTF-8");
+        assertThat(response.getContentAsString()).isNotEmpty();
     }
 
     @ParameterizedTest
@@ -99,7 +102,7 @@ class DevUiServletTests {
 
         assertThat(response.getStatus()).isEqualTo(404);
         assertThat(response.getContentType()).isEqualTo("text/html;charset=UTF-8");
-        assertThat(response.getContentAsString()).contains("src=\"/app/a/dev-ui/static/app/app.js\"");
+        assertThat(response.getContentAsString()).contains("src=\"/app/a/dev/static/app/app.js\"");
         assertThat(response.getErrorMessage()).isNull();
     }
 
@@ -110,19 +113,6 @@ class DevUiServletTests {
 
         assertThat(response.getStatus()).isEqualTo(404);
         assertThat(response.getContentAsString()).isEqualTo("Not Found");
-    }
-
-    @Test
-    void unsupportedMethodIsNotAllowed() throws Exception {
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", DevUiServlet.BASE_PATH);
-        MockHttpServletResponse response = new MockHttpServletResponse();
-
-        this.servlet.service(request, response);
-
-        assertThat(response.getStatus()).isEqualTo(405);
-        assertThat(response.getHeader("Allow")).isEqualTo("GET, HEAD");
-        assertThat(response.getContentAsString()).isEqualTo("Method Not Allowed");
-        assertThat(response.getErrorMessage()).isNull();
     }
 
     @Test
@@ -138,23 +128,43 @@ class DevUiServletTests {
                 {
                   "error": {
                     "status": 409,
-                    "message": "The application cannot be restarted: Spring Boot DevTools is not there or its restart support is not in use"
+                    "message": "Can't restart your application: Spring Boot DevTools is missing or its restart support is turned off"
                   }
                 }
                 """);
         assertThat(get("/").getContentAsString()).contains("application-restart=\"false\"");
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = { "/api/actions/unknown", "/api/actions/" })
-    void unknownActionIsNotFound(String pathInfo) throws Exception {
+    @Test
+    void actionOfAPageIsPerformed() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", DevUiServlet.BASE_PATH);
-        request.setPathInfo(pathInfo);
+        request.setPathInfo("/api/pages/loggers/actions/level");
+        request.setContentType("application/json");
+        request.setContent("""
+                { "target": "ROOT", "value": "DEBUG" }
+                """.getBytes(StandardCharsets.UTF_8));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         this.servlet.service(request, response);
 
-        assertThat(response.getStatus()).isEqualTo(404);
+        assertThat(response.getStatus()).isEqualTo(204);
+        assertThat(response.getHeader("Arconia-Dev-UI-Started-At")).isNotNull();
+        assertThat(this.performed).containsExactly("ROOT=DEBUG");
+    }
+
+    @Test
+    void modulesAreServedWithTheirPagesAndActions() throws Exception {
+        MockHttpServletRequest action = new MockHttpServletRequest("POST", DevUiServlet.BASE_PATH);
+        action.setPathInfo("/api/modules/cache/actions/clear-all");
+        MockHttpServletResponse acted = new MockHttpServletResponse();
+
+        this.servlet.service(action, acted);
+
+        assertThat(acted.getStatus()).isEqualTo(204);
+        assertThat(this.performed).containsExactly("clear-all");
+        assertThat(get("/api/pages/modules").getStatus()).isEqualTo(200);
+        assertThat(get("/api/modules/cache/pages/caches").getStatus()).isEqualTo(200);
+        assertThat(get("/pages/modules/cache/caches").getStatus()).isEqualTo(200);
     }
 
     @ParameterizedTest
@@ -167,6 +177,7 @@ class DevUiServletTests {
         this.servlet.service(request, response);
 
         assertThat(response.getStatus()).isEqualTo(405);
+        assertThat(response.getHeader("Allow")).isEqualTo("GET, HEAD");
     }
 
     @Test
@@ -193,7 +204,7 @@ class DevUiServletTests {
 
     @Test
     void whenTheDevUiCannotBeInitializedThenItIsNotAvailableAndTheApplicationStarts(CapturedOutput output) throws Exception {
-        DevUiServlet brokenServlet = new DevUiServlet(List.of(), new DevUiLogs(), application());
+        DevUiServlet brokenServlet = new DevUiServlet(List::of, List::of, new DevUiLogs(), application());
         ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
         Thread.currentThread().setContextClassLoader(new WithoutImportMaps(classLoader));
         try {
@@ -215,7 +226,7 @@ class DevUiServletTests {
     }
 
     /**
-     * A class path where the frontend libraries are missing: none of their import maps is found.
+     * A class path without the frontend libraries: none of their import maps is found.
      */
     private static final class WithoutImportMaps extends ClassLoader {
 

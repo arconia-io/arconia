@@ -14,13 +14,16 @@ import io.arconia.dev.services.api.registration.ContainerInfo.ContainerPort;
 import io.arconia.dev.services.api.registration.DevServiceLink;
 import io.arconia.dev.services.api.registration.DevServiceRegistration;
 import io.arconia.dev.services.api.registration.DevServiceRegistration.Origin;
-import io.arconia.dev.ui.api.page.Card;
-import io.arconia.dev.ui.api.page.Status;
-import io.arconia.dev.ui.api.page.StatusLevel;
-import io.arconia.dev.ui.api.page.CardsPage;
-import io.arconia.dev.ui.api.page.InfoItem;
-import io.arconia.dev.ui.api.page.LinkItem;
-import io.arconia.dev.ui.api.page.LogItem;
+import io.arconia.dev.ui.api.Card;
+import io.arconia.dev.ui.api.Status;
+import io.arconia.dev.ui.api.StatusLevel;
+import io.arconia.dev.ui.api.Tag;
+import io.arconia.dev.ui.api.CardWidth;
+import io.arconia.dev.ui.api.CardsPage;
+import io.arconia.dev.ui.api.InfoItem;
+import io.arconia.dev.ui.api.LinkItem;
+import io.arconia.dev.ui.api.LogItem;
+import io.arconia.dev.ui.api.MappingItem;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -35,8 +38,8 @@ class DevServicesDevUiPageTests {
 
         assertThat(page.getId()).isEqualTo("dev-services");
         assertThat(page.getTitle()).isEqualTo("Dev Services");
-        assertThat(page.getIcon()).isEqualTo("container");
-        assertThat(page.getMaxColumns()).isEqualTo(2);
+        assertThat(page.getIcon()).isEqualTo("concierge-bell");
+        assertThat(page.getCardWidth()).isEqualTo(CardWidth.WIDE);
         assertThat(page.getCards().get()).isEmpty();
     }
 
@@ -64,15 +67,16 @@ class DevServicesDevUiPageTests {
         assertThat(card.getDocumentation()).isEqualTo("https://docs.arconia.io/arconia/latest/dev-services/lgtm/");
         assertThat(card.getPropertiesPrefix()).isEqualTo("arconia.dev.services.lgtm");
         assertThat(card.getIcon()).isEqualTo("chart-spline");
-        assertThat(card.getStatus()).isEqualTo(new Status("Running", StatusLevel.SUCCESS));
+        assertThat(card.getStatus()).isEqualTo(Status.success("Running"));
+        assertThat(card.getTags()).isEmpty();
         assertThat(card.getItems()).startsWith(
-                InfoItem.builder().label("Name").value("lgtm").icon("tag").build(),
-                InfoItem.builder().label("Image").value("grafana/otel-lgtm").icon("package").code(true).build(),
-                InfoItem.builder().label("Ports").values(List.of("3000 → 53000", "4318 → 54318")).icon("network").code(true).build(),
-                InfoItem.builder().label("Container").value("Managed by this application").icon("box").build(),
+                InfoItem.builder().label("Container").values(List.of("tender_chaplygin", "62ff144e1f53")).icon("container").code(true).build(),
+                InfoItem.builder().label("Image").value("grafana/otel-lgtm").icon("layers").code(true).build(),
+                MappingItem.builder().label("Ports").mapping("3000", "53000").mapping("4318", "54318").icon("network")
+                        .description("The ports of the container, each with the port of this machine it is published to.").build(),
                 LinkItem.of("Grafana", "http://localhost:53000"));
         assertThat(card.getItems().getLast()).isInstanceOfSatisfying(LogItem.class,
-                logs -> assertThat(logs.getLabel()).isEqualTo("Logs"));
+                logs -> assertThat(logs.getLabel()).isEqualTo("Container logs"));
     }
 
     @ParameterizedTest
@@ -97,7 +101,7 @@ class DevServicesDevUiPageTests {
 
         Card card = DevServicesDevUiPage.create(List.of(registration)).getCards().get().getFirst();
 
-        assertThat(card.getItems()).extracting("label").containsExactly("Name", "Image", "Container", "Logs");
+        assertThat(card.getItems()).extracting("label").containsExactly("Container", "Image", "Container logs");
     }
 
     @Test
@@ -106,7 +110,21 @@ class DevServicesDevUiPageTests {
 
         Card card = DevServicesDevUiPage.create(List.of(registration)).getCards().get().getFirst();
 
-        assertThat(card.getItems()).contains(InfoItem.builder().label("Container").value("Started by another application").icon("box").build());
+        assertThat(card.getTags()).containsExactly(
+                new Tag("Discovered", "Another application started this container. This one only connects to it."));
+    }
+
+    @Test
+    void cardTellsWhenOtherApplicationsCanConnectToTheContainer() {
+        DevServiceRegistration registration = registration("redis", Origin.MANAGED)
+                .containerInfo(() -> ContainerInfo.builder().id("1234").imageName("redis").names(List.of("/redis")).ports(List.of())
+                        .labels(Map.of("io.arconia.dev-service.discoverable", "true")).state("running").status("Up 5 minutes").build())
+                .build();
+
+        Card card = DevServicesDevUiPage.create(List.of(registration)).getCards().get().getFirst();
+
+        assertThat(card.getTags()).containsExactly(
+                new Tag("Shared", "This application started this container, and other applications can connect to it."));
     }
 
     @Test
@@ -120,11 +138,9 @@ class DevServicesDevUiPageTests {
 
         Card card = DevServicesDevUiPage.create(List.of(registration)).getCards().get().getFirst();
 
-        assertThat(card.getStatus()).isEqualTo(new Status("Not available", StatusLevel.NEUTRAL));
-        assertThat(card.getItems()).containsExactly(
-                InfoItem.builder().label("Name").value("redis").icon("tag").build(),
-                InfoItem.builder().label("Container").value("Managed by this application").icon("box").build(),
-                LinkItem.of("Console", "http://localhost:8001"));
+        assertThat(card.getStatus()).isEqualTo(Status.neutral("Not available"));
+        assertThat(card.getTags()).isEmpty();
+        assertThat(card.getItems()).containsExactly(LinkItem.of("Console", "http://localhost:8001"));
     }
 
     @Test
@@ -162,9 +178,9 @@ class DevServicesDevUiPageTests {
 
     private static ContainerInfo containerInfo(String imageName, String status, List<ContainerPort> ports) {
         return ContainerInfo.builder()
-                .id("1234")
+                .id("62ff144e1f53a7c9d0b1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3")
                 .imageName(imageName)
-                .names(List.of("/" + imageName))
+                .names(List.of("/tender_chaplygin"))
                 .ports(ports)
                 .labels(Map.of())
                 .state("running")

@@ -8,7 +8,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.env.OriginTrackedMapPropertySource;
+import org.springframework.boot.origin.Origin;
+import org.springframework.boot.origin.OriginLookup;
 import org.springframework.boot.origin.OriginTrackedValue;
+import org.springframework.boot.origin.SystemEnvironmentOrigin;
 import org.springframework.boot.origin.TextResourceOrigin;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.PropertySource;
@@ -16,10 +19,10 @@ import org.springframework.core.env.SystemEnvironmentPropertySource;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mock.env.MockEnvironment;
 
-import io.arconia.dev.ui.api.page.InfoItem;
-import io.arconia.dev.ui.api.page.TableCell;
-import io.arconia.dev.ui.api.page.TablePage;
-import io.arconia.dev.ui.api.page.TableRow;
+import io.arconia.dev.ui.api.InfoItem;
+import io.arconia.dev.ui.api.TableCell;
+import io.arconia.dev.ui.api.TablePage;
+import io.arconia.dev.ui.api.TableRow;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
@@ -30,7 +33,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 class EnvironmentPageTests {
 
     /**
-     * Compares details by what they say. Their icons have a test of their own.
+     * Compares details by their text. Their icons have their own test.
      */
     private static final Comparator<InfoItem> LABEL_AND_VALUES = Comparator.comparing(InfoItem::getLabel)
             .thenComparing(item -> String.join("\n", item.getValues()));
@@ -41,7 +44,7 @@ class EnvironmentPageTests {
 
         assertThat(page.getId()).isEqualTo("environment");
         assertThat(page.getTitle()).isEqualTo("Environment");
-        assertThat(page.getIcon()).isEqualTo("variable");
+        assertThat(page.getIcon()).isEqualTo("gallery-vertical-end");
         assertThat(page.getColumns()).containsExactly("Property", "Value", "Status", "Source");
     }
 
@@ -59,13 +62,11 @@ class EnvironmentPageTests {
     }
 
     @Test
-    void detailsHaveTheirIcons() {
-        TableRow row = rows(
-                new MapPropertySource("commandLineArgs", Map.of("server.port", "9090")),
-                new MapPropertySource("defaultProperties", Map.of("server.port", "8080"))).get(1);
+    void environmentVariableHasNoDetailsOfItsOwn() {
+        TableRow row = rows(new EnvironmentVariables(Map.of("COLORTERM", "truecolor"))).getFirst();
 
-        assertThat(row.getDetails()).containsExactly(
-                InfoItem.builder().label("Overridden by").value("commandLineArgs").icon("arrow-up-to-line").build());
+        assertThat(row.getCells().getFirst()).isEqualTo(TableCell.text("COLORTERM"));
+        assertThat(row.getDetails()).isEmpty();
     }
 
     @Test
@@ -75,6 +76,18 @@ class EnvironmentPageTests {
                 new MapPropertySource("defaultProperties", Map.of("server.port", "8080"))).get(1);
 
         assertThat(row.getCells()).containsExactly(TableCell.text("server.port"), TableCell.text("8080"),
+                TableCell.text("Overridden"), TableCell.text("defaultProperties"));
+        assertThat(row.getDetails()).usingElementComparator(LABEL_AND_VALUES)
+                .containsExactly(InfoItem.of("Overridden by", "systemEnvironment"));
+    }
+
+    @Test
+    void propertyThatAnEnvironmentVariableSetsWithoutItsDashesIsOverridden() {
+        TableRow row = rows(
+                new SystemEnvironmentPropertySource("systemEnvironment", Map.of("SPRING_MAIN_LOGSTARTUPINFO", "false")),
+                new MapPropertySource("defaultProperties", Map.of("spring.main.log-startup-info", "true"))).get(1);
+
+        assertThat(row.getCells()).containsExactly(TableCell.text("spring.main.log-startup-info"), TableCell.text("true"),
                 TableCell.text("Overridden"), TableCell.text("defaultProperties"));
         assertThat(row.getDetails()).usingElementComparator(LABEL_AND_VALUES)
                 .containsExactly(InfoItem.of("Overridden by", "systemEnvironment"));
@@ -146,6 +159,23 @@ class EnvironmentPageTests {
             environment.getPropertySources().addLast(propertySource);
         }
         return EnvironmentPage.create(environment, List.of()).getRows().get();
+    }
+
+    /**
+     * The environment variables the way Spring Boot sets them up: each one reports its origin,
+     * which is its own name.
+     */
+    private static final class EnvironmentVariables extends SystemEnvironmentPropertySource implements OriginLookup<String> {
+
+        EnvironmentVariables(Map<String, Object> variables) {
+            super("systemEnvironment", variables);
+        }
+
+        @Override
+        public Origin getOrigin(String name) {
+            return new SystemEnvironmentOrigin(name);
+        }
+
     }
 
 }

@@ -32,6 +32,15 @@
     --arconia-surface-background: light-dark(#FFFFFF, #0B2350);
     --arconia-border-color: light-dark(#E1E7F1, rgba(255, 255, 255, 0.12));
 
+    /* The band behind the identity of the application, in the brand colors, the same in both
+       color schemes: from the navy of the logo to the brand blue, with its content in white, at
+       full strength or toned down. */
+    --arconia-band-background: linear-gradient(120deg, #001545 0%, #06307A 55%, var(--arconia-accent-color-light) 100%);
+    --arconia-band-text-color: #FFFFFF;
+    --arconia-band-text-color-secondary: rgba(255, 255, 255, 0.75);
+    --arconia-band-tile-background: rgba(255, 255, 255, 0.1);
+    --arconia-band-tile-border-color: rgba(255, 255, 255, 0.18);
+
     /* Logs and stack traces are shown on a dark surface in both color schemes. */
     --arconia-code-background: #001545;
     --arconia-code-text-color: #E6EDF7;
@@ -42,8 +51,8 @@
     --arconia-font-family-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-/* The brand in the top bar: the Arconia logo, which takes the color of the chrome text in
-   both color schemes, followed by the name of the product. */
+/* The brand in the top bar: the Arconia logo, which uses the color of the chrome text in both
+   color schemes, followed by the product name. */
 
 .arconia-brand {
     display: flex;

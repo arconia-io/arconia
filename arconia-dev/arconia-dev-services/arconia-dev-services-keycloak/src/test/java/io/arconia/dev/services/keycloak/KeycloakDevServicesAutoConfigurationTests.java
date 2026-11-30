@@ -65,6 +65,7 @@ class KeycloakDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfi
             String adminConsoleUrl = links.getFirst().url();
             assertThat(adminConsoleUrl).endsWith("/admin");
             assertThat(get(adminConsoleUrl).statusCode()).isLessThan(400);
+            assertThat(links).extracting(link -> link.label()).containsExactly("Keycloak Admin Console", "OpenID Connect Issuer");
             String issuerUrl = links.get(1).url();
             assertThat(issuerUrl).endsWith("/realms/" + KeycloakDevServicesProperties.DEFAULT_REALM);
             assertThat(get(issuerUrl).statusCode()).isEqualTo(200);
@@ -163,6 +164,10 @@ class KeycloakDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfi
                                     container.getAuthServerUrl() + "/realms/alpha",
                                     container.getAuthServerUrl() + "/realms/beta",
                                     container.getAuthServerUrl() + "/realms/gamma");
+                    assertThat(context.getBean(DevServiceRegistration.class).getLinks())
+                            .extracting(link -> link.label())
+                            .containsExactly("Keycloak Admin Console", "OpenID Connect Issuer (alpha)", "OpenID Connect Issuer (beta)",
+                                    "OpenID Connect Issuer (gamma)");
                     String realms = container.getAuthServerUrl() + "/realms/";
                     assertRealmIsUsable(realms + "alpha", "alice", "alice", "alpha-client", "alpha-client-secret", List.of("alpha-role"));
                     assertRealmIsUsable(realms + "beta", "bob", "bob", "beta-client", "beta-client-secret", List.of("beta-role"));

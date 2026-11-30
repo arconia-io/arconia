@@ -52,6 +52,7 @@ dependencies {
         api project(":arconia-dev")
 
         api project(":arconia-dev-ui-api")
+        api project(":arconia-dev-ui-modules")
         api project(":arconia-dev-ui-server")
 
         api project(":arconia-docling")

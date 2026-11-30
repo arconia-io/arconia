@@ -1,5 +1,5 @@
 /**
- * The capture of the logs of the application, for the console of the Dev UI.
+ * Captures the logs of the application for the Dev UI console.
  */
 @NullMarked
 package io.arconia.dev.ui.server.logging;
