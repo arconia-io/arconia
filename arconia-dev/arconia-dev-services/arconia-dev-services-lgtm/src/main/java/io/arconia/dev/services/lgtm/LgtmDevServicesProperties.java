@@ -35,7 +35,7 @@ public class LgtmDevServicesProperties implements DevServicesProperties, SslDevS
     /**
      * Full name of the container image used in the dev service.
      */
-    private String imageName = "grafana/otel-lgtm:0.41.1";
+    private String imageName = "grafana/otel-lgtm:0.41.2";
 
     /**
      * Environment variables to set in the service.

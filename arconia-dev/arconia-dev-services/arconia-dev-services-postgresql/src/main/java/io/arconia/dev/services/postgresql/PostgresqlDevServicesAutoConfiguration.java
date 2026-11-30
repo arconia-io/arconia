@@ -48,7 +48,7 @@ public final class PostgresqlDevServicesAutoConfiguration {
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
             if (ClassUtils.isPresent(PGVECTOR_STORE_CLASS, null)) {
-                setDefaultProperty(PostgresqlDevServicesProperties.CONFIG_PREFIX + ".image-name", "pgvector/pgvector:pg18");
+                setDefaultProperty(PostgresqlDevServicesProperties.CONFIG_PREFIX + ".image-name", "pgvector/pgvector:pg19");
             }
 
             var properties = bindProperties(PostgresqlDevServicesProperties.CONFIG_PREFIX, PostgresqlDevServicesProperties.class);

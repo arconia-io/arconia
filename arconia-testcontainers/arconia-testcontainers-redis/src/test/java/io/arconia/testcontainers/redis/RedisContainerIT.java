@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @EnabledIfDockerAvailable
 class RedisContainerIT {
 
-    private static final String IMAGE = "redis:8.10-alpine";
+    private static final String IMAGE = "redis:8.12-alpine";
 
     @Test
     void containerAcceptsCommandsFromTheHost() throws Exception {

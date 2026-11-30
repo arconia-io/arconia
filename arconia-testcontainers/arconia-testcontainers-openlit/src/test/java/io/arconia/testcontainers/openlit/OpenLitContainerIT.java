@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class OpenLitContainerIT {
 
     private static final DockerImageName IMAGE = DockerImageName.parse("ghcr.io/openlit/openlit:2.2.0");
-    private static final DockerImageName CLICKHOUSE_IMAGE = DockerImageName.parse("clickhouse/clickhouse-server:26.10-distroless");
+    private static final DockerImageName CLICKHOUSE_IMAGE = DockerImageName.parse("clickhouse/clickhouse-server:26.11-distroless");
 
     // Minimal OTLP/JSON payload with a single span.
     private static final String TRACES_PAYLOAD = """

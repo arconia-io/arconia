@@ -31,7 +31,7 @@ public class MongoDbAtlasDevServicesProperties implements DevServicesProperties 
     /**
      * Full name of the container image used in the dev service.
      */
-    private String imageName = "mongodb/mongodb-atlas-local:8.3";
+    private String imageName = "mongodb/mongodb-atlas-local:9.0";
 
     /**
      * Environment variables to set in the service.

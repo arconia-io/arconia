@@ -34,7 +34,7 @@ public class RedisDevServicesProperties implements DevServicesProperties, SslDev
     /**
      * Full name of the container image used in the dev service.
      */
-    private String imageName = "redis:8.10-alpine";
+    private String imageName = "redis:8.12-alpine";
 
     /**
      * Environment variables to set in the service.

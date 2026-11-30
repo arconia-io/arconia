@@ -31,33 +31,33 @@ public class LangfuseDevServicesProperties implements DevServicesProperties {
     /**
      * Full name of the container image used in the dev service.
      */
-    private String imageName = "langfuse/langfuse:4.83";
+    private String imageName = "langfuse/langfuse:4.90";
 
     /**
      * Full name of the container image used for the Langfuse worker.
      */
-    private String workerImageName = "langfuse/langfuse-worker:4.83";
+    private String workerImageName = "langfuse/langfuse-worker:4.90";
 
     /**
      * Full name of the container image used for the internal PostgreSQL instance.
      */
-    private String postgresImageName = "postgres:18.7-alpine";
+    private String postgresImageName = "postgres:19.0-alpine";
 
     /**
      * Full name of the container image used for the internal ClickHouse instance.
      */
-    private String clickhouseImageName = "clickhouse/clickhouse-server:26.10-distroless";
+    private String clickhouseImageName = "clickhouse/clickhouse-server:26.11-distroless";
 
     /**
      * Full name of the container image used for the internal Redis instance.
      */
-    private String redisImageName = "redis:8.10-alpine";
+    private String redisImageName = "redis:8.12-alpine";
 
     /**
      * Full name of the container image used for the internal Floci instance,
      * providing the S3-compatible storage.
      */
-    private String flociImageName = "floci/floci:2.5.0";
+    private String flociImageName = "floci/floci:2.6.0";
 
     /**
      * Public key of the API keys of the Langfuse project, used to authenticate the telemetry data sent to Langfuse.
