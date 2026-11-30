@@ -34,7 +34,9 @@ class DevUiFrontendIT extends BaseFrontendIT {
             page.navigate(devUi("/"));
 
             assertThat(page).hasURL(pageUrl("overview"));
-            assertThat(heading(page, "Overview")).isVisible();
+            // The summary names the application, so the title of the page is only there for
+            // screen readers.
+            assertThat(heading(page, "Overview")).hasClass("visually-hidden");
             // The summary has its own name, separate from the card of the application.
             assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Summary").setExact(true))).isVisible();
             assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Application").setExact(true))).hasCount(1);

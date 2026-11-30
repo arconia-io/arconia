@@ -110,9 +110,17 @@ class ArconiaPage extends ArconiaElement {
             return html`<arconia-message plain text="Loading..."></arconia-message>`;
         }
         return html`
-            ${this.module ? this.renderModule(this.module, this.page) : html`<h1>${this.page.title}</h1>`}
+            ${this.module ? this.renderModule(this.module, this.page) : this.renderTitle(this.page)}
             ${this.renderContent(this.page)}
         `;
+    }
+
+    /**
+     * The title of a page. The overview starts with a summary that names the application, so
+     * its title would only repeat the navigation: it is kept for assistive technologies.
+     */
+    renderTitle(page) {
+        return html`<h1 class=${page.type === 'overview' ? 'visually-hidden' : nothing}>${page.title}</h1>`;
     }
 
     /**
