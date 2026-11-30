@@ -27,6 +27,7 @@ public final class DataJdbcDevUiModuleAutoConfiguration {
     DevUiModule dataJdbcDevUiModule(JdbcMappingContext mappingContext, ListableBeanFactory beanFactory) {
         RepositoriesPage repositories = new RepositoriesPage(beanFactory, JdbcRepositoryFactoryBean.class);
         DataJdbcEntitiesPage entities = new DataJdbcEntitiesPage(mappingContext, repositories);
+        DataJdbcItems dataJdbc = new DataJdbcItems(beanFactory);
         return DevUiModule.builder()
                 .id("spring-data-jdbc")
                 .title("Spring Data JDBC")
@@ -35,6 +36,7 @@ public final class DataJdbcDevUiModuleAutoConfiguration {
                 .documentation("https://docs.spring.io/spring-data/relational/reference/jdbc.html")
                 .propertiesPrefix("spring.data.jdbc")
                 .library("Spring Data JDBC", JdbcMappingContext.class)
+                .items(dataJdbc::items)
                 .page(entities.page(), entities::count)
                 .page(repositories.page(), repositories::count)
                 .build();

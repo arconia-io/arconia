@@ -93,7 +93,7 @@ image::opentelemetry-exporters.png[The Exporters page of the OpenTelemetry modul
 
 == Spring Data JDBC
 
-Available when your application uses Spring Data JDBC.
+Available when your application uses Spring Data JDBC. The card shows the dialect, which is how Spring Data JDBC adapts its SQL to your database. That is where to check which one it picked, including one that a library adds for a database Spring Data JDBC doesn't support itself, as xref:data:jdbc-sqlite.adoc[Arconia does for SQLite].
 
 image::spring-data-jdbc-card.png[The card of the Spring Data JDBC module, width=380]
 

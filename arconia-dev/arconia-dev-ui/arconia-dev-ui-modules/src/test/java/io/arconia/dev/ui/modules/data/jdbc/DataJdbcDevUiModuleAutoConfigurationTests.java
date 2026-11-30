@@ -51,7 +51,7 @@ class DataJdbcDevUiModuleAutoConfigurationTests {
                     assertThat(module.getPages()).extracting(page -> page.page().getId()).containsExactly("entities", "repositories");
                     assertThat(module.getPages().get(0).count().get()).isEqualTo(2);
                     assertThat(module.getPages().get(1).count().get()).isEqualTo(1);
-                    assertThat(module.getItems().get()).isEmpty();
+                    assertThat(module.getItems().get()).containsExactly(InfoItem.code("Dialect", "JdbcH2Dialect"));
                 });
     }
 
