@@ -7,6 +7,7 @@ import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingMetrics;
+import io.opentelemetry.semconv.incubating.OpenaiIncubatingAttributes;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.ai.chat.messages.Message;
@@ -23,6 +24,7 @@ import org.springframework.util.StringUtils;
 import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.ai.provider.AiProviderOptions;
 import io.arconia.observation.ai.provider.AiProviderUsage;
+import io.arconia.observation.ai.provider.OpenAiProviderOptions;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiContent;
@@ -115,6 +117,7 @@ public class OpenTelemetryChatModelObservationConvention extends DefaultChatMode
         keyValues = requestSeed(keyValues, context);
         keyValues = requestChoiceCount(keyValues, context);
         keyValues = usageReasoningOutputTokens(keyValues, context);
+        keyValues = openAiAttributes(keyValues, context);
         if (properties.capturesMessageContent() && recordsContentOnSpanAttributes()) {
             keyValues = inputMessages(keyValues, context);
             keyValues = outputMessages(keyValues, context);
@@ -231,6 +234,26 @@ public class OpenTelemetryChatModelObservationConvention extends DefaultChatMode
         }
         return keyValues.and(GenAiIncubatingAttributes.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS.getKey(),
                 String.valueOf(reasoningTokens));
+    }
+
+    // OpenAI attributes (openai.*)
+
+    /**
+     * Records the attributes that the conventions define for the OpenAI spans, read from the options of the OpenAI
+     * chat models. The service tier is recorded only when it isn't {@code auto}, as the conventions require.
+     */
+    private KeyValues openAiAttributes(KeyValues keyValues, ChatModelObservationContext context) {
+        ChatOptions options = context.getRequest().getOptions();
+        String apiType = OpenAiProviderOptions.apiType(options);
+        if (apiType != null) {
+            keyValues = keyValues.and(OpenaiIncubatingAttributes.OPENAI_API_TYPE.getKey(), apiType);
+        }
+        String serviceTier = OpenAiProviderOptions.serviceTier(options);
+        if (StringUtils.hasText(serviceTier)
+                && !OpenaiIncubatingAttributes.OpenaiRequestServiceTierIncubatingValues.AUTO.equals(serviceTier)) {
+            keyValues = keyValues.and(OpenaiIncubatingAttributes.OPENAI_REQUEST_SERVICE_TIER.getKey(), serviceTier);
+        }
+        return keyValues;
     }
 
     // Content

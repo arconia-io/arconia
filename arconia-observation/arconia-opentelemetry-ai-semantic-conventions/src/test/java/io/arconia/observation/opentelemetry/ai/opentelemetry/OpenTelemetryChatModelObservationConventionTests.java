@@ -13,6 +13,7 @@ import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingMetrics;
+import io.opentelemetry.semconv.incubating.OpenaiIncubatingAttributes;
 
 import org.json.JSONException;
 import org.jspecify.annotations.NonNull;
@@ -39,6 +40,7 @@ import org.springframework.ai.model.tool.StructuredOutputChatOptions;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.observation.conventions.AiProvider;
 import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.ai.openai.responses.OpenAiResponsesChatOptions;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 
@@ -555,7 +557,46 @@ class OpenTelemetryChatModelObservationConventionTests {
                 keyValue.getKey().equals(GenAiIncubatingAttributes.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS.getKey()));
     }
 
+    @Test
+    void shouldHaveOpenAiAttributesForChatCompletions() {
+        ChatModelObservationContext context = openAiContext(OpenAiChatOptions.builder().model("gpt-5").serviceTier("flex").build());
+
+        assertThat(convention.getHighCardinalityKeyValues(context)).contains(
+                KeyValue.of(OpenaiIncubatingAttributes.OPENAI_API_TYPE.getKey(), "chat_completions"),
+                KeyValue.of(OpenaiIncubatingAttributes.OPENAI_REQUEST_SERVICE_TIER.getKey(), "flex"));
+    }
+
+    @Test
+    void shouldHaveOpenAiAttributesForResponses() {
+        ChatModelObservationContext context = openAiContext(OpenAiResponsesChatOptions.builder().model("gpt-5").build());
+
+        assertThat(convention.getHighCardinalityKeyValues(context))
+                .contains(KeyValue.of(OpenaiIncubatingAttributes.OPENAI_API_TYPE.getKey(), "responses"))
+                .noneMatch(keyValue -> keyValue.getKey().equals(OpenaiIncubatingAttributes.OPENAI_REQUEST_SERVICE_TIER.getKey()));
+    }
+
+    @Test
+    void shouldNotHaveAutoServiceTier() {
+        ChatModelObservationContext context = openAiContext(OpenAiChatOptions.builder().model("gpt-5").serviceTier("auto").build());
+
+        assertThat(convention.getHighCardinalityKeyValues(context)).noneMatch(keyValue ->
+                keyValue.getKey().equals(OpenaiIncubatingAttributes.OPENAI_REQUEST_SERVICE_TIER.getKey()));
+    }
+
+    @Test
+    void shouldNotHaveOpenAiAttributesForOtherProviders() {
+        assertThat(convention.getHighCardinalityKeyValues(createContext("mistral"))).noneMatch(keyValue ->
+                keyValue.getKey().startsWith("openai."));
+    }
+
     // Helpers
+
+    private ChatModelObservationContext openAiContext(ChatOptions chatOptions) {
+        return ChatModelObservationContext.builder()
+                .prompt(new Prompt(List.of(new UserMessage("Hi")), chatOptions))
+                .provider(AiProvider.OPENAI.value())
+                .build();
+    }
 
     private void setResponse(ChatModelObservationContext context, Usage usage) {
         context.setResponse(ChatResponse.builder()

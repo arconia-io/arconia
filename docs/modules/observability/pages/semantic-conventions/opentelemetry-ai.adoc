@@ -94,6 +94,26 @@ Some token counts aren't in the generic Spring AI usage, but only in the usage r
 
 As the conventions require, the output tokens include the reasoning tokens. Google GenAI reports them apart, so for its chat calls they're added to the output tokens, on both the spans and the `gen_ai.client.token.usage` metric.
 
+== Provider-Specific Attributes
+
+Some attributes belong to a single provider and are recorded under its own namespace. They're read from the options of the provider when its Spring AI module is on the classpath.
+
+[cols="2,3,3"]
+|===
+|Attribute |Model Calls |Providers
+
+|`openai.api.type`
+|Chat, with the `chat_completions` or `responses` value
+|OpenAI
+
+|`openai.request.service_tier`
+|Chat, when the request asks for a service tier other than `auto`
+|OpenAI
+|===
+
+The `openai.response.service_tier` and `openai.response.system_fingerprint` attributes aren't recorded, since Spring AI doesn't expose them.
+
+== Content Capturing
 
 Model calls and tool executions can carry sensitive data, so capturing their content is opt-in. Three properties enable it: `capture-message-content` for the input and output messages of model calls, `capture-tool-definitions` for the definitions of the tools available to the model, and `capture-tool-call-content` for the arguments and result of tool executions.
 
