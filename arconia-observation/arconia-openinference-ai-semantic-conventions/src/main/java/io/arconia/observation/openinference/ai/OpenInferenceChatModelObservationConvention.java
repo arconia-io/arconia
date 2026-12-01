@@ -15,9 +15,14 @@ import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.ai.chat.messages.AbstractMessage;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.ToolResponseMessage;
+import org.springframework.ai.chat.messages.part.MediaPart;
+import org.springframework.ai.chat.messages.part.MessagePart;
+import org.springframework.ai.chat.messages.part.ReasoningPart;
+import org.springframework.ai.chat.messages.part.TextPart;
 import org.springframework.ai.chat.metadata.EmptyUsage;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.Generation;
@@ -26,7 +31,6 @@ import org.springframework.ai.chat.observation.ChatModelObservationConvention;
 import org.springframework.ai.chat.observation.DefaultChatModelObservationConvention;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.content.Media;
-import org.springframework.ai.content.MediaContent;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.util.JsonHelper;
@@ -406,12 +410,16 @@ public final class OpenInferenceChatModelObservationConvention extends DefaultCh
         return messageMap;
     }
 
+    /**
+     * Records the content of a message. A message with only text gets a single {@code message.content}, while a
+     * message holding reasoning or media gets {@code message.contents} items, in the order the model produced them:
+     * text, reasoning, and media. Reasoning counts as text, so the options hiding text hide it too. Reasoning that
+     * the provider returned only in encrypted form can't be read and is left out, like the provider tokens needed to
+     * replay it.
+     */
     private void addMessageContent(List<KeyValue> messageKeyValues, String messagePrefix, Message message,
                                    boolean hideText, boolean hideImages) {
-        boolean hasMedia = message instanceof MediaContent mediaContent
-                && !CollectionUtils.isEmpty(mediaContent.getMedia());
-
-        if (!hasMedia) {
+        if (!hasContentItems(message)) {
             if (hideText) {
                 messageKeyValues.add(KeyValue.of(messagePrefix + "." + SemanticConventions.MESSAGE_CONTENT,
                         OpenInferenceOptions.REDACTED_PLACEHOLDER));
@@ -424,24 +432,51 @@ public final class OpenInferenceChatModelObservationConvention extends DefaultCh
 
         String contentsPrefix = messagePrefix + "." + SemanticConventions.MESSAGE_CONTENTS;
         int contentIndex = 0;
-
-        if (StringUtils.hasText(message.getText())) {
+        for (MessagePart part : ((AbstractMessage) message).getParts()) {
             String entryPrefix = contentsPrefix + "." + contentIndex;
-            messageKeyValues.add(KeyValue.of(entryPrefix + "." + SemanticConventions.MESSAGE_CONTENT_TYPE, "text"));
-            if (hideText) {
-                messageKeyValues.add(KeyValue.of(entryPrefix + "." + SemanticConventions.MESSAGE_CONTENT_TEXT,
-                        OpenInferenceOptions.REDACTED_PLACEHOLDER));
-            } else {
-                messageKeyValues.add(KeyValue.of(entryPrefix + "." + SemanticConventions.MESSAGE_CONTENT_TEXT,
-                        message.getText()));
+            if (part instanceof TextPart textPart && StringUtils.hasText(textPart.text())) {
+                addTextContent(messageKeyValues, entryPrefix, "text", textPart.text(), hideText);
+                contentIndex++;
+            } else if (part instanceof ReasoningPart reasoningPart) {
+                String reasoning = reasoningText(reasoningPart);
+                if (reasoning != null) {
+                    addTextContent(messageKeyValues, entryPrefix, "reasoning", reasoning, hideText);
+                    contentIndex++;
+                }
+            } else if (part instanceof MediaPart mediaPart) {
+                addMediaContent(messageKeyValues, entryPrefix, mediaPart.media(), hideImages);
+                contentIndex++;
             }
-            contentIndex++;
         }
+    }
 
-        for (Media media : ((MediaContent) message).getMedia()) {
-            addMediaContent(messageKeyValues, contentsPrefix + "." + contentIndex, media, hideImages);
-            contentIndex++;
+    /**
+     * Whether the message holds content that only {@code message.contents} can carry: media or readable reasoning.
+     */
+    private static boolean hasContentItems(Message message) {
+        if (!(message instanceof AbstractMessage abstractMessage)) {
+            return false;
         }
+        return abstractMessage.getParts().stream().anyMatch(part -> part instanceof MediaPart
+                || (part instanceof ReasoningPart reasoningPart && reasoningText(reasoningPart) != null));
+    }
+
+    private static void addTextContent(List<KeyValue> messageKeyValues, String entryPrefix, String type, String text,
+                                       boolean hideText) {
+        messageKeyValues.add(KeyValue.of(entryPrefix + "." + SemanticConventions.MESSAGE_CONTENT_TYPE, type));
+        messageKeyValues.add(KeyValue.of(entryPrefix + "." + SemanticConventions.MESSAGE_CONTENT_TEXT,
+                hideText ? OpenInferenceOptions.REDACTED_PLACEHOLDER : text));
+    }
+
+    /**
+     * Returns the readable reasoning of a reasoning part: its full text, or else its summary. Returns {@code null}
+     * when the provider returned the reasoning only in encrypted form.
+     */
+    private static @Nullable String reasoningText(ReasoningPart reasoningPart) {
+        if (StringUtils.hasText(reasoningPart.text())) {
+            return reasoningPart.text();
+        }
+        return StringUtils.hasText(reasoningPart.summary()) ? reasoningPart.summary() : null;
     }
 
     /**

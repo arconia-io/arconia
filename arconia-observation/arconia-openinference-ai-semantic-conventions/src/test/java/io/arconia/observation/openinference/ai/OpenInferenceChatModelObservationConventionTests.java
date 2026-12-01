@@ -23,6 +23,9 @@ import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.ToolResponseMessage;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.messages.part.OpaquePayload;
+import org.springframework.ai.chat.messages.part.ReasoningPart;
+import org.springframework.ai.chat.messages.part.TextPart;
 import org.springframework.ai.chat.metadata.ChatResponseMetadata;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -517,6 +520,95 @@ class OpenInferenceChatModelObservationConventionTests {
         // Should not have message.contents when text-only
         assertThat(observationConvention.getHighCardinalityKeyValues(context))
                 .noneSatisfy(kv -> assertThat(kv.getKey()).startsWith(prefix + "." + SemanticConventions.MESSAGE_CONTENTS));
+    }
+
+    @Test
+    void shouldUseMessageContentsWithReasoningInPartOrder() {
+        ChatModelObservationContext context = reasoningContext(AssistantMessage.builder()
+                .parts(List.of(
+                        ReasoningPart.of("The user asks about France."),
+                        TextPart.of("Paris.")))
+                .build());
+
+        String prefix = SemanticConventions.LLM_OUTPUT_MESSAGES + ".0." + SemanticConventions.MESSAGE_CONTENTS;
+        KeyValues keyValues = observationConvention.getHighCardinalityKeyValues(context);
+        assertThat(keyValues).contains(
+                KeyValue.of(prefix + ".0." + SemanticConventions.MESSAGE_CONTENT_TYPE, "reasoning"),
+                KeyValue.of(prefix + ".0." + SemanticConventions.MESSAGE_CONTENT_TEXT, "The user asks about France."),
+                KeyValue.of(prefix + ".1." + SemanticConventions.MESSAGE_CONTENT_TYPE, "text"),
+                KeyValue.of(prefix + ".1." + SemanticConventions.MESSAGE_CONTENT_TEXT, "Paris."));
+        assertThat(keyValues).noneSatisfy(kv -> assertThat(kv.getKey())
+                .isEqualTo(SemanticConventions.LLM_OUTPUT_MESSAGES + ".0." + SemanticConventions.MESSAGE_CONTENT));
+    }
+
+    @Test
+    void shouldUseReasoningSummaryWithoutText() {
+        ChatModelObservationContext context = reasoningContext(AssistantMessage.builder()
+                .parts(List.of(
+                        new ReasoningPart(null, "Looked up the capital.", null, Map.of()),
+                        TextPart.of("Paris.")))
+                .build());
+
+        String prefix = SemanticConventions.LLM_OUTPUT_MESSAGES + ".0." + SemanticConventions.MESSAGE_CONTENTS;
+        assertThat(observationConvention.getHighCardinalityKeyValues(context)).contains(
+                KeyValue.of(prefix + ".0." + SemanticConventions.MESSAGE_CONTENT_TEXT, "Looked up the capital."));
+    }
+
+    @Test
+    void shouldUseMessageContentWhenReasoningIsOnlyEncrypted() {
+        ChatModelObservationContext context = reasoningContext(AssistantMessage.builder()
+                .parts(List.of(
+                        new ReasoningPart(null, null, new OpaquePayload("openai", "encrypted_content", "gAAAA"), Map.of()),
+                        TextPart.of("Paris.")))
+                .build());
+
+        KeyValues keyValues = observationConvention.getHighCardinalityKeyValues(context);
+        assertThat(keyValues).contains(
+                KeyValue.of(SemanticConventions.LLM_OUTPUT_MESSAGES + ".0." + SemanticConventions.MESSAGE_CONTENT, "Paris."));
+        assertThat(keyValues).noneSatisfy(kv -> assertThat(kv.getKey())
+                .startsWith(SemanticConventions.LLM_OUTPUT_MESSAGES + ".0." + SemanticConventions.MESSAGE_CONTENTS));
+    }
+
+    @Test
+    void shouldRedactReasoningWithOutputText() {
+        OpenInferenceOptions options = new OpenInferenceOptions();
+        options.setHideOutputText(true);
+        ChatModelObservationContext context = reasoningContext(AssistantMessage.builder()
+                .parts(List.of(ReasoningPart.of("The user asks about France."), TextPart.of("Paris.")))
+                .build());
+
+        String prefix = SemanticConventions.LLM_OUTPUT_MESSAGES + ".0." + SemanticConventions.MESSAGE_CONTENTS;
+        assertThat(new OpenInferenceChatModelObservationConvention(options).getHighCardinalityKeyValues(context)).contains(
+                KeyValue.of(prefix + ".0." + SemanticConventions.MESSAGE_CONTENT_TYPE, "reasoning"),
+                KeyValue.of(prefix + ".0." + SemanticConventions.MESSAGE_CONTENT_TEXT, OpenInferenceOptions.REDACTED_PLACEHOLDER),
+                KeyValue.of(prefix + ".1." + SemanticConventions.MESSAGE_CONTENT_TEXT, OpenInferenceOptions.REDACTED_PLACEHOLDER));
+    }
+
+    @Test
+    void shouldRecordReasoningOfPreviousTurnsInInputMessages() {
+        AssistantMessage previousTurn = AssistantMessage.builder()
+                .parts(List.of(ReasoningPart.of("Simple greeting."), TextPart.of("Hi!")))
+                .build();
+        ChatModelObservationContext context = ChatModelObservationContext.builder()
+                .prompt(new Prompt(List.of(new UserMessage("Hello"), previousTurn, new UserMessage("Bye")),
+                        ChatOptions.builder().model("mistral").build()))
+                .provider(AiProvider.SPRING_AI.value())
+                .build();
+
+        String prefix = SemanticConventions.LLM_INPUT_MESSAGES + ".1." + SemanticConventions.MESSAGE_CONTENTS;
+        assertThat(observationConvention.getHighCardinalityKeyValues(context)).contains(
+                KeyValue.of(prefix + ".0." + SemanticConventions.MESSAGE_CONTENT_TYPE, "reasoning"),
+                KeyValue.of(prefix + ".0." + SemanticConventions.MESSAGE_CONTENT_TEXT, "Simple greeting."),
+                KeyValue.of(prefix + ".1." + SemanticConventions.MESSAGE_CONTENT_TEXT, "Hi!"));
+    }
+
+    private static ChatModelObservationContext reasoningContext(AssistantMessage answer) {
+        ChatModelObservationContext context = ChatModelObservationContext.builder()
+                .prompt(new Prompt(List.of(new UserMessage("Capital of France?")), ChatOptions.builder().model("mistral").build()))
+                .provider(AiProvider.SPRING_AI.value())
+                .build();
+        context.setResponse(ChatResponse.builder().generations(List.of(new Generation(answer))).build());
+        return context;
     }
 
     @Test

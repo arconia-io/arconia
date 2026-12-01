@@ -211,7 +211,7 @@ Arize AX files the traces under the project name configured as described for Pho
 
 The module records OpenInference spans for:
 
-* Chat model calls, with the model, the parameters, the available tools, the input and output messages, and the token usage.
+* Chat model calls, with the model, the parameters, the available tools, the input and output messages, and the token usage. The reasoning of the model is recorded as `reasoning` items of the message contents.
 * Embedding model calls, with the model and the input texts. Vectors are recorded as their dimension count, not their values.
 * Tool executions, with the arguments and the result.
 * Chat client calls, recorded as agents and grouped into sessions by the conversation ID of the chat memory.
@@ -221,7 +221,7 @@ Content is captured by default, following the OpenInference specification. Use t
 
 include::partial$content-capturing-warning.adoc[]
 
-The `+hide-*+` properties follow the OpenInference configuration. On model calls and chat client calls, they also hide any other attribute carrying the same content, such as `input.value` when hiding the input messages, so Arconia sometimes hides more than the reference instrumentations. As in the reference instrumentations, the arguments and the result of tool executions are only hidden by `hide-inputs` and `hide-outputs`.
+The `+hide-*+` properties follow the OpenInference configuration. On model calls and chat client calls, they also hide any other attribute carrying the same content, such as `input.value` when hiding the input messages, so Arconia sometimes hides more than the reference instrumentations. As in the reference instrumentations, the arguments and the result of tool executions are only hidden by `hide-inputs` and `hide-outputs`. Reasoning counts as text, so `hide-input-text` and `hide-output-text` hide it too.
 
 == Configuration Properties
 
