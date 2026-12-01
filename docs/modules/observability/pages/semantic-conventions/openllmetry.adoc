@@ -101,7 +101,7 @@ Content capturing is enabled by default, matching the behavior of the official O
 
 include::partial$content-capturing-warning.adoc[]
 
-Model calls, embeddings, tool executions, and chat client calls ending in an error get the `error.type` attribute when the xref:semantic-conventions/opentelemetry.adoc#_errors[error conventions] of the Arconia OpenTelemetry Semantic Conventions module are also on the classpath.
+include::partial$ai-error-type.adoc[]
 
 == Configuration Properties
 

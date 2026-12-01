@@ -10,8 +10,8 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 
-import io.arconia.observation.conventions.AiObservationConventionsProvider;
-import io.arconia.observation.opentelemetry.ai.instrumentation.GenAiConventionFlavor;
+import io.arconia.observation.ai.AiObservationConventionsProvider;
+import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
 
 /**
  * Auto-configuration for OpenTelemetry AI Semantic Conventions.

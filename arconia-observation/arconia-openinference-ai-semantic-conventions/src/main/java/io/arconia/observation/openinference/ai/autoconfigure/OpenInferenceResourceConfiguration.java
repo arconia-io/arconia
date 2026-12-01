@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceResourceContributor;
+import io.arconia.observation.openinference.ai.OpenInferenceResourceContributor;
 import io.arconia.opentelemetry.autoconfigure.resource.OpenTelemetryResourceAutoConfiguration;
 import io.arconia.opentelemetry.autoconfigure.resource.contributor.ResourceContributor;
 

@@ -1,0 +1,28 @@
+package io.arconia.observation.opentelemetry.ai.openlit;
+
+import io.micrometer.common.KeyValue;
+
+import org.springframework.ai.chat.client.observation.ChatClientObservationContext;
+
+import io.arconia.core.annotations.Incubating;
+import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
+import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryChatClientObservationConvention;
+
+/**
+ * OpenLIT flavor of {@link OpenTelemetryChatClientObservationConvention}.
+ *
+ * @see <a href="https://github.com/openlit/openlit">OpenLIT</a>
+ */
+@Incubating
+public final class OpenLitChatClientObservationConvention extends OpenTelemetryChatClientObservationConvention {
+
+    public OpenLitChatClientObservationConvention(OpenTelemetryAiConventionsProperties properties) {
+        super(properties);
+    }
+
+    @Override
+    protected KeyValue stream(ChatClientObservationContext context) {
+        return KeyValue.of(OpenLitAttributes.GEN_AI_REQUEST_IS_STREAM, String.valueOf(context.isStream()));
+    }
+
+}

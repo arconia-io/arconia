@@ -14,15 +14,15 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import io.arconia.observation.opentelemetry.ai.instrumentation.langsmith.LangSmithAdvisorObservationConvention;
-import io.arconia.observation.opentelemetry.ai.instrumentation.langsmith.LangSmithAttributes;
-import io.arconia.observation.opentelemetry.ai.instrumentation.langsmith.LangSmithChatClientObservationConvention;
-import io.arconia.observation.opentelemetry.ai.instrumentation.langsmith.LangSmithChatModelObservationConvention;
-import io.arconia.observation.opentelemetry.ai.instrumentation.langsmith.LangSmithEmbeddingModelObservationConvention;
-import io.arconia.observation.opentelemetry.ai.instrumentation.langsmith.LangSmithImageModelObservationConvention;
-import io.arconia.observation.opentelemetry.ai.instrumentation.langsmith.LangSmithTokenUsageObservationHandler;
-import io.arconia.observation.opentelemetry.ai.instrumentation.langsmith.LangSmithToolCallingObservationConvention;
-import io.arconia.observation.opentelemetry.ai.instrumentation.shared.GenAiConversationIdObservationHandler;
+import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithAdvisorObservationConvention;
+import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithAttributes;
+import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithChatClientObservationConvention;
+import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithChatModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithEmbeddingModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithImageModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithTokenUsageObservationHandler;
+import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithToolCallingObservationConvention;
+import io.arconia.observation.opentelemetry.ai.shared.GenAiConversationIdObservationHandler;
 
 /**
  * Conventions of the {@code langsmith} flavor, on top of the shared OpenTelemetry GenAI ones.

@@ -7,9 +7,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceAdvisorObservationConvention;
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceChatClientObservationConvention;
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceConversationIdObservationHandler;
+import io.arconia.observation.openinference.ai.OpenInferenceAdvisorObservationConvention;
+import io.arconia.observation.openinference.ai.OpenInferenceChatClientObservationConvention;
+import io.arconia.observation.openinference.ai.OpenInferenceConversationIdObservationHandler;
 
 /**
  * Auto-configuration for OpenInference Chat Client instrumentation in Spring AI.

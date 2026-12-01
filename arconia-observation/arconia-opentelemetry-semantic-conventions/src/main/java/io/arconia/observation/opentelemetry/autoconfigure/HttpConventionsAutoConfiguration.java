@@ -19,9 +19,9 @@ import org.springframework.http.client.observation.ClientRequestObservationConve
 import org.springframework.http.server.observation.OpenTelemetryServerRequestObservationConvention;
 import org.springframework.http.server.observation.ServerRequestObservationConvention;
 
-import io.arconia.observation.opentelemetry.instrumentation.http.ExtendedOpenTelemetryServerRequestObservationConvention;
-import io.arconia.observation.opentelemetry.instrumentation.http.OpenTelemetryClientRequestObservationConvention;
-import io.arconia.observation.opentelemetry.instrumentation.http.OpenTelemetryHttpSpanStatusObservationHandler;
+import io.arconia.observation.opentelemetry.http.ExtendedOpenTelemetryServerRequestObservationConvention;
+import io.arconia.observation.opentelemetry.http.OpenTelemetryClientRequestObservationConvention;
+import io.arconia.observation.opentelemetry.http.OpenTelemetryHttpSpanStatusObservationHandler;
 
 /**
  * Auto-configuration for OpenTelemetry Semantic Conventions for HTTP.

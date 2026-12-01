@@ -15,7 +15,7 @@ import org.springframework.boot.micrometer.metrics.autoconfigure.jvm.JvmMetricsA
 import org.springframework.boot.micrometer.metrics.autoconfigure.system.SystemMetricsAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
-import io.arconia.observation.opentelemetry.instrumentation.jvm.OpenTelemetryJvmMemoryMeterFilter;
+import io.arconia.observation.opentelemetry.jvm.OpenTelemetryJvmMemoryMeterFilter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

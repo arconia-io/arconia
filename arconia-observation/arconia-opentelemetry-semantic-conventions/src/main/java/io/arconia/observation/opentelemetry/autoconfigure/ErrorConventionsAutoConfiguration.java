@@ -9,7 +9,7 @@ import org.springframework.boot.micrometer.observation.autoconfigure.condition.C
 import org.springframework.boot.micrometer.observation.autoconfigure.condition.SemanticConventions;
 import org.springframework.context.annotation.Bean;
 
-import io.arconia.observation.opentelemetry.instrumentation.error.OpenTelemetryErrorTypeObservationFilter;
+import io.arconia.observation.opentelemetry.error.OpenTelemetryErrorTypeObservationFilter;
 
 /**
  * Auto-configuration for OpenTelemetry Semantic Conventions for errors.

@@ -4,7 +4,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import io.arconia.core.annotations.Incubating;
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceOptions;
+import io.arconia.observation.openinference.ai.OpenInferenceOptions;
 
 /**
  * Configuration properties for the OpenInference instrumentation.

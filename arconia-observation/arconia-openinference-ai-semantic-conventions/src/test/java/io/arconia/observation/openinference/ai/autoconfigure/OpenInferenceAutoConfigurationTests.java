@@ -12,13 +12,13 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import io.arconia.observation.conventions.AiObservationConventionsProvider;
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceChatClientObservationConvention;
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceChatModelObservationConvention;
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceChatModelObservationHandler;
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceConversationIdObservationHandler;
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceEmbeddingModelObservationConvention;
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceToolCallingObservationConvention;
+import io.arconia.observation.ai.AiObservationConventionsProvider;
+import io.arconia.observation.openinference.ai.OpenInferenceChatClientObservationConvention;
+import io.arconia.observation.openinference.ai.OpenInferenceChatModelObservationConvention;
+import io.arconia.observation.openinference.ai.OpenInferenceChatModelObservationHandler;
+import io.arconia.observation.openinference.ai.OpenInferenceConversationIdObservationHandler;
+import io.arconia.observation.openinference.ai.OpenInferenceEmbeddingModelObservationConvention;
+import io.arconia.observation.openinference.ai.OpenInferenceToolCallingObservationConvention;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;

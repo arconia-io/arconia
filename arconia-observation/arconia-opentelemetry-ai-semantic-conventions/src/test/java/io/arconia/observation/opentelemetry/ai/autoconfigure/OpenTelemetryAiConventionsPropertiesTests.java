@@ -5,7 +5,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties.InferenceContentDestination;
-import io.arconia.observation.opentelemetry.ai.instrumentation.GenAiConventionFlavor;
+import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

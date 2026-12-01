@@ -8,7 +8,7 @@ import org.springframework.boot.micrometer.observation.autoconfigure.condition.C
 import org.springframework.boot.micrometer.observation.autoconfigure.condition.SemanticConventions;
 import org.springframework.context.annotation.Bean;
 
-import io.arconia.observation.opentelemetry.instrumentation.jvm.OpenTelemetryJvmMemoryMeterFilter;
+import io.arconia.observation.opentelemetry.jvm.OpenTelemetryJvmMemoryMeterFilter;
 
 /**
  * Auto-configuration for OpenTelemetry Semantic Conventions for JVM metrics.

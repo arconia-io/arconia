@@ -3,16 +3,45 @@
 
 Spring Boot applications instrumented with the Micrometer APIs can export telemetry data adopting specific semantic conventions. Semantic conventions define a standard set of attributes and naming rules for observations, ensuring consistency across different observability backends.
 
-The xref:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions] are applied by default by the xref:opentelemetry:index.adoc[Arconia OpenTelemetry Spring Boot Starter]. The other conventions are opt-in, each with its own module.
+The xref:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions] are applied by default by the xref:opentelemetry:index.adoc[Arconia OpenTelemetry Spring Boot Starter]. The other conventions are opt-in: add their module to your project.
 
 The semantic conventions modules build on the Micrometer APIs and work with any OpenTelemetry setup: the xref:opentelemetry:index.adoc[Arconia OpenTelemetry Spring Boot Starter] as well as the https://docs.spring.io/spring-boot/reference/actuator/observability.html[Spring Boot OpenTelemetry partial support] (`spring-boot-starter-opentelemetry`). The resource attributes that a module contributes need the Arconia OpenTelemetry Spring Boot Starter.
 
 Arconia provides support for the following semantic conventions:
 
-* xref:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions]
-* xref:semantic-conventions/opentelemetry-ai.adoc[OpenTelemetry Semantic Conventions for Generative AI]
-* xref:semantic-conventions/openinference.adoc[OpenInference Semantic Conventions]
-* xref:semantic-conventions/openlit.adoc[OpenLIT Semantic Conventions]
-* xref:semantic-conventions/openllmetry.adoc[OpenLLMetry Semantic Conventions]
-* xref:semantic-conventions/langsmith.adoc[LangSmith Semantic Conventions]
-* xref:semantic-conventions/langfuse.adoc[Langfuse Semantic Conventions]
+[cols="2,2,3,1,3", options="header"]
+|===
+|Conventions |Applies to |Module |Stability |Activation
+
+|xref:semantic-conventions/opentelemetry.adoc[OpenTelemetry]
+|JVM, HTTP, errors
+|`arconia-opentelemetry-semantic-conventions`
+|Stable
+|By default with the Arconia OpenTelemetry Spring Boot Starter. With the Spring Boot OpenTelemetry support, add the module.
+
+|xref:semantic-conventions/opentelemetry.adoc#_database[OpenTelemetry]
+|Database
+|Datasource Micrometer
+|Stable
+|Add the Datasource Micrometer dependencies.
+
+|xref:semantic-conventions/opentelemetry-ai.adoc[OpenTelemetry for Generative AI]
+|Spring AI
+|`arconia-opentelemetry-ai-semantic-conventions`
+|Development
+|Add the module.
+
+|xref:semantic-conventions/openlit.adoc[OpenLIT], xref:semantic-conventions/openllmetry.adoc[OpenLLMetry], xref:semantic-conventions/langsmith.adoc[LangSmith], xref:semantic-conventions/langfuse.adoc[Langfuse]
+|Spring AI
+|`arconia-opentelemetry-ai-semantic-conventions`
+|Development
+|Add the module and choose the flavor with a configuration property.
+
+|xref:semantic-conventions/openinference.adoc[OpenInference]
+|Spring AI
+|`arconia-openinference-ai-semantic-conventions`
+|Development
+|Add the module.
+|===
+
+For generative AI, only one set of conventions can be active. See xref:semantic-conventions/generative-ai.adoc[Semantic Conventions for Generative AI] to choose the one your backend understands.

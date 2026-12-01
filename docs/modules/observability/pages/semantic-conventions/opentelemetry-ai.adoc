@@ -24,6 +24,12 @@ include::partial$opentelemetry-setup.adoc[]
 
 The module supports multiple convention _flavors_. The default `opentelemetry` flavor targets standard OpenTelemetry-compatible backends. For platform-specific setup using alternative conventions, refer to the dedicated pages: xref:semantic-conventions/openlit.adoc[OpenLIT Semantic Conventions], xref:semantic-conventions/openllmetry.adoc[OpenLLMetry Semantic Conventions], xref:semantic-conventions/langsmith.adoc[LangSmith Semantic Conventions], and xref:semantic-conventions/langfuse.adoc[Langfuse Semantic Conventions].
 
+=== Backends
+
+The telemetry follows the OpenTelemetry Semantic Conventions, so any backend supporting them can display it. During development and testing, the xref:dev-services:lgtm.adoc[Grafana LGTM Dev Service] provides a backend with no configuration, including a xref:dev-services:lgtm.adoc#_grafana_dashboards[GenAI dashboard] for the model calls, the token usage, and the tool executions.
+
+Arize Phoenix accepts these conventions too, with a few differences from the OpenInference ones it's built for (see xref:semantic-conventions/generative-ai.adoc#_arize_phoenix_with_the_opentelemetry_conventions[Arize Phoenix with the OpenTelemetry Conventions]). For the other platforms, choose their flavor (see xref:semantic-conventions/generative-ai.adoc#_choosing_the_conventions[Choosing the Conventions]).
+
 == Features
 
 * Chat model spans, with the model and its parameters.
@@ -35,7 +41,7 @@ The module supports multiple convention _flavors_. The default `opentelemetry` f
 * Token usage metrics.
 * Input and output message content, captured as span attributes, span events, or log events.
 
-Model calls, embeddings, tool executions, and chat client calls ending in an error get the `error.type` attribute when the xref:semantic-conventions/opentelemetry.adoc#_errors[error conventions] are active. They come from the xref:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions] module, which the Arconia OpenTelemetry Spring Boot Starter includes. With the Spring Boot OpenTelemetry support, add that module too.
+include::partial$ai-error-type.adoc[]
 
 == Content Capturing
 

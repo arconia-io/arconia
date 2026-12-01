@@ -62,7 +62,7 @@ dependencies {
         api project(":arconia-multitenancy-details-jdbc")
         api project(":arconia-multitenancy-web")
 
-        api project(":arconia-observation")
+        api project(":arconia-ai-semantic-conventions")
         api project(":arconia-openinference-ai-semantic-conventions")
         api project(":arconia-opentelemetry-ai-semantic-conventions")
         api project(":arconia-opentelemetry-semantic-conventions")

@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceResourceContributor;
+import io.arconia.observation.openinference.ai.OpenInferenceResourceContributor;
 import io.arconia.opentelemetry.autoconfigure.resource.OpenTelemetryResourceAutoConfiguration;
 
 import static org.assertj.core.api.Assertions.assertThat;

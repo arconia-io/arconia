@@ -4,7 +4,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.NestedConfigurationProperty;
 
 import io.arconia.core.annotations.Incubating;
-import io.arconia.observation.opentelemetry.instrumentation.http.OpenTelemetryHttpOptions;
+import io.arconia.observation.opentelemetry.http.OpenTelemetryHttpOptions;
 
 /**
  * Configuration properties for the OpenTelemetry Semantic Conventions.

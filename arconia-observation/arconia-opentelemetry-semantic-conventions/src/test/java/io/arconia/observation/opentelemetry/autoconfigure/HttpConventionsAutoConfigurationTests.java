@@ -23,9 +23,9 @@ import org.springframework.http.client.observation.DefaultClientRequestObservati
 import org.springframework.http.server.observation.OpenTelemetryServerRequestObservationConvention;
 import org.springframework.http.server.observation.ServerRequestObservationConvention;
 
-import io.arconia.observation.opentelemetry.instrumentation.http.ExtendedOpenTelemetryServerRequestObservationConvention;
-import io.arconia.observation.opentelemetry.instrumentation.http.OpenTelemetryClientRequestObservationConvention;
-import io.arconia.observation.opentelemetry.instrumentation.http.OpenTelemetryHttpSpanStatusObservationHandler;
+import io.arconia.observation.opentelemetry.http.ExtendedOpenTelemetryServerRequestObservationConvention;
+import io.arconia.observation.opentelemetry.http.OpenTelemetryClientRequestObservationConvention;
+import io.arconia.observation.opentelemetry.http.OpenTelemetryHttpSpanStatusObservationHandler;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

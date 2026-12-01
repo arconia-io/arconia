@@ -1,0 +1,28 @@
+plugins {
+    id "java-conventions"
+    id "nullability-conventions"
+    id "sbom-conventions"
+    id "release-conventions"
+}
+
+dependencies {
+    annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
+
+    api project(":arconia-core-annotations")
+
+    optional "org.springframework.boot:spring-boot-autoconfigure"
+
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            pom {
+                name = "Arconia AI Semantic Conventions"
+                description = "Arconia AI Semantic Conventions, the support shared by the semantic conventions modules for generative AI."
+            }
+        }
+    }
+}

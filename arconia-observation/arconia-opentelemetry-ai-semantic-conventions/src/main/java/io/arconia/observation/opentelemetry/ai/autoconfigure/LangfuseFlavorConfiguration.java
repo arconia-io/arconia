@@ -12,10 +12,10 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import io.arconia.observation.opentelemetry.ai.instrumentation.langfuse.LangfuseAdvisorObservationConvention;
-import io.arconia.observation.opentelemetry.ai.instrumentation.langfuse.LangfuseChatClientObservationConvention;
-import io.arconia.observation.opentelemetry.ai.instrumentation.opentelemetry.OpenTelemetryChatModelObservationConvention;
-import io.arconia.observation.opentelemetry.ai.instrumentation.shared.GenAiConversationIdObservationHandler;
+import io.arconia.observation.opentelemetry.ai.langfuse.LangfuseAdvisorObservationConvention;
+import io.arconia.observation.opentelemetry.ai.langfuse.LangfuseChatClientObservationConvention;
+import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryChatModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.shared.GenAiConversationIdObservationHandler;
 
 /**
  * Conventions of the {@code langfuse} flavor, on top of the shared OpenTelemetry GenAI ones.

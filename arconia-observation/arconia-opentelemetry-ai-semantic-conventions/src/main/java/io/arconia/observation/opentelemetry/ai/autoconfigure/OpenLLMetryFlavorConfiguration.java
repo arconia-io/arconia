@@ -13,12 +13,12 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import io.arconia.observation.opentelemetry.ai.instrumentation.openllmetry.OpenLLMetryAdvisorObservationConvention;
-import io.arconia.observation.opentelemetry.ai.instrumentation.openllmetry.OpenLLMetryAttributes;
-import io.arconia.observation.opentelemetry.ai.instrumentation.openllmetry.OpenLLMetryChatClientObservationConvention;
-import io.arconia.observation.opentelemetry.ai.instrumentation.openllmetry.OpenLLMetryChatModelObservationConvention;
-import io.arconia.observation.opentelemetry.ai.instrumentation.openllmetry.OpenLLMetryToolCallingObservationConvention;
-import io.arconia.observation.opentelemetry.ai.instrumentation.shared.GenAiConversationIdObservationHandler;
+import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryAdvisorObservationConvention;
+import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryAttributes;
+import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryChatClientObservationConvention;
+import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryChatModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryToolCallingObservationConvention;
+import io.arconia.observation.opentelemetry.ai.shared.GenAiConversationIdObservationHandler;
 
 /**
  * Conventions of the {@code openllmetry} flavor, on top of the shared OpenTelemetry GenAI ones.

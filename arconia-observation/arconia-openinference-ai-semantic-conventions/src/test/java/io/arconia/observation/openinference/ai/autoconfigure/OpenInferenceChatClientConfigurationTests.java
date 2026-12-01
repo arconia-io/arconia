@@ -9,8 +9,8 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceAdvisorObservationConvention;
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceChatClientObservationConvention;
+import io.arconia.observation.openinference.ai.OpenInferenceAdvisorObservationConvention;
+import io.arconia.observation.openinference.ai.OpenInferenceChatClientObservationConvention;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;

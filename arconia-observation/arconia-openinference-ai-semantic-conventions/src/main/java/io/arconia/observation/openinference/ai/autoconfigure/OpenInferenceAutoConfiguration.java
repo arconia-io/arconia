@@ -12,11 +12,11 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 
-import io.arconia.observation.conventions.AiObservationConventionsProvider;
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceChatModelObservationConvention;
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceChatModelObservationHandler;
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceEmbeddingModelObservationConvention;
-import io.arconia.observation.openinference.ai.instrumentation.OpenInferenceToolCallingObservationConvention;
+import io.arconia.observation.ai.AiObservationConventionsProvider;
+import io.arconia.observation.openinference.ai.OpenInferenceChatModelObservationConvention;
+import io.arconia.observation.openinference.ai.OpenInferenceChatModelObservationHandler;
+import io.arconia.observation.openinference.ai.OpenInferenceEmbeddingModelObservationConvention;
+import io.arconia.observation.openinference.ai.OpenInferenceToolCallingObservationConvention;
 
 /**
  * Auto-configuration for OpenInference instrumentation in Spring AI.

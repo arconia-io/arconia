@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
-import io.arconia.observation.opentelemetry.instrumentation.error.OpenTelemetryErrorTypeObservationFilter;
+import io.arconia.observation.opentelemetry.error.OpenTelemetryErrorTypeObservationFilter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

@@ -15,12 +15,12 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import io.arconia.observation.opentelemetry.ai.instrumentation.opentelemetry.OpenTelemetryAdvisorObservationConvention;
-import io.arconia.observation.opentelemetry.ai.instrumentation.opentelemetry.OpenTelemetryChatModelMeterObservationHandler;
-import io.arconia.observation.opentelemetry.ai.instrumentation.opentelemetry.OpenTelemetryEmbeddingMeterObservationHandler;
-import io.arconia.observation.opentelemetry.ai.instrumentation.opentelemetry.OpenTelemetryEmbeddingModelObservationConvention;
-import io.arconia.observation.opentelemetry.ai.instrumentation.opentelemetry.OpenTelemetryImageModelObservationConvention;
-import io.arconia.observation.opentelemetry.ai.instrumentation.opentelemetry.OpenTelemetryToolCallingObservationConvention;
+import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryAdvisorObservationConvention;
+import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryChatModelMeterObservationHandler;
+import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryEmbeddingMeterObservationHandler;
+import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryEmbeddingModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryImageModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryToolCallingObservationConvention;
 
 /**
  * Conventions and handlers shared by all the flavors, based on the OpenTelemetry GenAI semantic conventions.

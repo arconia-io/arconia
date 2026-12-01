@@ -76,7 +76,7 @@ module 'arconia-multitenancy/arconia-multitenancy-details-jdbc'
 module 'arconia-multitenancy/arconia-multitenancy-data-jdbc'
 
 // Observation
-module 'arconia-observation/arconia-observation'
+module 'arconia-observation/arconia-ai-semantic-conventions'
 module 'arconia-observation/arconia-openinference-ai-semantic-conventions'
 module 'arconia-observation/arconia-opentelemetry-ai-semantic-conventions'
 module 'arconia-observation/arconia-opentelemetry-semantic-conventions'
