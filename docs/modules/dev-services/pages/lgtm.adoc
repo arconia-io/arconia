@@ -241,7 +241,7 @@ Keep credentials out of the configuration files you commit, for example by refer
 
 === Grafana
 
-Grafana is configured through its `GF_*` environment variables. For example, to pre-install plugins:
+Grafana is configured through its `+GF_*+` environment variables. For example, to pre-install plugins:
 
 [source,yaml]
 ----

@@ -97,7 +97,7 @@ The `openllmetry` flavor records Spring AI observations for Traceloop:
 * Advisors, recorded as Traceloop tasks.
 * Token usage, including the total and the cached input tokens.
 
-Content capturing is enabled by default, matching the behavior of the official OpenLLMetry SDKs. Set the `capture-*` properties below to `false` to turn it off.
+Content capturing is enabled by default, matching the behavior of the official OpenLLMetry SDKs. Set the `+capture-*+` properties below to `false` to turn it off.
 
 include::partial$content-capturing-warning.adoc[]
 

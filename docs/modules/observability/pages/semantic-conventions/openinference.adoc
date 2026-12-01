@@ -217,11 +217,11 @@ The module records OpenInference spans for:
 * Chat client calls, recorded as agents and grouped into sessions by the conversation ID of the chat memory.
 * Advisors, recorded as chains or guardrails.
 
-Content is captured by default, following the OpenInference specification. Use the `hide-*` properties below to leave out what must not be recorded.
+Content is captured by default, following the OpenInference specification. Use the `+hide-*+` properties below to leave out what must not be recorded.
 
 include::partial$content-capturing-warning.adoc[]
 
-The `hide-*` properties follow the OpenInference configuration. On model calls and chat client calls, they also hide any other attribute carrying the same content, such as `input.value` when hiding the input messages, so Arconia sometimes hides more than the reference instrumentations. As in the reference instrumentations, the arguments and the result of tool executions are only hidden by `hide-inputs` and `hide-outputs`.
+The `+hide-*+` properties follow the OpenInference configuration. On model calls and chat client calls, they also hide any other attribute carrying the same content, such as `input.value` when hiding the input messages, so Arconia sometimes hides more than the reference instrumentations. As in the reference instrumentations, the arguments and the result of tool executions are only hidden by `hide-inputs` and `hide-outputs`.
 
 == Configuration Properties
 

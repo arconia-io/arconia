@@ -51,7 +51,7 @@ The `Resource` declares the schema URL of the OpenTelemetry Semantic Conventions
 
 The OpenTelemetry Semantic Conventions assign each attribute a stability level: _stable_, _release candidate_, or _development_. Attributes that aren't stable yet might be renamed or changed in future versions of the conventions, and Arconia reports such changes in the xref:ROOT:what-is-new.adoc[release notes].
 
-By default, Arconia only adds stable attributes, with one exception: the `webengine.*` attributes (development), because they are the only attributes reporting the Spring Boot version on all telemetry signals. The resource contributors adding attributes that aren't stable yet are disabled by default.
+By default, Arconia only adds stable attributes, with one exception: the `+webengine.*+` attributes (development), because they are the only attributes reporting the Spring Boot version on all telemetry signals. The resource contributors adding attributes that aren't stable yet are disabled by default.
 
 [cols="2,1,2"]
 |===
@@ -59,7 +59,7 @@ By default, Arconia only adds stable attributes, with one exception: the `webeng
 
 | <<_environment_resource_contributor,Environment>>
 | Yes
-| Stable, except `webengine.*` (development)
+| Stable, except `+webengine.*+` (development)
 
 | <<_build_resource_contributor,Build>>
 | Yes
@@ -148,7 +148,7 @@ arconia.otel.resource.enable.service.instance.id=false
 ----
 ======
 
-Each key matches the attributes whose names start with it, compared by dot-separated segments, and the longest match wins. For example, the following configuration disables all the `process.*` attributes except `process.pid`.
+Each key matches the attributes whose names start with it, compared by dot-separated segments, and the longest match wins. For example, the following configuration disables all the `+process.*+` attributes except `process.pid`.
 
 [tabs]
 ======
@@ -173,7 +173,7 @@ arconia.otel.resource.enable.process.pid=true
 ----
 ======
 
-The `all` special key can be used to enable or disable all the attributes not matched by a more specific key. For example, the following configuration disables all attributes except the `service.*` ones.
+The `all` special key can be used to enable or disable all the attributes not matched by a more specific key. For example, the following configuration disables all attributes except the `+service.*+` ones.
 
 [tabs]
 ======
@@ -336,7 +336,7 @@ The `DistroResourceContributor` contributes information about the OpenTelemetry 
 * `telemetry.distro.name`: The name of the OpenTelemetry distribution. It's always `arconia-opentelemetry`.
 * `telemetry.distro.version`: The version of the Arconia OpenTelemetry distribution in use. If not available, no value is added.
 
-The attributes complement the `telemetry.sdk.*` attributes identifying the OpenTelemetry SDK, which Arconia uses unmodified.
+The attributes complement the `+telemetry.sdk.*+` attributes identifying the OpenTelemetry SDK, which Arconia uses unmodified.
 
 This contributor is enabled by default. You can disable it via configuration properties.
 

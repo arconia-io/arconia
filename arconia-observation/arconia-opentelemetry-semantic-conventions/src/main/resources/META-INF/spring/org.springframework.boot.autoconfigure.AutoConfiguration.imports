@@ -2,3 +2,4 @@ io.arconia.observation.opentelemetry.autoconfigure.HttpConventionsAutoConfigurat
 io.arconia.observation.opentelemetry.autoconfigure.JvmConventionsAutoConfiguration
 io.arconia.observation.opentelemetry.autoconfigure.ErrorConventionsAutoConfiguration
 io.arconia.observation.opentelemetry.autoconfigure.ScheduledTaskConventionsAutoConfiguration
+io.arconia.observation.opentelemetry.autoconfigure.GrpcConventionsAutoConfiguration

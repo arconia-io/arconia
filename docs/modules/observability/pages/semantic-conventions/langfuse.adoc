@@ -136,7 +136,7 @@ The `langfuse` flavor records the same attributes as the xref:semantic-conventio
 
 The input and output messages are always recorded as span attributes, since Langfuse accepts traces only.
 
-Content capturing is enabled by default, matching the behavior of the official Langfuse SDKs. Set the `capture-*` properties below to `false` to turn it off.
+Content capturing is enabled by default, matching the behavior of the official Langfuse SDKs. Set the `+capture-*+` properties below to `false` to turn it off.
 
 include::partial$content-capturing-warning.adoc[]
 

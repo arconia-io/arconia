@@ -129,7 +129,7 @@ NOTE: Learn more about the xref:dev-services:lgtm.adoc[Grafana LGTM Dev Service]
 
 == Semantic Conventions
 
-Arconia OpenTelemetry exports the telemetry of the Micrometer instrumentation following the stable xref:observability:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions] for the JVM metrics, the HTTP server and client requests, and errors, instead of the Micrometer conventions that Spring Boot uses by default. For example, the HTTP server requests are reported with the `http.server.request.duration` metric instead of `http.server.requests`.
+Arconia OpenTelemetry exports the telemetry of the Micrometer instrumentation following the stable xref:observability:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions] for the JVM metrics, the HTTP and gRPC server and client requests, errors, and scheduled tasks, instead of the Micrometer conventions that Spring Boot uses by default. For example, the HTTP server requests are reported with the `http.server.request.duration` metric instead of `http.server.requests`.
 
 To keep the Micrometer conventions, set the Spring Boot `management.observations.conventions` property to `micrometer`.
 
@@ -243,7 +243,7 @@ Global properties are available to configure the OTLP exporters for logs, metric
 
 | `arconia.otel.exporter.otlp.metrics`
 | `false`
-| Whether to generate metrics for the exporter itself. The metrics follow the https://opentelemetry.io/docs/specs/semconv/otel/sdk-metrics/[OpenTelemetry Semantic Conventions for SDK metrics] (`otel.sdk.*`), which are still in development.
+| Whether to generate metrics for the exporter itself. The metrics follow the https://opentelemetry.io/docs/specs/semconv/otel/sdk-metrics/[OpenTelemetry Semantic Conventions for SDK metrics] (`+otel.sdk.*+`), which are still in development.
 
 | `arconia.otel.exporter.otlp.protocol`
 | `http-protobuf`
@@ -283,7 +283,7 @@ Global properties are available to configure the OTLP exporters for logs, metric
 
 |===
 
-You can override any of these properties for each observability signal using the `arconia.otel.<signal>.exporter.otlp.*` prefix, where `<signal>` is one of `logs`, `metrics`, or `traces`. A property that isn't set for a signal falls back to the common one. Headers are merged instead: the headers set for a signal are added to the common ones, replacing a common header with the same name.
+You can override any of these properties for each observability signal using the `+arconia.otel.<signal>.exporter.otlp.*+` prefix, where `<signal>` is one of `logs`, `metrics`, or `traces`. A property that isn't set for a signal falls back to the common one. Headers are merged instead: the headers set for a signal are added to the common ones, replacing a common header with the same name.
 
 With HTTP/Protobuf, the common endpoint is the base URL, to which each exporter appends the path of its signal, such as `/v1/traces`. An endpoint set for a signal is used as it is. With gRPC, the endpoint is always used as it is. For more details, refer to the dedicated documentation for xref:logs.adoc[Logs], xref:metrics.adoc[Metrics], and xref:traces.adoc[Traces].
 
@@ -456,7 +456,7 @@ arconia.otel.exporter.otlp.proxy.port=3128
 ----
 ======
 
-The proxy applies to the OTLP exporters of all signals and to the xref:metrics.adoc#_micrometer_otlp[Micrometer Metrics Registry OTLP]. You can use a different proxy for a signal with the `arconia.otel.<signal>.exporter.otlp.proxy.*` properties. Proxies are only supported with HTTP/Protobuf, so the application fails to start if a proxy is configured explicitly for an exporter using gRPC. Proxy authentication is not supported.
+The proxy applies to the OTLP exporters of all signals and to the xref:metrics.adoc#_micrometer_otlp[Micrometer Metrics Registry OTLP]. You can use a different proxy for a signal with the `+arconia.otel.<signal>.exporter.otlp.proxy.*+` properties. Proxies are only supported with HTTP/Protobuf, so the application fails to start if a proxy is configured explicitly for an exporter using gRPC. Proxy authentication is not supported.
 
 === Console
 
@@ -623,7 +623,7 @@ A key difference between Arconia OpenTelemetry and Spring Boot is that the latte
 In particular, by not supporting the OpenTelemetry Metrics API, Spring Boot misses out on the ability to collect metrics using the standard OpenTelemetry APIs and instrumentation, which some Java libraries use.
 Additionally, configuration for each observability signal is segregated rather than unified under a single OpenTelemetry configuration model to benefit from consistency and common defaults across all signals. Since version 4.2, Spring Boot lets you configure the OTLP endpoint, headers, and compression once for logs, metrics, and traces with the `+management.opentelemetry.otlp.*+` properties. The other settings, such as timeouts, transport, and TLS, are still configured for each signal, the ones for metrics under `+management.otlp.metrics.export.*+`.
 
-Since version 4.2, Spring Boot can also apply the OpenTelemetry Semantic Conventions when you set `management.observations.conventions` to `open-telemetry`, but only to part of the telemetry: the JVM and system metrics and the HTTP server requests. The HTTP client requests, the database queries, and the Generative AI operations keep the Micrometer and Spring conventions. What is covered also deviates from the conventions in several ways, since it's based on the Micrometer instrumentation: for example, the JVM metrics differ in units and instrument types, and attribute values are always strings. Arconia applies the xref:observability:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions] to the HTTP client requests and errors too, and by default (see <<_semantic_conventions>>). It covers the database queries and the Generative AI operations with the xref:observability:semantic-conventions/opentelemetry.adoc#_database[Datasource Micrometer] and xref:observability:semantic-conventions/opentelemetry-ai.adoc[OpenTelemetry Semantic Conventions for Generative AI] modules, and documents the deviations that remain in the Known Deviations sections of those pages, such as the ones for the xref:observability:semantic-conventions/opentelemetry.adoc#_jvm[JVM] metrics.
+Since version 4.2, Spring Boot can also apply the OpenTelemetry Semantic Conventions when you set `management.observations.conventions` to `open-telemetry`, but only to part of the telemetry: the JVM and system metrics and the HTTP server requests. The HTTP client requests, the gRPC calls, the scheduled tasks, the database queries, and the Generative AI operations keep the Micrometer and Spring conventions. What is covered also deviates from the conventions in several ways, since it's based on the Micrometer instrumentation: for example, the JVM metrics differ in units and instrument types, and attribute values are always strings. Arconia applies the xref:observability:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions] to the HTTP client requests, the gRPC calls, errors, and scheduled tasks too, and by default (see <<_semantic_conventions>>). It covers the database queries and the Generative AI operations with the xref:observability:semantic-conventions/opentelemetry.adoc#_database[Datasource Micrometer] and xref:observability:semantic-conventions/opentelemetry-ai.adoc[OpenTelemetry Semantic Conventions for Generative AI] modules, and documents the deviations that remain in the Known Deviations sections of those pages, such as the ones for the xref:observability:semantic-conventions/opentelemetry.adoc#_jvm[JVM] metrics.
 
 In tests, the Spring Boot test support turns off the export of metrics and traces, but not the export of logs. The `arconia-opentelemetry-spring-boot-starter-test` starter includes that support and does the same for logs (see <<_testing>>).
 

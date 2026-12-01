@@ -67,7 +67,7 @@ When the Spring AI OpenAI module is on the classpath, the Ollama Dev Service aut
 ====
 While the Ollama Dev Service is enabled, these properties take precedence over any user-defined configuration, and the API key is set to `ollama`.
 
-If you want your application to use a real OpenAI endpoint in dev or test mode, opt out of the compatibility layer via `arconia.dev.services.ollama.openai-compatibility=false`. The Ollama Dev Service keeps running and your `spring.ai.openai.*` configuration is left untouched, which is useful when you use Ollama and OpenAI side by side. Disabling the Ollama Dev Service altogether via `arconia.dev.services.ollama.enabled=false` also works.
+If you want your application to use a real OpenAI endpoint in dev or test mode, opt out of the compatibility layer via `arconia.dev.services.ollama.openai-compatibility=false`. The Ollama Dev Service keeps running and your `+spring.ai.openai.*+` configuration is left untouched, which is useful when you use Ollama and OpenAI side by side. Disabling the Ollama Dev Service altogether via `arconia.dev.services.ollama.enabled=false` also works.
 ====
 
 == Configuring the Dev Service

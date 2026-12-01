@@ -87,7 +87,7 @@ Dev Services are provisioned as OCI containers. Ensure you have a container runt
 
 Your application is automatically configured to connect to Dev Services, which take precedence over manually configured properties. For example, when using the `arconia-dev-services-postgresql` module, the Dev Service transparently overrides properties like `spring.datasource.url`, `spring.datasource.username`, and `spring.datasource.password`.
 
-To change how the Dev Service is configured, such as its credentials, use its own properties (for example, `arconia.dev.services.postgresql.username`), not the `spring.datasource.*` ones, which the Dev Service overrides.
+To change how the Dev Service is configured, such as its credentials, use its own properties (for example, `arconia.dev.services.postgresql.username`), not the `+spring.datasource.*+` ones, which the Dev Service overrides.
 
 The auto-configuration mechanism uses https://docs.spring.io/spring-boot/reference/testing/testcontainers.html#testing.testcontainers.service-connections[Spring Boot's Service Connections] internally to establish connections between your application and containerized services, eliminating the need for manual property configuration or test-specific setup code.
 

@@ -14,7 +14,7 @@ Arconia provides support for the following semantic conventions:
 |Conventions |Applies to |Module |Stability |Activation
 
 |xref:semantic-conventions/opentelemetry.adoc[OpenTelemetry]
-|JVM, HTTP, errors, scheduled tasks
+|JVM, HTTP, gRPC, errors, scheduled tasks
 |`arconia-opentelemetry-semantic-conventions`
 |Stable
 |By default with the Arconia OpenTelemetry Spring Boot Starter. With the Spring Boot OpenTelemetry support, add the module.

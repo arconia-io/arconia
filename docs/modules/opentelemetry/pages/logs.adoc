@@ -71,7 +71,7 @@ Configuration for the batch log record processor.
 
 | `arconia.otel.logs.processor.metrics`
 | `false`
-| Whether to generate metrics for the log record processor. The metrics follow the https://opentelemetry.io/docs/specs/semconv/otel/sdk-metrics/[OpenTelemetry Semantic Conventions for SDK metrics] (`otel.sdk.*`), which are still in development.
+| Whether to generate metrics for the log record processor. The metrics follow the https://opentelemetry.io/docs/specs/semconv/otel/sdk-metrics/[OpenTelemetry Semantic Conventions for SDK metrics] (`+otel.sdk.*+`), which are still in development.
 
 | `arconia.otel.logs.processor.schedule-delay`
 | `1s`
@@ -164,7 +164,7 @@ NOTE: If a value is not provided specifically for logs, the value configured for
 
 | `arconia.otel.logs.exporter.otlp.metrics`
 | `false`
-| Whether to generate metrics for the exporter itself. The metrics follow the https://opentelemetry.io/docs/specs/semconv/otel/sdk-metrics/[OpenTelemetry Semantic Conventions for SDK metrics] (`otel.sdk.*`), which are still in development.
+| Whether to generate metrics for the exporter itself. The metrics follow the https://opentelemetry.io/docs/specs/semconv/otel/sdk-metrics/[OpenTelemetry Semantic Conventions for SDK metrics] (`+otel.sdk.*+`), which are still in development.
 
 | `arconia.otel.logs.exporter.otlp.protocol`
 | `http-protobuf`
@@ -335,7 +335,7 @@ The Logback OpenTelemetry Bridge can be configured via configuration properties.
 
 ==== Attribute Selectors
 
-Structured attributes, MDC entries, and logger context properties may contain sensitive information, so none of them are captured by default. Each selector takes a list of case-sensitive glob patterns, where `*` matches any number of characters and `?` matches a single character. Excluded patterns take precedence over included patterns, and a selector with only excluded patterns captures every key it does not exclude.
+Structured attributes, MDC entries, and logger context properties may contain sensitive information, so none of them are captured by default. Each selector takes a list of case-sensitive glob patterns, where `+*+` matches any number of characters and `?` matches a single character. Excluded patterns take precedence over included patterns, and a selector with only excluded patterns captures every key it does not exclude.
 
 The `structured-attributes` selector applies to every event-local structured source at once: SLF4J key-value pairs, Logstash markers, and Logstash structured arguments.
 

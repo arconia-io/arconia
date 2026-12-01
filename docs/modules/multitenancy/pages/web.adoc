@@ -193,16 +193,16 @@ Without this bean the filter would not run twice, since `TenantContextFilter` is
 
 Certain paths can be excluded from tenant resolution. By default, the following paths are ignored:
 
-* `/actuator/**`
+* `+/actuator/**+`
 * `/livez`
 * `/readyz`
-* `/webjars/**`
-* `/css/**`
-* `/js/**`
-* `/**/*.ico`
+* `+/webjars/**+`
+* `+/css/**+`
+* `+/js/**+`
+* `+/**/*.ico+`
 * `/login`
-* `/oauth2/authorization/**`
-* `/login/oauth2/code/**`
+* `+/oauth2/authorization/**+`
+* `+/login/oauth2/code/**+`
 
 CORS preflight requests are skipped as well, wherever they are sent, since browsers send them without the headers and cookies that carry the tenant.
 
@@ -210,7 +210,7 @@ The login and OAuth2 endpoints are ignored so that a user can still authenticate
 
 The actuator paths are ignored so that health probes and metrics scrapers need no tenant. The defaults assume Spring Boot's default `management.endpoints.web.base-path`, and the `/livez` and `/readyz` entries match the additional probe paths Spring Boot registers when `management.endpoint.health.probes.add-additional-paths` is enabled. Adjust the paths if you change the base path. When the actuator is served on a separate port with `management.server.port`, the tenant filter is not registered on that port at all, since Spring Boot registers application filters only on the main server, so these entries only matter on a shared port.
 
-Patterns are matched against the path within the application, so they keep working when the application is deployed under a context path. With `server.servlet.context-path=/app`, the `/actuator/**` pattern still matches a request to `/app/actuator/health`.
+Patterns are matched against the path within the application, so they keep working when the application is deployed under a context path. With `server.servlet.context-path=/app`, the `+/actuator/**+` pattern still matches a request to `/app/actuator/health`.
 
 You can add additional paths to ignore without replacing the defaults:
 
@@ -271,7 +271,7 @@ To remove the resolvers as well, disable HTTP tenant resolution altogether with 
 |Order of the HTTP filter resolving the current tenant. By default, the filter runs after the Spring Security filter chain. Set it below `-100` to bind the tenant before the security filter chain. See xref:_filter_placement[Filter Placement].
 
 |`arconia.multitenancy.resolution.http.filter.ignore-paths`
-|`/actuator/\**, /livez, /readyz, /webjars/**, /css/**, /js/**, /**/*.ico, /login, /oauth2/authorization/**, /login/oauth2/code/**`
+|`++/actuator/**, /livez, /readyz, /webjars/**, /css/**, /js/**, /**/*.ico, /login, /oauth2/authorization/**, /login/oauth2/code/**++`
 |HTTP request paths for which tenant resolution will not be performed.
 
 |`arconia.multitenancy.resolution.http.filter.additional-ignore-paths`

@@ -136,7 +136,7 @@ The `openlit` flavor records Spring AI observations for OpenLIT:
 * Advisors, following the OpenTelemetry Semantic Conventions.
 * Token usage metrics.
 
-Content capturing is enabled by default, matching the behavior of the official OpenLIT SDKs. Set the `capture-*` properties below to `false` to turn it off.
+Content capturing is enabled by default, matching the behavior of the official OpenLIT SDKs. Set the `+capture-*+` properties below to `false` to turn it off.
 
 include::partial$content-capturing-warning.adoc[]
 

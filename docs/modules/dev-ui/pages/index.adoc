@@ -120,13 +120,13 @@ Choose a source to see only its properties, such as the ones Spring Boot DevTool
 
 === Loggers
 
-The Loggers page lists the loggers of your application and lets you change their level while it runs. A logger without a level of its own is shown as Inherited: it logs at the level of the closest logger above it that has one. The first rows are the logger groups, such as `web` and `sql`, and the ones your application defines with `logging.group.*`. Setting the level of a group sets it for all its members.
+The Loggers page lists the loggers of your application and lets you change their level while it runs. A logger without a level of its own is shown as Inherited: it logs at the level of the closest logger above it that has one. The first rows are the logger groups, such as `web` and `sql`, and the ones your application defines with `+logging.group.*+`. Setting the level of a group sets it for all its members.
 
 image::loggers.png[The Loggers page, with the logger groups first and a level to choose for each logger]
 
 Choose another level for a logger to change it. The change applies right away, and you can follow its effect in the log console.
 
-A change only lasts while your application runs, as with the `loggers` endpoint of Spring Boot Actuator. To keep a level, set it with a `logging.level.*` property.
+A change only lasts while your application runs, as with the `loggers` endpoint of Spring Boot Actuator. To keep a level, set it with a `+logging.level.*+` property.
 
 === Secrets
 

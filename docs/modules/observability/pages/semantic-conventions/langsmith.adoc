@@ -102,7 +102,7 @@ The `langsmith` flavor records Spring AI observations for LangSmith:
 * Advisors, recorded as chains.
 * The input and output messages, recorded the way the LangSmith SDKs do.
 
-Content capturing is enabled by default, matching the behavior of the official LangSmith SDKs. Set the `capture-*` properties below to `false` to turn it off.
+Content capturing is enabled by default, matching the behavior of the official LangSmith SDKs. Set the `+capture-*+` properties below to `false` to turn it off.
 
 include::partial$content-capturing-warning.adoc[]
 

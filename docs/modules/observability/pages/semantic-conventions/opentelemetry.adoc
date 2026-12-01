@@ -13,7 +13,7 @@ The conventions are provided by different modules, depending on the instrumentat
 |===
 |Area |Dependency |Conventions Stability
 
-|<<_jvm,JVM>>, <<_http,HTTP>>, <<_errors,Errors>>, <<_scheduled_tasks,Scheduled Tasks>>
+|<<_jvm,JVM>>, <<_http,HTTP>>, <<_grpc,gRPC>>, <<_errors,Errors>>, <<_scheduled_tasks,Scheduled Tasks>>
 |`io.arconia:arconia-opentelemetry-semantic-conventions`, included in the Arconia OpenTelemetry Spring Boot Starter
 |Stable
 
@@ -26,7 +26,7 @@ The conventions are provided by different modules, depending on the instrumentat
 |Development
 |===
 
-With the xref:opentelemetry:index.adoc[Arconia OpenTelemetry Spring Boot Starter], the JVM, HTTP, Errors, and Scheduled Tasks conventions are active with no further dependency.
+With the xref:opentelemetry:index.adoc[Arconia OpenTelemetry Spring Boot Starter], the JVM, HTTP, gRPC, Errors, and Scheduled Tasks conventions are active with no further dependency.
 
 With the https://docs.spring.io/spring-boot/reference/actuator/observability.html[Spring Boot OpenTelemetry support] (`spring-boot-starter-opentelemetry`), add the Arconia OpenTelemetry Semantic Conventions dependency to your project. The module auto-activates when present on the classpath.
 
@@ -58,7 +58,7 @@ If you use one of the available xref:dev-services:index.adoc[OpenTelemetry Dev S
 
 Spring Boot chooses the conventions with the `management.observations.conventions` property: `micrometer`, its default, or `open-telemetry`. With `open-telemetry`, Spring Boot applies the OpenTelemetry Semantic Conventions to the JVM memory, thread, class loading, and CPU metrics, and to the HTTP server requests.
 
-The Arconia OpenTelemetry Semantic Conventions module sets this property to `open-telemetry` by default, so the Arconia OpenTelemetry Spring Boot Starter, or the module on its own, is all you need. On top of what Spring Boot covers, Arconia applies the conventions to the garbage collection metrics, the HTTP client requests, and errors, and extends the ones for HTTP server requests.
+The Arconia OpenTelemetry Semantic Conventions module sets this property to `open-telemetry` by default, so the Arconia OpenTelemetry Spring Boot Starter, or the module on its own, is all you need. On top of what Spring Boot covers, Arconia applies the conventions to the garbage collection metrics, the HTTP client requests, the gRPC calls, errors, and scheduled tasks, and extends the ones for HTTP server requests.
 
 The property is the switch for all of them. To go back to the Micrometer conventions, set it to `micrometer`: neither Spring Boot nor Arconia applies the OpenTelemetry conventions then.
 
@@ -176,6 +176,23 @@ As with the Spring Boot defaults, the number of `uri` values recorded for the `h
 | HTTP response headers to record on the HTTP server and client spans, matched case-insensitively. Avoid headers carrying sensitive information, such as Set-Cookie.
 |===
 
+== gRPC
+
+Provides semantic conventions for gRPC client and server calls, following the stable https://opentelemetry.io/docs/specs/semconv/rpc/grpc/[OpenTelemetry Semantic Conventions for gRPC] specification. They apply to the gRPC calls that Spring Boot observes with Micrometer, which it does for the clients and servers of its https://docs.spring.io/spring-boot/reference/io/grpc.html[gRPC support].
+
+The calls are reported with the `rpc.client.call.duration` and `rpc.server.call.duration` metrics and spans named after the fully qualified method, such as `com.example.Greeter/SayHello`. They record the `rpc.system.name`, `rpc.method`, and `rpc.status_code` attributes, and the address and port of the server the client calls as `server.address` and `server.port`. On the server side, `server.address` and `server.port` are recorded on spans only, since the conventions make them opt-in for the metric.
+
+Calls ending with a status code that signals an error get `error.type` set to the status code, and their span gets the `Error` status. On the client side, every status code except `OK` signals an error. On the server side, only `UNKNOWN`, `DEADLINE_EXCEEDED`, `UNIMPLEMENTED`, `INTERNAL`, `UNAVAILABLE`, and `DATA_LOSS` do, since the other ones describe a problem with the request. Calls failing before a status code is returned get `error.type` set to the class name of the error.
+
+The `rpc.type` attribute from Micrometer, such as `UNARY`, is kept, since the OpenTelemetry Semantic Conventions don't define an equivalent for it.
+
+=== Known Deviations
+
+The gRPC observations currently deviate from the OpenTelemetry Semantic Conventions for gRPC in the following ways, because of the Micrometer instrumentation they are based on:
+
+* The `network.peer.address` and `network.peer.port` attributes are not recorded, since the Micrometer observations don't expose the network connection.
+* Server spans of calls answered with a status code that doesn't signal an error but carries an exception, such as `NOT_FOUND`, get the `Error` status, because the Micrometer Tracing OpenTelemetry bridge sets it whenever an exception is reported to the observation. The `error.type` attribute follows the conventions and isn't recorded.
+
 == Errors
 
 Records the stable `error.type` attribute on every observation ending in an error, following the https://opentelemetry.io/docs/specs/semconv/general/recording-errors/[OpenTelemetry Semantic Conventions for recording errors]. The attribute is recorded on both the span and the metrics of the observation.
@@ -289,6 +306,9 @@ management.metrics.distribution.slo.http.server.request.duration=5ms,10ms,25ms,5
 
 |`db.client.operation.duration`
 |`1ms,5ms,10ms,50ms,100ms,500ms,1000ms,5000ms,10000ms`
+
+|`rpc.client.call.duration`, `rpc.server.call.duration`
+|The 41 boundaries from 0 to 100 seconds listed in the https://opentelemetry.io/docs/specs/semconv/rpc/grpc/#metrics[OpenTelemetry Semantic Conventions for gRPC].
 |===
 
 Alternatively, you can publish exponential histograms, which adapt their buckets to the recorded values and don't need any boundaries. With the xref:opentelemetry:index.adoc[Arconia OpenTelemetry Spring Boot Starter], select the exponential aggregation and enable the histograms with the Spring Boot `management.metrics.distribution.percentiles-histogram` properties.
@@ -322,7 +342,7 @@ management.metrics.distribution.percentiles-histogram.http.server.request.durati
 
 == Stability
 
-The OpenTelemetry Semantic Conventions module only adopts conventions declared stable by OpenTelemetry: the JVM metrics, the HTTP server and client spans and metrics, and the `error.type` and `code.function.name` attributes. It makes two exceptions:
+The OpenTelemetry Semantic Conventions module only adopts conventions declared stable by OpenTelemetry: the JVM metrics, the HTTP and gRPC server and client spans and metrics, and the `error.type` and `code.function.name` attributes. It makes two exceptions:
 
 * The `jvm.gc.cause` attribute of the `jvm.gc.duration` metric is still in development, but it's kept because it tells garbage collection pauses and concurrent phases apart (see <<_jvm,JVM>>).
 * The `QUERY` value of the `http.request.method` attribute is still in development, but it's one of the HTTP methods the stable conventions define as known by default.

@@ -191,7 +191,7 @@ FancyDB has no Spring Boot integration, so the example disables the service conn
 ====
 A few constraints apply to the registration, enforced at startup:
 
-* The name of the Dev Service must contain only lowercase letters, digits, and single dashes between them (`[a-z0-9]+(-[a-z0-9]+)*`), since it becomes part of bean names, container labels, and the network alias of the container. It must be unique in the application: registering a second Dev Service with the same name fails.
+* The name of the Dev Service must contain only lowercase letters, digits, and single dashes between them (`++[a-z0-9]+(-[a-z0-9]+)*++`), since it becomes part of bean names, container labels, and the network alias of the container. It must be unique in the application: registering a second Dev Service with the same name fails.
 * The title is required: it's the name of the product the dev service runs, shown in developer tooling, such as the xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI] and the `devservices` actuator endpoint. Add a `description` when there is more to say than the title, in a sentence.
 * The documentation and the icon are optional. Set `documentation` to the URL of the documentation of your dev service, and `icon` to the name of an icon of the https://lucide.dev/icons[Lucide] icon set, such as `database`. Developer tooling such as the Arconia Dev UI links to the first and shows the second. The Arconia Dev UI also links to the configuration properties of your dev service, which it finds from the prefix of your properties class.
 * The `port` property can only be set for a Dev Service declaring its container port with `port(...)`. Otherwise, the property would be silently ignored, so the application fails to start instead.
@@ -211,7 +211,7 @@ com.example.acme.FancyDbDevServicesAutoConfiguration
 
 For the Dev Service to be picked up by the Spring Boot test slice of its technology, register the auto-configuration for the slice too, in `META-INF/spring/<slice annotation>.imports`. For example, the PostgreSQL Dev Service registers `io.arconia.dev.services.core.autoconfigure.DevServicesAutoConfiguration` and its own auto-configuration in `META-INF/spring/org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.imports`, which `@DataJdbcTest` and `@DataJpaTest` load. The slice must also import Spring Boot's `ServiceConnectionAutoConfiguration`, which the data slices of Spring Boot already do.
 
-That's it. When your module is on the dev or test classpath, the container starts automatically with the application, lifecycle management (startup, shutdown, DevTools restarts) is handled by the framework, and users can configure the service via your `acme.dev.services.fancydb.*` properties or a xref:index.adoc#_programmatic_customization[`DevServiceContainerCustomizer` bean].
+That's it. When your module is on the dev or test classpath, the container starts automatically with the application, lifecycle management (startup, shutdown, DevTools restarts) is handled by the framework, and users can configure the service via your `+acme.dev.services.fancydb.*+` properties or a xref:index.adoc#_programmatic_customization[`DevServiceContainerCustomizer` bean].
 
 == Exposing Links
 

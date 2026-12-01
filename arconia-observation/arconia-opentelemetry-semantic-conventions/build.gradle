@@ -20,6 +20,7 @@ dependencies {
     optional "org.springframework:spring-web"
     optional "jakarta.servlet:jakarta.servlet-api"
     optional "io.micrometer:micrometer-tracing-bridge-otel"
+    optional "io.grpc:grpc-api"
 
     testImplementation "org.springframework.boot:spring-boot-starter-test"
     testImplementation "tools.jackson.core:jackson-databind"
@@ -29,6 +30,9 @@ dependencies {
     testImplementation "io.micrometer:micrometer-tracing-bridge-otel"
     testImplementation "io.opentelemetry:opentelemetry-sdk-testing"
     testImplementation "org.springframework.boot:spring-boot-webmvc"
+    testImplementation "io.grpc:grpc-api"
+    testImplementation "io.grpc:grpc-inprocess"
+    testImplementation "io.grpc:grpc-stub"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 

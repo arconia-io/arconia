@@ -47,7 +47,7 @@ To reach the server from your own code, inject the `KeycloakConnectionDetails` b
 
 When Spring Security's OAuth2 Client is on the classpath, the Dev Service registers the client as a `ClientRegistrationRepository` bean, with registration id `keycloak`. Start the login at `/oauth2/authorization/keycloak` and sign in as one of the users above.
 
-The client is configured with the `client.*` properties of the Dev Service, which also declare it in the realm, so the two always match. Your `spring.security.oauth2.client` properties are not used while the Dev Service is active, so you can keep your production configuration as it is.
+The client is configured with the `+client.*+` properties of the Dev Service, which also declare it in the realm, so the two always match. Your `spring.security.oauth2.client` properties are not used while the Dev Service is active, so you can keep your production configuration as it is.
 
 The Dev Service's `ClientRegistrationRepository` replaces any your application defines, so production configuration never gets in the way in dev. To keep your own instead, set `arconia.dev.services.{service-name}.client.enabled=false`.
 
@@ -125,7 +125,7 @@ arconia:
           secret: my-secret
 ----
 
-The realm name is read from the file, which must also declare the client configured in `client.*`. Imported realms take precedence: `realm.users` only applies to the generated realm.
+The realm name is read from the file, which must also declare the client configured in `+client.*+`. Imported realms take precedence: `realm.users` only applies to the generated realm.
 
 A realm file holds either a single realm or a list of realms, in the formats https://www.keycloak.org/server/importExport[Keycloak exports]. Keycloak reads a file named `<realm>-realm.json` as that single realm, so name a file that way only if it declares that realm. Import several files by listing them:
 
@@ -170,7 +170,7 @@ The generated realm is meant for a throwaway container: it doesn't require SSL, 
 
 == Sharing Keycloak Across Applications
 
-By default, in dev mode, an application connects to a Keycloak Dev Service started by another application if available, or else starts its own. Give every application sharing it the same `realm.*` configuration, so the realm is the same whichever starts first. To always start a container for the application alone, set `arconia.dev.services.{service-name}.reuse-strategy` to `none`. Learn more about xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
+By default, in dev mode, an application connects to a Keycloak Dev Service started by another application if available, or else starts its own. Give every application sharing it the same `+realm.*+` configuration, so the realm is the same whichever starts first. To always start a container for the application alone, set `arconia.dev.services.{service-name}.reuse-strategy` to `none`. Learn more about xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
 
 == Calling Back into the Application
 
