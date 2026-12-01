@@ -99,6 +99,22 @@ The Dev Service provisions Grafana with dashboards for Spring Boot applications,
 | Same as above.
 | For applications using `RestClient` or `RestTemplate` whose HTTP metrics follow the OpenTelemetry semantic conventions, that is when the xref:observability:semantic-conventions/opentelemetry.adoc#_http[Arconia OpenTelemetry Semantic Conventions] module is on the classpath and `management.observations.conventions` is `open-telemetry`, its default with the module. `WebClient` keeps the Micrometer conventions, so its requests don't appear in this dashboard.
 
+| gRPC Server (`grpc-server-micrometer.json`)
+| Calls handled by the application: traffic, error rate, and duration by method and status code, and the most recent failed calls with links to their traces.
+| For Spring gRPC server applications whose gRPC metrics follow the Micrometer conventions, the Spring Boot default.
+
+| gRPC Server (`grpc-server-opentelemetry.json`)
+| Same as above.
+| For Spring gRPC server applications whose gRPC metrics follow the OpenTelemetry semantic conventions, that is when the xref:observability:semantic-conventions/opentelemetry.adoc#_grpc[Arconia OpenTelemetry Semantic Conventions] module is on the classpath and `management.observations.conventions` is `open-telemetry`, its default with the module.
+
+| gRPC Client (`grpc-client-micrometer.json`)
+| Calls sent by the application to other services: traffic, failure rate, and duration by method and status code, and the most recent failed calls with links to their traces.
+| For Spring gRPC client applications whose gRPC metrics follow the Micrometer conventions, the Spring Boot default.
+
+| gRPC Client (`grpc-client-opentelemetry.json`)
+| Same as above.
+| For Spring gRPC client applications whose gRPC metrics follow the OpenTelemetry semantic conventions, that is when the xref:observability:semantic-conventions/opentelemetry.adoc#_grpc[Arconia OpenTelemetry Semantic Conventions] module is on the classpath and `management.observations.conventions` is `open-telemetry`, its default with the module.
+
 | Logging (`logging.json`)
 | Log events by level, and the application logs with links to their traces.
 | When Logback is on the classpath, the Spring Boot default.

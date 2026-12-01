@@ -18,6 +18,7 @@ import org.testcontainers.grafana.LgtmStackContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsAutoConfiguration;
+import io.arconia.observation.opentelemetry.autoconfigure.GrpcConventionsAutoConfiguration;
 import io.arconia.observation.opentelemetry.autoconfigure.HttpConventionsAutoConfiguration;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -127,6 +128,56 @@ class LgtmDashboardsTests {
             assertThat(dashboards.dashboards().keySet())
                     .contains("http-server-micrometer.json")
                     .doesNotContain("http-server-opentelemetry.json");
+        }
+
+        @Test
+        void openTelemetryGrpcDashboardsWithOpenTelemetryConventions() {
+            var dashboards = LgtmDashboards.collect(openTelemetryConventions(), resourceLoader, options);
+
+            assertThat(dashboards.dashboards().keySet())
+                    .contains("grpc-server-opentelemetry.json", "grpc-client-opentelemetry.json")
+                    .doesNotContain("grpc-server-micrometer.json", "grpc-client-micrometer.json");
+        }
+
+        @Test
+        void micrometerGrpcDashboardsWithoutConventionsProperty() {
+            var dashboards = LgtmDashboards.collect(new MockEnvironment(), resourceLoader, options);
+
+            assertThat(dashboards.dashboards().keySet())
+                    .contains("grpc-server-micrometer.json", "grpc-client-micrometer.json")
+                    .doesNotContain("grpc-server-opentelemetry.json", "grpc-client-opentelemetry.json");
+        }
+
+        @Test
+        void micrometerGrpcDashboardsWithoutArconiaConventions() {
+            var resourceLoader = new DefaultResourceLoader(new FilteredClassLoader(GrpcConventionsAutoConfiguration.class));
+
+            var dashboards = LgtmDashboards.collect(openTelemetryConventions(), resourceLoader, options);
+
+            assertThat(dashboards.dashboards().keySet())
+                    .contains("grpc-server-micrometer.json", "grpc-client-micrometer.json")
+                    .doesNotContain("grpc-server-opentelemetry.json", "grpc-client-opentelemetry.json");
+        }
+
+        @Test
+        void noGrpcDashboardsWithoutGrpc() {
+            var resourceLoader = new DefaultResourceLoader(new FilteredClassLoader("org.springframework.boot.grpc"));
+
+            var dashboards = LgtmDashboards.collect(openTelemetryConventions(), resourceLoader, options);
+
+            assertThat(dashboards.dashboards().keySet())
+                    .noneMatch(name -> name.startsWith("grpc-"));
+        }
+
+        @Test
+        void grpcServerDashboardOnlyWithGrpcServer() {
+            var resourceLoader = new DefaultResourceLoader(new FilteredClassLoader("org.springframework.boot.grpc.server"));
+
+            var dashboards = LgtmDashboards.collect(openTelemetryConventions(), resourceLoader, options);
+
+            assertThat(dashboards.dashboards().keySet())
+                    .contains("grpc-client-opentelemetry.json")
+                    .doesNotContain("grpc-server-opentelemetry.json", "grpc-server-micrometer.json");
         }
 
         @Test

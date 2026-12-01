@@ -82,6 +82,12 @@ final class LgtmDashboards {
 
     private static final String WEB_CLIENT_OBSERVATION_CLASS = "org.springframework.boot.webclient.observation.ObservationWebClientCustomizer";
 
+    private static final String OPENTELEMETRY_GRPC_CONVENTIONS_CLASS = "io.arconia.observation.opentelemetry.autoconfigure.GrpcConventionsAutoConfiguration";
+
+    private static final String GRPC_SERVER_OBSERVATION_CLASS = "org.springframework.boot.grpc.server.autoconfigure.GrpcServerObservationAutoConfiguration";
+
+    private static final String GRPC_CLIENT_OBSERVATION_CLASS = "org.springframework.boot.grpc.client.autoconfigure.GrpcClientObservationAutoConfiguration";
+
     private static final String OPENTELEMETRY_AI_CONVENTIONS_CLASS = "io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsAutoConfiguration";
 
     private static final String OPENTELEMETRY_AI_CONVENTIONS_PROPERTY = "arconia.observations.conventions.opentelemetry.ai.enabled";
@@ -96,6 +102,12 @@ final class LgtmDashboards {
             new BuiltInDashboard("http-client-micrometer.json",
                     openTelemetryHttpClientConventions().negate().and(classPresent(REST_CLIENT_OBSERVATION_CLASS).or(classPresent(WEB_CLIENT_OBSERVATION_CLASS)))),
             new BuiltInDashboard("http-client-opentelemetry.json", openTelemetryHttpClientConventions()),
+            new BuiltInDashboard("grpc-server-micrometer.json",
+                    openTelemetryGrpcConventions().negate().and(classPresent(GRPC_SERVER_OBSERVATION_CLASS))),
+            new BuiltInDashboard("grpc-server-opentelemetry.json", openTelemetryGrpcConventions().and(classPresent(GRPC_SERVER_OBSERVATION_CLASS))),
+            new BuiltInDashboard("grpc-client-micrometer.json",
+                    openTelemetryGrpcConventions().negate().and(classPresent(GRPC_CLIENT_OBSERVATION_CLASS))),
+            new BuiltInDashboard("grpc-client-opentelemetry.json", openTelemetryGrpcConventions().and(classPresent(GRPC_CLIENT_OBSERVATION_CLASS))),
             new BuiltInDashboard("logging.json", classPresent(LOGBACK_CLASS)),
             new BuiltInDashboard("genai-opentelemetry.json", openTelemetryAiConventions()));
 
@@ -242,6 +254,13 @@ final class LgtmDashboards {
         return openTelemetryConventions()
                 .and(classPresent(OPENTELEMETRY_HTTP_CONVENTIONS_CLASS))
                 .and(classPresent(REST_CLIENT_OBSERVATION_CLASS));
+    }
+
+    /**
+     * The OpenTelemetry gRPC conventions come from the Arconia module: Spring Boot applies none to gRPC calls.
+     */
+    private static BiPredicate<Environment, @Nullable ClassLoader> openTelemetryGrpcConventions() {
+        return openTelemetryConventions().and(classPresent(OPENTELEMETRY_GRPC_CONVENTIONS_CLASS));
     }
 
     private static BiPredicate<Environment, @Nullable ClassLoader> openTelemetryAiConventions() {

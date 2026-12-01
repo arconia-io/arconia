@@ -14,6 +14,7 @@ We provide an automated way to upgrade your project to the latest version of Arc
 === Grafana LGTM
 
 * The Grafana LGTM Dev Service now chooses between the Micrometer and the OpenTelemetry dashboards for the JVM and HTTP server metrics based on the `management.observations.conventions` property. It picks the OpenTelemetry ones whenever you set the property to `open-telemetry`, with or without the Arconia OpenTelemetry Semantic Conventions module. Learn more about the xref:dev-services:lgtm.adoc#_grafana_dashboards[Grafana Dashboards].
+* The Grafana LGTM Dev Service now provisions dashboards for gRPC servers and clients, showing traffic, errors, and duration by method and status code, and the most recent failed calls with links to their traces. They come in a Micrometer and an OpenTelemetry flavor, like the HTTP ones. Learn more about the xref:dev-services:lgtm.adoc#_grafana_dashboards[Grafana Dashboards].
 
 === Pulsar
 
