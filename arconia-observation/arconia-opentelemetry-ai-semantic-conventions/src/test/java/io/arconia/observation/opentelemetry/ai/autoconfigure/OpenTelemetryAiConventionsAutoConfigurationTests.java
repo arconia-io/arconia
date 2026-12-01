@@ -20,9 +20,11 @@ import org.springframework.ai.decision.observation.DecisionModelObservationConve
 import org.springframework.ai.decision.observation.DefaultDecisionModelObservationConvention;
 import org.springframework.ai.embedding.observation.EmbeddingModelMeterObservationHandler;
 import org.springframework.ai.embedding.observation.EmbeddingModelObservationConvention;
+import org.springframework.ai.image.observation.ImageModelMeterObservationHandler;
 import org.springframework.ai.image.observation.ImageModelObservationConvention;
 import org.springframework.ai.model.audio.observation.autoconfigure.AudioObservationAutoConfiguration;
 import org.springframework.ai.model.decision.observation.autoconfigure.DecisionObservationAutoConfiguration;
+import org.springframework.ai.model.image.observation.autoconfigure.ImageObservationAutoConfiguration;
 import org.springframework.ai.tool.observation.ToolCallingObservationConvention;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetrySdkAutoConfiguration;
@@ -64,6 +66,7 @@ import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryEmbedd
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryEmbeddingModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryDecisionModelMeterObservationHandler;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryDecisionModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryImageModelMeterObservationHandler;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryImageModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryTextToSpeechModelMeterObservationHandler;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryTextToSpeechModelObservationConvention;
@@ -154,6 +157,7 @@ class OpenTelemetryAiConventionsAutoConfigurationTests {
                 assertThat(context).hasSingleBean(OpenTelemetryTextToSpeechModelObservationConvention.class);
                 assertThat(context).hasSingleBean(OpenTelemetryTranscriptionModelObservationConvention.class);
                 assertThat(context).hasSingleBean(OpenTelemetryDecisionModelMeterObservationHandler.class);
+                assertThat(context).hasSingleBean(OpenTelemetryImageModelMeterObservationHandler.class);
                 assertThat(context).hasSingleBean(OpenTelemetryTextToSpeechModelMeterObservationHandler.class);
                 assertThat(context).hasSingleBean(OpenTelemetryTranscriptionModelMeterObservationHandler.class);
             });
@@ -163,7 +167,7 @@ class OpenTelemetryAiConventionsAutoConfigurationTests {
         void springAiDecisionAndAudioMeterHandlersBackOff() {
             contextRunner
                     .withConfiguration(AutoConfigurations.of(DecisionObservationAutoConfiguration.class,
-                            AudioObservationAutoConfiguration.class))
+                            AudioObservationAutoConfiguration.class, ImageObservationAutoConfiguration.class))
                     .run(context -> {
                         assertThat(context).hasSingleBean(DecisionModelMeterObservationHandler.class);
                         assertThat(context.getBean(DecisionModelMeterObservationHandler.class))
@@ -174,6 +178,9 @@ class OpenTelemetryAiConventionsAutoConfigurationTests {
                         assertThat(context).hasSingleBean(TranscriptionModelMeterObservationHandler.class);
                         assertThat(context.getBean(TranscriptionModelMeterObservationHandler.class))
                                 .isInstanceOf(OpenTelemetryTranscriptionModelMeterObservationHandler.class);
+                        assertThat(context).hasSingleBean(ImageModelMeterObservationHandler.class);
+                        assertThat(context.getBean(ImageModelMeterObservationHandler.class))
+                                .isInstanceOf(OpenTelemetryImageModelMeterObservationHandler.class);
                     });
         }
 

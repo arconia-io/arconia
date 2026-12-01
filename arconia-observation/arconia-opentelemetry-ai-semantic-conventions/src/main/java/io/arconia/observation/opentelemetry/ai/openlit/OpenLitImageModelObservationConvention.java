@@ -8,6 +8,7 @@ import org.springframework.ai.image.observation.ImageModelObservationContext;
 import org.springframework.util.StringUtils;
 
 import io.arconia.core.annotations.Incubating;
+import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryImageModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
 
@@ -18,6 +19,10 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
  */
 @Incubating
 public final class OpenLitImageModelObservationConvention extends OpenTelemetryImageModelObservationConvention {
+
+    public OpenLitImageModelObservationConvention(OpenTelemetryAiConventionsProperties properties) {
+        super(properties);
+    }
 
     @Override
     protected KeyValue aiProvider(ImageModelObservationContext context) {

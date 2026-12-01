@@ -10,8 +10,7 @@ import io.micrometer.observation.ObservationView;
 import org.jspecify.annotations.Nullable;
 import org.springframework.ai.chat.client.advisor.observation.AdvisorObservationContext;
 import org.springframework.ai.chat.client.observation.ChatClientObservationContext;
-import org.springframework.ai.chat.observation.ChatModelObservationContext;
-import org.springframework.ai.embedding.observation.EmbeddingModelObservationContext;
+import org.springframework.ai.model.observation.ModelObservationContext;
 import org.springframework.ai.tool.observation.ToolCallingObservationContext;
 
 import io.arconia.core.annotations.Internal;
@@ -36,8 +35,7 @@ public final class OpenInferenceConversationIdObservationHandler implements Obse
 
     @Override
     public boolean supportsContext(Observation.Context context) {
-        return context instanceof ChatModelObservationContext
-                || context instanceof EmbeddingModelObservationContext
+        return context instanceof ModelObservationContext<?, ?>
                 || context instanceof ToolCallingObservationContext
                 || context instanceof AdvisorObservationContext;
     }

@@ -9,8 +9,8 @@ import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClientRequest;
 import org.springframework.ai.chat.client.ChatClientResponse;
+import org.springframework.ai.chat.client.advisor.api.MemoryAdvisor;
 import org.springframework.ai.chat.client.observation.ChatClientObservationContext;
-import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.metadata.ChatGenerationMetadata;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -75,7 +75,7 @@ class OpenLitChatClientObservationConventionTests {
         var context = ChatClientObservationContext.builder()
                 .request(ChatClientRequest.builder()
                         .prompt(Prompt.builder().content("Hello").build())
-                        .context(ChatMemory.CONVERSATION_ID, "session-42")
+                        .context(MemoryAdvisor.CONVERSATION_ID, "session-42")
                         .build())
                 .build();
 

@@ -6,6 +6,7 @@ import io.micrometer.common.KeyValues;
 import org.springframework.ai.image.observation.ImageModelObservationContext;
 
 import io.arconia.core.annotations.Incubating;
+import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryImageModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
 
@@ -16,6 +17,10 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
  */
 @Incubating
 public final class LangSmithImageModelObservationConvention extends OpenTelemetryImageModelObservationConvention {
+
+    public LangSmithImageModelObservationConvention(OpenTelemetryAiConventionsProperties properties) {
+        super(properties);
+    }
 
     // LOW CARDINALITY
 

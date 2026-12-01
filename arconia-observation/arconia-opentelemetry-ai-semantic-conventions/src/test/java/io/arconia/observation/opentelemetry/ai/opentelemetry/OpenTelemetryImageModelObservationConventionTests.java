@@ -10,6 +10,10 @@ import org.springframework.ai.image.ImageOptionsBuilder;
 import org.springframework.ai.image.ImagePrompt;
 import org.springframework.ai.image.observation.ImageModelObservationContext;
 import org.springframework.ai.observation.conventions.AiProvider;
+import org.springframework.boot.test.json.BasicJsonTester;
+
+import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
+import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -18,8 +22,12 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class OpenTelemetryImageModelObservationConventionTests {
 
+    private final BasicJsonTester json = new BasicJsonTester(getClass());
+
+    private final OpenTelemetryAiConventionsProperties properties = new OpenTelemetryAiConventionsProperties();
+
     private final OpenTelemetryImageModelObservationConvention convention =
-            new OpenTelemetryImageModelObservationConvention();
+            new OpenTelemetryImageModelObservationConvention(properties);
 
     @Test
     void shouldHaveName() {
@@ -92,7 +100,41 @@ class OpenTelemetryImageModelObservationConventionTests {
                         GenAiIncubatingAttributes.GenAiOutputTypeIncubatingValues.IMAGE));
     }
 
+    @Test
+    void shouldNotCapturePromptByDefault() {
+        assertThat(convention.getHighCardinalityKeyValues(createContext("dall-e-3"))).extracting(KeyValue::getKey)
+                .doesNotContain(GenAiAttributes.GEN_AI_INPUT_MESSAGES.getKey());
+    }
+
+    @Test
+    void shouldCapturePromptAsInputMessage() {
+        properties.setCaptureMessageContent(true);
+
+        KeyValues keyValues = convention.getHighCardinalityKeyValues(createContext("dall-e-3"));
+
+        assertThat(json.from(keyValue(keyValues, GenAiAttributes.GEN_AI_INPUT_MESSAGES.getKey()))).isStrictlyEqualToJson("""
+                [{"role": "user", "parts": [{"type": "text", "content": "A sunset over the ocean"}]}]
+                """);
+    }
+
+    @Test
+    void shouldNotCapturePromptWhenContentGoesToEvents() {
+        properties.setCaptureMessageContent(true);
+        properties.setInferenceContentDestination(OpenTelemetryAiConventionsProperties.InferenceContentDestination.LOG_EVENTS);
+
+        assertThat(convention.getHighCardinalityKeyValues(createContext("dall-e-3"))).extracting(KeyValue::getKey)
+                .doesNotContain(GenAiAttributes.GEN_AI_INPUT_MESSAGES.getKey());
+    }
+
     // Helpers
+
+    private static String keyValue(KeyValues keyValues, String key) {
+        return keyValues.stream()
+                .filter(keyValue -> keyValue.getKey().equals(key))
+                .map(KeyValue::getValue)
+                .findFirst()
+                .orElseThrow();
+    }
 
     private ImageModelObservationContext createContext(String model) {
         var optionsBuilder = ImageOptionsBuilder.builder();

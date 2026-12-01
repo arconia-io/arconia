@@ -13,8 +13,8 @@ import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
 import org.springframework.ai.chat.client.ChatClientRequest;
 import org.springframework.ai.chat.client.ChatClientResponse;
+import org.springframework.ai.chat.client.advisor.api.MemoryAdvisor;
 import org.springframework.ai.chat.client.observation.ChatClientObservationContext;
-import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
@@ -102,7 +102,7 @@ class OpenTelemetryChatClientObservationConventionTests {
         var context = ChatClientObservationContext.builder()
                 .request(ChatClientRequest.builder()
                         .prompt(Prompt.builder().content("Hello").build())
-                        .context(ChatMemory.CONVERSATION_ID, "session-42")
+                        .context(MemoryAdvisor.CONVERSATION_ID, "session-42")
                         .build())
                 .build();
 

@@ -7,8 +7,8 @@ import io.micrometer.common.KeyValue;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClientRequest;
 import org.springframework.ai.chat.client.ChatClientResponse;
+import org.springframework.ai.chat.client.advisor.api.MemoryAdvisor;
 import org.springframework.ai.chat.client.observation.ChatClientObservationContext;
-import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -47,7 +47,7 @@ class LangfuseChatClientObservationConventionTests {
         var context = ChatClientObservationContext.builder()
                 .request(ChatClientRequest.builder()
                         .prompt(new Prompt(List.of(new UserMessage("Hello"))))
-                        .context(ChatMemory.CONVERSATION_ID, "session-42")
+                        .context(MemoryAdvisor.CONVERSATION_ID, "session-42")
                         .build())
                 .build();
 

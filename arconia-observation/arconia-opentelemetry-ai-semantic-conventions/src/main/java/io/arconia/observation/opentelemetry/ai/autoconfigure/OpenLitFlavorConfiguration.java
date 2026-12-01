@@ -45,8 +45,8 @@ class OpenLitFlavorConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(ImageModelObservationConvention.class)
-    OpenLitImageModelObservationConvention imageModelObservationConvention() {
-        return new OpenLitImageModelObservationConvention();
+    OpenLitImageModelObservationConvention imageModelObservationConvention(OpenTelemetryAiConventionsProperties properties) {
+        return new OpenLitImageModelObservationConvention(properties);
     }
 
     @Bean

@@ -6,10 +6,10 @@ import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.ai.chat.client.advisor.api.MemoryAdvisor;
 import org.springframework.ai.chat.client.observation.ChatClientObservationContext;
 import org.springframework.ai.chat.client.observation.ChatClientObservationConvention;
 import org.springframework.ai.chat.client.observation.DefaultChatClientObservationConvention;
-import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.util.CollectionUtils;
@@ -59,7 +59,7 @@ public final class OpenInferenceChatClientObservationConvention extends DefaultC
         if (CollectionUtils.isEmpty(context.getRequest().context())) {
             return null;
         }
-        var conversationIdValue = context.getRequest().context().get(ChatMemory.CONVERSATION_ID);
+        var conversationIdValue = context.getRequest().context().get(MemoryAdvisor.CONVERSATION_ID);
         return conversationIdValue instanceof String conversationId && StringUtils.hasText(conversationId)
                 ? conversationId : null;
     }

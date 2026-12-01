@@ -43,6 +43,12 @@ import org.springframework.ai.embedding.EmbeddingRequest;
 import org.springframework.ai.embedding.EmbeddingResponse;
 import org.springframework.ai.embedding.EmbeddingResponseMetadata;
 import org.springframework.ai.embedding.observation.EmbeddingModelObservationContext;
+import org.springframework.ai.image.Image;
+import org.springframework.ai.image.ImageGeneration;
+import org.springframework.ai.image.ImagePrompt;
+import org.springframework.ai.image.ImageResponse;
+import org.springframework.ai.image.ImageResponseMetadata;
+import org.springframework.ai.image.observation.ImageModelObservationContext;
 import org.springframework.ai.observation.conventions.AiProvider;
 import org.springframework.core.io.ByteArrayResource;
 
@@ -220,6 +226,28 @@ class LangSmithTokenUsageObservationHandlerTests {
             assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS)).isEqualTo(30L);
             assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS)).isEqualTo(12L);
             assertThat(span.getAttributes().get(LangSmithAttributes.GEN_AI_USAGE_TOTAL_TOKENS)).isEqualTo(42L);
+        }
+
+    }
+
+    @Nested
+    class ImageModel {
+
+        @Test
+        void shouldSetTokenUsageAsNumbers() {
+            ImageModelObservationContext context = ImageModelObservationContext.builder()
+                    .imagePrompt(new ImagePrompt("A sunset over the ocean"))
+                    .provider(AiProvider.OPENAI.value())
+                    .build();
+            ImageResponseMetadata metadata = new ImageResponseMetadata();
+            metadata.setUsage(new DefaultUsage(20, 4000, 4020));
+            context.setResponse(new ImageResponse(List.of(new ImageGeneration(new Image("https://example.com/sunset.png", null))), metadata));
+
+            SpanData span = observe(context);
+
+            assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS)).isEqualTo(20L);
+            assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS)).isEqualTo(4000L);
+            assertThat(span.getAttributes().get(LangSmithAttributes.GEN_AI_USAGE_TOTAL_TOKENS)).isEqualTo(4020L);
         }
 
     }

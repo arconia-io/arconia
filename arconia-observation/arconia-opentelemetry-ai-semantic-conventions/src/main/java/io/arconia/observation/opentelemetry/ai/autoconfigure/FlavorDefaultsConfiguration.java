@@ -13,6 +13,7 @@ import org.springframework.ai.decision.observation.DecisionModelMeterObservation
 import org.springframework.ai.decision.observation.DecisionModelObservationConvention;
 import org.springframework.ai.embedding.observation.EmbeddingModelMeterObservationHandler;
 import org.springframework.ai.embedding.observation.EmbeddingModelObservationConvention;
+import org.springframework.ai.image.observation.ImageModelMeterObservationHandler;
 import org.springframework.ai.image.observation.ImageModelObservationConvention;
 import org.springframework.ai.tool.observation.ToolCallingObservationConvention;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -27,6 +28,7 @@ import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryDecisi
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryDecisionModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryEmbeddingMeterObservationHandler;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryEmbeddingModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryImageModelMeterObservationHandler;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryImageModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryTextToSpeechModelMeterObservationHandler;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryTextToSpeechModelObservationConvention;
@@ -50,8 +52,8 @@ class FlavorDefaultsConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(ImageModelObservationConvention.class)
-    OpenTelemetryImageModelObservationConvention imageModelObservationConvention() {
-        return new OpenTelemetryImageModelObservationConvention();
+    OpenTelemetryImageModelObservationConvention imageModelObservationConvention(OpenTelemetryAiConventionsProperties properties) {
+        return new OpenTelemetryImageModelObservationConvention(properties);
     }
 
     @Bean
@@ -90,6 +92,13 @@ class FlavorDefaultsConfiguration {
     @ConditionalOnMissingBean(EmbeddingModelMeterObservationHandler.class)
     OpenTelemetryEmbeddingMeterObservationHandler embeddingModelMeterObservationHandler(MeterRegistry meterRegistry) {
         return new OpenTelemetryEmbeddingMeterObservationHandler(meterRegistry);
+    }
+
+    @Bean
+    @ConditionalOnBean(MeterRegistry.class)
+    @ConditionalOnMissingBean(ImageModelMeterObservationHandler.class)
+    OpenTelemetryImageModelMeterObservationHandler imageModelMeterObservationHandler(MeterRegistry meterRegistry) {
+        return new OpenTelemetryImageModelMeterObservationHandler(meterRegistry);
     }
 
     @Bean

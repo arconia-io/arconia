@@ -57,8 +57,8 @@ class LangSmithFlavorConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(ImageModelObservationConvention.class)
-    LangSmithImageModelObservationConvention imageModelObservationConvention() {
-        return new LangSmithImageModelObservationConvention();
+    LangSmithImageModelObservationConvention imageModelObservationConvention(OpenTelemetryAiConventionsProperties properties) {
+        return new LangSmithImageModelObservationConvention(properties);
     }
 
     @Bean

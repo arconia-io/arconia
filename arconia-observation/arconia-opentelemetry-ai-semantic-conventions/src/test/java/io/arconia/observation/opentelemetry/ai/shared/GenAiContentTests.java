@@ -23,6 +23,7 @@ import org.springframework.ai.chat.messages.part.UnknownPart;
 import org.springframework.ai.chat.metadata.ChatGenerationMetadata;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.content.Media;
+import org.springframework.ai.image.ImageMessage;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
@@ -515,6 +516,23 @@ class GenAiContentTests {
                   ]},
                   {"role": "tool", "parts": [{"type": "tool_call_response", "id": "call_1", "response": "Sunny"}]}
                 ]""", jsonHelper.toJson(result), JSONCompareMode.STRICT);
+    }
+
+    // fromImageMessages
+
+    @Test
+    void fromImageMessagesShouldConvertTextAndMedia() throws JSONException {
+        ImageMessage message = new ImageMessage("Make the sky purple", null,
+                List.of(Media.builder().mimeType(Media.Format.IMAGE_PNG).data(URI.create("https://example.com/photo.png")).build()),
+                Map.of());
+
+        String json = jsonHelper.toJson(GenAiContent.fromImageMessages(List.of(message)));
+
+        JSONAssert.assertEquals("""
+                [{"role": "user", "parts": [
+                  {"type": "text", "content": "Make the sky purple"},
+                  {"type": "uri", "modality": "image", "mime_type": "image/png", "uri": "https://example.com/photo.png"}
+                ]}]""", json, JSONCompareMode.STRICT);
     }
 
     // reasoningText

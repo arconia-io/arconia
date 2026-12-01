@@ -25,6 +25,7 @@ dependencies {
     testImplementation "org.springframework.boot:spring-boot-starter-test"
     testImplementation "org.springframework.ai:spring-ai-autoconfigure-model-audio-observation"
     testImplementation "org.springframework.ai:spring-ai-autoconfigure-model-decision-observation"
+    testImplementation "org.springframework.ai:spring-ai-autoconfigure-model-image-observation"
     testImplementation "io.micrometer:micrometer-tracing-bridge-otel"
     testImplementation "io.opentelemetry:opentelemetry-sdk-testing"
     testImplementation "org.springframework.boot:spring-boot-opentelemetry"

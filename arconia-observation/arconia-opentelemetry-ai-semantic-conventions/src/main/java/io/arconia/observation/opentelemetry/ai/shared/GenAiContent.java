@@ -24,6 +24,7 @@ import org.springframework.ai.chat.messages.part.UnknownPart;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.content.Media;
+import org.springframework.ai.image.ImageMessage;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.util.JsonHelper;
@@ -115,6 +116,27 @@ public final class GenAiContent {
             List<MessagePart> parts = fromParts(message);
             if (!parts.isEmpty()) {
                 inputMessages.add(new InputMessage(message.getMessageType().getValue(), parts));
+            }
+        }
+        return inputMessages;
+    }
+
+    /**
+     * Converts the messages of an image prompt into user messages, with their text and any media sent along,
+     * such as an image to edit.
+     */
+    public static List<InputMessage> fromImageMessages(List<ImageMessage> messages) {
+        List<InputMessage> inputMessages = new ArrayList<>();
+        for (ImageMessage message : messages) {
+            List<MessagePart> parts = new ArrayList<>();
+            if (StringUtils.hasText(message.getText())) {
+                parts.add(new TextPart(message.getText()));
+            }
+            for (Media media : message.getMedia()) {
+                addMediaPart(parts, media);
+            }
+            if (!parts.isEmpty()) {
+                inputMessages.add(new InputMessage(MessageType.USER.getValue(), parts));
             }
         }
         return inputMessages;

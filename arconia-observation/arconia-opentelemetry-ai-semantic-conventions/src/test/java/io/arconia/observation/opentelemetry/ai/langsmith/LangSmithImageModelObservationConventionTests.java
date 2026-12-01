@@ -9,6 +9,8 @@ import org.springframework.ai.image.ImagePrompt;
 import org.springframework.ai.image.observation.ImageModelObservationContext;
 import org.springframework.ai.observation.conventions.AiProvider;
 
+import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -16,8 +18,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class LangSmithImageModelObservationConventionTests {
 
+    private final OpenTelemetryAiConventionsProperties properties = new OpenTelemetryAiConventionsProperties();
+
     private final LangSmithImageModelObservationConvention convention =
-            new LangSmithImageModelObservationConvention();
+            new LangSmithImageModelObservationConvention(properties);
 
     @Test
     void shouldHaveLowCardinalityKeyValues() {

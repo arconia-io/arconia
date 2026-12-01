@@ -1,8 +1,8 @@
 package io.arconia.observation.opentelemetry.ai.shared;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.ai.chat.client.advisor.api.MemoryAdvisor;
 import org.springframework.ai.chat.client.observation.ChatClientObservationContext;
-import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
@@ -24,7 +24,7 @@ public final class GenAiConversations {
         if (CollectionUtils.isEmpty(context.getRequest().context())) {
             return null;
         }
-        var conversationIdValue = context.getRequest().context().get(ChatMemory.CONVERSATION_ID);
+        var conversationIdValue = context.getRequest().context().get(MemoryAdvisor.CONVERSATION_ID);
         return conversationIdValue instanceof String conversationId && StringUtils.hasText(conversationId)
                 ? conversationId : null;
     }

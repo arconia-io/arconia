@@ -8,12 +8,15 @@ import io.micrometer.observation.ObservationRegistry;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClientRequest;
+import org.springframework.ai.chat.client.advisor.api.MemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.observation.AdvisorObservationContext;
 import org.springframework.ai.chat.client.observation.ChatClientObservationContext;
-import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.observation.ChatModelObservationContext;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.decision.DecisionPrompt;
+import org.springframework.ai.decision.observation.DecisionModelObservationContext;
+import org.springframework.ai.decision.question.YesNoQuestion;
 import org.springframework.ai.observation.conventions.AiProvider;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.ai.tool.observation.ToolCallingObservationContext;
@@ -48,6 +51,7 @@ class GenAiConversationIdObservationHandlerTests {
         assertThat(handler.supportsContext(chatModelContext())).isTrue();
         assertThat(handler.supportsContext(toolCallingContext())).isTrue();
         assertThat(handler.supportsContext(advisorContext())).isTrue();
+        assertThat(handler.supportsContext(decisionContext())).isTrue();
         assertThat(handler.supportsContext(chatClientContext("session-42"))).isFalse();
         assertThat(handler.supportsContext(new Observation.Context())).isFalse();
     }
@@ -105,7 +109,7 @@ class GenAiConversationIdObservationHandlerTests {
         ChatClientRequest.Builder request = ChatClientRequest.builder()
                 .prompt(Prompt.builder().content("Hello").build());
         if (conversationId != null) {
-            request.context(ChatMemory.CONVERSATION_ID, conversationId);
+            request.context(MemoryAdvisor.CONVERSATION_ID, conversationId);
         }
         return ChatClientObservationContext.builder().request(request.build()).build();
     }
@@ -129,6 +133,16 @@ class GenAiConversationIdObservationHandlerTests {
                 .advisorName("memory")
                 .chatClientRequest(ChatClientRequest.builder().prompt(Prompt.builder().content("Hello").build()).build())
                 .order(0)
+                .build();
+    }
+
+    private static DecisionModelObservationContext decisionContext() {
+        return DecisionModelObservationContext.builder()
+                .decisionPrompt(DecisionPrompt.builder()
+                        .text("Win a free cruise!")
+                        .question("spam", YesNoQuestion.of("Is this message spam?"))
+                        .build())
+                .provider(AiProvider.OPENAI.value())
                 .build();
     }
 

@@ -14,14 +14,15 @@ import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.observation.ChatModelObservationContext;
 import org.springframework.ai.decision.observation.DecisionModelObservationContext;
 import org.springframework.ai.embedding.observation.EmbeddingModelObservationContext;
+import org.springframework.ai.image.observation.ImageModelObservationContext;
 
 import io.arconia.core.annotations.Internal;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
 import io.arconia.observation.opentelemetry.ai.shared.MicrometerBridge;
 
 /**
- * Observation handler recording the token usage of model calls (chat, embedding, decision, text-to-speech, and
- * transcription) as numeric span attributes, since LangSmith expects numbers and Micrometer key values are always
+ * Observation handler recording the token usage of model calls (chat, embedding, image, decision, text-to-speech,
+ * and transcription) as numeric span attributes, since LangSmith expects numbers and Micrometer key values are always
  * strings.
  */
 @Internal
@@ -56,7 +57,7 @@ public final class LangSmithTokenUsageObservationHandler implements ObservationH
     public boolean supportsContext(Observation.Context context) {
         return context instanceof ChatModelObservationContext || context instanceof EmbeddingModelObservationContext
                 || context instanceof DecisionModelObservationContext || context instanceof TextToSpeechModelObservationContext
-                || context instanceof TranscriptionModelObservationContext;
+                || context instanceof TranscriptionModelObservationContext || context instanceof ImageModelObservationContext;
     }
 
     private static @Nullable Usage usage(Observation.Context context) {
@@ -74,6 +75,9 @@ public final class LangSmithTokenUsageObservationHandler implements ObservationH
         }
         if (context instanceof TranscriptionModelObservationContext transcriptionContext && transcriptionContext.getResponse() != null) {
             return transcriptionContext.getResponse().getMetadata().getUsage();
+        }
+        if (context instanceof ImageModelObservationContext imageContext && imageContext.getResponse() != null) {
+            return imageContext.getResponse().getMetadata().getUsage();
         }
         return null;
     }

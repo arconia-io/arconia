@@ -60,7 +60,7 @@ The parts of each message are recorded in the order the model produced them: tex
 
 Binary media in messages, such as images sent as bytes or as base64 data URIs, is recorded inline as base64 only when the encoded content is at most 32000 characters long. Larger media is left out, so that the size of spans and events stays bounded. Media referenced by URL is always recorded as a URI part.
 
-The text read out by a text-to-speech model is recorded as an input message, and the transcript returned by a transcription model as an output message. The audio itself isn't recorded. The conventions define the `gen_ai.client.inference.operation.details` event for inference operations only, so this content is recorded only with the `span-attributes` destination.
+The prompt of an image model, with any image sent along to edit, and the text read out by a text-to-speech model are recorded as input messages, and the transcript returned by a transcription model as an output message. The generated images and the audio aren't recorded. The conventions define the `gen_ai.client.inference.operation.details` event for inference operations only, so this content is recorded only with the `span-attributes` destination.
 
 The arguments and result of tool executions are always recorded as attributes of the tool execution span. The same goes for the input and output messages of a chat client call, recorded on the agent invocation span: they are recorded only with the `span-attributes` destination, since with the other destinations the model calls of the chat client already carry them in their events.
 

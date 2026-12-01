@@ -10,6 +10,8 @@ import org.springframework.ai.image.ImagePrompt;
 import org.springframework.ai.image.observation.ImageModelObservationContext;
 import org.springframework.ai.observation.conventions.AiProvider;
 
+import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -17,8 +19,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class OpenLitImageModelObservationConventionTests {
 
+    private final OpenTelemetryAiConventionsProperties properties = new OpenTelemetryAiConventionsProperties();
+
     private final OpenLitImageModelObservationConvention convention =
-            new OpenLitImageModelObservationConvention();
+            new OpenLitImageModelObservationConvention(properties);
 
     @Test
     void shouldHaveName() {

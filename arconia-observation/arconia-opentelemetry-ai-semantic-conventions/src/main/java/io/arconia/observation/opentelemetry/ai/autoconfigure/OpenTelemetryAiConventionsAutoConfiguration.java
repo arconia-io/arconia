@@ -32,6 +32,7 @@ import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
         "org.springframework.ai.model.chat.observation.autoconfigure.ChatObservationAutoConfiguration",
         "org.springframework.ai.model.decision.observation.autoconfigure.DecisionObservationAutoConfiguration",
         "org.springframework.ai.model.embedding.observation.autoconfigure.EmbeddingObservationAutoConfiguration",
+        "org.springframework.ai.model.image.observation.autoconfigure.ImageObservationAutoConfiguration",
         "org.springframework.ai.model.tool.autoconfigure.ToolCallingAutoConfiguration",
 })
 @ConditionalOnClass({ ChatModelObservationConvention.class, EmbeddingModelObservationConvention.class, ToolCallingObservationConvention.class })
