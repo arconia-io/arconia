@@ -17,6 +17,7 @@ import org.springframework.ai.embedding.observation.EmbeddingModelObservationCon
 import org.springframework.ai.image.observation.ImageModelObservationContext;
 
 import io.arconia.core.annotations.Internal;
+import io.arconia.observation.ai.provider.AiProviderUsage;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
 import io.arconia.observation.opentelemetry.ai.shared.MicrometerBridge;
 
@@ -41,7 +42,11 @@ public final class LangSmithTokenUsageObservationHandler implements ObservationH
         setTokens(span, GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS, usage.getPromptTokens());
         setTokens(span, LangSmithAttributes.GEN_AI_USAGE_TOTAL_TOKENS, usage.getTotalTokens());
         if (!(context instanceof EmbeddingModelObservationContext)) {
-            setTokens(span, GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS, usage.getCompletionTokens());
+            setTokens(span, GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS, AiProviderUsage.outputTokens(usage));
+        }
+        Long reasoningTokens = AiProviderUsage.reasoningOutputTokens(usage);
+        if (reasoningTokens != null) {
+            span.setAttribute(GenAiIncubatingAttributes.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS, reasoningTokens);
         }
         if (context instanceof ChatModelObservationContext) {
             if (usage.getCacheReadInputTokens() != null) {
@@ -74,7 +79,7 @@ public final class LangSmithTokenUsageObservationHandler implements ObservationH
             return speechContext.getResponse().getMetadata().getUsage();
         }
         if (context instanceof TranscriptionModelObservationContext transcriptionContext && transcriptionContext.getResponse() != null) {
-            return transcriptionContext.getResponse().getMetadata().getUsage();
+            return AiProviderUsage.transcriptionUsage(transcriptionContext.getResponse().getMetadata());
         }
         if (context instanceof ImageModelObservationContext imageContext && imageContext.getResponse() != null) {
             return imageContext.getResponse().getMetadata().getUsage();

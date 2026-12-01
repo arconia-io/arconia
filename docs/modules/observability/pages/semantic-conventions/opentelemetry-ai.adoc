@@ -75,7 +75,25 @@ Some attributes the conventions define for every provider aren't in the generic 
 |OpenAI
 |===
 
-== Content Capturing
+== Token Usage From Providers
+
+Some token counts aren't in the generic Spring AI usage, but only in the usage reported by specific providers. When the Spring AI module of one of these providers is on the classpath, those counts are read from its usage.
+
+[cols="2,3,3"]
+|===
+|Attribute |Model Calls |Providers
+
+|`gen_ai.usage.reasoning.output_tokens`
+|Chat, decision
+|OpenAI. Google GenAI, for chat calls with `spring.ai.google.genai.chat.include-extended-usage-metadata` enabled
+
+|`gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`
+|Transcription
+|OpenAI, for the models reporting the usage in tokens, such as `gpt-4o-transcribe`
+|===
+
+As the conventions require, the output tokens include the reasoning tokens. Google GenAI reports them apart, so for its chat calls they're added to the output tokens, on both the spans and the `gen_ai.client.token.usage` metric.
+
 
 Model calls and tool executions can carry sensitive data, so capturing their content is opt-in. Three properties enable it: `capture-message-content` for the input and output messages of model calls, `capture-tool-definitions` for the definitions of the tools available to the model, and `capture-tool-call-content` for the arguments and result of tool executions.
 

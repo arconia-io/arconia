@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import com.openai.models.completions.CompletionUsage;
 import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
@@ -23,6 +24,7 @@ import org.springframework.ai.chat.messages.part.ReasoningPart;
 import org.springframework.ai.chat.messages.part.TextPart;
 import org.springframework.ai.chat.metadata.ChatGenerationMetadata;
 import org.springframework.ai.chat.metadata.ChatResponseMetadata;
+import org.springframework.ai.chat.metadata.DefaultUsage;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
@@ -146,6 +148,23 @@ class LangSmithChatModelObservationConventionTests {
                         ["stop"]"""),
                 KeyValue.of(GenAiIncubatingAttributes.GEN_AI_RESPONSE_ID.getKey(), "resp-1")
         );
+    }
+
+    @Test
+    void shouldNotIncludeReasoningTokensInKeyValues() {
+        ChatModelObservationContext context = createContext("gpt-5");
+        context.setResponse(ChatResponse.builder()
+                .metadata(ChatResponseMetadata.builder().model("gpt-5").usage(new DefaultUsage(10, 50, 60, CompletionUsage.builder()
+                        .promptTokens(10)
+                        .completionTokens(50)
+                        .totalTokens(60)
+                        .completionTokensDetails(CompletionUsage.CompletionTokensDetails.builder().reasoningTokens(32).build())
+                        .build())).build())
+                .generations(List.of(new Generation(AssistantMessage.builder().content("Hello").build())))
+                .build());
+
+        assertThat(convention.getHighCardinalityKeyValues(context)).noneSatisfy(kv ->
+                assertThat(kv.getKey()).isEqualTo(GenAiIncubatingAttributes.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS.getKey()));
     }
 
     @Test

@@ -5,12 +5,15 @@ import io.micrometer.common.KeyValues;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingMetrics;
 
+import org.jspecify.annotations.Nullable;
+import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.decision.DecisionOptions;
 import org.springframework.ai.decision.observation.DecisionModelObservationContext;
 import org.springframework.ai.decision.observation.DefaultDecisionModelObservationConvention;
 import org.springframework.util.StringUtils;
 
 import io.arconia.core.annotations.Incubating;
+import io.arconia.observation.ai.provider.AiProviderUsage;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
 
@@ -60,6 +63,13 @@ public class OpenTelemetryDecisionModelObservationConvention extends DefaultDeci
     // HIGH CARDINALITY
 
     @Override
+    public KeyValues getHighCardinalityKeyValues(DecisionModelObservationContext context) {
+        var keyValues = super.getHighCardinalityKeyValues(context);
+        keyValues = usageReasoningOutputTokens(keyValues, context);
+        return keyValues;
+    }
+
+    @Override
     protected KeyValues usageInputTokens(KeyValues keyValues, DecisionModelObservationContext context) {
         return isUsageReported(context) ? super.usageInputTokens(keyValues, context) : keyValues;
     }
@@ -79,7 +89,22 @@ public class OpenTelemetryDecisionModelObservationConvention extends DefaultDeci
      * back to as if they were actual counts.
      */
     private static boolean isUsageReported(DecisionModelObservationContext context) {
-        return context.getResponse() != null && !GenAiUsage.isUnreported(context.getResponse().getMetadata().getUsage());
+        return !GenAiUsage.isUnreported(usage(context));
+    }
+
+    private static @Nullable Usage usage(DecisionModelObservationContext context) {
+        return context.getResponse() != null ? context.getResponse().getMetadata().getUsage() : null;
+    }
+
+    // Generic attributes read from the provider usage
+
+    protected KeyValues usageReasoningOutputTokens(KeyValues keyValues, DecisionModelObservationContext context) {
+        Long reasoningTokens = AiProviderUsage.reasoningOutputTokens(usage(context));
+        if (reasoningTokens == null) {
+            return keyValues;
+        }
+        return keyValues.and(GenAiIncubatingAttributes.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS.getKey(),
+                String.valueOf(reasoningTokens));
     }
 
 }

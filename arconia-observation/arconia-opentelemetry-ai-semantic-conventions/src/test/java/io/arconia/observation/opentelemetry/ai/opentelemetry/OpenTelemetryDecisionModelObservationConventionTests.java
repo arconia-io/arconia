@@ -1,5 +1,6 @@
 package io.arconia.observation.opentelemetry.ai.opentelemetry;
 
+import com.openai.models.decisions.Decision;
 import io.micrometer.common.KeyValue;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingMetrics;
@@ -76,6 +77,22 @@ class OpenTelemetryDecisionModelObservationConventionTests {
                 KeyValue.of(GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS.getKey(), "50"),
                 KeyValue.of(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS.getKey(), "1"),
                 KeyValue.of("gen_ai.usage.total_tokens", "51"));
+    }
+
+    @Test
+    void shouldHaveReasoningTokensFromProviderUsage() {
+        Decision.Usage nativeUsage = Decision.Usage.builder()
+                .inputTokens(50)
+                .inputTokensDetails(Decision.Usage.InputTokensDetails.builder().cachedTokens(0).cacheWriteTokens(0).build())
+                .outputTokens(4)
+                .outputTokensDetails(Decision.Usage.OutputTokensDetails.builder().reasoningTokens(3).build())
+                .totalTokens(54)
+                .build();
+        DecisionModelObservationContext context = createContext("gpt-5-mini");
+        context.setResponse(createResponse(context, new DefaultUsage(50, 4, 54, nativeUsage)));
+
+        assertThat(convention.getHighCardinalityKeyValues(context)).contains(
+                KeyValue.of(GenAiIncubatingAttributes.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS.getKey(), "3"));
     }
 
     @Test

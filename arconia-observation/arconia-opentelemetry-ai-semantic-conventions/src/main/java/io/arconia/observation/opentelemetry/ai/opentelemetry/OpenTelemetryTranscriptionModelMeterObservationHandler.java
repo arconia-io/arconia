@@ -7,6 +7,7 @@ import org.springframework.ai.audio.transcription.observation.TranscriptionModel
 import org.springframework.ai.chat.metadata.Usage;
 
 import io.arconia.core.annotations.Internal;
+import io.arconia.observation.ai.provider.AiProviderUsage;
 
 /**
  * Records the token usage of transcription model calls on the {@code gen_ai.client.token.usage} histogram, the same
@@ -25,7 +26,7 @@ public final class OpenTelemetryTranscriptionModelMeterObservationHandler extend
     @Override
     public void onStop(TranscriptionModelObservationContext context) {
         if (context.getResponse() != null) {
-            Usage usage = context.getResponse().getMetadata().getUsage();
+            Usage usage = AiProviderUsage.transcriptionUsage(context.getResponse().getMetadata());
             OpenTelemetryTokenUsageMetricsGenerator.inputTokens(usage, context, meterRegistry);
             OpenTelemetryTokenUsageMetricsGenerator.outputTokens(usage, context, meterRegistry);
         }

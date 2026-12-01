@@ -1,5 +1,6 @@
 package io.arconia.observation.opentelemetry.ai.opentelemetry;
 
+import com.google.genai.types.GenerateContentResponseUsageMetadata;
 import java.util.List;
 
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -18,6 +19,7 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.observation.ChatModelObservationContext;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.google.genai.metadata.GoogleGenAiUsage;
 import org.springframework.ai.observation.conventions.AiProvider;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -61,6 +63,20 @@ class OpenTelemetryChatModelMeterObservationHandlerTests {
         handler.onStop(createContextWithoutResponse());
 
         assertThat(meterRegistry.find(GenAiIncubatingMetrics.GEN_AI_CLIENT_TOKEN_USAGE_NAME).summaries()).isEmpty();
+    }
+
+    @Test
+    void shouldCountReasoningTokensInOutputTokensWhenProviderLeavesThemOut() {
+        handler.onStop(createContext(GoogleGenAiUsage.from(GenerateContentResponseUsageMetadata.builder()
+                .promptTokenCount(10)
+                .candidatesTokenCount(20)
+                .thoughtsTokenCount(15)
+                .totalTokenCount(45)
+                .build())));
+
+        assertThat(meterRegistry.find(GenAiIncubatingMetrics.GEN_AI_CLIENT_TOKEN_USAGE_NAME)
+                .tag(GenAiIncubatingAttributes.GEN_AI_TOKEN_TYPE.getKey(), GenAiIncubatingAttributes.GenAiTokenTypeIncubatingValues.OUTPUT)
+                .summary()).isNotNull().satisfies(summary -> assertThat(summary.totalAmount()).isEqualTo(35));
     }
 
     // Helpers

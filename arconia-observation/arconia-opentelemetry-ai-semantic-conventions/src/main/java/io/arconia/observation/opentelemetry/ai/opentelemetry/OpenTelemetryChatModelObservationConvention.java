@@ -10,6 +10,7 @@ import io.opentelemetry.semconv.incubating.GenAiIncubatingMetrics;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.observation.ChatModelObservationContext;
 import org.springframework.ai.chat.observation.ChatModelObservationConvention;
 import org.springframework.ai.chat.observation.DefaultChatModelObservationConvention;
@@ -21,6 +22,7 @@ import org.springframework.util.StringUtils;
 
 import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.ai.provider.AiProviderOptions;
+import io.arconia.observation.ai.provider.AiProviderUsage;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiContent;
@@ -112,6 +114,7 @@ public class OpenTelemetryChatModelObservationConvention extends DefaultChatMode
         keyValues = outputType(keyValues, context);
         keyValues = requestSeed(keyValues, context);
         keyValues = requestChoiceCount(keyValues, context);
+        keyValues = usageReasoningOutputTokens(keyValues, context);
         if (properties.capturesMessageContent() && recordsContentOnSpanAttributes()) {
             keyValues = inputMessages(keyValues, context);
             keyValues = outputMessages(keyValues, context);
@@ -189,9 +192,17 @@ public class OpenTelemetryChatModelObservationConvention extends DefaultChatMode
         return isUsageReported(context) ? super.usageInputTokens(keyValues, context) : keyValues;
     }
 
+    /**
+     * Records the output tokens including the reasoning tokens, as the conventions require, also for the providers
+     * whose usage leaves them out.
+     */
     @Override
     protected KeyValues usageOutputTokens(KeyValues keyValues, ChatModelObservationContext context) {
-        return isUsageReported(context) ? super.usageOutputTokens(keyValues, context) : keyValues;
+        Integer outputTokens = isUsageReported(context) ? AiProviderUsage.outputTokens(usage(context)) : null;
+        if (outputTokens == null) {
+            return keyValues;
+        }
+        return keyValues.and(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS.getKey(), String.valueOf(outputTokens));
     }
 
     @Override
@@ -204,7 +215,22 @@ public class OpenTelemetryChatModelObservationConvention extends DefaultChatMode
      * back to as if they were actual counts.
      */
     private static boolean isUsageReported(ChatModelObservationContext context) {
-        return context.getResponse() != null && !GenAiUsage.isUnreported(context.getResponse().getMetadata().getUsage());
+        return !GenAiUsage.isUnreported(usage(context));
+    }
+
+    private static @Nullable Usage usage(ChatModelObservationContext context) {
+        return context.getResponse() != null ? context.getResponse().getMetadata().getUsage() : null;
+    }
+
+    // Generic attributes read from the provider usage
+
+    protected KeyValues usageReasoningOutputTokens(KeyValues keyValues, ChatModelObservationContext context) {
+        Long reasoningTokens = AiProviderUsage.reasoningOutputTokens(usage(context));
+        if (reasoningTokens == null) {
+            return keyValues;
+        }
+        return keyValues.and(GenAiIncubatingAttributes.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS.getKey(),
+                String.valueOf(reasoningTokens));
     }
 
     // Content

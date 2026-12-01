@@ -77,6 +77,13 @@ public final class LangSmithChatModelObservationConvention extends OpenTelemetry
     }
 
     @Override
+    protected KeyValues usageReasoningOutputTokens(KeyValues keyValues, ChatModelObservationContext context) {
+        // LangSmith requires integer reasoning tokens, but Micrometer only supports Strings.
+        // Therefore, the token usage is captured via OpenTelemetry APIs directly.
+        return keyValues;
+    }
+
+    @Override
     protected KeyValues usageTotalTokens(KeyValues keyValues, ChatModelObservationContext context) {
         // LangSmith requires integer total tokens, but Micrometer only supports Strings.
         // Therefore, the token usage is captured via OpenTelemetry APIs directly.

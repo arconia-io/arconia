@@ -3,6 +3,7 @@ package io.arconia.observation.openinference.ai;
 import java.util.List;
 
 import com.arize.semconv.trace.SemanticConventions;
+import com.openai.models.completions.CompletionUsage;
 
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
@@ -63,6 +64,21 @@ class OpenInferenceChatModelObservationHandlerTests {
 
         assertThat(span.getAttributes().get(CACHE_READ)).isEqualTo(80L);
         assertThat(span.getAttributes().get(CACHE_WRITE)).isEqualTo(10L);
+    }
+
+    @Test
+    void shouldSetReasoningTokensAsNumbers() {
+        CompletionUsage nativeUsage = CompletionUsage.builder()
+                .promptTokens(10)
+                .completionTokens(50)
+                .totalTokens(60)
+                .completionTokensDetails(CompletionUsage.CompletionTokensDetails.builder().reasoningTokens(32).build())
+                .build();
+
+        SpanData span = observe(createContext(new DefaultUsage(10, 50, 60, nativeUsage)));
+
+        assertThat(span.getAttributes().get(AttributeKey.longKey(SemanticConventions.LLM_TOKEN_COUNT_COMPLETION_DETAILS_REASONING)))
+                .isEqualTo(32L);
     }
 
     @Test

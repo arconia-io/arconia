@@ -14,6 +14,7 @@ import io.opentelemetry.semconv.incubating.GenAiIncubatingMetrics;
 import org.jspecify.annotations.Nullable;
 import org.springframework.ai.chat.metadata.Usage;
 
+import io.arconia.observation.ai.provider.AiProviderUsage;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
 
 final class OpenTelemetryTokenUsageMetricsGenerator {
@@ -25,9 +26,13 @@ final class OpenTelemetryTokenUsageMetricsGenerator {
                 usage.getPromptTokens(), context, meterRegistry);
     }
 
+    /**
+     * Records the output tokens including the reasoning tokens, as the conventions require, also for the providers
+     * whose usage leaves them out.
+     */
     static void outputTokens(Usage usage, Observation.Context context, MeterRegistry meterRegistry) {
         record(GenAiIncubatingAttributes.GenAiTokenTypeIncubatingValues.OUTPUT, usage,
-                usage.getCompletionTokens(), context, meterRegistry);
+                AiProviderUsage.outputTokens(usage), context, meterRegistry);
     }
 
     /**

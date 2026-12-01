@@ -45,6 +45,21 @@ class OpenTelemetryTranscriptionModelMeterObservationHandlerTests {
     }
 
     @Test
+    void shouldRecordTokenUsageFromProviderMetadata() {
+        TranscriptionModelObservationContext context = OpenTelemetryTranscriptionModelObservationConventionTests.createContext("gpt-4o-transcribe", false);
+        context.setResponse(OpenTelemetryTranscriptionModelObservationConventionTests.createOpenAiResponse(120, 30, 150));
+
+        handler.onStop(context);
+
+        assertThat(meterRegistry.find(GenAiIncubatingMetrics.GEN_AI_CLIENT_TOKEN_USAGE_NAME)
+                .tag(GenAiIncubatingAttributes.GEN_AI_TOKEN_TYPE.getKey(), GenAiIncubatingAttributes.GenAiTokenTypeIncubatingValues.INPUT)
+                .summary()).isNotNull().satisfies(summary -> assertThat(summary.totalAmount()).isEqualTo(120));
+        assertThat(meterRegistry.find(GenAiIncubatingMetrics.GEN_AI_CLIENT_TOKEN_USAGE_NAME)
+                .tag(GenAiIncubatingAttributes.GEN_AI_TOKEN_TYPE.getKey(), GenAiIncubatingAttributes.GenAiTokenTypeIncubatingValues.OUTPUT)
+                .summary()).isNotNull().satisfies(summary -> assertThat(summary.totalAmount()).isEqualTo(30));
+    }
+
+    @Test
     void shouldNotRecordTokenUsageWhenNotReported() {
         TranscriptionModelObservationContext context = OpenTelemetryTranscriptionModelObservationConventionTests.createContext("whisper-1", false);
         context.setResponse(OpenTelemetryTranscriptionModelObservationConventionTests.createResponse(new EmptyUsage()));

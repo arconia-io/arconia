@@ -211,7 +211,7 @@ Arize AX files the traces under the project name configured as described for Pho
 
 The module records OpenInference spans for:
 
-* Chat model calls, with the model, the parameters, the available tools, the input and output messages, and the token usage. The reasoning of the model is recorded as `reasoning` items of the message contents.
+* Chat model calls, with the model, the parameters, the available tools, the input and output messages, and the token usage. The reasoning of the model is recorded as `reasoning` items of the message contents. The reasoning tokens are recorded as `llm.token_count.completion_details.reasoning` for OpenAI, and for Google GenAI with `spring.ai.google.genai.chat.include-extended-usage-metadata` enabled. They're counted in the completion tokens, also for Google GenAI, which reports them apart.
 * Embedding model calls, with the model and the input texts. Vectors are recorded as their dimension count, not their values.
 * Decision model calls, recorded as `DECISION` spans with the model, the input and the questions, the answers with their probabilities, and the token usage. Calls to Ollama are recorded with the `typesafe` decision system, since Ollama serves its decision models through the System One API.
 * Tool executions, with the arguments and the result.

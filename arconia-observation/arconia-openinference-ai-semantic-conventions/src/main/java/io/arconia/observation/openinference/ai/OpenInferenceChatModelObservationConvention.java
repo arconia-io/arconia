@@ -41,6 +41,7 @@ import org.springframework.util.StringUtils;
 import tools.jackson.databind.util.RawValue;
 
 import io.arconia.core.annotations.Incubating;
+import io.arconia.observation.ai.provider.AiProviderUsage;
 
 /**
  * {@link ChatModelObservationConvention} for OpenInference.
@@ -342,11 +343,15 @@ public final class OpenInferenceChatModelObservationConvention extends DefaultCh
         return keyValues;
     }
 
+    /**
+     * Records the completion tokens including the reasoning tokens, which the specification counts as part of them,
+     * also for the providers whose usage leaves them out.
+     */
     @Override
     protected KeyValues usageOutputTokens(KeyValues keyValues, ChatModelObservationContext context) {
         Usage usage = reportedUsage(context);
         if (usage != null) {
-            return keyValues.and(SemanticConventions.LLM_TOKEN_COUNT_COMPLETION, String.valueOf(usage.getCompletionTokens()));
+            return keyValues.and(SemanticConventions.LLM_TOKEN_COUNT_COMPLETION, String.valueOf(AiProviderUsage.outputTokens(usage)));
         }
         return keyValues;
     }

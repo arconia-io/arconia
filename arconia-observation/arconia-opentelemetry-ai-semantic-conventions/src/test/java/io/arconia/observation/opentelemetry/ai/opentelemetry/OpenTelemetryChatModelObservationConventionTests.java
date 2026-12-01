@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import com.google.genai.types.GenerateContentResponseUsageMetadata;
+import com.openai.models.completions.CompletionUsage;
 import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
 import io.micrometer.observation.Observation;
@@ -23,12 +25,14 @@ import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.metadata.ChatGenerationMetadata;
 import org.springframework.ai.chat.metadata.ChatResponseMetadata;
+import org.springframework.ai.chat.metadata.DefaultUsage;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.observation.ChatModelObservationContext;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.google.genai.metadata.GoogleGenAiUsage;
 import org.springframework.ai.mistralai.MistralAiChatOptions;
 import org.springframework.ai.mistralai.api.MistralAiApi;
 import org.springframework.ai.model.tool.StructuredOutputChatOptions;
@@ -508,7 +512,57 @@ class OpenTelemetryChatModelObservationConventionTests {
                         || keyValue.getKey().equals(GenAiIncubatingAttributes.GEN_AI_REQUEST_CHOICE_COUNT.getKey()));
     }
 
+    @Test
+    void shouldHaveReasoningTokensFromProviderUsage() {
+        ChatModelObservationContext context = createContext("gpt-5");
+        setResponse(context, new DefaultUsage(10, 50, 60, CompletionUsage.builder()
+                .promptTokens(10)
+                .completionTokens(50)
+                .totalTokens(60)
+                .completionTokensDetails(CompletionUsage.CompletionTokensDetails.builder().reasoningTokens(32).build())
+                .build()));
+
+        KeyValues keyValues = convention.getHighCardinalityKeyValues(context);
+
+        assertThat(keyValues).contains(
+                KeyValue.of(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS.getKey(), "50"),
+                KeyValue.of(GenAiIncubatingAttributes.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS.getKey(), "32"));
+    }
+
+    @Test
+    void shouldCountReasoningTokensInOutputTokensWhenProviderLeavesThemOut() {
+        ChatModelObservationContext context = createContext("gemini-3-flash");
+        setResponse(context, GoogleGenAiUsage.from(GenerateContentResponseUsageMetadata.builder()
+                .promptTokenCount(10)
+                .candidatesTokenCount(20)
+                .thoughtsTokenCount(15)
+                .totalTokenCount(45)
+                .build()));
+
+        KeyValues keyValues = convention.getHighCardinalityKeyValues(context);
+
+        assertThat(keyValues).contains(
+                KeyValue.of(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS.getKey(), "35"),
+                KeyValue.of(GenAiIncubatingAttributes.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS.getKey(), "15"));
+    }
+
+    @Test
+    void shouldNotHaveReasoningTokensWithGenericUsage() {
+        ChatModelObservationContext context = createContext("mistral");
+        setResponse(context, "mistral-42", "Hello", "stop");
+
+        assertThat(convention.getHighCardinalityKeyValues(context)).noneMatch(keyValue ->
+                keyValue.getKey().equals(GenAiIncubatingAttributes.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS.getKey()));
+    }
+
     // Helpers
+
+    private void setResponse(ChatModelObservationContext context, Usage usage) {
+        context.setResponse(ChatResponse.builder()
+                .metadata(ChatResponseMetadata.builder().id("resp-1").model("gpt-5").usage(usage).build())
+                .generations(List.of(new Generation(AssistantMessage.builder().content("Hello").build())))
+                .build());
+    }
 
     private ChatModelObservationContext createContext(ChatOptions chatOptions) {
         return ChatModelObservationContext.builder()

@@ -32,6 +32,13 @@ public final class LangSmithDecisionModelObservationConvention extends OpenTelem
         return super.getHighCardinalityKeyValues(context).and(langSmithSpanKind(context));
     }
 
+    @Override
+    protected KeyValues usageReasoningOutputTokens(KeyValues keyValues, DecisionModelObservationContext context) {
+        // LangSmith requires integer reasoning tokens, but Micrometer only supports Strings.
+        // Therefore, the token usage is captured via OpenTelemetry APIs directly.
+        return keyValues;
+    }
+
     private KeyValue langSmithSpanKind(DecisionModelObservationContext context) {
         return KeyValue.of(LangSmithAttributes.LANGSMITH_SPAN_KIND,
                 GenAiConventionsConverter.toLangSmithSpanKind(context.getOperationMetadata().operationType()));

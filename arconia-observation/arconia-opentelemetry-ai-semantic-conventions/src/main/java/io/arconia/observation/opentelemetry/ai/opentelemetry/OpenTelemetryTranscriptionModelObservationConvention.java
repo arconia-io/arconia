@@ -9,15 +9,18 @@ import org.springframework.ai.audio.transcription.AudioTranscriptionOptions;
 import org.springframework.ai.audio.transcription.AudioTranscriptionResponse;
 import org.springframework.ai.audio.transcription.observation.DefaultTranscriptionModelObservationConvention;
 import org.springframework.ai.audio.transcription.observation.TranscriptionModelObservationContext;
+import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.util.JsonHelper;
 import org.springframework.util.StringUtils;
 
 import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.ai.provider.AiProviderOptions;
+import io.arconia.observation.ai.provider.AiProviderUsage;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiContent;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
+import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
 
 /**
  * Convention for the calls to transcription models, following the OpenTelemetry GenAI semantic conventions for
@@ -87,6 +90,7 @@ public class OpenTelemetryTranscriptionModelObservationConvention extends Defaul
                 .and(GenAiIncubatingAttributes.GEN_AI_OUTPUT_TYPE.getKey(),
                         GenAiIncubatingAttributes.GenAiOutputTypeIncubatingValues.TEXT);
         keyValues = requestTemperature(keyValues, context);
+        keyValues = usageTokens(keyValues, context);
         if (properties.capturesMessageContent() && recordsContentOnSpanAttributes()) {
             keyValues = outputMessages(keyValues, context);
         }
@@ -101,6 +105,30 @@ public class OpenTelemetryTranscriptionModelObservationConvention extends Defaul
             return keyValues;
         }
         return keyValues.and(GenAiIncubatingAttributes.GEN_AI_REQUEST_TEMPERATURE.getKey(), String.valueOf(temperature));
+    }
+
+    // Generic attributes read from the provider usage
+
+    /**
+     * Records the token usage, which some providers report only in their own response metadata.
+     */
+    private KeyValues usageTokens(KeyValues keyValues, TranscriptionModelObservationContext context) {
+        if (context.getResponse() == null) {
+            return keyValues;
+        }
+        Usage usage = AiProviderUsage.transcriptionUsage(context.getResponse().getMetadata());
+        if (GenAiUsage.isUnreported(usage)) {
+            return keyValues;
+        }
+        if (usage.getPromptTokens() != null) {
+            keyValues = keyValues.and(GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS.getKey(),
+                    String.valueOf(usage.getPromptTokens()));
+        }
+        if (usage.getCompletionTokens() != null) {
+            keyValues = keyValues.and(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS.getKey(),
+                    String.valueOf(usage.getCompletionTokens()));
+        }
+        return keyValues;
     }
 
     private boolean recordsContentOnSpanAttributes() {

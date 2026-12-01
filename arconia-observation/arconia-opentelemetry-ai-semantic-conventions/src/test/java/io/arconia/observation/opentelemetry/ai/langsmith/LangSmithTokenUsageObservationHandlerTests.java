@@ -2,6 +2,8 @@ package io.arconia.observation.opentelemetry.ai.langsmith;
 
 import java.util.List;
 
+import com.openai.models.audio.transcriptions.Transcription;
+import com.openai.models.completions.CompletionUsage;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import io.micrometer.tracing.handler.TracingObservationHandler;
@@ -50,6 +52,7 @@ import org.springframework.ai.image.ImageResponse;
 import org.springframework.ai.image.ImageResponseMetadata;
 import org.springframework.ai.image.observation.ImageModelObservationContext;
 import org.springframework.ai.observation.conventions.AiProvider;
+import org.springframework.ai.openai.metadata.OpenAiAudioTranscriptionResponseMetadata;
 import org.springframework.core.io.ByteArrayResource;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -85,6 +88,19 @@ class LangSmithTokenUsageObservationHandlerTests {
             assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_CACHE_READ_INPUT_TOKENS)).isEqualTo(80L);
             assertThat(span.getAttributes().get(LangSmithAttributes.GEN_AI_USAGE_CACHE_WRITE_INPUT_TOKENS)).isEqualTo(10L);
             assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_CACHE_CREATION_INPUT_TOKENS)).isNull();
+        }
+
+        @Test
+        void shouldSetReasoningTokensAsNumbers() {
+            SpanData span = observe(chatContext(new DefaultUsage(10, 50, 60, CompletionUsage.builder()
+                    .promptTokens(10)
+                    .completionTokens(50)
+                    .totalTokens(60)
+                    .completionTokensDetails(CompletionUsage.CompletionTokensDetails.builder().reasoningTokens(32).build())
+                    .build())));
+
+            assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS)).isEqualTo(50L);
+            assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS)).isEqualTo(32L);
         }
 
         @Test
@@ -226,6 +242,27 @@ class LangSmithTokenUsageObservationHandlerTests {
             assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS)).isEqualTo(30L);
             assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS)).isEqualTo(12L);
             assertThat(span.getAttributes().get(LangSmithAttributes.GEN_AI_USAGE_TOTAL_TOKENS)).isEqualTo(42L);
+        }
+
+        @Test
+        void shouldSetTokenUsageFromProviderMetadataAsNumbers() {
+            TranscriptionModelObservationContext context = TranscriptionModelObservationContext.builder()
+                    .prompt(new AudioTranscriptionPrompt(new ByteArrayResource(new byte[] { 1, 2, 3 })))
+                    .provider(AiProvider.OPENAI.value())
+                    .build();
+            Transcription.Usage nativeUsage = Transcription.Usage.ofTokens(Transcription.Usage.Tokens.builder()
+                    .inputTokens(120)
+                    .outputTokens(30)
+                    .totalTokens(150)
+                    .build());
+            context.setResponse(new AudioTranscriptionResponse(new AudioTranscription("Hello"),
+                    new OpenAiAudioTranscriptionResponseMetadata(null, null, nativeUsage, null, null)));
+
+            SpanData span = observe(context);
+
+            assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS)).isEqualTo(120L);
+            assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS)).isEqualTo(30L);
+            assertThat(span.getAttributes().get(LangSmithAttributes.GEN_AI_USAGE_TOTAL_TOKENS)).isEqualTo(150L);
         }
 
     }

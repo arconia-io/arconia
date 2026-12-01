@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.function.BiConsumer;
 
 import com.arize.semconv.trace.SemanticConventions;
+import com.google.genai.types.GenerateContentResponseUsageMetadata;
 
 import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
@@ -33,6 +34,7 @@ import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.observation.ChatModelObservationContext;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.google.genai.metadata.GoogleGenAiUsage;
 import org.springframework.ai.content.Media;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.observation.conventions.AiProvider;
@@ -198,6 +200,30 @@ class OpenInferenceChatModelObservationConventionTests {
         // The cached input tokens are recorded as numbers by OpenInferenceChatModelObservationHandler.
         assertThat(observationConvention.getHighCardinalityKeyValues(context)).noneSatisfy(kv ->
                 assertThat(kv.getKey()).startsWith(SemanticConventions.LLM_TOKEN_COUNT_PROMPT_DETAILS));
+    }
+
+    @Test
+    void shouldCountReasoningTokensInCompletionTokensWhenProviderLeavesThemOut() {
+        ChatModelObservationContext context = ChatModelObservationContext.builder()
+                .prompt(new Prompt(List.of(new UserMessage("Hi")), ChatOptions.builder().model("gemini-3-flash").build()))
+                .provider(AiProvider.GOOGLE_GENAI_AI.value())
+                .build();
+        context.setResponse(ChatResponse.builder()
+                .metadata(ChatResponseMetadata.builder()
+                        .model("gemini-3-flash")
+                        .usage(GoogleGenAiUsage.from(GenerateContentResponseUsageMetadata.builder()
+                                .promptTokenCount(10)
+                                .candidatesTokenCount(20)
+                                .thoughtsTokenCount(15)
+                                .totalTokenCount(45)
+                                .build()))
+                        .build())
+                .generations(List.of(new Generation(AssistantMessage.builder().content("Hello").build())))
+                .build());
+
+        assertThat(observationConvention.getHighCardinalityKeyValues(context)).contains(
+                KeyValue.of(SemanticConventions.LLM_TOKEN_COUNT_COMPLETION, "35"),
+                KeyValue.of(SemanticConventions.LLM_TOKEN_COUNT_TOTAL, "45"));
     }
 
     @Test
