@@ -207,7 +207,7 @@ NOTE: The default OTLP exporter uses HTTP/Protobuf. If you'd like to use gRPC, r
 
 == SLF4J Support
 
-Java applications typically configure logging via SLF4J and use one of the popular implementations such as Logback or Log4J2. Arconia supports bridges to export Logback logs to OpenTelemetry. Support for Log4J2 is planned for a future release.
+Java applications typically configure logging via SLF4J and use one of the popular implementations such as Logback or Log4J2. Arconia supports bridges to export Logback logs to OpenTelemetry. Log4J2 is not supported.
 
 === Logback OpenTelemetry Bridge (from OpenTelemetry Java Instrumentation)
 

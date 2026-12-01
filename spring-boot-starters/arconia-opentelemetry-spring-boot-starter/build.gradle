@@ -10,6 +10,7 @@ dependencies {
     api project(":arconia-opentelemetry")
     api project(":arconia-opentelemetry-logback-bridge")
     api project(":arconia-opentelemetry-micrometer-registry-otlp")
+    api project(":arconia-opentelemetry-semantic-conventions")
     api "org.springframework.boot:spring-boot-starter"
 
     runtimeOnly "io.micrometer:micrometer-java21"

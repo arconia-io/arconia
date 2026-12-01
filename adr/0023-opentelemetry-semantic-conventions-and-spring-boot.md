@@ -22,10 +22,12 @@ Where Spring Boot applies a convention, Arconia leaves it to Spring Boot and onl
 
 The module has no property of its own to turn off an area. Spring Boot doesn't support choosing the conventions per area, and doing it in Arconia would leave areas half converted, where only the parts Arconia adds go back to Micrometer.
 
+The Arconia OpenTelemetry Spring Boot Starter includes the module, so an application using it gets the OpenTelemetry conventions by default, along with the rest of its OpenTelemetry setup. The module stays a separate artifact, so that applications using the OpenTelemetry support of Spring Boot can add it too.
+
 The conventions for generative AI are not affected. Spring Boot has no conventions for them, and the property only covers the stable OpenTelemetry conventions.
 
 ## Consequences
 
 Adding the module is still the only step needed to adopt the conventions, and the property shows the conventions the application actually uses. When a Spring Boot version extends the property to more areas, applications get them without a change, and Arconia drops the part that Spring Boot now covers.
 
-Applications can no longer keep the Micrometer conventions for one area while using the OpenTelemetry ones for the others. The properties that turned off each area are removed, which is a breaking change.
+Applications can no longer keep the Micrometer conventions for one area while using the OpenTelemetry ones for the others. The properties that turned off each area are removed, which is a breaking change. So is the starter including the module: applications that used the starter without it get new metric names, unless they set the property to `micrometer`.

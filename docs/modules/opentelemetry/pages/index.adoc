@@ -127,6 +127,33 @@ The application logs will show you the URL where you can access the Grafana obse
 
 NOTE: Learn more about the xref:dev-services:lgtm.adoc[Grafana LGTM Dev Service] in the dedicated documentation.
 
+== Semantic Conventions
+
+Arconia OpenTelemetry exports the telemetry of the Micrometer instrumentation following the stable xref:observability:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions] for the JVM metrics, the HTTP server and client requests, and errors, instead of the Micrometer conventions that Spring Boot uses by default. For example, the HTTP server requests are reported with the `http.server.request.duration` metric instead of `http.server.requests`.
+
+To keep the Micrometer conventions, set the Spring Boot `management.observations.conventions` property to `micrometer`.
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+management:
+  observations:
+    conventions: micrometer
+----
+
+Properties::
++
+[source,properties]
+----
+management.observations.conventions=micrometer
+----
+======
+
+For generative AI, add the xref:observability:semantic-conventions/opentelemetry-ai.adoc[OpenTelemetry Semantic Conventions for Generative AI] or one of the other xref:observability:semantic-conventions/index.adoc[Semantic Conventions].
+
 == Enabling/Disabling Telemetry
 
 The Arconia OpenTelemetry Spring Boot Starter provides sensible defaults for configuring observability signals. By default, logs, metrics, and traces are enabled and exported via OTLP to an OpenTelemetry-compatible backend.
@@ -543,33 +570,45 @@ The main reason why Arconia OpenTelemetry exists is that no other option provide
 [cols="3,1,1,1,1,1,1", options="header"]
 |===
 | Aspect | Arconia OpenTelemetry | Spring Boot 3.5 | Spring Boot 4.0 | Spring Boot 4.1 | Spring Boot 4.2 | OpenTelemetry Spring Boot Starter
-| OpenTelemetry Logging API | ✅ | ✅ | ✅ | ✅ | ✅ | ✅
-| OpenTelemetry Metrics API | ✅ | ❌ | ❌ | ❌ | ❌ | ✅
-| OpenTelemetry Tracing API | ✅ | ✅ | ✅ | ✅ | ✅ | ✅
-| Logback Logging Bridge for OpenTelemetry API | ✅ | ❌ | ❌ | ❌ | ❌ | ✅
-| Log4J2 Logging Bridge for OpenTelemetry API | 🚧 | ❌ | ❌ | ❌ | ❌ | ✅
-| Micrometer Metrics Bridge for OpenTelemetry API | ✅ | ❌ | ❌ | ❌ | ❌ | ✅
-| Micrometer Tracing Bridge for OpenTelemetry API | ✅ | ✅ | ✅ | ✅ | ✅ | ❌
+
+7+h| Instrumentation
+| xref:instrumentation.adoc#_micrometer_apis[Micrometer Instrumentation] | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️^1^
+| xref:instrumentation.adoc#_opentelemetry_apis[OpenTelemetry Logs API] | ✅ | ✅ | ✅ | ✅ | ✅ | ✅
+| xref:instrumentation.adoc#_opentelemetry_apis[OpenTelemetry Metrics API] | ✅ | ❌ | ❌ | ❌ | ❌ | ✅
+| xref:instrumentation.adoc#_opentelemetry_apis[OpenTelemetry Traces API] | ✅ | ✅ | ✅ | ✅ | ✅ | ✅
+| Logback Logs Bridged to OpenTelemetry | ✅ | ❌ | ❌ | ❌ | ❌ | ✅
+| Log4J2 Logs Bridged to OpenTelemetry | ❌ | ❌ | ❌ | ❌ | ❌ | ✅
+| OpenTelemetry Semantic Conventions | ✅ | ❌ | ❌ | ❌ | ⚠️^2^ | ✅
+| OpenTelemetry Semantic Conventions for Generative AI | ✅ | ❌ | ❌ | ❌ | ❌ | ❌
+
+7+h| Export
 | OpenTelemetry OTLP Logs Exporter | ✅ | ✅ | ✅ | ✅ | ✅ | ✅
 | OpenTelemetry OTLP Metrics Exporter | ✅ | ❌ | ❌ | ❌ | ❌ | ✅
 | OpenTelemetry OTLP Traces Exporter | ✅ | ✅ | ✅ | ✅ | ✅ | ✅
-| OpenTelemetry Environment Variables | ✅ | ⚠️* | ⚠️* | ✅ | ✅ | ✅
-| Common OTLP Configuration for All Signals | ✅ | ❌ | ❌ | ❌ | ⚠️* | ✅
-| Micrometer Metrics OTLP Exporter | ✅ | ✅ | ✅ | ✅ | ✅ | ❌
-| OpenTelemetry Java Instrumentation | 🔶 | ❌ | ❌ | ❌ | ❌ | ✅
-| Micrometer Instrumentation | ✅ | ✅ | ✅ | ✅ | ✅ | ❌
-| Single Dependency | ✅ | ❌ | ⚠️** | ⚠️** | ⚠️** | ✅
-| Spring Boot Conventional Patterns | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️*
+| Micrometer OTLP Registry | ✅ | ✅ | ✅ | ✅ | ✅ | ❌
+
+7+h| Configuration
+| OpenTelemetry Environment Variables | ✅ | ⚠️^3^ | ⚠️^3^ | ✅ | ✅ | ✅
+| Common OTLP Configuration for All Signals | ✅ | ❌ | ❌ | ❌ | ⚠️^3^ | ✅
+| Single Dependency | ✅ | ❌ | ⚠️^4^ | ⚠️^4^ | ⚠️^4^ | ✅
+| Spring Boot Conventional Patterns | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️^3^
+
+7+h| Development and Testing
 | Dev Services for Observability Backends | ✅ | ❌ | ❌ | ❌ | ❌ | ❌
+| Dev UI with OpenTelemetry Insights | ✅ | ❌ | ❌ | ❌ | ❌ | ❌
 | Testcontainers Service Connections | ✅ | ✅ | ✅ | ✅ | ✅ | ❌
 | Docker Compose Service Connections | ❌ | ✅ | ✅ | ✅ | ✅ | ❌
+
+7+h| Project
 | Maintained by the Spring team | ❌ | ✅ | ✅ | ✅ | ✅ | ❌
 |===
 
-* _🚧 Support is under development and coming soon._
-* _🔶 When both Micrometer and OpenTelemetry Java instrumentation available, only the Micrometer one is included._
-* _⚠️* Only a subset is supported._
-* _⚠️** Single dependency, but still with partial support for OpenTelemetry, so you'll need to add more dependencies yourself._
+* _^1^ Only Micrometer metrics, through a bridge to the OpenTelemetry Metrics API. Micrometer Observation and Micrometer Tracing are not exported._
+* _^2^ Opt-in, and only for the JVM metrics and the HTTP server requests._
+* _^3^ Only a subset is supported._
+* _^4^ Single dependency, but still with partial support for OpenTelemetry, so you'll need to add more dependencies yourself._
+
+Spring Boot exports Micrometer metrics via OTLP with the Micrometer OTLP Registry, which is not built on the OpenTelemetry APIs and SDK. Metrics recorded with the OpenTelemetry Metrics API, such as the ones of libraries instrumented with OpenTelemetry, are not exported. Arconia OpenTelemetry supports both: the Micrometer and the OpenTelemetry instrumentation of your application and its libraries are exported together.
 
 === Arconia OpenTelemetry vs Spring Boot OpenTelemetry
 
@@ -582,13 +621,15 @@ For metrics, Spring Boot doesn’t provide support for the OpenTelemetry Metrics
 A key difference between Arconia OpenTelemetry and Spring Boot is that the latter doesn’t provide full support for OpenTelemetry APIs and SDKs. Spring Boot supports the OpenTelemetry environment variables since version 4.1.
 
 In particular, by not supporting the OpenTelemetry Metrics API, Spring Boot misses out on the ability to collect metrics using the standard OpenTelemetry APIs and instrumentation, which some Java libraries use.
-Additionally, configuration for each observability signal is segregated rather than unified under a single OpenTelemetry configuration model to benefit from consistency and common defaults across all signals. Since version 4.2, Spring Boot lets you configure the OTLP endpoint, headers, and compression once for logs and traces with the `+management.opentelemetry.otlp.*+` properties. The other settings, such as timeouts, transport, and TLS, are still configured for each signal, and the export of metrics is configured separately under `+management.otlp.metrics.export.*+`.
+Additionally, configuration for each observability signal is segregated rather than unified under a single OpenTelemetry configuration model to benefit from consistency and common defaults across all signals. Since version 4.2, Spring Boot lets you configure the OTLP endpoint, headers, and compression once for logs, metrics, and traces with the `+management.opentelemetry.otlp.*+` properties. The other settings, such as timeouts, transport, and TLS, are still configured for each signal, the ones for metrics under `+management.otlp.metrics.export.*+`.
 
-Since version 4.2, Spring Boot can also apply the OpenTelemetry Semantic Conventions when you set `management.observations.conventions` to `open-telemetry`, but only to part of the telemetry: the JVM and system metrics and the HTTP server requests. The HTTP client requests, the database queries, and the Generative AI operations keep the Micrometer and Spring conventions. What is covered also deviates from the conventions in several ways, since it's based on the Micrometer instrumentation: for example, the JVM metrics differ in units and instrument types, and attribute values are always strings. Arconia covers all those areas with its xref:observability:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions] support, and documents the deviations that remain in the Known Deviations sections of that page, such as the ones for the xref:observability:semantic-conventions/opentelemetry.adoc#_jvm[JVM] metrics.
+Since version 4.2, Spring Boot can also apply the OpenTelemetry Semantic Conventions when you set `management.observations.conventions` to `open-telemetry`, but only to part of the telemetry: the JVM and system metrics and the HTTP server requests. The HTTP client requests, the database queries, and the Generative AI operations keep the Micrometer and Spring conventions. What is covered also deviates from the conventions in several ways, since it's based on the Micrometer instrumentation: for example, the JVM metrics differ in units and instrument types, and attribute values are always strings. Arconia applies the xref:observability:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions] to the HTTP client requests and errors too, and by default (see <<_semantic_conventions>>). It covers the database queries and the Generative AI operations with the xref:observability:semantic-conventions/opentelemetry.adoc#_database[Datasource Micrometer] and xref:observability:semantic-conventions/opentelemetry-ai.adoc[OpenTelemetry Semantic Conventions for Generative AI] modules, and documents the deviations that remain in the Known Deviations sections of those pages, such as the ones for the xref:observability:semantic-conventions/opentelemetry.adoc#_jvm[JVM] metrics.
 
 In tests, the Spring Boot test support turns off the export of metrics and traces, but not the export of logs. The `arconia-opentelemetry-spring-boot-starter-test` starter includes that support and does the same for logs (see <<_testing>>).
 
 At development and test time, Spring Boot connects the application to the Grafana LGTM and OpenTelemetry Collector containers you define with Testcontainers or Docker Compose. Arconia provides xref:dev-services:index.adoc[Dev Services] that start Grafana LGTM, the OpenTelemetry Collector, Phoenix, OpenLIT, or Langfuse with no configuration, and Testcontainers service connections for the same backends. Docker Compose service connections for observability backends are not supported yet.
+
+In dev mode, the xref:dev-ui:index.adoc[Arconia Dev UI] shows whether OpenTelemetry is enabled and where the logs, metrics, and traces of the application go, with pages for the resource attributes and the settings of each exporter (see xref:dev-ui:modules.adoc#_opentelemetry[Dev UI Modules]). Spring Boot exposes its observability configuration through the Actuator endpoints only.
 
 === Arconia OpenTelemetry vs OpenTelemetry Spring Boot Starter
 
@@ -598,6 +639,8 @@ A key difference between Arconia OpenTelemetry and the OpenTelemetry Spring Boot
 
 By not reusing the existing Micrometer instrumentation, the OpenTelemetry Spring Boot Starter misses out on a significant amount of telemetry data, which needs to be implemented and maintained separately by the OpenTelemetry community. That may also lead to compatibility issues whenever new Spring Boot versions are released.
 
+The telemetry of the OpenTelemetry Spring Boot Starter follows the OpenTelemetry Semantic Conventions, since it comes from the OpenTelemetry instrumentation, including the instrumentation that follows conventions still in development. Arconia applies the xref:observability:semantic-conventions/opentelemetry.adoc[stable OpenTelemetry Semantic Conventions] to the Micrometer instrumentation of the Spring portfolio, and the xref:observability:semantic-conventions/opentelemetry-ai.adoc[OpenTelemetry Semantic Conventions for Generative AI] to the Spring AI one. The OpenTelemetry instrumentation for Spring AI is only available with the OpenTelemetry Java agent, not with the OpenTelemetry Spring Boot Starter.
+
 Additionally, the configuration model is not as streamlined as you'd expect from a Spring Boot library, primarily due to the use of an auto-configuration design specific to the OpenTelemetry Java SDK, which doesn't always follow the usual Spring Boot conventions.
 
-Finally, it doesn't offer support for https://docs.spring.io/spring-boot/reference/features/dev-services.html[Spring Boot development-time services], such as Testcontainers or Docker Compose, which makes the local development and testing experience less convenient.
+Finally, it doesn't offer support for https://docs.spring.io/spring-boot/reference/features/dev-services.html[Spring Boot development-time services], such as Testcontainers or Docker Compose, which makes the local development and testing experience less convenient. Arconia adds xref:dev-services:index.adoc[Dev Services] for observability backends and the xref:dev-ui:index.adoc[Arconia Dev UI] on top of them.

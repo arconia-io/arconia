@@ -1,0 +1,82 @@
+= OpenTelemetry Semantic Conventions for Generative AI
+
+:flavor-value: opentelemetry
+:flavor-default-capture-message-content: false
+:flavor-default-capture-tool-definitions: false
+:flavor-default-capture-tool-call-content: false
+
+Spring AI provides built-in instrumentation for models, tools, and agentic workflows based on the Micrometer APIs. Arconia lets you configure your Spring AI applications to export telemetry data adopting the https://opentelemetry.io/docs/specs/semconv/gen-ai/[OpenTelemetry Semantic Conventions for Generative AI] instead of the default Micrometer conventions.
+
+[WARNING]
+====
+The https://opentelemetry.io/docs/specs/semconv/gen-ai/[OpenTelemetry Semantic Conventions for Generative AI] are still experimental, and they might change in the future.
+====
+
+== Getting Started
+
+Add the Arconia OpenTelemetry AI Semantic Conventions dependency to your project. The conventions auto-activate for Spring AI applications.
+
+include::partial$opentelemetry-ai-dependency.adoc[]
+
+include::partial$ai-conventions-activation.adoc[]
+
+include::partial$opentelemetry-setup.adoc[]
+
+The module supports multiple convention _flavors_. The default `opentelemetry` flavor targets standard OpenTelemetry-compatible backends. For platform-specific setup using alternative conventions, refer to the dedicated pages: xref:semantic-conventions/openlit.adoc[OpenLIT Semantic Conventions], xref:semantic-conventions/openllmetry.adoc[OpenLLMetry Semantic Conventions], xref:semantic-conventions/langsmith.adoc[LangSmith Semantic Conventions], and xref:semantic-conventions/langfuse.adoc[Langfuse Semantic Conventions].
+
+== Features
+
+* Chat model spans, with the model and its parameters.
+* Embedding model spans, with the model and the number of dimensions.
+* Tool execution spans.
+* Advisor spans.
+* Chat client spans, recorded as agent invocations. The conversation ID of the chat memory is recorded on them and on the spans nested in them.
+* Operation duration metrics for chat, embedding, and image model calls.
+* Token usage metrics.
+* Input and output message content, captured as span attributes, span events, or log events.
+
+Model calls, embeddings, tool executions, and chat client calls ending in an error get the `error.type` attribute when the xref:semantic-conventions/opentelemetry.adoc#_errors[error conventions] are active. They come from the xref:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions] module, which the Arconia OpenTelemetry Spring Boot Starter includes. With the Spring Boot OpenTelemetry support, add that module too.
+
+== Content Capturing
+
+Model calls and tool executions can carry sensitive data, so capturing their content is opt-in. Three properties enable it: `capture-message-content` for the input and output messages of model calls, `capture-tool-definitions` for the definitions of the tools available to the model, and `capture-tool-call-content` for the arguments and result of tool executions.
+
+The `inference-content-destination` property decides where the captured messages and tool definitions of a model call are recorded:
+
+* `span-attributes` (default): as attributes of the model call span.
+* `log-events`: in a `gen_ai.client.inference.operation.details` event exported through the OpenTelemetry Logs API, as defined by the OpenTelemetry Semantic Conventions. The event has the `DEBUG` severity the conventions recommend, so pipelines that drop debug logs drop it too. It carries the attributes of the model call span and the content in structured form, and it's correlated with the span. It's exported together with the other application logs, whether OpenTelemetry is configured by the xref:opentelemetry:index.adoc[Arconia OpenTelemetry Spring Boot Starter] or by the Spring Boot OpenTelemetry support.
+* `span-events`: in a `gen_ai.client.inference.operation.details` event attached to the model call span. The OpenTelemetry Semantic Conventions now record events through the Logs API, but up to version 1.27 they recorded the content as span events, which some backends still display alongside the trace.
+
+Binary media in messages, such as images sent as bytes or as base64 data URIs, is recorded inline as base64 only when the encoded content is at most 32000 characters long. Larger media is left out, so that the size of spans and events stays bounded. Media referenced by URL is always recorded as a URI part.
+
+The arguments and result of tool executions are always recorded as attributes of the tool execution span. The same goes for the input and output messages of a chat client call, recorded on the agent invocation span: they are recorded only with the `span-attributes` destination, since with the other destinations the model calls of the chat client already carry them in their events.
+
+== Histograms
+
+The `gen_ai.client.operation.duration` and `gen_ai.client.token.usage` metrics are histograms, whose buckets are not published by default. To enable them with the bucket boundaries advised by the conventions, or with exponential histograms, follow the steps in xref:semantic-conventions/opentelemetry.adoc#_histograms[Histograms].
+
+[cols="2,3"]
+|===
+|Metric |Advised Bucket Boundaries
+
+|`gen_ai.client.operation.duration`
+|`10ms,20ms,40ms,80ms,160ms,320ms,640ms,1280ms,2560ms,5120ms,10240ms,20480ms,40960ms,81920ms`
+
+|`gen_ai.client.token.usage`
+|`1,4,16,64,256,1024,4096,16384,65536,262144,1048576,4194304,16777216,67108864`
+|===
+
+== Known Deviations
+
+The Spring AI observations currently deviate from the OpenTelemetry Semantic Conventions for Generative AI in the following ways:
+
+* Chat model and embedding model spans have the `INTERNAL` span kind instead of `CLIENT`, since the Spring AI observations don't describe them as calls to a remote service.
+* The `server.address` and `server.port` attributes are not recorded, since the Spring AI observations don't expose the endpoint of the model provider.
+* System instructions are recorded in `gen_ai.input.messages` as messages with the `system` role, also for model providers that accept them separately from the chat history, such as Anthropic and Google Gemini, for which the conventions recommend the `gen_ai.system_instructions` attribute.
+* Attribute values are always strings, also for attributes defined as numbers or arrays, such as `gen_ai.usage.input_tokens` and `gen_ai.request.stop_sequences` (https://github.com/micrometer-metrics/micrometer/issues/7433[micrometer#7433]).
+
+The deviations that come from Micrometer and apply to all the observations are listed in xref:semantic-conventions/opentelemetry.adoc#common-known-deviations[Known Deviations].
+
+== Configuration Properties
+
+include::partial$opentelemetry-ai-config-props.adoc[]

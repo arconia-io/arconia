@@ -7,7 +7,7 @@
 
 Spring AI provides built-in instrumentation for models, tools, and agentic workflows based on the Micrometer APIs. Arconia lets you configure your Spring AI applications to export traces that https://langfuse.com[Langfuse] turns into its observations: generations, embeddings, tool calls, agents, and chains, with their inputs, outputs, token usage, and costs.
 
-Langfuse ingests the https://opentelemetry.io/docs/specs/semconv/gen-ai/[OpenTelemetry Semantic Conventions for Generative AI], so the `langfuse` flavor builds on the xref:semantic-conventions/opentelemetry.adoc#_generative_ai[OpenTelemetry flavor] and only adds what Langfuse needs on top of it.
+Langfuse ingests the https://opentelemetry.io/docs/specs/semconv/gen-ai/[OpenTelemetry Semantic Conventions for Generative AI], so the `langfuse` flavor builds on the xref:semantic-conventions/opentelemetry-ai.adoc[OpenTelemetry flavor] and only adds what Langfuse needs on top of it.
 
 Arconia provides a Langfuse Dev Service you can use during development and testing. Check out the xref:dev-services:langfuse.adoc[Langfuse Dev Service] documentation for more details.
 
@@ -126,7 +126,7 @@ include::partial$otlp-traces-only.adoc[]
 
 == Features
 
-The `langfuse` flavor records the same attributes as the xref:semantic-conventions/opentelemetry.adoc#_generative_ai[OpenTelemetry flavor], which Langfuse maps to its observations:
+The `langfuse` flavor records the same attributes as the xref:semantic-conventions/opentelemetry-ai.adoc[OpenTelemetry flavor], which Langfuse maps to its observations:
 
 * Chat model calls become generations, with the model, its parameters, the token usage, and the input and output messages. Langfuse computes their costs from the model and the token usage.
 * Embedding model calls become embeddings, and image model calls become generations.

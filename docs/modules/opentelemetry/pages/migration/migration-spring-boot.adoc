@@ -8,7 +8,7 @@ If you're currently relying on the OpenTelemetry/OTLP support available in Sprin
 
 For starters, include the Arconia BOM to your project.
 
-WARNING: The current version of Arconia requires Spring Boot 4.1. If you want to migrate an existing Spring Boot 3.5 or 4.0 application to Arconia OpenTelemetry, it's recommended you first upgrade your application to Spring Boot 4.1 (we provide https://github.com/arconia-io/arconia-migrations/blob/main/docs/spring-boot.md[automations] for doing that). If that's not possible, you can use version 0.28.0 of Arconia, the latest one supporting Spring Boot 4.0, or version 0.20.1, the latest one supporting Spring Boot 3.5.
+WARNING: The current version of Arconia requires Spring Boot 4.2. If you want to migrate an existing Spring Boot 3.5, 4.0, or 4.1 application to Arconia OpenTelemetry, it's recommended you first upgrade your application to Spring Boot 4.2 (we provide https://github.com/arconia-io/arconia-migrations/blob/main/docs/spring-boot.md[automations] for doing that). If that's not possible, you can use version 0.33.0 of Arconia, the latest one supporting Spring Boot 4.1, version 0.28.0, the latest one supporting Spring Boot 4.0, or version 0.20.1, the latest one supporting Spring Boot 3.5.
 
 [tabs]
 ======
@@ -43,7 +43,7 @@ Maven::
 
 == Main Migration
 
-To ease the migration, Arconia provides an automated OpenRewrite recipe that you can run to convert your existing Spring Boot OpenTelemetry configuration to Arconia OpenTelemetry configuration. The recipe migrates a Spring Boot 4.1 application, including the configuration properties introduced in Spring Boot 4.1.
+To ease the migration, Arconia provides an automated OpenRewrite recipe that you can run to convert your existing Spring Boot OpenTelemetry configuration to Arconia OpenTelemetry configuration. The recipe migrates a Spring Boot 4.2 application, including the configuration properties introduced in Spring Boot 4.2, and keeps the semantic conventions your telemetry follows (see <<_semantic_conventions>>).
 
 After the migration, Arconia logs a warning at startup if any Spring Boot property under `+management.opentelemetry.*+` or `+management.otlp.*+` is still set, since those have no effect with Arconia OpenTelemetry.
 
@@ -56,7 +56,7 @@ Using the https://arconia.io/docs/arconia-cli/latest/[Arconia CLI], you can run 
 [source,shell]
 ----
 arconia rewrite run \
-    --recipe-name io.arconia.rewrite.framework.opentelemetry.MigrateSpringBoot4_1_OtlpToArconiaOpenTelemetry
+    --recipe-name io.arconia.rewrite.framework.opentelemetry.MigrateSpringBoot4_2_OtlpToArconiaOpenTelemetry
 ----
 
 === Gradle OpenRewrite Plugin
@@ -102,7 +102,7 @@ Then, run the following command:
 ----
 ./gradlew rewriteRun \
     --init-script init.gradle \
-    -DactiveRecipe=io.arconia.rewrite.framework.opentelemetry.MigrateSpringBoot4_1_OtlpToArconiaOpenTelemetry
+    -DactiveRecipe=io.arconia.rewrite.framework.opentelemetry.MigrateSpringBoot4_2_OtlpToArconiaOpenTelemetry
 ----
 
 Finally, you can remove the `init.gradle` file.
@@ -115,8 +115,20 @@ Using the https://docs.openrewrite.org[OpenRewrite Maven Plugin], you can apply 
 ----
 ./mvnw -U org.openrewrite.maven:rewrite-maven-plugin:run \
   -Drewrite.recipeArtifactCoordinates=io.arconia.migrations:rewrite-arconia:LATEST \
-  -Drewrite.activeRecipes=io.arconia.rewrite.framework.opentelemetry.MigrateSpringBoot4_1_OtlpToArconiaOpenTelemetry
+  -Drewrite.activeRecipes=io.arconia.rewrite.framework.opentelemetry.MigrateSpringBoot4_2_OtlpToArconiaOpenTelemetry
 ----
+
+== Semantic Conventions
+
+The Arconia OpenTelemetry Spring Boot Starter applies the xref:observability:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions] by default, while Spring Boot uses the Micrometer conventions unless `management.observations.conventions` is set to `open-telemetry`. For example, the HTTP server requests are reported with the `http.server.request.duration` metric instead of `http.server.requests`.
+
+To keep the names your dashboards and alerts rely on, the migration recipe sets `management.observations.conventions` in your configuration files:
+
+* If the property is already set, the recipe keeps its value.
+* Otherwise, it sets it to `micrometer`, the Spring Boot default.
+* If you used the Arconia OpenTelemetry Semantic Conventions module with the Spring Boot OpenTelemetry support, it sets it to `open-telemetry`, which the module applied, and removes the module dependency, since the Arconia OpenTelemetry Spring Boot Starter includes it.
+
+To adopt the OpenTelemetry Semantic Conventions after the migration, remove the property or set it to `open-telemetry`, and update the dashboards and alerts that use the Micrometer names.
 
 == Dev Services
 
