@@ -280,6 +280,9 @@ management.metrics.distribution.slo.http.server.request.duration=5ms,10ms,25ms,5
 
 |`jvm.gc.duration`
 |`10ms,100ms,1000ms,10000ms`
+
+|`db.client.operation.duration`
+|`1ms,5ms,10ms,50ms,100ms,500ms,1000ms,5000ms,10000ms`
 |===
 
 Alternatively, you can publish exponential histograms, which adapt their buckets to the recorded values and don't need any boundaries. With the xref:opentelemetry:index.adoc[Arconia OpenTelemetry Spring Boot Starter], select the exponential aggregation and enable the histograms with the Spring Boot `management.metrics.distribution.percentiles-histogram` properties.
