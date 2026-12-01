@@ -13,7 +13,7 @@ The conventions are provided by different modules, depending on the instrumentat
 |===
 |Area |Dependency |Conventions Stability
 
-|<<_jvm,JVM>>, <<_http,HTTP>>, <<_errors,Errors>>
+|<<_jvm,JVM>>, <<_http,HTTP>>, <<_errors,Errors>>, <<_scheduled_tasks,Scheduled Tasks>>
 |`io.arconia:arconia-opentelemetry-semantic-conventions`, included in the Arconia OpenTelemetry Spring Boot Starter
 |Stable
 
@@ -26,7 +26,7 @@ The conventions are provided by different modules, depending on the instrumentat
 |Development
 |===
 
-With the xref:opentelemetry:index.adoc[Arconia OpenTelemetry Spring Boot Starter], the JVM, HTTP, and Errors conventions are active with no further dependency.
+With the xref:opentelemetry:index.adoc[Arconia OpenTelemetry Spring Boot Starter], the JVM, HTTP, Errors, and Scheduled Tasks conventions are active with no further dependency.
 
 With the https://docs.spring.io/spring-boot/reference/actuator/observability.html[Spring Boot OpenTelemetry support] (`spring-boot-starter-opentelemetry`), add the Arconia OpenTelemetry Semantic Conventions dependency to your project. The module auto-activates when present on the classpath.
 
@@ -186,6 +186,12 @@ When the convention of the observation sets a more specific value, that value is
 
 The attribute isn't recorded for successful operations, so the `none` value Spring Framework sets on successful HTTP server requests is removed.
 
+== Scheduled Tasks
+
+Records the stable `code.function.name` attribute on the executions of the methods annotated with `@Scheduled`, following the https://opentelemetry.io/docs/specs/semconv/registry/attributes/code/[OpenTelemetry Semantic Conventions for code attributes]. The attribute holds the fully qualified name of the method in the form the JVM uses in stack traces, such as `com.example.Jobs.cleanup`, and is recorded on both the span and the metrics of the execution. It replaces the `code.function` and `code.namespace` attributes, where Spring Framework records the method and the class. Spring Framework doesn't follow the OpenTelemetry Semantic Conventions for scheduled tasks, but those attribute names are the ones the conventions have since deprecated in favor of `code.function.name`.
+
+The OpenTelemetry Semantic Conventions don't define spans or metrics for scheduled tasks, so the executions keep the `tasks.scheduled.execution` metric and the span name from Spring Framework, together with its other attributes, such as `outcome`.
+
 == Database
 
 Activated when the https://jdbc-observations.github.io/datasource-micrometer/docs/current/docs/html/[Datasource Micrometer] dependencies are added to the project. They automatically instrument all `DataSource` beans in your Spring Boot application, generating metrics and traces for database queries executed via JDBC following the stable https://opentelemetry.io/docs/specs/semconv/database/[OpenTelemetry Semantic Conventions for Database]. Arconia manages the versions of the dependencies for you.
@@ -316,7 +322,7 @@ management.metrics.distribution.percentiles-histogram.http.server.request.durati
 
 == Stability
 
-The OpenTelemetry Semantic Conventions module only adopts conventions declared stable by OpenTelemetry: the JVM metrics, the HTTP server and client spans and metrics, and the `error.type` attribute. It makes two exceptions:
+The OpenTelemetry Semantic Conventions module only adopts conventions declared stable by OpenTelemetry: the JVM metrics, the HTTP server and client spans and metrics, and the `error.type` and `code.function.name` attributes. It makes two exceptions:
 
 * The `jvm.gc.cause` attribute of the `jvm.gc.duration` metric is still in development, but it's kept because it tells garbage collection pauses and concurrent phases apart (see <<_jvm,JVM>>).
 * The `QUERY` value of the `http.request.method` attribute is still in development, but it's one of the HTTP methods the stable conventions define as known by default.
