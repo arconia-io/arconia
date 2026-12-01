@@ -1,6 +1,7 @@
 package io.arconia.observation.openinference.ai.autoconfigure;
 
 import org.springframework.ai.chat.observation.ChatModelObservationConvention;
+import org.springframework.ai.decision.observation.DecisionModelObservationConvention;
 import org.springframework.ai.embedding.observation.EmbeddingModelObservationConvention;
 import org.springframework.ai.model.observation.ModelObservationContext;
 import org.springframework.ai.tool.observation.ToolCallingObservationConvention;
@@ -15,6 +16,7 @@ import org.springframework.context.annotation.Import;
 import io.arconia.observation.ai.AiObservationConventionsProvider;
 import io.arconia.observation.openinference.ai.OpenInferenceChatModelObservationConvention;
 import io.arconia.observation.openinference.ai.OpenInferenceChatModelObservationHandler;
+import io.arconia.observation.openinference.ai.OpenInferenceDecisionModelObservationConvention;
 import io.arconia.observation.openinference.ai.OpenInferenceEmbeddingModelObservationConvention;
 import io.arconia.observation.openinference.ai.OpenInferenceToolCallingObservationConvention;
 
@@ -55,6 +57,12 @@ public final class OpenInferenceAutoConfiguration {
     @ConditionalOnMissingBean(EmbeddingModelObservationConvention.class)
     OpenInferenceEmbeddingModelObservationConvention embeddingModelObservationConvention(OpenInferenceProperties properties) {
         return new OpenInferenceEmbeddingModelObservationConvention(properties);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(DecisionModelObservationConvention.class)
+    OpenInferenceDecisionModelObservationConvention decisionModelObservationConvention(OpenInferenceProperties properties) {
+        return new OpenInferenceDecisionModelObservationConvention(properties);
     }
 
     @Bean

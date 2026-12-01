@@ -54,6 +54,42 @@ final class OpenInferenceConventionsConverters {
     }
 
     /**
+     * Converts the decision model provider to the decision API ecosystem the call conforms to. Ollama serves its
+     * decision models through the System One API of TypeSafe, which the specification records as {@code typesafe}
+     * whoever hosts the model.
+     */
+    static String toDecisionSystem(String aiProvider) {
+        Assert.hasText(aiProvider, "aiProvider cannot be null or empty");
+
+        AiProvider aiProviderEnum = findProvider(aiProvider);
+        if (aiProviderEnum == null) {
+            return aiProvider;
+        }
+        return switch (aiProviderEnum) {
+            case AiProvider.SYSTEMONE, AiProvider.OLLAMA -> SemanticConventions.DecisionSystem.TYPESAFE.getValue();
+            case AiProvider.OPENAI -> SemanticConventions.DecisionSystem.OPENAI.getValue();
+            default -> aiProviderEnum.value();
+        };
+    }
+
+    /**
+     * Converts the decision model provider to the provider hosting the model.
+     */
+    static String toDecisionProvider(String aiProvider) {
+        Assert.hasText(aiProvider, "aiProvider cannot be null or empty");
+
+        AiProvider aiProviderEnum = findProvider(aiProvider);
+        if (aiProviderEnum == null) {
+            return aiProvider;
+        }
+        return switch (aiProviderEnum) {
+            case AiProvider.SYSTEMONE -> SemanticConventions.DecisionProvider.TYPESAFE.getValue();
+            case AiProvider.OPENAI -> SemanticConventions.DecisionProvider.OPENAI.getValue();
+            default -> aiProviderEnum.value();
+        };
+    }
+
+    /**
      * Finds the {@link AiProvider} with the given value.
      */
     private static @Nullable AiProvider findProvider(String aiProvider) {

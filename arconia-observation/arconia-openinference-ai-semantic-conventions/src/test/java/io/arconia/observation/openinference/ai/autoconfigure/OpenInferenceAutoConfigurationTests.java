@@ -17,6 +17,7 @@ import io.arconia.observation.openinference.ai.OpenInferenceChatClientObservatio
 import io.arconia.observation.openinference.ai.OpenInferenceChatModelObservationConvention;
 import io.arconia.observation.openinference.ai.OpenInferenceChatModelObservationHandler;
 import io.arconia.observation.openinference.ai.OpenInferenceConversationIdObservationHandler;
+import io.arconia.observation.openinference.ai.OpenInferenceDecisionModelObservationConvention;
 import io.arconia.observation.openinference.ai.OpenInferenceEmbeddingModelObservationConvention;
 import io.arconia.observation.openinference.ai.OpenInferenceToolCallingObservationConvention;
 
@@ -39,6 +40,7 @@ class OpenInferenceAutoConfigurationTests {
 
             assertThat(context).hasSingleBean(OpenInferenceChatModelObservationConvention.class);
             assertThat(context).hasSingleBean(OpenInferenceEmbeddingModelObservationConvention.class);
+            assertThat(context).hasSingleBean(OpenInferenceDecisionModelObservationConvention.class);
             assertThat(context).hasSingleBean(OpenInferenceToolCallingObservationConvention.class);
             assertThat(context).hasSingleBean(OpenInferenceChatModelObservationHandler.class);
         });

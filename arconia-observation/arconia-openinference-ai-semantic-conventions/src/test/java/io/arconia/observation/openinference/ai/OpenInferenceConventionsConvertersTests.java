@@ -83,4 +83,16 @@ class OpenInferenceConventionsConvertersTests {
                 .hasMessageContaining("aiProvider cannot be null or empty");
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "systemone, typesafe, typesafe",
+            "openai, openai, openai",
+            "ollama, typesafe, ollama",
+            "unknown_provider, unknown_provider, unknown_provider"
+    })
+    void toDecisionSystemAndProviderShouldFollowTheSpecification(String input, String system, String provider) {
+        assertThat(OpenInferenceConventionsConverters.toDecisionSystem(input)).isEqualTo(system);
+        assertThat(OpenInferenceConventionsConverters.toDecisionProvider(input)).isEqualTo(provider);
+    }
+
 }
