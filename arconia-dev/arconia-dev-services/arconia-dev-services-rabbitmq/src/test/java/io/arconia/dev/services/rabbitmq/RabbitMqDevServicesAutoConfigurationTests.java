@@ -3,7 +3,7 @@ package io.arconia.dev.services.rabbitmq;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.amqp.autoconfigure.RabbitConnectionDetails;
+import org.springframework.boot.rabbitmq.autoconfigure.RabbitConnectionDetails;
 import org.springframework.boot.test.context.assertj.AssertableApplicationContext;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.rabbitmq.RabbitMQContainer;

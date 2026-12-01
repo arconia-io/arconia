@@ -65,8 +65,9 @@ public class MicrometerTracingOpenTelemetryBridgeConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    Slf4JEventListener otelSlf4JEventListener() {
-        return new Slf4JEventListener();
+    Slf4JEventListener otelSlf4JEventListener(TracingProperties tracingProperties) {
+        TracingProperties.Mdc mdc = tracingProperties.getMdc();
+        return new Slf4JEventListener(mdc.getTraceIdKey(), mdc.getSpanIdKey());
     }
 
     static final class OTelTracerEventPublisher implements OtelTracer.EventPublisher {

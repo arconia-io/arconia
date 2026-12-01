@@ -3,10 +3,10 @@ package io.arconia.observation.opentelemetry.autoconfigure;
 import io.micrometer.observation.ObservationFilter;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.micrometer.observation.autoconfigure.condition.ConditionalOnSemanticConventions;
+import org.springframework.boot.micrometer.observation.autoconfigure.condition.SemanticConventions;
 import org.springframework.context.annotation.Bean;
 
 import io.arconia.observation.opentelemetry.instrumentation.error.OpenTelemetryErrorTypeObservationFilter;
@@ -18,8 +18,7 @@ import io.arconia.observation.opentelemetry.instrumentation.error.OpenTelemetryE
  */
 @AutoConfiguration
 @ConditionalOnClass(ObservationFilter.class)
-@ConditionalOnBooleanProperty(prefix = OpenTelemetryConventionsProperties.CONFIG_PREFIX, value = "error.enabled", matchIfMissing = true)
-@EnableConfigurationProperties(OpenTelemetryConventionsProperties.class)
+@ConditionalOnSemanticConventions(SemanticConventions.OPEN_TELEMETRY)
 public final class ErrorConventionsAutoConfiguration {
 
     @Bean

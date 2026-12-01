@@ -3,7 +3,7 @@ package io.arconia.dev.services.rabbitmq;
 import java.util.List;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.boot.amqp.autoconfigure.RabbitConnectionDetails;
+import org.springframework.boot.rabbitmq.autoconfigure.RabbitConnectionDetails;
 import org.springframework.boot.ssl.SslBundle;
 
 import io.arconia.dev.services.core.registration.DiscoveredContainer;

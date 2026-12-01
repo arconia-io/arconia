@@ -11,6 +11,33 @@
         "sig",
         "X-Goog-Signature"
       ]
+    },
+    {
+      "name": "arconia.observations.conventions.opentelemetry.jvm.enabled",
+      "type": "java.lang.Boolean",
+      "deprecation": {
+        "level": "error",
+        "reason": "The OpenTelemetry Semantic Conventions are now turned on and off for the whole application with the Spring Boot 'management.observations.conventions' property, which the module sets to 'open-telemetry' by default. Set it to 'micrometer' to go back to the Micrometer conventions.",
+        "since": "0.34.0"
+      }
+    },
+    {
+      "name": "arconia.observations.conventions.opentelemetry.http.enabled",
+      "type": "java.lang.Boolean",
+      "deprecation": {
+        "level": "error",
+        "reason": "The OpenTelemetry Semantic Conventions are now turned on and off for the whole application with the Spring Boot 'management.observations.conventions' property, which the module sets to 'open-telemetry' by default. Set it to 'micrometer' to go back to the Micrometer conventions.",
+        "since": "0.34.0"
+      }
+    },
+    {
+      "name": "arconia.observations.conventions.opentelemetry.error.enabled",
+      "type": "java.lang.Boolean",
+      "deprecation": {
+        "level": "error",
+        "reason": "The OpenTelemetry Semantic Conventions are now turned on and off for the whole application with the Spring Boot 'management.observations.conventions' property, which the module sets to 'open-telemetry' by default. Set it to 'micrometer' to go back to the Micrometer conventions.",
+        "since": "0.34.0"
+      }
     }
   ]
 }

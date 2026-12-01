@@ -54,6 +54,35 @@ include::partial$opentelemetry-setup.adoc[]
 
 If you use one of the available xref:dev-services:index.adoc[OpenTelemetry Dev Services] during development or testing, Arconia will configure OpenTelemetry automatically to export logs, metrics, and traces to the specific service based on the OpenTelemetry Semantic Conventions.
 
+=== Spring Boot Conventions
+
+Spring Boot chooses the conventions with the `management.observations.conventions` property: `micrometer`, its default, or `open-telemetry`. With `open-telemetry`, Spring Boot applies the OpenTelemetry Semantic Conventions to the JVM memory, thread, class loading, and CPU metrics, and to the HTTP server requests.
+
+The Arconia OpenTelemetry Semantic Conventions module sets this property to `open-telemetry` by default, so adding the module is all you need. On top of what Spring Boot covers, Arconia applies the conventions to the garbage collection metrics, the HTTP client requests, and errors, and extends the ones for HTTP server requests.
+
+The property is the switch for all of them. To go back to the Micrometer conventions, set it to `micrometer`: neither Spring Boot nor Arconia applies the OpenTelemetry conventions then.
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+management:
+  observations:
+    conventions: micrometer
+----
+
+Properties::
++
+[source,properties]
+----
+management.observations.conventions=micrometer
+----
+======
+
+The conventions are chosen for the whole application. It's not possible to keep the Micrometer conventions for one area, such as the JVM metrics, and use the OpenTelemetry ones for the others.
+
 == JVM
 
 Provides semantic conventions for JVM metrics, following the stable https://opentelemetry.io/docs/specs/semconv/runtime/jvm-metrics/[OpenTelemetry Semantic Conventions for JVM] specification. They are based on the support provided by the https://micrometer.io[Micrometer Metrics] project, extended by Arconia to cover all the stable JVM metrics.
@@ -92,24 +121,13 @@ The JVM metrics currently deviate from the OpenTelemetry Semantic Conventions fo
 * The `jvm.memory.limit` metric is reported as `-1` for the memory pools without a defined maximum, such as Metaspace when no maximum size is configured, instead of not being reported.
 * Metrics use the units defined by Micrometer instead of the UCUM units required by the conventions: `bytes`, `threads`, and `classes` instead of `By`, `\{thread}`, and `\{class}`. The `jvm.cpu.count` and `jvm.cpu.recent_utilization` metrics have no unit, instead of `\{cpu}` and `1` (https://github.com/micrometer-metrics/micrometer/issues/8130[micrometer#8130]).
 
-=== Configuration Properties
-
-.JVM Configuration Properties
-|===
-|Property |Default |Description
-
-| `arconia.observations.conventions.opentelemetry.jvm.enabled`
-| `true`
-| Whether to enable JVM semantic conventions.
-|===
-
 == HTTP
 
 Provides semantic conventions for HTTP server and client request observations, following the stable https://opentelemetry.io/docs/specs/semconv/http/[OpenTelemetry Semantic Conventions for HTTP] specification.
 
 Spans of requests whose response status code signals an error get the `Error` status even when no exception was thrown: `5xx` for HTTP servers, `4xx` and `5xx` for HTTP clients. It requires the Micrometer Tracing OpenTelemetry bridge, which both the Arconia OpenTelemetry Spring Boot Starter and `spring-boot-starter-opentelemetry` include.
 
-The conventions cover the servlet web stack and the blocking HTTP clients. The reactive web stack and `WebClient` keep the Spring Framework conventions, since Arconia doesn't support the reactive stack. This includes the streaming calls that Spring AI makes with `WebClient`.
+The conventions cover the servlet web stack and the blocking HTTP clients, since Arconia doesn't support the reactive stack. `WebClient` keeps the Spring Framework conventions, and so do the streaming calls that Spring AI makes with it. The HTTP server requests of Spring WebFlux follow the conventions that Spring Boot applies, without the additions described below.
 
 === HTTP Server
 
@@ -120,6 +138,8 @@ The requests are reported with the `http.server.request.duration` metric and spa
 Requests answered with a `5xx` status get `error.type` set to the status code. Requests answered with any other status don't get it, even when Spring MVC handled an exception to produce the response, such as a validation failure answered with `400`, since the request completed with a status code.
 
 The `outcome` attribute from Spring Framework is kept, since the OpenTelemetry Semantic Conventions don't define a stable equivalent for it.
+
+The `management.metrics.web.server.max-uri-tags` and `management.observations.http.server.requests.name` properties don't apply, since the OpenTelemetry Semantic Conventions define the name of the metric and the route is recorded as `http.route` instead of `uri`. The `http.route` attribute only holds the route patterns of the application, and it's left out when a request matches none, so the number of its values stays as small as the number of routes.
 
 === HTTP Client
 
@@ -134,10 +154,6 @@ As with the Spring Boot defaults, the number of `uri` values recorded for the `h
 .HTTP Configuration Properties
 |===
 |Property |Default |Description
-
-| `arconia.observations.conventions.opentelemetry.http.enabled`
-| `true`
-| Whether to enable HTTP semantic conventions for HTTP servers and clients.
 
 | `arconia.observations.conventions.opentelemetry.http.capture-url-query`
 | `true`
@@ -169,17 +185,6 @@ The attribute holds the fully qualified class name of the error in the form the 
 When the convention of the observation sets a more specific value, that value is kept. For example, HTTP responses signaling an error get their status code: `5xx` for servers, `4xx` and `5xx` for clients.
 
 The attribute isn't recorded for successful operations, so the `none` value Spring Framework sets on successful HTTP server requests is removed.
-
-=== Configuration Properties
-
-.Errors Configuration Properties
-|===
-|Property |Default |Description
-
-| `arconia.observations.conventions.opentelemetry.error.enabled`
-| `true`
-| Whether to enable error semantic conventions, recording the `error.type` attribute on observations ending in an error.
-|===
 
 == Database
 
@@ -384,7 +389,6 @@ The OpenTelemetry Semantic Conventions for <<_generative_ai,Generative AI>> are 
 Besides the deviations of each instrumentation, described in the sections above, some differences from the conventions come from Micrometer and apply to all the observations:
 
 * Attribute values are always strings, also for attributes defined as numbers, such as `http.response.status_code` and `server.port` (https://github.com/micrometer-metrics/micrometer/issues/7433[micrometer#7433]).
-* Spans ending without an error get the `Ok` status instead of being left unset, because the Micrometer Tracing OpenTelemetry bridge sets it (https://github.com/micrometer-metrics/tracing/issues/1634[tracing#1634]). It affects most spans, such as the Generative AI ones. It doesn't affect the spans of HTTP server requests, nor the spans of HTTP client requests and database queries that have a parent span.
 * Spans of HTTP server requests that answer a handled exception with a status below `500`, such as a validation failure answered with `400`, get the `Error` status instead of being left unset, because the Micrometer Tracing OpenTelemetry bridge sets it whenever an exception is reported to the observation and the OpenTelemetry API doesn't allow unsetting it. The `error.type` attribute follows the conventions and isn't recorded.
 * With the Micrometer OTLP registry, durations use the `seconds` unit instead of `s` (https://github.com/micrometer-metrics/micrometer/issues/6988[micrometer#6988]).
-* The `.active` long task timers that Micrometer adds for each observation, such as `http.server.request.duration.active`, have no equivalent in the conventions and get the attribute values known when the operation starts. For example, HTTP server requests in progress have `http.response.status_code` set to `200`, the initial status of the response.
+* The `.active` long task timers, such as `http.server.request.duration.active`, have no equivalent in the conventions and get the attribute values known when the operation starts. For example, HTTP server requests in progress have `http.response.status_code` set to `200`, the initial status of the response. These timers are only recorded when you turn them on with the Spring Boot `management.metrics.observations.include-active-long-task-timer` property.

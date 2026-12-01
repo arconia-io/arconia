@@ -81,7 +81,7 @@ The Dev Service provisions Grafana with dashboards for Spring Boot applications,
 
 | JVM (`jvm-opentelemetry.json`)
 | Same as above.
-| When the JVM metrics follow the OpenTelemetry semantic conventions, that is when the xref:observability:semantic-conventions/opentelemetry.adoc[Arconia OpenTelemetry Semantic Conventions] module is on the classpath and its JVM conventions are enabled.
+| When the JVM metrics follow the OpenTelemetry semantic conventions, that is when `management.observations.conventions` is `open-telemetry`, which the xref:observability:semantic-conventions/opentelemetry.adoc[Arconia OpenTelemetry Semantic Conventions] module sets by default.
 
 | HTTP Server (`http-server-micrometer.json`)
 | Requests handled by the application: traffic, error rate, and duration by route and status code, and the most recent failed requests with links to their traces.
@@ -89,7 +89,7 @@ The Dev Service provisions Grafana with dashboards for Spring Boot applications,
 
 | HTTP Server (`http-server-opentelemetry.json`)
 | Same as above.
-| For Spring MVC applications whose HTTP metrics follow the OpenTelemetry semantic conventions, that is when the xref:observability:semantic-conventions/opentelemetry.adoc#_http[Arconia OpenTelemetry Semantic Conventions] module is on the classpath and its HTTP conventions are enabled. Spring WebFlux keeps the Micrometer conventions.
+| For Spring MVC and Spring WebFlux applications whose HTTP metrics follow the OpenTelemetry semantic conventions, that is when `management.observations.conventions` is `open-telemetry`, which the xref:observability:semantic-conventions/opentelemetry.adoc#_http[Arconia OpenTelemetry Semantic Conventions] module sets by default.
 
 | HTTP Client (`http-client-micrometer.json`)
 | Requests sent by the application to other services: traffic, failure rate, and duration by server and status code, and the most recent failed requests with links to their traces.
@@ -97,7 +97,7 @@ The Dev Service provisions Grafana with dashboards for Spring Boot applications,
 
 | HTTP Client (`http-client-opentelemetry.json`)
 | Same as above.
-| For applications using `RestClient` or `RestTemplate` whose HTTP metrics follow the OpenTelemetry semantic conventions, that is when the xref:observability:semantic-conventions/opentelemetry.adoc#_http[Arconia OpenTelemetry Semantic Conventions] module is on the classpath and its HTTP conventions are enabled. `WebClient` keeps the Micrometer conventions, so its requests don't appear in this dashboard.
+| For applications using `RestClient` or `RestTemplate` whose HTTP metrics follow the OpenTelemetry semantic conventions, that is when the xref:observability:semantic-conventions/opentelemetry.adoc#_http[Arconia OpenTelemetry Semantic Conventions] module is on the classpath and `management.observations.conventions` is `open-telemetry`, its default with the module. `WebClient` keeps the Micrometer conventions, so its requests don't appear in this dashboard.
 
 | Logging (`logging.json`)
 | Log events by level, and the application logs with links to their traces.
@@ -105,7 +105,7 @@ The Dev Service provisions Grafana with dashboards for Spring Boot applications,
 
 | GenAI (`genai-opentelemetry.json`)
 | Calls to chat and embedding models, failures, durations, token usage, tool executions, ChatClient requests, and the most recent model calls with links to their traces.
-| When the Spring AI telemetry follows the OpenTelemetry GenAI semantic conventions, that is when the xref:observability:semantic-conventions/opentelemetry.adoc#_generative_ai[Arconia OpenTelemetry AI Semantic Conventions] module is on the classpath and enabled, whatever the flavor. Failed calls are identified by their `error.type` attribute, so they appear only when the xref:observability:semantic-conventions/opentelemetry.adoc#_errors[error conventions] are enabled too.
+| When the Spring AI telemetry follows the OpenTelemetry GenAI semantic conventions, that is when the xref:observability:semantic-conventions/opentelemetry.adoc#_generative_ai[Arconia OpenTelemetry AI Semantic Conventions] module is on the classpath and enabled, whatever the flavor. Failed calls are identified by their `error.type` attribute, so they appear only when the xref:observability:semantic-conventions/opentelemetry.adoc#_errors[error conventions] of the Arconia OpenTelemetry Semantic Conventions module apply too.
 |===
 
 Each dashboard lets you select the application and its instance, listing the most recently started instance first. The "Dashboards" menu next to the selectors switches between them, keeping the selection and the time range.

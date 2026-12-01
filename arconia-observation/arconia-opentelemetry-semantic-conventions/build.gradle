@@ -14,6 +14,7 @@ dependencies {
     api "io.opentelemetry:opentelemetry-api"
     api "io.opentelemetry.semconv:opentelemetry-semconv:${openTelemetrySemanticConventionsVersion}"
     api "io.micrometer:micrometer-core"
+    api "org.springframework.boot:spring-boot-micrometer-observation"
 
     optional "org.springframework.boot:spring-boot-autoconfigure"
     optional "org.springframework.boot:spring-boot-micrometer-metrics"
@@ -28,8 +29,8 @@ dependencies {
     testImplementation "jakarta.servlet:jakarta.servlet-api"
     testImplementation "io.micrometer:micrometer-tracing-bridge-otel"
     testImplementation "io.opentelemetry:opentelemetry-sdk-testing"
+    testImplementation "org.springframework.boot:spring-boot-webmvc"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
-    testRuntimeOnly "org.springframework:spring-webmvc"
 }
 
 dependencyManagement {

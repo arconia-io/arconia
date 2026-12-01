@@ -17,17 +17,22 @@ class ErrorConventionsAutoConfigurationTests {
             .withConfiguration(AutoConfigurations.of(ErrorConventionsAutoConfiguration.class));
 
     @Test
-    void activatesByDefault() {
-        contextRunner.run(context ->
-                assertThat(context).hasSingleBean(OpenTelemetryErrorTypeObservationFilter.class));
+    void activatesWithOpenTelemetryConventions() {
+        contextRunner
+                .withPropertyValues("management.observations.conventions=open-telemetry")
+                .run(context -> assertThat(context).hasSingleBean(OpenTelemetryErrorTypeObservationFilter.class));
     }
 
     @Test
-    void doesNotActivateWhenDisabled() {
+    void doesNotActivateWithMicrometerConventions() {
         contextRunner
-                .withPropertyValues("arconia.observations.conventions.opentelemetry.error.enabled=false")
-                .run(context ->
-                        assertThat(context).doesNotHaveBean(OpenTelemetryErrorTypeObservationFilter.class));
+                .withPropertyValues("management.observations.conventions=micrometer")
+                .run(context -> assertThat(context).doesNotHaveBean(OpenTelemetryErrorTypeObservationFilter.class));
+    }
+
+    @Test
+    void doesNotActivateWithoutConventionsProperty() {
+        contextRunner.run(context -> assertThat(context).doesNotHaveBean(OpenTelemetryErrorTypeObservationFilter.class));
     }
 
 }

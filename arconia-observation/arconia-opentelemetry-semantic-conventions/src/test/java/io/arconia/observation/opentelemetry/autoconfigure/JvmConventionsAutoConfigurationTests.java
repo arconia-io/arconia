@@ -1,23 +1,11 @@
 package io.arconia.observation.opentelemetry.autoconfigure;
 
-import java.util.List;
-
+import io.micrometer.core.instrument.Meter;
 import io.micrometer.core.instrument.MeterRegistry;
-import io.micrometer.core.instrument.Tags;
-import io.micrometer.core.instrument.binder.jvm.JvmMemoryMetrics;
-import io.micrometer.core.instrument.binder.jvm.convention.JvmClassLoadingMeterConventions;
-import io.micrometer.core.instrument.binder.jvm.convention.JvmCpuMeterConventions;
-import io.micrometer.core.instrument.binder.jvm.convention.JvmThreadMeterConventions;
-import io.micrometer.core.instrument.binder.jvm.convention.micrometer.MicrometerJvmClassLoadingMeterConventions;
-import io.micrometer.core.instrument.binder.jvm.convention.micrometer.MicrometerJvmCpuMeterConventions;
-import io.micrometer.core.instrument.binder.jvm.convention.micrometer.MicrometerJvmThreadMeterConventions;
-import io.micrometer.core.instrument.binder.jvm.convention.otel.OpenTelemetryJvmClassLoadingMeterConventions;
-import io.micrometer.core.instrument.binder.jvm.convention.otel.OpenTelemetryJvmCpuMeterConventions;
-import io.micrometer.core.instrument.binder.jvm.convention.otel.OpenTelemetryJvmMemoryMeterConventions;
-import io.micrometer.core.instrument.binder.jvm.convention.otel.OpenTelemetryJvmThreadMeterConventions;
-
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import io.opentelemetry.semconv.JvmAttributes;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.micrometer.metrics.autoconfigure.CompositeMeterRegistryAutoConfiguration;
@@ -26,11 +14,8 @@ import org.springframework.boot.micrometer.metrics.autoconfigure.export.simple.S
 import org.springframework.boot.micrometer.metrics.autoconfigure.jvm.JvmMetricsAutoConfiguration;
 import org.springframework.boot.micrometer.metrics.autoconfigure.system.SystemMetricsAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 import io.arconia.observation.opentelemetry.instrumentation.jvm.OpenTelemetryJvmMemoryMeterFilter;
-import io.arconia.observation.opentelemetry.instrumentation.jvm.OpenTelemetryJvmMemoryMetrics;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -41,141 +26,99 @@ class JvmConventionsAutoConfigurationTests {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(JvmConventionsAutoConfiguration.class))
-            .withBean(MeterRegistry.class, SimpleMeterRegistry::new);
+            .withBean(MeterRegistry.class, SimpleMeterRegistry::new)
+            .withPropertyValues("management.observations.conventions=open-telemetry");
 
-    // Activation / deactivation
+    private final ApplicationContextRunner springBootContextRunner = new ApplicationContextRunner()
+            .withConfiguration(AutoConfigurations.of(MetricsAutoConfiguration.class,
+                    SimpleMetricsExportAutoConfiguration.class, CompositeMeterRegistryAutoConfiguration.class,
+                    JvmConventionsAutoConfiguration.class, JvmMetricsAutoConfiguration.class,
+                    SystemMetricsAutoConfiguration.class))
+            .withPropertyValues("management.observations.conventions=open-telemetry");
 
-    @Test
-    void activatesWhenOnClasspath() {
-        contextRunner.run(context -> {
-            assertThat(context).hasSingleBean(OpenTelemetryJvmMemoryMetrics.class);
-            assertThat(context).hasSingleBean(OpenTelemetryJvmMemoryMeterFilter.class);
-            assertThat(context).hasSingleBean(OpenTelemetryJvmThreadMeterConventions.class);
-            assertThat(context).hasSingleBean(OpenTelemetryJvmClassLoadingMeterConventions.class);
-            assertThat(context).hasSingleBean(OpenTelemetryJvmCpuMeterConventions.class);
-        });
-    }
+    @Nested
+    class Activation {
 
-    @Test
-    void doesNotActivateWhenDisabled() {
-        contextRunner
-                .withPropertyValues("arconia.observations.conventions.opentelemetry.jvm.enabled=false")
-                .run(context -> {
-                    assertThat(context).doesNotHaveBean(OpenTelemetryJvmMemoryMetrics.class);
-                    assertThat(context).doesNotHaveBean(OpenTelemetryJvmMemoryMeterFilter.class);
-                    assertThat(context).doesNotHaveBean(OpenTelemetryJvmThreadMeterConventions.class);
-                    assertThat(context).doesNotHaveBean(OpenTelemetryJvmClassLoadingMeterConventions.class);
-                    assertThat(context).doesNotHaveBean(OpenTelemetryJvmCpuMeterConventions.class);
-                });
-    }
-
-    @Test
-    void doesNotActivateWithoutMeterRegistry() {
-        new ApplicationContextRunner()
-                .withConfiguration(AutoConfigurations.of(JvmConventionsAutoConfiguration.class))
-                .run(context -> {
-                    assertThat(context).hasNotFailed();
-                    assertThat(context).doesNotHaveBean(OpenTelemetryJvmMemoryMetrics.class);
-                    assertThat(context).doesNotHaveBean(OpenTelemetryJvmMemoryMeterFilter.class);
-                });
-    }
-
-    // Spring Boot JVM metrics
-
-    @Test
-    void replacesSpringBootJvmMetricsWithOpenTelemetryConventions() {
-        new ApplicationContextRunner()
-                .withConfiguration(AutoConfigurations.of(MetricsAutoConfiguration.class,
-                        SimpleMetricsExportAutoConfiguration.class, CompositeMeterRegistryAutoConfiguration.class,
-                        JvmConventionsAutoConfiguration.class, JvmMetricsAutoConfiguration.class,
-                        SystemMetricsAutoConfiguration.class))
-                .run(context -> {
-                    assertThat(context).hasSingleBean(JvmMemoryMetrics.class);
-                    assertThat(context).hasSingleBean(OpenTelemetryJvmMemoryMetrics.class);
-                    MeterRegistry meterRegistry = context.getBean(MeterRegistry.class);
-                    assertThat(meterRegistry.find("jvm.memory.used_after_last_gc").gauge()).isNotNull();
-                    assertThat(meterRegistry.find("jvm.thread.count").gauge()).isNotNull();
-                    assertThat(meterRegistry.find("jvm.class.loaded").functionCounter()).isNotNull();
-                    assertThat(meterRegistry.find("jvm.cpu.time").functionCounter()).isNotNull();
-                    assertThat(meterRegistry.find("jvm.threads.live").gauge()).isNull();
-                });
-    }
-
-    // Custom bean precedence
-
-    @Test
-    void customJvmMemoryMetricsTakesPrecedence() {
-        contextRunner
-                .withUserConfiguration(CustomJvmMemoryMetricsConfig.class)
-                .run(context -> {
-                    assertThat(context).hasSingleBean(JvmMemoryMetrics.class);
-                    assertThat(context).doesNotHaveBean(OpenTelemetryJvmMemoryMetrics.class);
-                });
-    }
-
-    @Test
-    void customJvmThreadMeterConventionsTakesPrecedence() {
-        contextRunner
-                .withUserConfiguration(CustomJvmThreadMeterConventionsConfig.class)
-                .run(context -> {
-                    assertThat(context).hasSingleBean(JvmThreadMeterConventions.class);
-                    assertThat(context).doesNotHaveBean(OpenTelemetryJvmThreadMeterConventions.class);
-                });
-    }
-
-    @Test
-    void customJvmClassLoadingMeterConventionsTakesPrecedence() {
-        contextRunner
-                .withUserConfiguration(CustomJvmClassLoadingMeterConventionsConfig.class)
-                .run(context -> {
-                    assertThat(context).hasSingleBean(JvmClassLoadingMeterConventions.class);
-                    assertThat(context).doesNotHaveBean(OpenTelemetryJvmClassLoadingMeterConventions.class);
-                });
-    }
-
-    @Test
-    void customJvmCpuMeterConventionsTakesPrecedence() {
-        contextRunner
-                .withUserConfiguration(CustomJvmCpuMeterConventionsConfig.class)
-                .run(context -> {
-                    assertThat(context).hasSingleBean(JvmCpuMeterConventions.class);
-                    assertThat(context).doesNotHaveBean(OpenTelemetryJvmCpuMeterConventions.class);
-                });
-    }
-
-    // Custom bean configurations
-
-    @Configuration(proxyBeanMethods = false)
-    static class CustomJvmMemoryMetricsConfig {
-        @Bean
-        JvmMemoryMetrics jvmMemoryMetrics() {
-            return new JvmMemoryMetrics(List.of(),
-                    new OpenTelemetryJvmMemoryMeterConventions(Tags.empty()));
+        @Test
+        void activatesWithOpenTelemetryConventions() {
+            contextRunner.run(context ->
+                    assertThat(context).hasSingleBean(OpenTelemetryJvmMemoryMeterFilter.class));
         }
+
+        @Test
+        void doesNotActivateWithMicrometerConventions() {
+            contextRunner
+                    .withPropertyValues("management.observations.conventions=micrometer")
+                    .run(context -> assertThat(context).doesNotHaveBean(OpenTelemetryJvmMemoryMeterFilter.class));
+        }
+
+        @Test
+        void doesNotActivateWithoutConventionsProperty() {
+            new ApplicationContextRunner()
+                    .withConfiguration(AutoConfigurations.of(JvmConventionsAutoConfiguration.class))
+                    .withBean(MeterRegistry.class, SimpleMeterRegistry::new)
+                    .run(context -> assertThat(context).doesNotHaveBean(OpenTelemetryJvmMemoryMeterFilter.class));
+        }
+
+        @Test
+        void doesNotActivateWithoutMeterRegistry() {
+            new ApplicationContextRunner()
+                    .withConfiguration(AutoConfigurations.of(JvmConventionsAutoConfiguration.class))
+                    .withPropertyValues("management.observations.conventions=open-telemetry")
+                    .run(context -> {
+                        assertThat(context).hasNotFailed();
+                        assertThat(context).doesNotHaveBean(OpenTelemetryJvmMemoryMeterFilter.class);
+                    });
+        }
+
     }
 
-    @Configuration(proxyBeanMethods = false)
-    static class CustomJvmThreadMeterConventionsConfig {
-        @Bean
-        JvmThreadMeterConventions jvmThreadMeterConventions() {
-            return new MicrometerJvmThreadMeterConventions(Tags.empty());
-        }
-    }
+    @Nested
+    class SpringBootJvmMetrics {
 
-    @Configuration(proxyBeanMethods = false)
-    static class CustomJvmClassLoadingMeterConventionsConfig {
-        @Bean
-        JvmClassLoadingMeterConventions jvmClassLoadingMeterConventions() {
-            return new MicrometerJvmClassLoadingMeterConventions();
+        @Test
+        void registersJvmMetricsWithOpenTelemetryConventions() {
+            springBootContextRunner.run(context -> {
+                MeterRegistry meterRegistry = context.getBean(MeterRegistry.class);
+                assertThat(meterRegistry.find("jvm.memory.used").gauges()).isNotEmpty();
+                assertThat(meterRegistry.find("jvm.memory.limit").gauges()).isNotEmpty();
+                assertThat(meterRegistry.find("jvm.memory.max").gauges()).isEmpty();
+                assertThat(meterRegistry.find("jvm.thread.count").gauge()).isNotNull();
+                assertThat(meterRegistry.find("jvm.threads.live").gauge()).isNull();
+                assertThat(meterRegistry.find("jvm.class.loaded").functionCounter()).isNotNull();
+                assertThat(meterRegistry.find("jvm.cpu.time").functionCounter()).isNotNull();
+            });
         }
-    }
 
-    @Configuration(proxyBeanMethods = false)
-    static class CustomJvmCpuMeterConventionsConfig {
-        @Bean
-        JvmCpuMeterConventions jvmCpuMeterConventions() {
-            return new MicrometerJvmCpuMeterConventions(Tags.empty());
+        @Test
+        void registersMemoryUsedAfterLastGcOnlyWithOpenTelemetryAttributes() {
+            springBootContextRunner.run(context -> {
+                MeterRegistry meterRegistry = context.getBean(MeterRegistry.class);
+                assertThat(meterRegistry.find("jvm.memory.used_after_last_gc").meters())
+                        .isNotEmpty()
+                        .map(Meter::getId)
+                        .allSatisfy(id -> {
+                            assertThat(id.getTag(JvmAttributes.JVM_MEMORY_POOL_NAME.getKey())).isNotNull();
+                            assertThat(id.getTag(JvmAttributes.JVM_MEMORY_TYPE.getKey()))
+                                    .isIn(JvmAttributes.JvmMemoryTypeValues.HEAP, JvmAttributes.JvmMemoryTypeValues.NON_HEAP);
+                            assertThat(id.getTag("id")).isNull();
+                            assertThat(id.getTag("area")).isNull();
+                        });
+            });
         }
+
+        @Test
+        void keepsMicrometerJvmMetricsWithMicrometerConventions() {
+            springBootContextRunner
+                    .withPropertyValues("management.observations.conventions=micrometer")
+                    .run(context -> {
+                        MeterRegistry meterRegistry = context.getBean(MeterRegistry.class);
+                        assertThat(meterRegistry.find("jvm.memory.used").tagKeys("area").gauges()).isNotEmpty();
+                        assertThat(meterRegistry.find("jvm.threads.live").gauge()).isNotNull();
+                        assertThat(meterRegistry.find("jvm.thread.count").gauge()).isNull();
+                    });
+        }
+
     }
 
 }

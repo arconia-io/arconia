@@ -2,6 +2,7 @@ package io.arconia.observation.opentelemetry.autoconfigure;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
+import io.micrometer.observation.ObservationRegistry;
 import io.micrometer.tracing.otel.bridge.OtelSpan;
 
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,7 @@ import org.springframework.boot.restclient.observation.ObservationRestClientCust
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
+import org.springframework.boot.webmvc.autoconfigure.WebMvcObservationAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.observation.ClientRequestObservationConvention;
@@ -32,16 +34,23 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class HttpConventionsAutoConfigurationTests {
 
+    private static final String OPENTELEMETRY_CONVENTIONS = "management.observations.conventions=open-telemetry";
+
+    private static final String MICROMETER_CONVENTIONS = "management.observations.conventions=micrometer";
+
     private final WebApplicationContextRunner webContextRunner = new WebApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(HttpConventionsAutoConfiguration.class));
+            .withConfiguration(AutoConfigurations.of(HttpConventionsAutoConfiguration.class))
+            .withPropertyValues(OPENTELEMETRY_CONVENTIONS);
 
     private final ApplicationContextRunner nonWebContextRunner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(HttpConventionsAutoConfiguration.class));
+            .withConfiguration(AutoConfigurations.of(HttpConventionsAutoConfiguration.class))
+            .withPropertyValues(OPENTELEMETRY_CONVENTIONS);
 
     private final ApplicationContextRunner metricsContextRunner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(MetricsAutoConfiguration.class,
                     SimpleMetricsExportAutoConfiguration.class, CompositeMeterRegistryAutoConfiguration.class,
-                    HttpConventionsAutoConfiguration.class));
+                    HttpConventionsAutoConfiguration.class))
+            .withPropertyValues(OPENTELEMETRY_CONVENTIONS);
 
     // Activation / deactivation
 
@@ -62,9 +71,9 @@ class HttpConventionsAutoConfigurationTests {
     }
 
     @Test
-    void doesNotActivateWhenDisabled() {
+    void doesNotActivateWithMicrometerConventions() {
         webContextRunner
-                .withPropertyValues("arconia.observations.conventions.opentelemetry.http.enabled=false")
+                .withPropertyValues(MICROMETER_CONVENTIONS)
                 .run(context -> {
                     assertThat(context).doesNotHaveBean(ServerRequestObservationConvention.class);
                     assertThat(context).doesNotHaveBean(ClientRequestObservationConvention.class);
@@ -141,9 +150,9 @@ class HttpConventionsAutoConfigurationTests {
     }
 
     @Test
-    void doesNotLimitUriTagValuesWhenDisabled() {
+    void doesNotLimitUriTagValuesWithMicrometerConventions() {
         metricsContextRunner
-                .withPropertyValues("arconia.observations.conventions.opentelemetry.http.enabled=false")
+                .withPropertyValues(MICROMETER_CONVENTIONS)
                 .run(context -> assertThat(context).doesNotHaveBean(MaximumAllowableTagsMeterFilter.class));
     }
 
@@ -153,6 +162,20 @@ class HttpConventionsAutoConfigurationTests {
                     .tag("uri", "/users/" + i)
                     .register(meterRegistry);
         }
+    }
+
+    // Spring Boot server convention
+
+    @Test
+    void replacesOpenTelemetryServerConventionOfSpringBoot() {
+        webContextRunner
+                .withConfiguration(AutoConfigurations.of(WebMvcObservationAutoConfiguration.class))
+                .withBean(ObservationRegistry.class, ObservationRegistry::create)
+                .run(context -> {
+                    assertThat(context).hasSingleBean(ServerRequestObservationConvention.class);
+                    assertThat(context.getBean(ServerRequestObservationConvention.class))
+                            .isInstanceOf(ExtendedOpenTelemetryServerRequestObservationConvention.class);
+                });
     }
 
     // Custom bean precedence

@@ -15,13 +15,13 @@ class OpenTelemetryConventionsAutoConfigurationTests {
             .withConfiguration(AutoConfigurations.of(OpenTelemetryConventionsAutoConfiguration.class));
 
     @Test
-    void observationGroupsEnabledByDefault() {
-        contextRunner.run(context -> {
-            OpenTelemetryConventionsProperties properties = context.getBean(OpenTelemetryConventionsProperties.class);
-            assertThat(properties.getHttp().isEnabled()).isTrue();
-            assertThat(properties.getJvm().isEnabled()).isTrue();
-            assertThat(properties.getError().isEnabled()).isTrue();
-        });
+    void bindsHttpOptions() {
+        contextRunner
+                .withPropertyValues("arconia.observations.conventions.opentelemetry.http.capture-url-query=false")
+                .run(context -> {
+                    OpenTelemetryConventionsProperties properties = context.getBean(OpenTelemetryConventionsProperties.class);
+                    assertThat(properties.getHttp().isCaptureUrlQuery()).isFalse();
+                });
     }
 
 }

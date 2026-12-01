@@ -30,10 +30,6 @@ import static org.assertj.core.api.Assertions.assertThatNoException;
 
 /**
  * Unit tests for {@link OpenTelemetryHttpSpanStatusObservationHandler}.
- * <p>
- * Spans not in error are asserted as not {@code Error} rather than unset, because the Micrometer Tracing
- * OpenTelemetry bridge sets the {@code Ok} status on the spans created by the default tracing handler, like the ones
- * in these tests, when they end without an error.
  */
 class OpenTelemetryHttpSpanStatusObservationHandlerTests {
 
@@ -66,8 +62,13 @@ class OpenTelemetryHttpSpanStatusObservationHandlerTests {
     }
 
     @Test
+    void serverSpanIsUnsetForSuccessStatus() {
+        assertThat(observe(serverContext(200, null)).getStatusCode()).isEqualTo(StatusCode.UNSET);
+    }
+
+    @Test
     void serverSpanIsUnsetForClientErrorStatus() {
-        assertThat(observe(serverContext(404, null)).getStatusCode()).isNotEqualTo(StatusCode.ERROR);
+        assertThat(observe(serverContext(404, null)).getStatusCode()).isEqualTo(StatusCode.UNSET);
     }
 
     @Test
@@ -87,7 +88,7 @@ class OpenTelemetryHttpSpanStatusObservationHandlerTests {
 
     @Test
     void clientSpanIsUnsetForRedirectStatus() {
-        assertThat(observe(clientContext(HttpStatus.FOUND)).getStatusCode()).isNotEqualTo(StatusCode.ERROR);
+        assertThat(observe(clientContext(HttpStatus.FOUND)).getStatusCode()).isEqualTo(StatusCode.UNSET);
     }
 
     @Test
@@ -95,7 +96,7 @@ class OpenTelemetryHttpSpanStatusObservationHandlerTests {
         ClientRequestObservationContext context = new ClientRequestObservationContext(
                 new MockClientHttpRequest(HttpMethod.GET, URI.create("https://example.com")));
 
-        assertThat(observe(context).getStatusCode()).isNotEqualTo(StatusCode.ERROR);
+        assertThat(observe(context).getStatusCode()).isEqualTo(StatusCode.UNSET);
     }
 
     // NO-OP TRACER

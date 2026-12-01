@@ -19,7 +19,6 @@ import org.testcontainers.utility.DockerImageName;
 
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsAutoConfiguration;
 import io.arconia.observation.opentelemetry.autoconfigure.HttpConventionsAutoConfiguration;
-import io.arconia.observation.opentelemetry.autoconfigure.JvmConventionsAutoConfiguration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -42,8 +41,8 @@ class LgtmDashboardsTests {
     class BuiltInDashboards {
 
         @Test
-        void openTelemetryJvmDashboardWhenOpenTelemetryConventionsPresent() {
-            var dashboards = LgtmDashboards.collect(new MockEnvironment(), resourceLoader, options);
+        void openTelemetryJvmDashboardWithOpenTelemetryConventions() {
+            var dashboards = LgtmDashboards.collect(openTelemetryConventions(), resourceLoader, options);
 
             assertThat(dashboards.dashboards().keySet())
                     .contains("jvm-opentelemetry.json")
@@ -51,9 +50,16 @@ class LgtmDashboardsTests {
         }
 
         @Test
-        void micrometerJvmDashboardWhenOpenTelemetryConventionsAbsent() {
-            var resourceLoader = new DefaultResourceLoader(new FilteredClassLoader(JvmConventionsAutoConfiguration.class));
+        void openTelemetryJvmDashboardWithConventionsInAnotherForm() {
+            var environment = new MockEnvironment().withProperty("management.observations.conventions", "OPEN_TELEMETRY");
 
+            var dashboards = LgtmDashboards.collect(environment, resourceLoader, options);
+
+            assertThat(dashboards.dashboards().keySet()).contains("jvm-opentelemetry.json");
+        }
+
+        @Test
+        void micrometerJvmDashboardWithoutConventionsProperty() {
             var dashboards = LgtmDashboards.collect(new MockEnvironment(), resourceLoader, options);
 
             assertThat(dashboards.dashboards().keySet())
@@ -62,9 +68,8 @@ class LgtmDashboardsTests {
         }
 
         @Test
-        void micrometerJvmDashboardWhenOpenTelemetryJvmConventionsDisabled() {
-            var environment = new MockEnvironment()
-                    .withProperty("arconia.observations.conventions.opentelemetry.jvm.enabled", "false");
+        void micrometerJvmDashboardWithMicrometerConventions() {
+            var environment = new MockEnvironment().withProperty("management.observations.conventions", "micrometer");
 
             var dashboards = LgtmDashboards.collect(environment, resourceLoader, options);
 
@@ -74,8 +79,8 @@ class LgtmDashboardsTests {
         }
 
         @Test
-        void openTelemetryHttpDashboardsWhenOpenTelemetryConventionsPresent() {
-            var dashboards = LgtmDashboards.collect(new MockEnvironment(), resourceLoader, options);
+        void openTelemetryHttpDashboardsWithOpenTelemetryConventions() {
+            var dashboards = LgtmDashboards.collect(openTelemetryConventions(), resourceLoader, options);
 
             assertThat(dashboards.dashboards().keySet())
                     .contains("http-server-opentelemetry.json", "http-client-opentelemetry.json")
@@ -83,9 +88,7 @@ class LgtmDashboardsTests {
         }
 
         @Test
-        void micrometerHttpDashboardsWhenOpenTelemetryConventionsAbsent() {
-            var resourceLoader = new DefaultResourceLoader(new FilteredClassLoader(HttpConventionsAutoConfiguration.class));
-
+        void micrometerHttpDashboardsWithoutConventionsProperty() {
             var dashboards = LgtmDashboards.collect(new MockEnvironment(), resourceLoader, options);
 
             assertThat(dashboards.dashboards().keySet())
@@ -94,15 +97,25 @@ class LgtmDashboardsTests {
         }
 
         @Test
-        void micrometerHttpDashboardsWhenOpenTelemetryHttpConventionsDisabled() {
-            var environment = new MockEnvironment()
-                    .withProperty("arconia.observations.conventions.opentelemetry.http.enabled", "false");
+        void micrometerHttpClientDashboardWithoutArconiaConventions() {
+            var resourceLoader = new DefaultResourceLoader(new FilteredClassLoader(HttpConventionsAutoConfiguration.class));
 
-            var dashboards = LgtmDashboards.collect(environment, resourceLoader, options);
+            var dashboards = LgtmDashboards.collect(openTelemetryConventions(), resourceLoader, options);
 
             assertThat(dashboards.dashboards().keySet())
-                    .contains("http-server-micrometer.json", "http-client-micrometer.json")
-                    .doesNotContain("http-server-opentelemetry.json", "http-client-opentelemetry.json");
+                    .contains("http-server-opentelemetry.json", "http-client-micrometer.json")
+                    .doesNotContain("http-server-micrometer.json", "http-client-opentelemetry.json");
+        }
+
+        @Test
+        void openTelemetryHttpServerDashboardForSpringWebFlux() {
+            var resourceLoader = new DefaultResourceLoader(new FilteredClassLoader("org.springframework.web.servlet"));
+
+            var dashboards = LgtmDashboards.collect(openTelemetryConventions(), resourceLoader, options);
+
+            assertThat(dashboards.dashboards().keySet())
+                    .contains("http-server-opentelemetry.json")
+                    .doesNotContain("http-server-micrometer.json");
         }
 
         @Test
@@ -131,7 +144,7 @@ class LgtmDashboardsTests {
         void micrometerHttpClientDashboardForWebClient() {
             var resourceLoader = new DefaultResourceLoader(new FilteredClassLoader("org.springframework.boot.restclient"));
 
-            var dashboards = LgtmDashboards.collect(new MockEnvironment(), resourceLoader, options);
+            var dashboards = LgtmDashboards.collect(openTelemetryConventions(), resourceLoader, options);
 
             assertThat(dashboards.dashboards().keySet())
                     .contains("http-client-micrometer.json")
@@ -322,6 +335,10 @@ class LgtmDashboardsTests {
             assertThat(dashboards.home()).isNull();
         }
 
+    }
+
+    private static MockEnvironment openTelemetryConventions() {
+        return new MockEnvironment().withProperty("management.observations.conventions", "open-telemetry");
     }
 
 }

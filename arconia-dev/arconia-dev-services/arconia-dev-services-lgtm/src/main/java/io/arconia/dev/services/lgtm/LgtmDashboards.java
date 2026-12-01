@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.BiPredicate;
 
@@ -68,13 +69,10 @@ final class LgtmDashboards {
      */
     private static final int FILE_MODE = 0644;
 
-    private static final String OPENTELEMETRY_JVM_CONVENTIONS_CLASS = "io.arconia.observation.opentelemetry.autoconfigure.JvmConventionsAutoConfiguration";
 
-    private static final String OPENTELEMETRY_JVM_CONVENTIONS_PROPERTY = "arconia.observations.conventions.opentelemetry.jvm.enabled";
+    private static final String CONVENTIONS_PROPERTY = "management.observations.conventions";
 
     private static final String OPENTELEMETRY_HTTP_CONVENTIONS_CLASS = "io.arconia.observation.opentelemetry.autoconfigure.HttpConventionsAutoConfiguration";
-
-    private static final String OPENTELEMETRY_HTTP_CONVENTIONS_PROPERTY = "arconia.observations.conventions.opentelemetry.http.enabled";
 
     private static final String SPRING_MVC_CLASS = "org.springframework.web.servlet.DispatcherServlet";
 
@@ -91,11 +89,10 @@ final class LgtmDashboards {
     private static final String LOGBACK_CLASS = "ch.qos.logback.classic.LoggerContext";
 
     static final List<BuiltInDashboard> BUILT_IN = List.of(
-            new BuiltInDashboard("jvm-micrometer.json", openTelemetryJvmConventions().negate()),
-            new BuiltInDashboard("jvm-opentelemetry.json", openTelemetryJvmConventions()),
-            new BuiltInDashboard("http-server-micrometer.json",
-                    openTelemetryHttpServerConventions().negate().and(classPresent(SPRING_MVC_CLASS).or(classPresent(SPRING_WEBFLUX_CLASS)))),
-            new BuiltInDashboard("http-server-opentelemetry.json", openTelemetryHttpServerConventions()),
+            new BuiltInDashboard("jvm-micrometer.json", openTelemetryConventions().negate()),
+            new BuiltInDashboard("jvm-opentelemetry.json", openTelemetryConventions()),
+            new BuiltInDashboard("http-server-micrometer.json", openTelemetryConventions().negate().and(httpServer())),
+            new BuiltInDashboard("http-server-opentelemetry.json", openTelemetryConventions().and(httpServer())),
             new BuiltInDashboard("http-client-micrometer.json",
                     openTelemetryHttpClientConventions().negate().and(classPresent(REST_CLIENT_OBSERVATION_CLASS).or(classPresent(WEB_CLIENT_OBSERVATION_CLASS)))),
             new BuiltInDashboard("http-client-opentelemetry.json", openTelemetryHttpClientConventions()),
@@ -221,27 +218,30 @@ final class LgtmDashboards {
         }
     }
 
-    private static BiPredicate<Environment, @Nullable ClassLoader> openTelemetryJvmConventions() {
-        return classPresent(OPENTELEMETRY_JVM_CONVENTIONS_CLASS).and(propertyEnabled(OPENTELEMETRY_JVM_CONVENTIONS_PROPERTY));
-    }
-
     /**
-     * The OpenTelemetry HTTP server conventions apply to Spring MVC only: Spring WebFlux keeps the Micrometer ones.
+     * Whether the Spring Boot property selects the OpenTelemetry conventions, compared the way
+     * Spring Boot does, ignoring case and separators. Spring Boot applies them to the JVM metrics
+     * and to the HTTP server requests of both Spring MVC and Spring WebFlux.
      */
-    private static BiPredicate<Environment, @Nullable ClassLoader> openTelemetryHttpServerConventions() {
-        return openTelemetryHttpConventions().and(classPresent(SPRING_MVC_CLASS));
+    private static BiPredicate<Environment, @Nullable ClassLoader> openTelemetryConventions() {
+        return (environment, classLoader) -> {
+            String conventions = environment.getProperty(CONVENTIONS_PROPERTY, "micrometer");
+            return "opentelemetry".equals(conventions.replaceAll("[^A-Za-z0-9]", "").toLowerCase(Locale.ROOT));
+        };
+    }
+
+    private static BiPredicate<Environment, @Nullable ClassLoader> httpServer() {
+        return classPresent(SPRING_MVC_CLASS).or(classPresent(SPRING_WEBFLUX_CLASS));
     }
 
     /**
-     * The OpenTelemetry HTTP client conventions apply to {@code RestClient} and {@code RestTemplate} only:
-     * {@code WebClient} keeps the Micrometer ones.
+     * The OpenTelemetry HTTP client conventions come from the Arconia module and apply to
+     * {@code RestClient} and {@code RestTemplate} only: {@code WebClient} keeps the Micrometer ones.
      */
     private static BiPredicate<Environment, @Nullable ClassLoader> openTelemetryHttpClientConventions() {
-        return openTelemetryHttpConventions().and(classPresent(REST_CLIENT_OBSERVATION_CLASS));
-    }
-
-    private static BiPredicate<Environment, @Nullable ClassLoader> openTelemetryHttpConventions() {
-        return classPresent(OPENTELEMETRY_HTTP_CONVENTIONS_CLASS).and(propertyEnabled(OPENTELEMETRY_HTTP_CONVENTIONS_PROPERTY));
+        return openTelemetryConventions()
+                .and(classPresent(OPENTELEMETRY_HTTP_CONVENTIONS_CLASS))
+                .and(classPresent(REST_CLIENT_OBSERVATION_CLASS));
     }
 
     private static BiPredicate<Environment, @Nullable ClassLoader> openTelemetryAiConventions() {
