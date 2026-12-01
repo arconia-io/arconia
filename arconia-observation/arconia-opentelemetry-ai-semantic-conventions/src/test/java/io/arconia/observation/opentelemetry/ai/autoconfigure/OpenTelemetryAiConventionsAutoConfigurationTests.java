@@ -48,10 +48,13 @@ import io.arconia.observation.opentelemetry.ai.openlit.OpenLitChatClientObservat
 import io.arconia.observation.opentelemetry.ai.openlit.OpenLitChatModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openlit.OpenLitEmbeddingModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openlit.OpenLitImageModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.openlit.OpenLitTextToSpeechModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.openlit.OpenLitTranscriptionModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryAdvisorObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryChatClientObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryChatModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryToolCallingObservationConvention;
+import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryWorkflowNameObservationHandler;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryAdvisorObservationConvention;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryChatClientObservationConvention;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryChatModelEventObservationHandler;
@@ -309,6 +312,7 @@ class OpenTelemetryAiConventionsAutoConfigurationTests {
                         assertThat(context).hasSingleBean(OpenLLMetryChatClientObservationConvention.class);
                         assertThat(context).hasSingleBean(OpenLLMetryAdvisorObservationConvention.class);
                         assertThat(context).hasSingleBean(GenAiConversationIdObservationHandler.class);
+                        assertThat(context).hasSingleBean(OpenLLMetryWorkflowNameObservationHandler.class);
                     });
         }
 
@@ -516,6 +520,8 @@ class OpenTelemetryAiConventionsAutoConfigurationTests {
                         assertThat(context).hasSingleBean(OpenLitEmbeddingModelObservationConvention.class);
                         assertThat(context).hasSingleBean(OpenTelemetryToolCallingObservationConvention.class);
                         assertThat(context).hasSingleBean(OpenLitImageModelObservationConvention.class);
+                        assertThat(context).hasSingleBean(OpenLitTextToSpeechModelObservationConvention.class);
+                        assertThat(context).hasSingleBean(OpenLitTranscriptionModelObservationConvention.class);
                     });
         }
 

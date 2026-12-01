@@ -47,7 +47,7 @@ public final class LangSmithTokenUsageObservationHandler implements ObservationH
                 span.setAttribute(GenAiIncubatingAttributes.GEN_AI_USAGE_CACHE_READ_INPUT_TOKENS, usage.getCacheReadInputTokens());
             }
             if (usage.getCacheWriteInputTokens() != null) {
-                span.setAttribute(GenAiIncubatingAttributes.GEN_AI_USAGE_CACHE_CREATION_INPUT_TOKENS, usage.getCacheWriteInputTokens());
+                span.setAttribute(LangSmithAttributes.GEN_AI_USAGE_CACHE_WRITE_INPUT_TOKENS, usage.getCacheWriteInputTokens());
             }
         }
     }

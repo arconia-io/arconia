@@ -93,7 +93,7 @@ The `openllmetry` flavor records Spring AI observations for Traceloop:
 
 * Chat, embedding, image, decision, text-to-speech, and transcription model calls, following the OpenTelemetry Semantic Conventions for Generative AI, as the current OpenLLMetry instrumentations do.
 * Tool executions, with their arguments and result.
-* Chat client calls, recorded as Traceloop workflows with their input and output, and grouped into a Traceloop session by the conversation ID of the chat memory.
+* Chat client calls, recorded as Traceloop workflows with their input and output, and grouped into a Traceloop session by the conversation ID of the chat memory. The model calls, tool executions, and advisors in a chat client call carry the workflow name too, as with the OpenLLMetry SDK, so Traceloop attributes them to the workflow.
 * Advisors, recorded as Traceloop tasks.
 * Token usage, including the total and the cached input tokens.
 

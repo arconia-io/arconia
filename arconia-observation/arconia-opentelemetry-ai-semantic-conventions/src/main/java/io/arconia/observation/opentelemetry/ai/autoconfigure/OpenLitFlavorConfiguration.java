@@ -3,6 +3,8 @@ package io.arconia.observation.opentelemetry.ai.autoconfigure;
 import java.util.List;
 
 import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
+import org.springframework.ai.audio.transcription.observation.TranscriptionModelObservationConvention;
+import org.springframework.ai.audio.tts.observation.TextToSpeechModelObservationConvention;
 import org.springframework.ai.chat.client.advisor.observation.AdvisorObservationConvention;
 import org.springframework.ai.chat.client.observation.ChatClientObservationConvention;
 import org.springframework.ai.chat.observation.ChatModelObservationConvention;
@@ -18,6 +20,8 @@ import io.arconia.observation.opentelemetry.ai.openlit.OpenLitChatClientObservat
 import io.arconia.observation.opentelemetry.ai.openlit.OpenLitChatModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openlit.OpenLitEmbeddingModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openlit.OpenLitImageModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.openlit.OpenLitTextToSpeechModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.openlit.OpenLitTranscriptionModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConversationIdObservationHandler;
 
 /**
@@ -43,6 +47,18 @@ class OpenLitFlavorConfiguration {
     @ConditionalOnMissingBean(ImageModelObservationConvention.class)
     OpenLitImageModelObservationConvention imageModelObservationConvention() {
         return new OpenLitImageModelObservationConvention();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(TextToSpeechModelObservationConvention.class)
+    OpenLitTextToSpeechModelObservationConvention textToSpeechModelObservationConvention(OpenTelemetryAiConventionsProperties properties) {
+        return new OpenLitTextToSpeechModelObservationConvention(properties);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(TranscriptionModelObservationConvention.class)
+    OpenLitTranscriptionModelObservationConvention transcriptionModelObservationConvention(OpenTelemetryAiConventionsProperties properties) {
+        return new OpenLitTranscriptionModelObservationConvention(properties);
     }
 
     @Configuration(proxyBeanMethods = false)

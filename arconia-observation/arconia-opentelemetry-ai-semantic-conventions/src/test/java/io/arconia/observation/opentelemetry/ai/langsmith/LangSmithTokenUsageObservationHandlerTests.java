@@ -77,7 +77,8 @@ class LangSmithTokenUsageObservationHandlerTests {
             assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS)).isEqualTo(20L);
             assertThat(span.getAttributes().get(LangSmithAttributes.GEN_AI_USAGE_TOTAL_TOKENS)).isEqualTo(120L);
             assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_CACHE_READ_INPUT_TOKENS)).isEqualTo(80L);
-            assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_CACHE_CREATION_INPUT_TOKENS)).isEqualTo(10L);
+            assertThat(span.getAttributes().get(LangSmithAttributes.GEN_AI_USAGE_CACHE_WRITE_INPUT_TOKENS)).isEqualTo(10L);
+            assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_CACHE_CREATION_INPUT_TOKENS)).isNull();
         }
 
         @Test
@@ -86,7 +87,7 @@ class LangSmithTokenUsageObservationHandlerTests {
 
             assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS)).isEqualTo(100L);
             assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_CACHE_READ_INPUT_TOKENS)).isNull();
-            assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_CACHE_CREATION_INPUT_TOKENS)).isNull();
+            assertThat(span.getAttributes().get(LangSmithAttributes.GEN_AI_USAGE_CACHE_WRITE_INPUT_TOKENS)).isNull();
         }
 
         @Test

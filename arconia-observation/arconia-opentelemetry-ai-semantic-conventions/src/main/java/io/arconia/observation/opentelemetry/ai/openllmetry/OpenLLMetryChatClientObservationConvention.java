@@ -24,6 +24,12 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConversations;
 @Incubating
 public final class OpenLLMetryChatClientObservationConvention extends OpenTelemetryChatClientObservationConvention {
 
+    /**
+     * The name of the Traceloop workflow a chat client call represents.
+     */
+    static final String WORKFLOW_NAME = "chat_client";
+
+
     public OpenLLMetryChatClientObservationConvention(OpenTelemetryAiConventionsProperties properties) {
         super(properties);
     }
@@ -50,11 +56,11 @@ public final class OpenLLMetryChatClientObservationConvention extends OpenTeleme
      * The chat client call is the workflow Traceloop groups the nested spans under, named after the entity.
      */
     private KeyValue traceloopWorkflowName(ChatClientObservationContext context) {
-        return KeyValue.of(OpenLLMetryAttributes.TRACELOOP_WORKFLOW_NAME, "chat_client");
+        return KeyValue.of(OpenLLMetryAttributes.TRACELOOP_WORKFLOW_NAME, WORKFLOW_NAME);
     }
 
     private KeyValue traceloopEntityName(ChatClientObservationContext context) {
-        return KeyValue.of(OpenLLMetryAttributes.TRACELOOP_ENTITY_NAME, "chat_client");
+        return KeyValue.of(OpenLLMetryAttributes.TRACELOOP_ENTITY_NAME, WORKFLOW_NAME);
     }
 
     private KeyValue traceloopSpanKind(ChatClientObservationContext context) {

@@ -42,6 +42,23 @@ public final class GenAiConventionsConverter {
     }
 
     /**
+     * Converts an {@link AiOperationType} value to the operation name used by OpenLIT.
+     * It differs from {@link #toOperationName(String)} only for speech, reported as {@code audio},
+     * and for transcription, reported as {@code speech_to_text}, as the OpenLIT SDK does.
+     */
+    public static String toOpenLitOperationName(String aiOperationType) {
+        Assert.hasText(aiOperationType, "aiOperationType cannot be null or empty");
+        AiOperationType type = findOperationType(aiOperationType);
+        if (type == AiOperationType.TEXT_TO_SPEECH) {
+            return "audio";
+        }
+        if (type == AiOperationType.TRANSCRIPTION) {
+            return "speech_to_text";
+        }
+        return toOperationName(aiOperationType);
+    }
+
+    /**
      * Converts an {@link AiProvider} value to an OTel {@code gen_ai.provider.name} value.
      */
     public static String toProviderName(String aiProvider) {

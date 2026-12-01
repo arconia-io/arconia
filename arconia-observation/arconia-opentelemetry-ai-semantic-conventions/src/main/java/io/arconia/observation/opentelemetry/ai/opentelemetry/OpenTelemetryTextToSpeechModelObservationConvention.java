@@ -47,7 +47,7 @@ public class OpenTelemetryTextToSpeechModelObservationConvention extends Default
     @Override
     public String getContextualName(TextToSpeechModelObservationContext context) {
         TextToSpeechOptions options = context.getRequest().getOptions();
-        String operationName = GenAiConventionsConverter.toOperationName(context.getOperationMetadata().operationType());
+        String operationName = operationName(context);
         if (options != null && StringUtils.hasText(options.getModel())) {
             return "%s %s".formatted(operationName, options.getModel());
         }
@@ -63,8 +63,14 @@ public class OpenTelemetryTextToSpeechModelObservationConvention extends Default
 
     @Override
     protected KeyValue aiOperationType(TextToSpeechModelObservationContext context) {
-        return KeyValue.of(GenAiIncubatingAttributes.GEN_AI_OPERATION_NAME.getKey(),
-                GenAiConventionsConverter.toOperationName(context.getOperationMetadata().operationType()));
+        return KeyValue.of(GenAiIncubatingAttributes.GEN_AI_OPERATION_NAME.getKey(), operationName(context));
+    }
+
+    /**
+     * Returns the operation name recorded in the span name and in {@code gen_ai.operation.name}.
+     */
+    protected String operationName(TextToSpeechModelObservationContext context) {
+        return GenAiConventionsConverter.toOperationName(context.getOperationMetadata().operationType());
     }
 
     @Override

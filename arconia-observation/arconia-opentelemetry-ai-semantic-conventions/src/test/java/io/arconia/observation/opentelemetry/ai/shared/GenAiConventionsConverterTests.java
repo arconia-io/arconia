@@ -49,6 +49,20 @@ class GenAiConventionsConverterTests {
                 .hasMessageContaining("aiProvider cannot be null or empty");
     }
 
+    // toOpenLitOperationName
+
+    @ParameterizedTest
+    @CsvSource({
+            "TEXT_TO_SPEECH, audio",
+            "TRANSCRIPTION, speech_to_text",
+            "CHAT, chat",
+            "DECISION, decision",
+            "IMAGE, image"
+    })
+    void toOpenLitOperationNameShouldConvertValidValues(String input, String expected) {
+        assertThat(GenAiConventionsConverter.toOpenLitOperationName(input)).isEqualTo(expected);
+    }
+
     // toOpenLitProviderName
 
     @ParameterizedTest

@@ -42,6 +42,35 @@ public final class OpenLitAttributes {
      */
     public static final String GEN_AI_REQUEST_IMAGE_STYLE = "gen_ai.request.image_style";
 
+    /**
+     * The voice of the generated speech.
+     * <p>
+     * Note: The OpenLIT UI reads {@code gen_ai.request.audio_voice} (underscore-separated),
+     * while Spring AI records {@code gen_ai.request.audio.voice} (dot-separated).
+     */
+    public static final String GEN_AI_REQUEST_AUDIO_VOICE = "gen_ai.request.audio_voice";
+    /**
+     * The audio format of the generated speech.
+     * <p>
+     * Note: The OpenLIT UI reads {@code gen_ai.request.audio_response_format} (underscore-separated),
+     * while Spring AI records {@code gen_ai.request.audio.response_format} (dot-separated).
+     */
+    public static final String GEN_AI_REQUEST_AUDIO_RESPONSE_FORMAT = "gen_ai.request.audio_response_format";
+    /**
+     * The speed of the generated speech.
+     * <p>
+     * Note: The OpenLIT UI reads {@code gen_ai.request.audio_speed} (underscore-separated),
+     * while Spring AI records {@code gen_ai.request.audio.speed} (dot-separated).
+     */
+    public static final String GEN_AI_REQUEST_AUDIO_SPEED = "gen_ai.request.audio_speed";
+    /**
+     * The reasoning of the model, as text.
+     * <p>
+     * Note: The OpenLIT UI shows the reasoning only from this attribute, ignoring the reasoning
+     * parts of {@code gen_ai.output.messages}.
+     */
+    public static final String GEN_AI_CONTENT_REASONING = "gen_ai.content.reasoning";
+
     private OpenLitAttributes() {
     }
 

@@ -34,6 +34,12 @@ public final class LangSmithAttributes {
     /** Total number of tokens used (input + output). */
     public static final AttributeKey<Long> GEN_AI_USAGE_TOTAL_TOKENS = longKey("gen_ai.usage.total_tokens");
 
+    /**
+     * Number of input tokens written to the provider cache. LangSmith reads this key first, and the
+     * {@code gen_ai.usage.cache_creation.input_tokens} key of the earlier GenAI conventions only as a fallback.
+     */
+    public static final AttributeKey<Long> GEN_AI_USAGE_CACHE_WRITE_INPUT_TOKENS = longKey("gen_ai.usage.cache_write.input_tokens");
+
     /** The inputs of the run as JSON, such as the input messages of a model call or the arguments of a tool. */
     public static final String GEN_AI_PROMPT = "gen_ai.prompt";
 

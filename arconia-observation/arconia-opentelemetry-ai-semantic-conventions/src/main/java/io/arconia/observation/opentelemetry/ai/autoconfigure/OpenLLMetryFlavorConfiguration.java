@@ -18,6 +18,7 @@ import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryAttributes
 import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryChatClientObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryChatModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryToolCallingObservationConvention;
+import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryWorkflowNameObservationHandler;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConversationIdObservationHandler;
 
 /**
@@ -53,6 +54,12 @@ class OpenLLMetryFlavorConfiguration {
         @ConditionalOnMissingBean(AdvisorObservationConvention.class)
         OpenLLMetryAdvisorObservationConvention advisorObservationConvention() {
             return new OpenLLMetryAdvisorObservationConvention();
+        }
+
+        @Bean
+        @ConditionalOnMissingBean(OpenLLMetryWorkflowNameObservationHandler.class)
+        OpenLLMetryWorkflowNameObservationHandler workflowNameObservationHandler() {
+            return new OpenLLMetryWorkflowNameObservationHandler();
         }
 
         @Bean

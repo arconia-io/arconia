@@ -18,6 +18,9 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.messages.part.OpaquePayload;
+import org.springframework.ai.chat.messages.part.ReasoningPart;
+import org.springframework.ai.chat.messages.part.TextPart;
 import org.springframework.ai.chat.metadata.ChatGenerationMetadata;
 import org.springframework.ai.chat.metadata.ChatResponseMetadata;
 import org.springframework.ai.chat.metadata.Usage;
@@ -51,6 +54,34 @@ class OpenLitChatModelObservationConventionTests {
     void shouldHaveName() {
         assertThat(convention.getName())
                 .isEqualTo("gen_ai.client.operation.duration");
+    }
+
+    @Test
+    void shouldRecordReasoningAsContentReasoningWhenContentIsCaptured() {
+        properties.setFlavor(GenAiConventionFlavor.OPENLIT);
+        ChatModelObservationContext context = createContext("qwen3");
+        context.setResponse(ChatResponse.builder().generations(List.of(new Generation(AssistantMessage.builder()
+                .parts(List.of(
+                        ReasoningPart.of("The user asks about France."),
+                        new ReasoningPart(null, null, new OpaquePayload("openai", "encrypted_content", "gAAAA"), Map.of()),
+                        ReasoningPart.of("The capital is Paris."),
+                        TextPart.of("Paris.")))
+                .build()))).build());
+
+        assertThat(convention.getHighCardinalityKeyValues(context)).contains(KeyValue.of("gen_ai.content.reasoning",
+                "The user asks about France.\n\nThe capital is Paris."));
+    }
+
+    @Test
+    void shouldNotRecordReasoningWhenContentIsNotCaptured() {
+        properties.setCaptureMessageContent(false);
+        ChatModelObservationContext context = createContext("qwen3");
+        context.setResponse(ChatResponse.builder().generations(List.of(new Generation(AssistantMessage.builder()
+                .parts(List.of(ReasoningPart.of("The user asks about France."), TextPart.of("Paris.")))
+                .build()))).build());
+
+        assertThat(convention.getHighCardinalityKeyValues(context)).extracting(KeyValue::getKey)
+                .doesNotContain("gen_ai.content.reasoning");
     }
 
     @Test
