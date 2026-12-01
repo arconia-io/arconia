@@ -18,6 +18,9 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.ToolResponseMessage;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.messages.part.OpaquePayload;
+import org.springframework.ai.chat.messages.part.ReasoningPart;
+import org.springframework.ai.chat.messages.part.TextPart;
 import org.springframework.ai.chat.metadata.ChatGenerationMetadata;
 import org.springframework.ai.chat.metadata.ChatResponseMetadata;
 import org.springframework.ai.chat.metadata.Usage;
@@ -198,6 +201,30 @@ class LangSmithChatModelObservationConventionTests {
                 assertThat(kv.getKey()).isEqualTo(GenAiAttributes.GEN_AI_INPUT_MESSAGES.getKey()));
         assertThat(keyValues).noneSatisfy(kv ->
                 assertThat(kv.getKey()).isEqualTo(GenAiAttributes.GEN_AI_OUTPUT_MESSAGES.getKey()));
+    }
+
+    @Test
+    void shouldRecordReasoningAsContentBlocks() throws JSONException {
+        properties.setCaptureMessageContent(true);
+        ChatModelObservationContext context = ChatModelObservationContext.builder()
+                .prompt(new Prompt(List.of(new UserMessage("Capital of France?")), ChatOptions.builder().model("mistral").build()))
+                .provider(AiProvider.SPRING_AI.value())
+                .build();
+        AssistantMessage answer = AssistantMessage.builder()
+                .parts(List.of(
+                        new ReasoningPart(null, null, new OpaquePayload("anthropic", "signature", "abc"), Map.of()),
+                        ReasoningPart.of("The user asks about France."),
+                        TextPart.of("Paris.")))
+                .build();
+        context.setResponse(ChatResponse.builder().generations(List.of(new Generation(answer))).build());
+
+        KeyValues keyValues = convention.getHighCardinalityKeyValues(context);
+
+        JSONAssert.assertEquals("""
+                {"messages": [{"role": "assistant", "content": [
+                  {"type": "reasoning", "text": "The user asks about France."},
+                  {"type": "text", "text": "Paris."}
+                ]}]}""", findKeyValue(keyValues, LangSmithAttributes.GEN_AI_COMPLETION), JSONCompareMode.STRICT);
     }
 
     @Test

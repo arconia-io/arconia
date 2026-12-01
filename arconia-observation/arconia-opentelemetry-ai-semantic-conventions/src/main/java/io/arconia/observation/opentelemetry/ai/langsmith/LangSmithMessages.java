@@ -8,6 +8,9 @@ import java.util.Map;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.ToolResponseMessage;
+import org.springframework.ai.chat.messages.part.MessagePart;
+import org.springframework.ai.chat.messages.part.ReasoningPart;
+import org.springframework.ai.chat.messages.part.TextPart;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
@@ -67,7 +70,7 @@ final class LangSmithMessages {
     private static Map<String, Object> assistantMessage(AssistantMessage message) {
         Map<String, Object> messageMap = new LinkedHashMap<>();
         messageMap.put("role", "assistant");
-        messageMap.put("content", StringUtils.hasText(message.getText()) ? message.getText() : "");
+        messageMap.put("content", assistantContent(message));
         if (!CollectionUtils.isEmpty(message.getToolCalls())) {
             List<Map<String, Object>> toolCalls = new ArrayList<>();
             for (AssistantMessage.ToolCall toolCall : message.getToolCalls()) {
@@ -81,6 +84,32 @@ final class LangSmithMessages {
             messageMap.put("tool_calls", toolCalls);
         }
         return messageMap;
+    }
+
+    /**
+     * Returns the content of an assistant message: its text, or the list of its text and reasoning blocks, in part
+     * order, when it holds reasoning LangSmith can display. Encrypted reasoning isn't readable and is left out.
+     *
+     * @see <a href="https://docs.langchain.com/langsmith/log-llm-trace">LangSmith: Log LLM calls</a>
+     */
+    private static Object assistantContent(AssistantMessage message) {
+        boolean hasReasoning = message.getReasoning().stream()
+                .anyMatch(reasoningPart -> GenAiContent.reasoningText(reasoningPart) != null);
+        if (!hasReasoning) {
+            return StringUtils.hasText(message.getText()) ? message.getText() : "";
+        }
+        List<Map<String, Object>> blocks = new ArrayList<>();
+        for (MessagePart part : message.getParts()) {
+            if (part instanceof TextPart textPart && StringUtils.hasText(textPart.text())) {
+                blocks.add(Map.of("type", "text", "text", textPart.text()));
+            } else if (part instanceof ReasoningPart reasoningPart) {
+                String reasoning = GenAiContent.reasoningText(reasoningPart);
+                if (reasoning != null) {
+                    blocks.add(Map.of("type", "reasoning", "text", reasoning));
+                }
+            }
+        }
+        return blocks;
     }
 
     private static Map<String, Object> toolResponse(ToolResponseMessage.ToolResponse response) {

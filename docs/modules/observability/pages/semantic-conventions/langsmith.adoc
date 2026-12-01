@@ -100,7 +100,7 @@ The `langsmith` flavor records Spring AI observations for LangSmith:
 * Tool executions, with their arguments and result.
 * Chat client calls, grouped into a LangSmith thread by the conversation ID of the chat memory.
 * Advisors, recorded as chains.
-* The input and output messages, recorded the way the LangSmith SDKs do.
+* The input and output messages, recorded the way the LangSmith SDKs do. The reasoning of the model is recorded as `reasoning` content blocks next to the `text` ones.
 
 Content capturing is enabled by default, matching the behavior of the official LangSmith SDKs. Set the `+capture-*+` properties below to `false` to turn it off.
 

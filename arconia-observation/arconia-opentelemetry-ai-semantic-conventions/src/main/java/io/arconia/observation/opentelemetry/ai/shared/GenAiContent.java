@@ -12,14 +12,18 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import tools.jackson.databind.util.RawValue;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.ai.chat.messages.AbstractMessage;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.MessageType;
-import org.springframework.ai.chat.messages.ToolResponseMessage;
+import org.springframework.ai.chat.messages.part.MediaPart;
+import org.springframework.ai.chat.messages.part.StreamingParts;
+import org.springframework.ai.chat.messages.part.ToolCallPart;
+import org.springframework.ai.chat.messages.part.ToolResultPart;
+import org.springframework.ai.chat.messages.part.UnknownPart;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.content.Media;
-import org.springframework.ai.content.MediaContent;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.util.JsonHelper;
@@ -50,12 +54,19 @@ public final class GenAiContent {
 
     // Types
 
-    public sealed interface MessagePart permits TextPart, ToolCallRequestPart, ToolCallResponsePart, BlobPart, UriPart {
+    public sealed interface MessagePart
+            permits TextPart, ReasoningPart, ToolCallRequestPart, ToolCallResponsePart, BlobPart, UriPart {
     }
 
     public record TextPart(String type, String content) implements MessagePart {
         public TextPart(String content) {
             this("text", content);
+        }
+    }
+
+    public record ReasoningPart(String type, String content) implements MessagePart {
+        public ReasoningPart(String content) {
+            this("reasoning", content);
         }
     }
 
@@ -67,8 +78,8 @@ public final class GenAiContent {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record ToolCallResponsePart(String type, String id, Object response) implements MessagePart {
-        public ToolCallResponsePart(String id, Object response) {
+    public record ToolCallResponsePart(String type, @Nullable String id, Object response) implements MessagePart {
+        public ToolCallResponsePart(@Nullable String id, Object response) {
             this("tool_call_response", id, response);
         }
     }
@@ -101,27 +112,7 @@ public final class GenAiContent {
     public static List<InputMessage> fromMessages(List<Message> messages) {
         List<InputMessage> inputMessages = new ArrayList<>();
         for (Message message : messages) {
-            List<MessagePart> parts = new ArrayList<>();
-
-            if (StringUtils.hasText(message.getText())) {
-                parts.add(new TextPart(message.getText()));
-            }
-
-            addMediaParts(parts, message);
-
-            if (message instanceof AssistantMessage assistantMessage) {
-                for (AssistantMessage.ToolCall toolCall : assistantMessage.getToolCalls()) {
-                    parts.add(new ToolCallRequestPart(
-                            toolCall.id(), toolCall.name(), toolCallArguments(toolCall.arguments())));
-                }
-            }
-
-            if (message instanceof ToolResponseMessage toolResponseMessage) {
-                for (ToolResponseMessage.ToolResponse response : toolResponseMessage.getResponses()) {
-                    parts.add(new ToolCallResponsePart(response.id(), response.responseData()));
-                }
-            }
-
+            List<MessagePart> parts = fromParts(message);
             if (!parts.isEmpty()) {
                 inputMessages.add(new InputMessage(message.getMessageType().getValue(), parts));
             }
@@ -147,19 +138,7 @@ public final class GenAiContent {
         List<OutputMessage> outputMessages = new ArrayList<>();
         for (Generation generation : generations) {
             AssistantMessage message = generation.getOutput();
-            List<MessagePart> parts = new ArrayList<>();
-
-            if (StringUtils.hasText(message.getText())) {
-                parts.add(new TextPart(message.getText()));
-            }
-
-            addMediaParts(parts, message);
-
-            for (AssistantMessage.ToolCall toolCall : message.getToolCalls()) {
-                parts.add(new ToolCallRequestPart(
-                        toolCall.id(), toolCall.name(), toolCallArguments(toolCall.arguments())));
-            }
-
+            List<MessagePart> parts = fromParts(message);
             String reportedFinishReason = generation.getMetadata().getFinishReason();
             if (!parts.isEmpty() || StringUtils.hasText(reportedFinishReason)) {
                 outputMessages.add(new OutputMessage(message.getMessageType().getValue(), parts,
@@ -170,6 +149,62 @@ public final class GenAiContent {
     }
 
     /**
+     * Converts the parts of a message in their order, so that text, reasoning, and tool calls appear as the model
+     * produced them. Streamed tool-call argument deltas aren't tool calls and are skipped, like the parts Spring AI
+     * keeps as raw provider payloads, which have no counterpart in the conventions. A message that doesn't hold
+     * parts, from a custom {@link Message} implementation, is converted from its text.
+     */
+    private static List<MessagePart> fromParts(Message message) {
+        List<MessagePart> parts = new ArrayList<>();
+        if (!(message instanceof AbstractMessage abstractMessage)) {
+            if (StringUtils.hasText(message.getText())) {
+                parts.add(new TextPart(message.getText()));
+            }
+            return parts;
+        }
+        for (org.springframework.ai.chat.messages.part.MessagePart part : abstractMessage.getParts()) {
+            switch (part) {
+                case org.springframework.ai.chat.messages.part.TextPart textPart -> {
+                    if (StringUtils.hasText(textPart.text())) {
+                        parts.add(new TextPart(textPart.text()));
+                    }
+                }
+                case org.springframework.ai.chat.messages.part.ReasoningPart reasoningPart -> {
+                    String reasoning = reasoningText(reasoningPart);
+                    if (reasoning != null) {
+                        parts.add(new ReasoningPart(reasoning));
+                    }
+                }
+                case ToolCallPart toolCallPart -> {
+                    if (!StreamingParts.isPartial(toolCallPart)) {
+                        AssistantMessage.ToolCall toolCall = toolCallPart.toolCall();
+                        parts.add(new ToolCallRequestPart(
+                                toolCall.id(), toolCall.name(), toolCallArguments(toolCall.arguments())));
+                    }
+                }
+                case ToolResultPart toolResultPart ->
+                        parts.add(new ToolCallResponsePart(toolResultPart.id(), toolResultPart.toToolResponse().responseData()));
+                case MediaPart mediaPart -> addMediaPart(parts, mediaPart.media());
+                case UnknownPart unknownPart -> {
+                    // Raw provider payloads, such as server-side tool calls, have no counterpart in the conventions.
+                }
+            }
+        }
+        return parts;
+    }
+
+    /**
+     * Returns the readable reasoning of a reasoning part: its full text, or else its summary. Returns {@code null}
+     * when the provider returned the reasoning only in encrypted form, which can't be recorded.
+     */
+    public static @Nullable String reasoningText(org.springframework.ai.chat.messages.part.ReasoningPart reasoningPart) {
+        if (StringUtils.hasText(reasoningPart.text())) {
+            return reasoningPart.text();
+        }
+        return StringUtils.hasText(reasoningPart.summary()) ? reasoningPart.summary() : null;
+    }
+
+    /**
      * Returns the finish reason required by the output messages schema, using the well-known values of the
      * conventions. When the provider doesn't report one, it's inferred from the message: a tool call or a stop.
      */
@@ -177,7 +212,7 @@ public final class GenAiContent {
         if (StringUtils.hasText(reportedFinishReason)) {
             return GenAiConventionsConverter.toFinishReason(reportedFinishReason);
         }
-        return message.getToolCalls().isEmpty() ? "stop" : "tool_call";
+        return message.hasToolCalls() ? "tool_call" : "stop";
     }
 
     /**
@@ -204,28 +239,22 @@ public final class GenAiContent {
         return toolDefinitions;
     }
 
-    private static void addMediaParts(List<MessagePart> parts, Message message) {
-        if (!(message instanceof MediaContent mediaContent)
-                || CollectionUtils.isEmpty(mediaContent.getMedia())) {
+    private static void addMediaPart(List<MessagePart> parts, Media media) {
+        String modality = media.getMimeType().getType();
+        String mimeType = media.getMimeType().toString();
+        if (media.getData() instanceof byte[] bytes) {
+            // The encoded length is computed upfront, so that media too large to record is never encoded.
+            if (4 * ((bytes.length + 2) / 3) <= BLOB_CONTENT_MAX_LENGTH) {
+                parts.add(new BlobPart(modality, mimeType, Base64.getEncoder().encodeToString(bytes)));
+            }
             return;
         }
-        for (Media media : mediaContent.getMedia()) {
-            String modality = media.getMimeType().getType();
-            String mimeType = media.getMimeType().toString();
-            if (media.getData() instanceof byte[] bytes) {
-                // The encoded length is computed upfront, so that media too large to record is never encoded.
-                if (4 * ((bytes.length + 2) / 3) <= BLOB_CONTENT_MAX_LENGTH) {
-                    parts.add(new BlobPart(modality, mimeType, Base64.getEncoder().encodeToString(bytes)));
-                }
-                continue;
-            }
-            String data = media.getData().toString();
-            int contentStart = base64ContentStart(data);
-            if (contentStart < 0) {
-                parts.add(new UriPart(modality, mimeType, data));
-            } else if (data.length() - contentStart <= BLOB_CONTENT_MAX_LENGTH) {
-                parts.add(new BlobPart(modality, mimeType, data.substring(contentStart)));
-            }
+        String data = media.getData().toString();
+        int contentStart = base64ContentStart(data);
+        if (contentStart < 0) {
+            parts.add(new UriPart(modality, mimeType, data));
+        } else if (data.length() - contentStart <= BLOB_CONTENT_MAX_LENGTH) {
+            parts.add(new BlobPart(modality, mimeType, data.substring(contentStart)));
         }
     }
 

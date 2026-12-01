@@ -42,7 +42,7 @@ Arize Phoenix accepts these conventions too, with a few differences from the Ope
 * Chat client spans, recorded as agent invocations. The conversation ID of the chat memory is recorded on them and on the spans nested in them.
 * Operation duration metrics for chat, embedding, image, decision, text-to-speech, and transcription model calls.
 * Token usage metrics.
-* Input and output message content, captured as span attributes, span events, or log events.
+* Input and output message content, including the reasoning of the model, captured as span attributes, span events, or log events.
 
 include::partial$ai-error-type.adoc[]
 
@@ -55,6 +55,8 @@ The `inference-content-destination` property decides where the captured messages
 * `span-attributes` (default): as attributes of the model call span.
 * `log-events`: in a `gen_ai.client.inference.operation.details` event exported through the OpenTelemetry Logs API, as defined by the OpenTelemetry Semantic Conventions. The event has the `DEBUG` severity the conventions recommend, so pipelines that drop debug logs drop it too. It carries the attributes of the model call span and the content in structured form, and it's correlated with the span. It's exported together with the other application logs, whether OpenTelemetry is configured by the xref:opentelemetry:index.adoc[Arconia OpenTelemetry Spring Boot Starter] or by the Spring Boot OpenTelemetry support.
 * `span-events`: in a `gen_ai.client.inference.operation.details` event attached to the model call span. The OpenTelemetry Semantic Conventions now record events through the Logs API, but up to version 1.27 they recorded the content as span events, which some backends still display alongside the trace.
+
+The parts of each message are recorded in the order the model produced them: text, reasoning, tool calls, and media. Reasoning is recorded as a `reasoning` part with its full text, or with its summary when the model returns only that.
 
 Binary media in messages, such as images sent as bytes or as base64 data URIs, is recorded inline as base64 only when the encoded content is at most 32000 characters long. Larger media is left out, so that the size of spans and events stays bounded. Media referenced by URL is always recorded as a URI part.
 

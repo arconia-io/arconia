@@ -2,6 +2,7 @@ package io.arconia.observation.opentelemetry.ai.shared;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
 
 import org.json.JSONException;
 import org.junit.jupiter.api.Nested;
@@ -13,6 +14,12 @@ import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.ToolResponseMessage;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.messages.part.OpaquePayload;
+import org.springframework.ai.chat.messages.part.ReasoningPart;
+import org.springframework.ai.chat.messages.part.StreamingParts;
+import org.springframework.ai.chat.messages.part.ToolCallPart;
+import org.springframework.ai.chat.messages.part.ToolResultPart;
+import org.springframework.ai.chat.messages.part.UnknownPart;
 import org.springframework.ai.chat.metadata.ChatGenerationMetadata;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.content.Media;
@@ -416,6 +423,108 @@ class GenAiContentTests {
                 ]""", json, JSONCompareMode.STRICT);
     }
 
+
+    // Message parts
+
+    @Test
+    void fromGenerationsShouldRecordReasoningTextAndToolCallsInPartOrder() throws JSONException {
+        AssistantMessage assistantMessage = AssistantMessage.builder()
+                .parts(List.of(
+                        ReasoningPart.of("The user wants the weather in Paris."),
+                        org.springframework.ai.chat.messages.part.TextPart.of("Let me check."),
+                        ToolCallPart.of(new AssistantMessage.ToolCall("call_1", "function", "get_weather", "{\"location\":\"Paris\"}"))))
+                .build();
+
+        var result = GenAiContent.fromGenerations(List.of(new Generation(assistantMessage)));
+
+        JSONAssert.assertEquals("""
+                [{"role": "assistant", "finish_reason": "tool_call", "parts": [
+                  {"type": "reasoning", "content": "The user wants the weather in Paris."},
+                  {"type": "text", "content": "Let me check."},
+                  {"type": "tool_call", "id": "call_1", "name": "get_weather", "arguments": {"location": "Paris"}}
+                ]}]""", jsonHelper.toJson(result), JSONCompareMode.STRICT);
+    }
+
+    @Test
+    void fromGenerationsShouldRecordReasoningSummaryWithoutText() throws JSONException {
+        AssistantMessage assistantMessage = AssistantMessage.builder()
+                .parts(List.of(
+                        new ReasoningPart(null, "Looked up the capital.", null, Map.of()),
+                        org.springframework.ai.chat.messages.part.TextPart.of("Paris.")))
+                .build();
+
+        var result = GenAiContent.fromGenerations(List.of(new Generation(assistantMessage)));
+
+        JSONAssert.assertEquals("""
+                [{"role": "assistant", "finish_reason": "stop", "parts": [
+                  {"type": "reasoning", "content": "Looked up the capital."},
+                  {"type": "text", "content": "Paris."}
+                ]}]""", jsonHelper.toJson(result), JSONCompareMode.STRICT);
+    }
+
+    @Test
+    void fromGenerationsShouldLeaveOutEncryptedReasoning() throws JSONException {
+        AssistantMessage assistantMessage = AssistantMessage.builder()
+                .parts(List.of(
+                        new ReasoningPart(null, null, new OpaquePayload("openai", "encrypted_content", "gAAAA"), Map.of()),
+                        org.springframework.ai.chat.messages.part.TextPart.of("Paris.")))
+                .build();
+
+        var result = GenAiContent.fromGenerations(List.of(new Generation(assistantMessage)));
+
+        JSONAssert.assertEquals("""
+                [{"role": "assistant", "finish_reason": "stop", "parts": [{"type": "text", "content": "Paris."}]}]""",
+                jsonHelper.toJson(result), JSONCompareMode.STRICT);
+    }
+
+    @Test
+    void fromGenerationsShouldSkipStreamedToolCallDeltasAndUnknownParts() throws JSONException {
+        AssistantMessage assistantMessage = AssistantMessage.builder()
+                .parts(List.of(
+                        org.springframework.ai.chat.messages.part.TextPart.of("Searching."),
+                        StreamingParts.partial(ToolCallPart.of(new AssistantMessage.ToolCall("call_1", "function", "search", "{\"q\":")), 1),
+                        new UnknownPart("openai", "web_search_call", "{}", null, Map.of())))
+                .build();
+
+        var result = GenAiContent.fromGenerations(List.of(new Generation(assistantMessage)));
+
+        JSONAssert.assertEquals("""
+                [{"role": "assistant", "finish_reason": "stop", "parts": [{"type": "text", "content": "Searching."}]}]""",
+                jsonHelper.toJson(result), JSONCompareMode.STRICT);
+    }
+
+    @Test
+    void fromMessagesShouldRecordReasoningOfPreviousTurnsAndToolResults() throws JSONException {
+        AssistantMessage assistantMessage = AssistantMessage.builder()
+                .parts(List.of(
+                        ReasoningPart.of("I need the weather."),
+                        ToolCallPart.of(new AssistantMessage.ToolCall("call_1", "function", "get_weather", "{}"))))
+                .build();
+        ToolResponseMessage toolResponseMessage = ToolResponseMessage.builder()
+                .result(new ToolResultPart("call_1", "get_weather",
+                        List.of(org.springframework.ai.chat.messages.part.TextPart.of("Sunny")), false, null, Map.of()))
+                .build();
+
+        var result = GenAiContent.fromMessages(List.of(assistantMessage, toolResponseMessage));
+
+        JSONAssert.assertEquals("""
+                [
+                  {"role": "assistant", "parts": [
+                    {"type": "reasoning", "content": "I need the weather."},
+                    {"type": "tool_call", "id": "call_1", "name": "get_weather", "arguments": {}}
+                  ]},
+                  {"role": "tool", "parts": [{"type": "tool_call_response", "id": "call_1", "response": "Sunny"}]}
+                ]""", jsonHelper.toJson(result), JSONCompareMode.STRICT);
+    }
+
+    // reasoningText
+
+    @Test
+    void reasoningTextShouldPreferTextOverSummary() {
+        assertThat(GenAiContent.reasoningText(new ReasoningPart("Full", "Short", null, Map.of()))).isEqualTo("Full");
+        assertThat(GenAiContent.reasoningText(new ReasoningPart(" ", "Short", null, Map.of()))).isEqualTo("Short");
+        assertThat(GenAiContent.reasoningText(new ReasoningPart(null, null, null, Map.of()))).isNull();
+    }
 
     @Nested
     class MalformedContent {
