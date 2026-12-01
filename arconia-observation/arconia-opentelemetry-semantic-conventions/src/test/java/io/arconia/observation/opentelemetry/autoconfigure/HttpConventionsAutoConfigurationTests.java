@@ -102,6 +102,14 @@ class HttpConventionsAutoConfigurationTests {
     }
 
     @Test
+    void bindsHttpOptions() {
+        nonWebContextRunner
+                .withPropertyValues("arconia.observations.conventions.opentelemetry.http.capture-url-query=false")
+                .run(context -> assertThat(context.getBean(OpenTelemetryConventionsProperties.class).getHttp().isCaptureUrlQuery())
+                        .isFalse());
+    }
+
+    @Test
     void registersSpanStatusHandler() {
         nonWebContextRunner.run(context ->
                 assertThat(context).hasSingleBean(OpenTelemetryHttpSpanStatusObservationHandler.class));
