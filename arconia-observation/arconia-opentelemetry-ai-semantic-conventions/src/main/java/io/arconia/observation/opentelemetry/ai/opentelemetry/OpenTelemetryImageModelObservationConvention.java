@@ -8,6 +8,7 @@ import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingMetrics;
 
 import org.springframework.ai.image.ImageMessage;
+import org.springframework.ai.image.ImageOptions;
 import org.springframework.ai.image.observation.DefaultImageModelObservationConvention;
 import org.springframework.ai.image.observation.ImageModelObservationContext;
 import org.springframework.ai.util.JsonHelper;
@@ -56,6 +57,7 @@ public class OpenTelemetryImageModelObservationConvention extends DefaultImageMo
     public KeyValues getHighCardinalityKeyValues(ImageModelObservationContext context) {
         var keyValues = super.getHighCardinalityKeyValues(context);
         keyValues = outputType(keyValues, context);
+        keyValues = requestChoiceCount(keyValues, context);
         if (properties.capturesMessageContent() && recordsContentOnSpanAttributes()) {
             keyValues = inputMessages(keyValues, context);
         }
@@ -65,6 +67,17 @@ public class OpenTelemetryImageModelObservationConvention extends DefaultImageMo
     protected KeyValues outputType(KeyValues keyValues, ImageModelObservationContext context) {
         return keyValues.and(GenAiIncubatingAttributes.GEN_AI_OUTPUT_TYPE.getKey(),
                 GenAiIncubatingAttributes.GenAiOutputTypeIncubatingValues.IMAGE);
+    }
+
+    /**
+     * Records the number of images to generate only when it isn't 1, as the conventions require.
+     */
+    private KeyValues requestChoiceCount(KeyValues keyValues, ImageModelObservationContext context) {
+        ImageOptions options = context.getRequest().getOptions();
+        if (options == null || options.getN() == null || options.getN() == 1) {
+            return keyValues;
+        }
+        return keyValues.and(GenAiIncubatingAttributes.GEN_AI_REQUEST_CHOICE_COUNT.getKey(), String.valueOf(options.getN()));
     }
 
     private boolean recordsContentOnSpanAttributes() {

@@ -8,6 +8,7 @@ import io.micrometer.common.KeyValues;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingMetrics;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.observation.ChatModelObservationContext;
 import org.springframework.ai.chat.observation.ChatModelObservationConvention;
@@ -19,6 +20,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import io.arconia.core.annotations.Incubating;
+import io.arconia.observation.ai.provider.AiProviderOptions;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiContent;
@@ -108,6 +110,8 @@ public class OpenTelemetryChatModelObservationConvention extends DefaultChatMode
     public KeyValues getHighCardinalityKeyValues(ChatModelObservationContext context) {
         var keyValues = super.getHighCardinalityKeyValues(context);
         keyValues = outputType(keyValues, context);
+        keyValues = requestSeed(keyValues, context);
+        keyValues = requestChoiceCount(keyValues, context);
         if (properties.capturesMessageContent() && recordsContentOnSpanAttributes()) {
             keyValues = inputMessages(keyValues, context);
             keyValues = outputMessages(keyValues, context);
@@ -119,15 +123,45 @@ public class OpenTelemetryChatModelObservationConvention extends DefaultChatMode
         return properties.contentDestination() == OpenTelemetryAiConventionsProperties.InferenceContentDestination.SPAN_ATTRIBUTES;
     }
 
+    // Generic attributes read from the provider options too
+
+    /**
+     * Records the output type, reading from the provider options too, since the generic options only tell about the
+     * structured output with a schema: JSON output without a schema and speech output are only in the provider options.
+     */
     private KeyValues outputType(KeyValues keyValues, ChatModelObservationContext context) {
         ChatOptions options = context.getRequest().getOptions();
         String outputType = GenAiIncubatingAttributes.GenAiOutputTypeIncubatingValues.TEXT;
-        if (options instanceof StructuredOutputChatOptions structuredOutputOptions) {
-            outputType = structuredOutputOptions.getOutputSchema() != null
-                    ? GenAiIncubatingAttributes.GenAiOutputTypeIncubatingValues.JSON
-                    : GenAiIncubatingAttributes.GenAiOutputTypeIncubatingValues.TEXT;
+        if (AiProviderOptions.requestsSpeechOutput(options)) {
+            outputType = GenAiIncubatingAttributes.GenAiOutputTypeIncubatingValues.SPEECH;
+        } else if (hasOutputSchema(options) || AiProviderOptions.requestsJsonOutput(options)) {
+            outputType = GenAiIncubatingAttributes.GenAiOutputTypeIncubatingValues.JSON;
         }
         return keyValues.and(GenAiIncubatingAttributes.GEN_AI_OUTPUT_TYPE.getKey(), outputType);
+    }
+
+    private static boolean hasOutputSchema(@Nullable ChatOptions options) {
+        return options instanceof StructuredOutputChatOptions structuredOutputOptions
+                && structuredOutputOptions.getOutputSchema() != null;
+    }
+
+    private KeyValues requestSeed(KeyValues keyValues, ChatModelObservationContext context) {
+        Integer seed = AiProviderOptions.seed(context.getRequest().getOptions());
+        if (seed == null) {
+            return keyValues;
+        }
+        return keyValues.and(GenAiIncubatingAttributes.GEN_AI_REQUEST_SEED.getKey(), String.valueOf(seed));
+    }
+
+    /**
+     * Records the number of candidate completions only when it isn't 1, as the conventions require.
+     */
+    private KeyValues requestChoiceCount(KeyValues keyValues, ChatModelObservationContext context) {
+        Integer choiceCount = AiProviderOptions.choiceCount(context.getRequest().getOptions());
+        if (choiceCount == null || choiceCount == 1) {
+            return keyValues;
+        }
+        return keyValues.and(GenAiIncubatingAttributes.GEN_AI_REQUEST_CHOICE_COUNT.getKey(), String.valueOf(choiceCount));
     }
 
     // Request

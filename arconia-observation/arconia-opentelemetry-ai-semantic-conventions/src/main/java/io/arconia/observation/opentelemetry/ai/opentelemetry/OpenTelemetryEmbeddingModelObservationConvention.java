@@ -1,5 +1,8 @@
 package io.arconia.observation.opentelemetry.ai.opentelemetry;
 
+import java.util.List;
+import java.util.StringJoiner;
+
 import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
@@ -11,6 +14,7 @@ import org.springframework.ai.embedding.observation.EmbeddingModelObservationCon
 import org.springframework.util.StringUtils;
 
 import io.arconia.core.annotations.Incubating;
+import io.arconia.observation.ai.provider.AiProviderOptions;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
 
@@ -52,6 +56,27 @@ public class OpenTelemetryEmbeddingModelObservationConvention extends DefaultEmb
     }
 
     // HIGH CARDINALITY
+
+    @Override
+    public KeyValues getHighCardinalityKeyValues(EmbeddingModelObservationContext context) {
+        var keyValues = super.getHighCardinalityKeyValues(context);
+        keyValues = requestEncodingFormats(keyValues, context);
+        return keyValues;
+    }
+
+    // Generic attributes read from the provider options
+
+    private KeyValues requestEncodingFormats(KeyValues keyValues, EmbeddingModelObservationContext context) {
+        List<String> encodingFormats = AiProviderOptions.encodingFormats(context.getRequest().getOptions());
+        if (encodingFormats.isEmpty()) {
+            return keyValues;
+        }
+        StringJoiner joiner = new StringJoiner(", ", "[", "]");
+        encodingFormats.forEach(encodingFormat -> joiner.add("\"" + encodingFormat + "\""));
+        return keyValues.and(GenAiIncubatingAttributes.GEN_AI_REQUEST_ENCODING_FORMATS.getKey(), joiner.toString());
+    }
+
+    // Request
 
     @Override
     protected KeyValues requestEmbeddingDimension(KeyValues keyValues, EmbeddingModelObservationContext context) {

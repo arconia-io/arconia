@@ -16,6 +16,7 @@ import org.springframework.ai.audio.transcription.observation.TranscriptionModel
 import org.springframework.ai.chat.metadata.EmptyUsage;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.observation.conventions.AiProvider;
+import org.springframework.ai.openai.OpenAiAudioTranscriptionOptions;
 import org.springframework.boot.test.json.BasicJsonTester;
 import org.springframework.core.io.ByteArrayResource;
 
@@ -72,6 +73,18 @@ class OpenTelemetryTranscriptionModelObservationConventionTests {
     void shouldHaveHighCardinalityKeyValues() {
         assertThat(convention.getHighCardinalityKeyValues(createContext("whisper-1", false))).containsExactly(
                 KeyValue.of(GenAiIncubatingAttributes.GEN_AI_OUTPUT_TYPE.getKey(), "text"));
+    }
+
+    @Test
+    void shouldHaveTemperatureFromProviderOptions() {
+        TranscriptionModelObservationContext context = TranscriptionModelObservationContext.builder()
+                .prompt(new AudioTranscriptionPrompt(new ByteArrayResource(new byte[] { 1, 2, 3 }),
+                        OpenAiAudioTranscriptionOptions.builder().model("whisper-1").temperature(0.2f).build()))
+                .provider(AiProvider.OPENAI.value())
+                .build();
+
+        assertThat(convention.getHighCardinalityKeyValues(context)).contains(
+                KeyValue.of(GenAiIncubatingAttributes.GEN_AI_REQUEST_TEMPERATURE.getKey(), "0.2"));
     }
 
     @Test

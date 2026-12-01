@@ -91,6 +91,34 @@ class OpenTelemetryImageModelObservationConventionTests {
     }
 
     @Test
+    void shouldHaveChoiceCountWhenMoreThanOneImageIsRequested() {
+        ImagePrompt prompt = new ImagePrompt("A sunset over the ocean",
+                ImageOptionsBuilder.builder().model("gpt-image-1").n(2).build());
+        ImageModelObservationContext context = ImageModelObservationContext.builder()
+                .imagePrompt(prompt)
+                .provider(AiProvider.OPENAI.value())
+                .build();
+
+        KeyValues keyValues = convention.getHighCardinalityKeyValues(context);
+        assertThat(keyValues).contains(
+                KeyValue.of(GenAiIncubatingAttributes.GEN_AI_REQUEST_CHOICE_COUNT.getKey(), "2"));
+    }
+
+    @Test
+    void shouldNotHaveChoiceCountWhenOneImageIsRequested() {
+        ImagePrompt prompt = new ImagePrompt("A sunset over the ocean",
+                ImageOptionsBuilder.builder().model("gpt-image-1").n(1).build());
+        ImageModelObservationContext context = ImageModelObservationContext.builder()
+                .imagePrompt(prompt)
+                .provider(AiProvider.OPENAI.value())
+                .build();
+
+        KeyValues keyValues = convention.getHighCardinalityKeyValues(context);
+        assertThat(keyValues).noneMatch(keyValue ->
+                keyValue.getKey().equals(GenAiIncubatingAttributes.GEN_AI_REQUEST_CHOICE_COUNT.getKey()));
+    }
+
+    @Test
     void shouldAlwaysHaveOutputTypeImage() {
         ImageModelObservationContext context = createContext("dall-e-3");
 

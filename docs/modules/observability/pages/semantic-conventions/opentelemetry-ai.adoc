@@ -46,6 +46,35 @@ Arize Phoenix accepts these conventions too, with a few differences from the Ope
 
 include::partial$ai-error-type.adoc[]
 
+== Attributes From Provider Options
+
+Some attributes the conventions define for every provider aren't in the generic Spring AI options, but only in the options of specific providers. When the Spring AI module of one of these providers is on the classpath, those attributes are read from its options.
+
+[cols="2,3,3"]
+|===
+|Attribute |Model Calls |Providers
+
+|`gen_ai.request.seed`
+|Chat
+|OpenAI (Chat Completions API), Mistral AI, Ollama
+
+|`gen_ai.request.choice.count`
+|Chat
+|OpenAI (Chat Completions API), Mistral AI, Google GenAI
+
+|`gen_ai.output.type`
+|Chat, when asking for JSON output without a schema or for speech output
+|OpenAI, Mistral AI, Google GenAI. Speech output: OpenAI (Chat Completions API)
+
+|`gen_ai.request.encoding_formats`
+|Embedding
+|OpenAI, Mistral AI
+
+|`gen_ai.request.temperature`
+|Transcription
+|OpenAI
+|===
+
 == Content Capturing
 
 Model calls and tool executions can carry sensitive data, so capturing their content is opt-in. Three properties enable it: `capture-message-content` for the input and output messages of model calls, `capture-tool-definitions` for the definitions of the tools available to the model, and `capture-tool-call-content` for the arguments and result of tool executions.

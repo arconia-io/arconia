@@ -11,9 +11,22 @@ dependencies {
     api project(":arconia-core-annotations")
 
     optional "org.springframework.boot:spring-boot-autoconfigure"
+    optional "org.springframework.ai:spring-ai-model"
+
+    // Model providers whose options carry data the generic Spring AI options don't have.
+    optional "org.springframework.ai:spring-ai-google-genai"
+    optional "org.springframework.ai:spring-ai-mistral-ai"
+    optional "org.springframework.ai:spring-ai-ollama"
+    optional "org.springframework.ai:spring-ai-openai"
 
     testImplementation "org.springframework.boot:spring-boot-starter-test"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.ai:spring-ai-bom:${springAiVersion}"
+    }
 }
 
 publishing {

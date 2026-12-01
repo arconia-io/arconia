@@ -13,6 +13,7 @@ import org.springframework.ai.util.JsonHelper;
 import org.springframework.util.StringUtils;
 
 import io.arconia.core.annotations.Incubating;
+import io.arconia.observation.ai.provider.AiProviderOptions;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiContent;
@@ -85,10 +86,21 @@ public class OpenTelemetryTranscriptionModelObservationConvention extends Defaul
         var keyValues = super.getHighCardinalityKeyValues(context)
                 .and(GenAiIncubatingAttributes.GEN_AI_OUTPUT_TYPE.getKey(),
                         GenAiIncubatingAttributes.GenAiOutputTypeIncubatingValues.TEXT);
+        keyValues = requestTemperature(keyValues, context);
         if (properties.capturesMessageContent() && recordsContentOnSpanAttributes()) {
             keyValues = outputMessages(keyValues, context);
         }
         return keyValues;
+    }
+
+    // Generic attributes read from the provider options
+
+    private KeyValues requestTemperature(KeyValues keyValues, TranscriptionModelObservationContext context) {
+        Double temperature = AiProviderOptions.temperature(context.getRequest().getOptions());
+        if (temperature == null) {
+            return keyValues;
+        }
+        return keyValues.and(GenAiIncubatingAttributes.GEN_AI_REQUEST_TEMPERATURE.getKey(), String.valueOf(temperature));
     }
 
     private boolean recordsContentOnSpanAttributes() {

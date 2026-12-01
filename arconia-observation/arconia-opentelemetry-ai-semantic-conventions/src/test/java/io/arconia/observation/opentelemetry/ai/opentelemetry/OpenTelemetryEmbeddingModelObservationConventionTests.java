@@ -19,6 +19,7 @@ import org.springframework.ai.embedding.EmbeddingResponse;
 import org.springframework.ai.embedding.EmbeddingResponseMetadata;
 import org.springframework.ai.embedding.observation.EmbeddingModelObservationContext;
 import org.springframework.ai.observation.conventions.AiProvider;
+import org.springframework.ai.openai.OpenAiEmbeddingOptions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -89,6 +90,32 @@ class OpenTelemetryEmbeddingModelObservationConventionTests {
         assertThat(keyValues).contains(
                 KeyValue.of(GenAiIncubatingAttributes.GEN_AI_EMBEDDINGS_DIMENSION_COUNT.getKey(), "1536")
         );
+    }
+
+    @Test
+    void shouldHaveEncodingFormatsFromProviderOptions() {
+        EmbeddingOptions embeddingOptions = OpenAiEmbeddingOptions.builder()
+                .model("text-embedding-3-small")
+                .encodingFormat(OpenAiEmbeddingOptions.EncodingFormat.BASE64)
+                .build();
+        EmbeddingRequest request = new EmbeddingRequest(List.of("Hello world"), embeddingOptions);
+        EmbeddingModelObservationContext context = EmbeddingModelObservationContext.builder()
+                .embeddingRequest(request)
+                .provider(AiProvider.OPENAI.value())
+                .build();
+
+        KeyValues keyValues = convention.getHighCardinalityKeyValues(context);
+        assertThat(keyValues).contains(
+                KeyValue.of(GenAiIncubatingAttributes.GEN_AI_REQUEST_ENCODING_FORMATS.getKey(), """
+                        ["base64"]""")
+        );
+    }
+
+    @Test
+    void shouldNotHaveEncodingFormatsWithGenericOptions() {
+        KeyValues keyValues = convention.getHighCardinalityKeyValues(createContext("text-embedding-3-small"));
+        assertThat(keyValues).extracting(KeyValue::getKey)
+                .doesNotContain(GenAiIncubatingAttributes.GEN_AI_REQUEST_ENCODING_FORMATS.getKey());
     }
 
     @Test

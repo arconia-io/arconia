@@ -29,9 +29,12 @@ import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.observation.ChatModelObservationContext;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.mistralai.MistralAiChatOptions;
+import org.springframework.ai.mistralai.api.MistralAiApi;
 import org.springframework.ai.model.tool.StructuredOutputChatOptions;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.observation.conventions.AiProvider;
+import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 
@@ -451,7 +454,68 @@ class OpenTelemetryChatModelObservationConventionTests {
                         GenAiIncubatingAttributes.GenAiOutputTypeIncubatingValues.TEXT));
     }
 
+    @Test
+    void shouldHaveOutputTypeJsonWhenProviderOptionsAskForJsonWithoutSchema() {
+        ChatOptions chatOptions = MistralAiChatOptions.builder()
+                .responseFormat(MistralAiApi.ChatCompletionRequest.ResponseFormat.jsonObject())
+                .build();
+
+        KeyValues keyValues = convention.getHighCardinalityKeyValues(createContext(chatOptions));
+
+        assertThat(keyValues).contains(
+                KeyValue.of(GenAiIncubatingAttributes.GEN_AI_OUTPUT_TYPE.getKey(),
+                        GenAiIncubatingAttributes.GenAiOutputTypeIncubatingValues.JSON));
+    }
+
+    @Test
+    void shouldHaveOutputTypeSpeechWhenProviderOptionsAskForAudio() {
+        ChatOptions chatOptions = OpenAiChatOptions.builder().outputModalities(List.of("text", "audio")).build();
+
+        KeyValues keyValues = convention.getHighCardinalityKeyValues(createContext(chatOptions));
+
+        assertThat(keyValues).contains(
+                KeyValue.of(GenAiIncubatingAttributes.GEN_AI_OUTPUT_TYPE.getKey(),
+                        GenAiIncubatingAttributes.GenAiOutputTypeIncubatingValues.SPEECH));
+    }
+
+    @Test
+    void shouldHaveSeedAndChoiceCountFromProviderOptions() {
+        ChatOptions chatOptions = OpenAiChatOptions.builder().seed(42).n(3).build();
+
+        KeyValues keyValues = convention.getHighCardinalityKeyValues(createContext(chatOptions));
+
+        assertThat(keyValues).contains(
+                KeyValue.of(GenAiIncubatingAttributes.GEN_AI_REQUEST_SEED.getKey(), "42"),
+                KeyValue.of(GenAiIncubatingAttributes.GEN_AI_REQUEST_CHOICE_COUNT.getKey(), "3"));
+    }
+
+    @Test
+    void shouldNotHaveChoiceCountWhenItIsOne() {
+        ChatOptions chatOptions = OpenAiChatOptions.builder().n(1).build();
+
+        KeyValues keyValues = convention.getHighCardinalityKeyValues(createContext(chatOptions));
+
+        assertThat(keyValues).noneMatch(keyValue ->
+                keyValue.getKey().equals(GenAiIncubatingAttributes.GEN_AI_REQUEST_CHOICE_COUNT.getKey()));
+    }
+
+    @Test
+    void shouldNotHaveSeedOrChoiceCountWithGenericOptions() {
+        KeyValues keyValues = convention.getHighCardinalityKeyValues(createContext("mistral"));
+
+        assertThat(keyValues).noneMatch(keyValue ->
+                keyValue.getKey().equals(GenAiIncubatingAttributes.GEN_AI_REQUEST_SEED.getKey())
+                        || keyValue.getKey().equals(GenAiIncubatingAttributes.GEN_AI_REQUEST_CHOICE_COUNT.getKey()));
+    }
+
     // Helpers
+
+    private ChatModelObservationContext createContext(ChatOptions chatOptions) {
+        return ChatModelObservationContext.builder()
+                .prompt(new Prompt(List.of(new UserMessage("Hi")), chatOptions))
+                .provider(AiProvider.SPRING_AI.value())
+                .build();
+    }
 
     private ChatModelObservationContext createContext(String model) {
         ChatOptions chatOptions = ChatOptions.builder().model(model).build();
