@@ -27,8 +27,10 @@ import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
         "org.springframework.boot.micrometer.metrics.autoconfigure.MetricsAutoConfiguration",
         "org.springframework.boot.micrometer.metrics.autoconfigure.CompositeMeterRegistryAutoConfiguration"
 }, beforeName = {
+        "org.springframework.ai.model.audio.observation.autoconfigure.AudioObservationAutoConfiguration",
         "org.springframework.ai.model.chat.client.autoconfigure.ChatClientAutoConfiguration",
         "org.springframework.ai.model.chat.observation.autoconfigure.ChatObservationAutoConfiguration",
+        "org.springframework.ai.model.decision.observation.autoconfigure.DecisionObservationAutoConfiguration",
         "org.springframework.ai.model.embedding.observation.autoconfigure.EmbeddingObservationAutoConfiguration",
         "org.springframework.ai.model.tool.autoconfigure.ToolCallingAutoConfiguration",
 })

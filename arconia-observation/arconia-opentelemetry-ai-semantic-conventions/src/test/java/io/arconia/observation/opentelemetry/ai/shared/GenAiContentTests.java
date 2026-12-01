@@ -33,6 +33,24 @@ class GenAiContentTests {
     // fromMessages
 
     @Test
+    void fromUserTextShouldConvertToUserMessage() throws JSONException {
+        String json = jsonHelper.toJson(GenAiContent.fromUserText("Welcome to Arconia"));
+
+        JSONAssert.assertEquals("""
+                [{"role": "user", "parts": [{"type": "text", "content": "Welcome to Arconia"}]}]
+                """, json, JSONCompareMode.STRICT);
+    }
+
+    @Test
+    void fromAssistantTextShouldConvertToAssistantMessage() throws JSONException {
+        String json = jsonHelper.toJson(GenAiContent.fromAssistantText("Welcome to Arconia"));
+
+        JSONAssert.assertEquals("""
+                [{"role": "assistant", "parts": [{"type": "text", "content": "Welcome to Arconia"}], "finish_reason": "stop"}]
+                """, json, JSONCompareMode.STRICT);
+    }
+
+    @Test
     void fromMessagesShouldConvertTextMessages() throws JSONException {
         List<Message> messages = List.of(
                 new SystemMessage("You are a helpful assistant"),

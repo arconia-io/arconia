@@ -34,10 +34,13 @@ Arize Phoenix accepts these conventions too, with a few differences from the Ope
 
 * Chat model spans, with the model and its parameters.
 * Embedding model spans, with the model and the number of dimensions.
+* Decision model spans, with the model and the token usage.
+* Text-to-speech model spans, with the model, the voice, the audio format, and the speed.
+* Transcription model spans, with the model.
 * Tool execution spans.
 * Advisor spans.
 * Chat client spans, recorded as agent invocations. The conversation ID of the chat memory is recorded on them and on the spans nested in them.
-* Operation duration metrics for chat, embedding, and image model calls.
+* Operation duration metrics for chat, embedding, image, decision, text-to-speech, and transcription model calls.
 * Token usage metrics.
 * Input and output message content, captured as span attributes, span events, or log events.
 
@@ -54,6 +57,8 @@ The `inference-content-destination` property decides where the captured messages
 * `span-events`: in a `gen_ai.client.inference.operation.details` event attached to the model call span. The OpenTelemetry Semantic Conventions now record events through the Logs API, but up to version 1.27 they recorded the content as span events, which some backends still display alongside the trace.
 
 Binary media in messages, such as images sent as bytes or as base64 data URIs, is recorded inline as base64 only when the encoded content is at most 32000 characters long. Larger media is left out, so that the size of spans and events stays bounded. Media referenced by URL is always recorded as a URI part.
+
+The text read out by a text-to-speech model is recorded as an input message, and the transcript returned by a transcription model as an output message. The audio itself isn't recorded. The conventions define the `gen_ai.client.inference.operation.details` event for inference operations only, so this content is recorded only with the `span-attributes` destination.
 
 The arguments and result of tool executions are always recorded as attributes of the tool execution span. The same goes for the input and output messages of a chat client call, recorded on the agent invocation span: they are recorded only with the `span-attributes` destination, since with the other destinations the model calls of the chat client already carry them in their events.
 
@@ -76,7 +81,8 @@ The `gen_ai.client.operation.duration` and `gen_ai.client.token.usage` metrics a
 
 The Spring AI observations currently deviate from the OpenTelemetry Semantic Conventions for Generative AI in the following ways:
 
-* Chat model and embedding model spans have the `INTERNAL` span kind instead of `CLIENT`, since the Spring AI observations don't describe them as calls to a remote service.
+* Model call spans have the `INTERNAL` span kind instead of `CLIENT`, since the Spring AI observations don't describe them as calls to a remote service.
+* Image, decision, text-to-speech, and transcription model calls have no operation in the conventions, so `gen_ai.operation.name` keeps the Spring AI names: `image`, `decision`, `text_to_speech`, and `transcription`. Text-to-speech calls also keep the `gen_ai.request.audio.voice`, `gen_ai.request.audio.response_format`, and `gen_ai.request.audio.speed` attributes of Spring AI, which have no counterpart in the conventions.
 * The `server.address` and `server.port` attributes are not recorded, since the Spring AI observations don't expose the endpoint of the model provider.
 * System instructions are recorded in `gen_ai.input.messages` as messages with the `system` role, also for model providers that accept them separately from the chat history, such as Anthropic and Google Gemini, for which the conventions recommend the `gen_ai.system_instructions` attribute.
 * Attribute values are always strings, also for attributes defined as numbers or arrays, such as `gen_ai.usage.input_tokens` and `gen_ai.request.stop_sequences` (https://github.com/micrometer-metrics/micrometer/issues/7433[micrometer#7433]).

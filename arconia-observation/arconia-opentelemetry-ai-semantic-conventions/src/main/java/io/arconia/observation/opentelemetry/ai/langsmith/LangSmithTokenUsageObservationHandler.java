@@ -8,8 +8,11 @@ import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.ai.audio.transcription.observation.TranscriptionModelObservationContext;
+import org.springframework.ai.audio.tts.observation.TextToSpeechModelObservationContext;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.observation.ChatModelObservationContext;
+import org.springframework.ai.decision.observation.DecisionModelObservationContext;
 import org.springframework.ai.embedding.observation.EmbeddingModelObservationContext;
 
 import io.arconia.core.annotations.Internal;
@@ -17,8 +20,9 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
 import io.arconia.observation.opentelemetry.ai.shared.MicrometerBridge;
 
 /**
- * Observation handler recording the token usage of chat and embedding model calls as numeric span attributes,
- * since LangSmith expects numbers and Micrometer key values are always strings.
+ * Observation handler recording the token usage of model calls (chat, embedding, decision, text-to-speech, and
+ * transcription) as numeric span attributes, since LangSmith expects numbers and Micrometer key values are always
+ * strings.
  */
 @Internal
 public final class LangSmithTokenUsageObservationHandler implements ObservationHandler<Observation.Context> {
@@ -35,8 +39,10 @@ public final class LangSmithTokenUsageObservationHandler implements ObservationH
         }
         setTokens(span, GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS, usage.getPromptTokens());
         setTokens(span, LangSmithAttributes.GEN_AI_USAGE_TOTAL_TOKENS, usage.getTotalTokens());
-        if (context instanceof ChatModelObservationContext) {
+        if (!(context instanceof EmbeddingModelObservationContext)) {
             setTokens(span, GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS, usage.getCompletionTokens());
+        }
+        if (context instanceof ChatModelObservationContext) {
             if (usage.getCacheReadInputTokens() != null) {
                 span.setAttribute(GenAiIncubatingAttributes.GEN_AI_USAGE_CACHE_READ_INPUT_TOKENS, usage.getCacheReadInputTokens());
             }
@@ -48,7 +54,9 @@ public final class LangSmithTokenUsageObservationHandler implements ObservationH
 
     @Override
     public boolean supportsContext(Observation.Context context) {
-        return context instanceof ChatModelObservationContext || context instanceof EmbeddingModelObservationContext;
+        return context instanceof ChatModelObservationContext || context instanceof EmbeddingModelObservationContext
+                || context instanceof DecisionModelObservationContext || context instanceof TextToSpeechModelObservationContext
+                || context instanceof TranscriptionModelObservationContext;
     }
 
     private static @Nullable Usage usage(Observation.Context context) {
@@ -57,6 +65,15 @@ public final class LangSmithTokenUsageObservationHandler implements ObservationH
         }
         if (context instanceof EmbeddingModelObservationContext embeddingContext && embeddingContext.getResponse() != null) {
             return embeddingContext.getResponse().getMetadata().getUsage();
+        }
+        if (context instanceof DecisionModelObservationContext decisionContext && decisionContext.getResponse() != null) {
+            return decisionContext.getResponse().getMetadata().getUsage();
+        }
+        if (context instanceof TextToSpeechModelObservationContext speechContext && speechContext.getResponse() != null) {
+            return speechContext.getResponse().getMetadata().getUsage();
+        }
+        if (context instanceof TranscriptionModelObservationContext transcriptionContext && transcriptionContext.getResponse() != null) {
+            return transcriptionContext.getResponse().getMetadata().getUsage();
         }
         return null;
     }

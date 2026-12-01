@@ -16,6 +16,11 @@ import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.audio.transcription.AudioTranscription;
+import org.springframework.ai.audio.transcription.AudioTranscriptionPrompt;
+import org.springframework.ai.audio.transcription.AudioTranscriptionResponse;
+import org.springframework.ai.audio.transcription.AudioTranscriptionResponseMetadata;
+import org.springframework.ai.audio.transcription.observation.TranscriptionModelObservationContext;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.metadata.ChatResponseMetadata;
@@ -26,6 +31,12 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.observation.ChatModelObservationContext;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.decision.DecisionPrompt;
+import org.springframework.ai.decision.DecisionResponse;
+import org.springframework.ai.decision.DecisionResponseMetadata;
+import org.springframework.ai.decision.answer.YesNoAnswer;
+import org.springframework.ai.decision.observation.DecisionModelObservationContext;
+import org.springframework.ai.decision.question.YesNoQuestion;
 import org.springframework.ai.embedding.Embedding;
 import org.springframework.ai.embedding.EmbeddingOptions;
 import org.springframework.ai.embedding.EmbeddingRequest;
@@ -33,6 +44,7 @@ import org.springframework.ai.embedding.EmbeddingResponse;
 import org.springframework.ai.embedding.EmbeddingResponseMetadata;
 import org.springframework.ai.embedding.observation.EmbeddingModelObservationContext;
 import org.springframework.ai.observation.conventions.AiProvider;
+import org.springframework.core.io.ByteArrayResource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -148,6 +160,65 @@ class LangSmithTokenUsageObservationHandlerTests {
             context.setResponse(new EmbeddingResponse(List.of(new Embedding(new float[] {0.1f, 0.2f}, 0)),
                     new EmbeddingResponseMetadata("text-embedding-3", usage)));
             return context;
+        }
+
+    }
+
+    @Nested
+    class DecisionModel {
+
+        @Test
+        void shouldSetTokenUsageAsNumbers() {
+            SpanData span = observe(decisionContext(new DefaultUsage(50, 1, 51)));
+
+            assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS)).isEqualTo(50L);
+            assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS)).isEqualTo(1L);
+            assertThat(span.getAttributes().get(LangSmithAttributes.GEN_AI_USAGE_TOTAL_TOKENS)).isEqualTo(51L);
+        }
+
+        @Test
+        void shouldNotSetTokenUsageWhenNotReported() {
+            SpanData span = observe(decisionContext(new EmptyUsage()));
+
+            assertThat(span.getAttributes().isEmpty()).isTrue();
+        }
+
+        private DecisionModelObservationContext decisionContext(Usage usage) {
+            DecisionPrompt prompt = DecisionPrompt.builder()
+                    .text("Win a free cruise, click here!")
+                    .question("spam", YesNoQuestion.of("Is this message spam?"))
+                    .build();
+            DecisionModelObservationContext context = DecisionModelObservationContext.builder()
+                    .decisionPrompt(prompt)
+                    .provider(AiProvider.OPENAI.value())
+                    .build();
+            context.setResponse(DecisionResponse.builder(prompt)
+                    .answer("spam", YesNoAnswer.builder().probability(0.97).build())
+                    .metadata(DecisionResponseMetadata.builder().usage(usage).build())
+                    .build());
+            return context;
+        }
+
+    }
+
+    @Nested
+    class TranscriptionModel {
+
+        @Test
+        void shouldSetTokenUsageAsNumbers() {
+            TranscriptionModelObservationContext context = TranscriptionModelObservationContext.builder()
+                    .prompt(new AudioTranscriptionPrompt(new ByteArrayResource(new byte[] { 1, 2, 3 })))
+                    .provider(AiProvider.OPENAI.value())
+                    .build();
+            AudioTranscriptionResponseMetadata metadata = new AudioTranscriptionResponseMetadata();
+            metadata.setUsage(new DefaultUsage(30, 12, 42));
+            context.setResponse(new AudioTranscriptionResponse(new AudioTranscription("Hello"), metadata));
+
+            SpanData span = observe(context);
+
+            assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS)).isEqualTo(30L);
+            assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS)).isEqualTo(12L);
+            assertThat(span.getAttributes().get(LangSmithAttributes.GEN_AI_USAGE_TOTAL_TOKENS)).isEqualTo(42L);
         }
 
     }

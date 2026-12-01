@@ -91,7 +91,7 @@ include::partial$otlp-traces-only.adoc[]
 
 The `openllmetry` flavor records Spring AI observations for Traceloop:
 
-* Chat model, embedding model, and image model calls, following the OpenTelemetry Semantic Conventions for Generative AI, as the current OpenLLMetry instrumentations do.
+* Chat, embedding, image, decision, text-to-speech, and transcription model calls, following the OpenTelemetry Semantic Conventions for Generative AI, as the current OpenLLMetry instrumentations do.
 * Tool executions, with their arguments and result.
 * Chat client calls, recorded as Traceloop workflows with their input and output, and grouped into a Traceloop session by the conversation ID of the chat memory.
 * Advisors, recorded as Traceloop tasks.

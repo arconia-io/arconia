@@ -96,7 +96,7 @@ include::partial$otlp-traces-only.adoc[]
 The `langsmith` flavor records Spring AI observations for LangSmith:
 
 * Chat model calls, with the model, the parameters, and the token usage, including the cached input tokens.
-* Embedding and image model calls.
+* Embedding, image, decision, text-to-speech, and transcription model calls.
 * Tool executions, with their arguments and result.
 * Chat client calls, grouped into a LangSmith thread by the conversation ID of the chat memory.
 * Advisors, recorded as chains.

@@ -9,13 +9,20 @@ import io.opentelemetry.api.OpenTelemetry;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.audio.transcription.observation.TranscriptionModelMeterObservationHandler;
+import org.springframework.ai.audio.tts.observation.TextToSpeechModelMeterObservationHandler;
 import org.springframework.ai.chat.client.advisor.observation.AdvisorObservationConvention;
 import org.springframework.ai.chat.client.observation.ChatClientObservationConvention;
 import org.springframework.ai.chat.observation.ChatModelMeterObservationHandler;
 import org.springframework.ai.chat.observation.ChatModelObservationConvention;
+import org.springframework.ai.decision.observation.DecisionModelMeterObservationHandler;
+import org.springframework.ai.decision.observation.DecisionModelObservationConvention;
+import org.springframework.ai.decision.observation.DefaultDecisionModelObservationConvention;
 import org.springframework.ai.embedding.observation.EmbeddingModelMeterObservationHandler;
 import org.springframework.ai.embedding.observation.EmbeddingModelObservationConvention;
 import org.springframework.ai.image.observation.ImageModelObservationConvention;
+import org.springframework.ai.model.audio.observation.autoconfigure.AudioObservationAutoConfiguration;
+import org.springframework.ai.model.decision.observation.autoconfigure.DecisionObservationAutoConfiguration;
 import org.springframework.ai.tool.observation.ToolCallingObservationConvention;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetrySdkAutoConfiguration;
@@ -31,7 +38,10 @@ import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithAdvisorObserva
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithChatClientObservationConvention;
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithChatModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithEmbeddingModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithDecisionModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithImageModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithTextToSpeechModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithTranscriptionModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithTokenUsageObservationHandler;
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithToolCallingObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openlit.OpenLitChatClientObservationConvention;
@@ -49,7 +59,13 @@ import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryChatMo
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryChatModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryEmbeddingMeterObservationHandler;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryEmbeddingModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryDecisionModelMeterObservationHandler;
+import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryDecisionModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryImageModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryTextToSpeechModelMeterObservationHandler;
+import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryTextToSpeechModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryTranscriptionModelMeterObservationHandler;
+import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryTranscriptionModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryToolCallingObservationConvention;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConversationIdObservationHandler;
 
@@ -125,6 +141,46 @@ class OpenTelemetryAiConventionsAutoConfigurationTests {
                         assertThat(context).hasSingleBean(OpenTelemetryChatModelObservationConvention.class);
                         assertThat(context).hasSingleBean(OpenTelemetryEmbeddingModelObservationConvention.class);
                         assertThat(context).hasSingleBean(OpenTelemetryToolCallingObservationConvention.class);
+                    });
+        }
+
+        @Test
+        void otelFlavorRegistersDecisionAndAudioBeans() {
+            contextRunner.run(context -> {
+                assertThat(context).hasSingleBean(OpenTelemetryDecisionModelObservationConvention.class);
+                assertThat(context).hasSingleBean(OpenTelemetryTextToSpeechModelObservationConvention.class);
+                assertThat(context).hasSingleBean(OpenTelemetryTranscriptionModelObservationConvention.class);
+                assertThat(context).hasSingleBean(OpenTelemetryDecisionModelMeterObservationHandler.class);
+                assertThat(context).hasSingleBean(OpenTelemetryTextToSpeechModelMeterObservationHandler.class);
+                assertThat(context).hasSingleBean(OpenTelemetryTranscriptionModelMeterObservationHandler.class);
+            });
+        }
+
+        @Test
+        void springAiDecisionAndAudioMeterHandlersBackOff() {
+            contextRunner
+                    .withConfiguration(AutoConfigurations.of(DecisionObservationAutoConfiguration.class,
+                            AudioObservationAutoConfiguration.class))
+                    .run(context -> {
+                        assertThat(context).hasSingleBean(DecisionModelMeterObservationHandler.class);
+                        assertThat(context.getBean(DecisionModelMeterObservationHandler.class))
+                                .isInstanceOf(OpenTelemetryDecisionModelMeterObservationHandler.class);
+                        assertThat(context).hasSingleBean(TextToSpeechModelMeterObservationHandler.class);
+                        assertThat(context.getBean(TextToSpeechModelMeterObservationHandler.class))
+                                .isInstanceOf(OpenTelemetryTextToSpeechModelMeterObservationHandler.class);
+                        assertThat(context).hasSingleBean(TranscriptionModelMeterObservationHandler.class);
+                        assertThat(context.getBean(TranscriptionModelMeterObservationHandler.class))
+                                .isInstanceOf(OpenTelemetryTranscriptionModelMeterObservationHandler.class);
+                    });
+        }
+
+        @Test
+        void otelFlavorCustomDecisionModelConventionTakesPrecedence() {
+            contextRunner
+                    .withBean(DecisionModelObservationConvention.class, () -> new DefaultDecisionModelObservationConvention())
+                    .run(context -> {
+                        assertThat(context).hasSingleBean(DecisionModelObservationConvention.class);
+                        assertThat(context).doesNotHaveBean(OpenTelemetryDecisionModelObservationConvention.class);
                     });
         }
 
@@ -340,6 +396,9 @@ class OpenTelemetryAiConventionsAutoConfigurationTests {
                         assertThat(context).hasSingleBean(LangSmithEmbeddingModelObservationConvention.class);
                         assertThat(context).hasSingleBean(LangSmithToolCallingObservationConvention.class);
                         assertThat(context).hasSingleBean(LangSmithImageModelObservationConvention.class);
+                        assertThat(context).hasSingleBean(LangSmithDecisionModelObservationConvention.class);
+                        assertThat(context).hasSingleBean(LangSmithTextToSpeechModelObservationConvention.class);
+                        assertThat(context).hasSingleBean(LangSmithTranscriptionModelObservationConvention.class);
                     });
         }
 

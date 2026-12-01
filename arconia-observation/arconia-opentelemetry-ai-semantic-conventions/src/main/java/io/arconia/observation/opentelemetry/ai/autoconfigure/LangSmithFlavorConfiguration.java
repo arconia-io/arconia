@@ -2,9 +2,12 @@ package io.arconia.observation.opentelemetry.ai.autoconfigure;
 
 import java.util.List;
 
+import org.springframework.ai.audio.transcription.observation.TranscriptionModelObservationConvention;
+import org.springframework.ai.audio.tts.observation.TextToSpeechModelObservationConvention;
 import org.springframework.ai.chat.client.advisor.observation.AdvisorObservationConvention;
 import org.springframework.ai.chat.client.observation.ChatClientObservationConvention;
 import org.springframework.ai.chat.observation.ChatModelObservationConvention;
+import org.springframework.ai.decision.observation.DecisionModelObservationConvention;
 import org.springframework.ai.embedding.observation.EmbeddingModelObservationConvention;
 import org.springframework.ai.image.observation.ImageModelObservationConvention;
 import org.springframework.ai.tool.observation.ToolCallingObservationConvention;
@@ -18,10 +21,13 @@ import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithAdvisorObserva
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithAttributes;
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithChatClientObservationConvention;
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithChatModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithDecisionModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithEmbeddingModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithImageModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithTextToSpeechModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithTokenUsageObservationHandler;
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithToolCallingObservationConvention;
+import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithTranscriptionModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConversationIdObservationHandler;
 
 /**
@@ -53,6 +59,24 @@ class LangSmithFlavorConfiguration {
     @ConditionalOnMissingBean(ImageModelObservationConvention.class)
     LangSmithImageModelObservationConvention imageModelObservationConvention() {
         return new LangSmithImageModelObservationConvention();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(DecisionModelObservationConvention.class)
+    LangSmithDecisionModelObservationConvention decisionModelObservationConvention() {
+        return new LangSmithDecisionModelObservationConvention();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(TextToSpeechModelObservationConvention.class)
+    LangSmithTextToSpeechModelObservationConvention textToSpeechModelObservationConvention(OpenTelemetryAiConventionsProperties properties) {
+        return new LangSmithTextToSpeechModelObservationConvention(properties);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(TranscriptionModelObservationConvention.class)
+    LangSmithTranscriptionModelObservationConvention transcriptionModelObservationConvention(OpenTelemetryAiConventionsProperties properties) {
+        return new LangSmithTranscriptionModelObservationConvention(properties);
     }
 
     @Bean

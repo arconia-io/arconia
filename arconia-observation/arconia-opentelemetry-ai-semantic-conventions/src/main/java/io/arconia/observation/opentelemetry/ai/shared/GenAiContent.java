@@ -14,6 +14,7 @@ import tools.jackson.databind.util.RawValue;
 import org.jspecify.annotations.Nullable;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.MessageType;
 import org.springframework.ai.chat.messages.ToolResponseMessage;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.ChatOptions;
@@ -126,6 +127,20 @@ public final class GenAiContent {
             }
         }
         return inputMessages;
+    }
+
+    /**
+     * Returns a single user message carrying the given text, such as the text a speech model reads out.
+     */
+    public static List<InputMessage> fromUserText(String text) {
+        return List.of(new InputMessage(MessageType.USER.getValue(), List.of(new TextPart(text))));
+    }
+
+    /**
+     * Returns a single assistant message carrying the given text, such as the transcript of a transcription model.
+     */
+    public static List<OutputMessage> fromAssistantText(String text) {
+        return List.of(new OutputMessage(MessageType.ASSISTANT.getValue(), List.of(new TextPart(text)), "stop"));
     }
 
     public static List<OutputMessage> fromGenerations(List<Generation> generations) {

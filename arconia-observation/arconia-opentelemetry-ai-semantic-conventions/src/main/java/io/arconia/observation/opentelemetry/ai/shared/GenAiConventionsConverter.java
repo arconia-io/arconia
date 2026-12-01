@@ -124,7 +124,8 @@ public final class GenAiConventionsConverter {
             return "chain";
         }
         return switch (type) {
-            case AiOperationType.CHAT, AiOperationType.TEXT_COMPLETION, AiOperationType.IMAGE -> "llm";
+            case AiOperationType.CHAT, AiOperationType.TEXT_COMPLETION, AiOperationType.IMAGE, AiOperationType.DECISION,
+                 AiOperationType.TEXT_TO_SPEECH, AiOperationType.TRANSCRIPTION -> "llm";
             case AiOperationType.EMBEDDING -> "embedding";
             case AiOperationType.EXECUTE_TOOL -> "tool";
             default -> "chain";
