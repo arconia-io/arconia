@@ -1,0 +1,40 @@
+{
+  "properties": [
+    {
+      "name": "arconia.observations.conventions.opentelemetry.ai.capture-message-content",
+      "type": "java.lang.Boolean",
+      "deprecation": {
+        "level": "error",
+        "reason": "Content capture is now configured with the 'arconia.observations.conventions.opentelemetry.ai.capture-content' property, which lists where to record the content: span-attributes, span-events, log-events. Leave it empty to turn capturing off.",
+        "since": "0.34.0"
+      }
+    },
+    {
+      "name": "arconia.observations.conventions.opentelemetry.ai.capture-tool-definitions",
+      "type": "java.lang.Boolean",
+      "deprecation": {
+        "level": "error",
+        "reason": "Content capture is now configured with the 'arconia.observations.conventions.opentelemetry.ai.capture-content' property, which covers messages, tool definitions, and tool arguments and results together.",
+        "since": "0.34.0"
+      }
+    },
+    {
+      "name": "arconia.observations.conventions.opentelemetry.ai.capture-tool-call-content",
+      "type": "java.lang.Boolean",
+      "deprecation": {
+        "level": "error",
+        "reason": "Content capture is now configured with the 'arconia.observations.conventions.opentelemetry.ai.capture-content' property, which covers messages, tool definitions, and tool arguments and results together.",
+        "since": "0.34.0"
+      }
+    },
+    {
+      "name": "arconia.observations.conventions.opentelemetry.ai.inference-content-destination",
+      "type": "java.lang.String",
+      "deprecation": {
+        "level": "error",
+        "reason": "The destinations of the captured content are now the values of the 'arconia.observations.conventions.opentelemetry.ai.capture-content' property: span-attributes, span-events, log-events.",
+        "since": "0.34.0"
+      }
+    }
+  ]
+}

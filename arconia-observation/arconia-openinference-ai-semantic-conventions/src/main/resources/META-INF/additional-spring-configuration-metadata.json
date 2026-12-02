@@ -1,0 +1,13 @@
+{
+  "properties": [
+    {
+      "name": "arconia.observations.conventions.openinference.ai.project-name",
+      "type": "java.lang.String",
+      "deprecation": {
+        "level": "error",
+        "reason": "The project is now set with the 'openinference.project.name' resource attribute, for example through 'arconia.otel.resource.attributes' or the 'OTEL_RESOURCE_ATTRIBUTES' environment variable.",
+        "since": "0.34.0"
+      }
+    }
+  ]
+}
