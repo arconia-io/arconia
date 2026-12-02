@@ -115,6 +115,16 @@ class JdkHttpClientSenderTests {
     }
 
     @Test
+    void closeShutsDownHttpClient() throws Exception {
+        JdkHttpClientSender sender = new JdkHttpClientSender(ENDPOINT, Duration.ofSeconds(1), Duration.ofSeconds(5), null, null);
+        HttpClient httpClient = (HttpClient) ReflectionTestUtils.getField(sender, "httpClient");
+
+        sender.close();
+
+        assertThat(httpClient.awaitTermination(Duration.ofSeconds(5))).isTrue();
+    }
+
+    @Test
     void usesHttp11() {
         JdkHttpClientSender sender = new JdkHttpClientSender(ENDPOINT, Duration.ofSeconds(1), Duration.ofSeconds(5), null, null);
 

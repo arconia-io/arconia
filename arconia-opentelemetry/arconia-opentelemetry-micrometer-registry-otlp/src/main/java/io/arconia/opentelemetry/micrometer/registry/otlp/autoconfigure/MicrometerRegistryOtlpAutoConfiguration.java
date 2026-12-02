@@ -102,15 +102,21 @@ public final class MicrometerRegistryOtlpAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(OtlpMetricsSender.class)
-    OtlpHttpMetricsSender otlpMetricsSender(OtlpMetricsConnectionDetails connectionDetails,
-                                            OpenTelemetryExporterProperties commonProperties,
-                                            OpenTelemetryMetricsExporterProperties metricsProperties
+    JdkHttpClientSender otlpMetricsHttpSender(OtlpMetricsConnectionDetails connectionDetails,
+                                              OpenTelemetryExporterProperties commonProperties,
+                                              OpenTelemetryMetricsExporterProperties metricsProperties
     ) {
         EffectiveOtlpExporterConfig config = new EffectiveOtlpExporterConfig(commonProperties, metricsProperties.getOtlp());
         ProxyOptions proxyOptions = config.getProxyOptions();
         URI endpoint = URI.create(connectionDetails.getMetricsUrl(Protocol.HTTP_PROTOBUF));
-        return new OtlpHttpMetricsSender(new JdkHttpClientSender(endpoint, config.getConnectTimeout(), config.getTimeout(),
-                connectionDetails.getSslBundle(), proxyOptions != null ? proxyOptions.getProxySelector() : null));
+        return new JdkHttpClientSender(endpoint, config.getConnectTimeout(), config.getTimeout(),
+                connectionDetails.getSslBundle(), proxyOptions != null ? proxyOptions.getProxySelector() : null);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(OtlpMetricsSender.class)
+    OtlpHttpMetricsSender otlpMetricsSender(JdkHttpClientSender otlpMetricsHttpSender) {
+        return new OtlpHttpMetricsSender(otlpMetricsHttpSender);
     }
 
     @Bean

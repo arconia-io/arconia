@@ -7,6 +7,7 @@ import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import javax.net.ssl.SSLContext;
 
@@ -365,8 +366,23 @@ class MicrometerRegistryOtlpAutoConfigurationTests {
                 .withBean(OtlpMetricsSender.class, () -> customMetricsSender)
                 .run(context -> {
                     assertThat(context).doesNotHaveBean(OtlpHttpMetricsSender.class);
+                    assertThat(context).doesNotHaveBean(JdkHttpClientSender.class);
                     assertThat(context).hasSingleBean(OtlpMeterRegistry.class);
                 });
+    }
+
+    @Test
+    void httpClientClosedWithContext() throws InterruptedException {
+        AtomicReference<HttpClient> httpClient = new AtomicReference<>();
+        contextRunner
+                .withBean(Resource.class, Resource::getDefault)
+                .run(context -> {
+                    JdkHttpClientSender httpSender = context.getBean(JdkHttpClientSender.class);
+                    assertThat(httpSender(context.getBean(OtlpHttpMetricsSender.class))).isSameAs(httpSender);
+                    httpClient.set((HttpClient) ReflectionTestUtils.getField(httpSender, "httpClient"));
+                    assertThat(httpClient.get().isTerminated()).isFalse();
+                });
+        assertThat(httpClient.get().awaitTermination(Duration.ofSeconds(5))).isTrue();
     }
 
     @Test

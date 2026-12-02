@@ -29,7 +29,7 @@ import io.arconia.opentelemetry.autoconfigure.exporter.otlp.OtlpHttpClients;
  * to the OTLP endpoint can be secured with an SSL bundle and go through a proxy. The client is
  * set up as for the OpenTelemetry SDK exporters, see {@link OtlpHttpClients}.
  */
-final class JdkHttpClientSender implements HttpSender {
+final class JdkHttpClientSender implements HttpSender, AutoCloseable {
 
     /**
      * The largest response body read, as for the OpenTelemetry SDK exporters.
@@ -70,6 +70,15 @@ final class JdkHttpClientSender implements HttpSender {
         try (InputStream body = response.body()) {
             return new Response(response.statusCode(), new String(body.readNBytes(MAX_RESPONSE_BODY_SIZE), StandardCharsets.UTF_8));
         }
+    }
+
+    /**
+     * Closes the client without waiting for a request still in flight, so that
+     * the application doesn't wait for an endpoint that is not responding.
+     */
+    @Override
+    public void close() {
+        httpClient.shutdownNow();
     }
 
 }
