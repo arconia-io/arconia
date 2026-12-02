@@ -8,16 +8,18 @@ import org.springframework.ai.audio.tts.observation.TextToSpeechModelObservation
 import org.springframework.ai.chat.client.advisor.observation.AdvisorObservationConvention;
 import org.springframework.ai.chat.client.observation.ChatClientObservationConvention;
 import org.springframework.ai.chat.observation.ChatModelObservationConvention;
+import org.springframework.ai.decision.observation.DecisionModelObservationConvention;
 import org.springframework.ai.embedding.observation.EmbeddingModelObservationConvention;
 import org.springframework.ai.image.observation.ImageModelObservationConvention;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
 import io.arconia.observation.opentelemetry.ai.openlit.OpenLitChatClientObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openlit.OpenLitChatModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.openlit.OpenLitDecisionModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openlit.OpenLitEmbeddingModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openlit.OpenLitImageModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openlit.OpenLitTextToSpeechModelObservationConvention;
@@ -28,7 +30,7 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConversationIdObserva
  * Conventions of the {@code openlit} flavor, on top of the shared OpenTelemetry GenAI ones.
  */
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnProperty(prefix = OpenTelemetryAiConventionsProperties.CONFIG_PREFIX, name = "flavor", havingValue = "openlit")
+@ConditionalOnGenAiConventionFlavor(GenAiConventionFlavor.OPENLIT)
 class OpenLitFlavorConfiguration {
 
     @Bean
@@ -41,6 +43,12 @@ class OpenLitFlavorConfiguration {
     @ConditionalOnMissingBean(EmbeddingModelObservationConvention.class)
     OpenLitEmbeddingModelObservationConvention embeddingModelObservationConvention() {
         return new OpenLitEmbeddingModelObservationConvention();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(DecisionModelObservationConvention.class)
+    OpenLitDecisionModelObservationConvention decisionModelObservationConvention() {
+        return new OpenLitDecisionModelObservationConvention();
     }
 
     @Bean

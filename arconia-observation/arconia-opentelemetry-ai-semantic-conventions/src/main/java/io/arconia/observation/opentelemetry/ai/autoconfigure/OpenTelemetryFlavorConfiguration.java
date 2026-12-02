@@ -10,10 +10,10 @@ import org.springframework.ai.chat.observation.ChatModelObservationConvention;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryChatClientObservationConvention;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryChatModelEventObservationHandler;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryChatModelObservationConvention;
@@ -24,7 +24,7 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConversationIdObserva
  * content of inference observations recorded where {@code inference-content-destination} says.
  */
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnProperty(prefix = OpenTelemetryAiConventionsProperties.CONFIG_PREFIX, name = "flavor", havingValue = "opentelemetry", matchIfMissing = true)
+@ConditionalOnGenAiConventionFlavor(GenAiConventionFlavor.OPENTELEMETRY)
 class OpenTelemetryFlavorConfiguration {
 
     @Bean

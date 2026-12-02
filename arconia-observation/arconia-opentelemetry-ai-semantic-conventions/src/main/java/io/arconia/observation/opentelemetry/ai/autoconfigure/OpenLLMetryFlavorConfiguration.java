@@ -9,10 +9,10 @@ import org.springframework.ai.chat.observation.ChatModelObservationConvention;
 import org.springframework.ai.tool.observation.ToolCallingObservationConvention;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
 import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryAdvisorObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryAttributes;
 import io.arconia.observation.opentelemetry.ai.openllmetry.OpenLLMetryChatClientObservationConvention;
@@ -25,7 +25,7 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConversationIdObserva
  * Conventions of the {@code openllmetry} flavor, on top of the shared OpenTelemetry GenAI ones.
  */
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnProperty(prefix = OpenTelemetryAiConventionsProperties.CONFIG_PREFIX, name = "flavor", havingValue = "openllmetry")
+@ConditionalOnGenAiConventionFlavor(GenAiConventionFlavor.OPENLLMETRY)
 class OpenLLMetryFlavorConfiguration {
 
     @Bean

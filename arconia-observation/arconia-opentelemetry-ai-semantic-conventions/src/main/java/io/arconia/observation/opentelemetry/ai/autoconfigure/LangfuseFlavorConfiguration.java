@@ -8,10 +8,10 @@ import org.springframework.ai.chat.client.observation.ChatClientObservationConve
 import org.springframework.ai.chat.observation.ChatModelObservationConvention;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
 import io.arconia.observation.opentelemetry.ai.langfuse.LangfuseAdvisorObservationConvention;
 import io.arconia.observation.opentelemetry.ai.langfuse.LangfuseChatClientObservationConvention;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryChatModelObservationConvention;
@@ -21,7 +21,7 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConversationIdObserva
  * Conventions of the {@code langfuse} flavor, on top of the shared OpenTelemetry GenAI ones.
  */
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnProperty(prefix = OpenTelemetryAiConventionsProperties.CONFIG_PREFIX, name = "flavor", havingValue = "langfuse")
+@ConditionalOnGenAiConventionFlavor(GenAiConventionFlavor.LANGFUSE)
 class LangfuseFlavorConfiguration {
 
     @Bean

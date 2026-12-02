@@ -23,6 +23,7 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.ToolResponseMessage;
+import org.springframework.ai.chat.messages.part.ToolResultPart;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.messages.part.OpaquePayload;
 import org.springframework.ai.chat.messages.part.ReasoningPart;
@@ -239,6 +240,26 @@ class OpenInferenceChatModelObservationConventionTests {
 
         assertThat(observationConvention.getHighCardinalityKeyValues(context)).noneSatisfy(kv ->
                 assertThat(kv.getKey()).startsWith("llm.token_count."));
+    }
+
+    @Test
+    void shouldRecordToolResultWithoutTextOrName() throws JSONException {
+        // A result with no text, such as one with media only, has no response data, and its name is optional.
+        ChatModelObservationContext context = ChatModelObservationContext.builder()
+                .prompt(new Prompt(List.of(ToolResponseMessage.builder()
+                        .result(new ToolResultPart("call_1", null, List.of(), false, null, Map.of()))
+                        .build()), ChatOptions.builder().model("mistral").build()))
+                .provider(AiProvider.SPRING_AI.value())
+                .build();
+
+        KeyValues keyValues = observationConvention.getHighCardinalityKeyValues(context);
+
+        String messagePrefix = SemanticConventions.LLM_INPUT_MESSAGES + ".0.";
+        assertThat(keyValues).contains(KeyValue.of(messagePrefix + SemanticConventions.MESSAGE_CONTENT, ""))
+                .extracting(KeyValue::getKey).doesNotContain(messagePrefix + SemanticConventions.MESSAGE_NAME);
+        JSONAssert.assertEquals("""
+                {"messages": [{"role": "tool", "tool_call_id": "call_1", "content": ""}]}""",
+                findKeyValue(keyValues, SemanticConventions.INPUT_VALUE), JSONCompareMode.STRICT);
     }
 
     @Test

@@ -205,7 +205,10 @@ public final class GenAiContent {
                     }
                 }
                 case ToolResultPart toolResultPart ->
-                        parts.add(new ToolCallResponsePart(toolResultPart.id(), toolResultPart.toToolResponse().responseData()));
+                        // A result with no text, such as one with media only, has no response data, but the
+                        // conventions require the response.
+                        parts.add(new ToolCallResponsePart(toolResultPart.id(),
+                                Objects.requireNonNullElse(toolResultPart.toToolResponse().responseData(), "")));
                 case MediaPart mediaPart -> addMediaPart(parts, mediaPart.media());
                 case UnknownPart unknownPart -> {
                     // Raw provider payloads, such as server-side tool calls, have no counterpart in the conventions.

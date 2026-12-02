@@ -13,10 +13,10 @@ import org.springframework.ai.image.observation.ImageModelObservationConvention;
 import org.springframework.ai.tool.observation.ToolCallingObservationConvention;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithAdvisorObservationConvention;
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithAttributes;
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithChatClientObservationConvention;
@@ -34,7 +34,7 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConversationIdObserva
  * Conventions of the {@code langsmith} flavor, on top of the shared OpenTelemetry GenAI ones.
  */
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnProperty(prefix = OpenTelemetryAiConventionsProperties.CONFIG_PREFIX, name = "flavor", havingValue = "langsmith")
+@ConditionalOnGenAiConventionFlavor(GenAiConventionFlavor.LANGSMITH)
 class LangSmithFlavorConfiguration {
 
     @Bean

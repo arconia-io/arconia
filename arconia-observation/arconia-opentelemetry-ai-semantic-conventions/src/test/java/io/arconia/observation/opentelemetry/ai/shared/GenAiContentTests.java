@@ -28,6 +28,7 @@ import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.ai.util.JsonHelper;
+import org.springframework.boot.test.json.BasicJsonTester;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -143,6 +144,26 @@ class GenAiContentTests {
                     ]
                   }
                 ]""", json, JSONCompareMode.STRICT);
+    }
+
+    @Test
+    void fromMessagesShouldConvertToolResultWithoutTextToEmptyResponse() {
+        // A result with no text, such as one with media only, has no response data.
+        ToolResponseMessage toolResponse = ToolResponseMessage.builder()
+                .result(new ToolResultPart("call_1", "get_chart", List.of(), false, null, Map.of()))
+                .build();
+
+        var result = GenAiContent.fromMessages(List.of(toolResponse));
+
+        assertThat(new BasicJsonTester(getClass()).from(jsonHelper.toJson(result))).isStrictlyEqualToJson("""
+                [
+                  {
+                    "role": "tool",
+                    "parts": [
+                      {"type": "tool_call_response", "id": "call_1", "response": ""}
+                    ]
+                  }
+                ]""");
     }
 
     @Test

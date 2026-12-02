@@ -34,6 +34,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import io.arconia.observation.ai.AiObservationConventionsProvider;
+import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
 import io.arconia.observation.opentelemetry.ai.langfuse.LangfuseAdvisorObservationConvention;
 import io.arconia.observation.opentelemetry.ai.langfuse.LangfuseChatClientObservationConvention;
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithAdvisorObservationConvention;
@@ -48,6 +49,7 @@ import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithTokenUsageObse
 import io.arconia.observation.opentelemetry.ai.langsmith.LangSmithToolCallingObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openlit.OpenLitChatClientObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openlit.OpenLitChatModelObservationConvention;
+import io.arconia.observation.opentelemetry.ai.openlit.OpenLitDecisionModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openlit.OpenLitEmbeddingModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openlit.OpenLitImageModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.openlit.OpenLitTextToSpeechModelObservationConvention;
@@ -536,11 +538,31 @@ class OpenTelemetryAiConventionsAutoConfigurationTests {
                     .run(context -> {
                         assertThat(context).hasSingleBean(OpenLitChatModelObservationConvention.class);
                         assertThat(context).hasSingleBean(OpenLitEmbeddingModelObservationConvention.class);
+                        assertThat(context).hasSingleBean(OpenLitDecisionModelObservationConvention.class);
                         assertThat(context).hasSingleBean(OpenTelemetryToolCallingObservationConvention.class);
                         assertThat(context).hasSingleBean(OpenLitImageModelObservationConvention.class);
                         assertThat(context).hasSingleBean(OpenLitTextToSpeechModelObservationConvention.class);
                         assertThat(context).hasSingleBean(OpenLitTranscriptionModelObservationConvention.class);
                     });
+        }
+
+        @Test
+        void openlitFlavorActivatesWhenFlavorWrittenInKebabCase() {
+            // The flavor binds as the properties bind it, so the configuration and the properties agree.
+            contextRunner
+                    .withPropertyValues("arconia.observations.conventions.opentelemetry.ai.flavor=open-lit")
+                    .run(context -> {
+                        assertThat(context).hasSingleBean(OpenLitChatModelObservationConvention.class);
+                        assertThat(context.getBean(OpenTelemetryAiConventionsProperties.class).getFlavor())
+                                .isEqualTo(GenAiConventionFlavor.OPENLIT);
+                    });
+        }
+
+        @Test
+        void failsWhenFlavorIsUnknown() {
+            contextRunner
+                    .withPropertyValues("arconia.observations.conventions.opentelemetry.ai.flavor=unknown")
+                    .run(context -> assertThat(context).hasFailed());
         }
 
         @Test

@@ -15,6 +15,8 @@ import org.springframework.ai.audio.tts.TextToSpeechPrompt;
 import org.springframework.ai.audio.tts.TextToSpeechResponse;
 import org.springframework.ai.audio.tts.TextToSpeechResponseMetadata;
 import org.springframework.ai.audio.tts.observation.TextToSpeechModelObservationContext;
+import org.springframework.ai.chat.metadata.DefaultUsage;
+import org.springframework.ai.chat.metadata.EmptyUsage;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.observation.conventions.AiProvider;
 import org.springframework.boot.test.json.BasicJsonTester;
@@ -75,6 +77,26 @@ class OpenTelemetryTextToSpeechModelObservationConventionTests {
                 KeyValue.of("gen_ai.request.audio.voice", "alloy"),
                 KeyValue.of("gen_ai.request.audio.response_format", "mp3"),
                 KeyValue.of("gen_ai.request.audio.speed", "1.25"));
+    }
+
+    @Test
+    void shouldHaveTokenUsageWhenReported() {
+        TextToSpeechModelObservationContext context = createContext("gpt-4o-mini-tts");
+        context.setResponse(createResponse(new DefaultUsage(30, 120, 150)));
+
+        assertThat(convention.getHighCardinalityKeyValues(context)).contains(
+                KeyValue.of(GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS.getKey(), "30"),
+                KeyValue.of(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS.getKey(), "120"));
+    }
+
+    @Test
+    void shouldNotHaveTokenUsageWhenNotReported() {
+        TextToSpeechModelObservationContext context = createContext("gpt-4o-mini-tts");
+        context.setResponse(createResponse(new EmptyUsage()));
+
+        assertThat(convention.getHighCardinalityKeyValues(context)).extracting(KeyValue::getKey).doesNotContain(
+                GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS.getKey(),
+                GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS.getKey());
     }
 
     @Test

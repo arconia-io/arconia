@@ -37,6 +37,13 @@ public final class LangSmithImageModelObservationConvention extends OpenTelemetr
         return super.getHighCardinalityKeyValues(context).and(langSmithSpanKind(context));
     }
 
+    @Override
+    protected KeyValues usageTokens(KeyValues keyValues, ImageModelObservationContext context) {
+        // LangSmith requires integer token counts, but Micrometer only supports Strings.
+        // Therefore, the token usage is captured via OpenTelemetry APIs directly.
+        return keyValues;
+    }
+
     private KeyValue langSmithSpanKind(ImageModelObservationContext context) {
         return KeyValue.of(LangSmithAttributes.LANGSMITH_SPAN_KIND,
                 GenAiConventionsConverter.toLangSmithSpanKind(context.getOperationMetadata().operationType()));

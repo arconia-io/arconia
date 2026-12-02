@@ -1,5 +1,8 @@
 package io.arconia.observation.opentelemetry.ai.shared;
 
+import io.micrometer.common.KeyValues;
+import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
+
 import org.jspecify.annotations.Nullable;
 import org.springframework.ai.chat.metadata.EmptyUsage;
 import org.springframework.ai.chat.metadata.Usage;
@@ -23,6 +26,25 @@ public final class GenAiUsage {
     @Contract("null -> true")
     public static boolean isUnreported(@Nullable Usage usage) {
         return usage == null || usage instanceof EmptyUsage;
+    }
+
+    /**
+     * Adds the input and output token counts of the usage, when the provider reported it, for the model calls whose
+     * Spring AI conventions don't record them.
+     */
+    public static KeyValues tokenKeyValues(KeyValues keyValues, @Nullable Usage usage) {
+        if (isUnreported(usage)) {
+            return keyValues;
+        }
+        if (usage.getPromptTokens() != null) {
+            keyValues = keyValues.and(GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS.getKey(),
+                    String.valueOf(usage.getPromptTokens()));
+        }
+        if (usage.getCompletionTokens() != null) {
+            keyValues = keyValues.and(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS.getKey(),
+                    String.valueOf(usage.getCompletionTokens()));
+        }
+        return keyValues;
     }
 
 }

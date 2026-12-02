@@ -19,6 +19,7 @@ import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConv
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiContent;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
+import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
 
 @Incubating
 public class OpenTelemetryImageModelObservationConvention extends DefaultImageModelObservationConvention {
@@ -58,6 +59,7 @@ public class OpenTelemetryImageModelObservationConvention extends DefaultImageMo
         var keyValues = super.getHighCardinalityKeyValues(context);
         keyValues = outputType(keyValues, context);
         keyValues = requestChoiceCount(keyValues, context);
+        keyValues = usageTokens(keyValues, context);
         if (properties.capturesMessageContent() && recordsContentOnSpanAttributes()) {
             keyValues = inputMessages(keyValues, context);
         }
@@ -78,6 +80,15 @@ public class OpenTelemetryImageModelObservationConvention extends DefaultImageMo
             return keyValues;
         }
         return keyValues.and(GenAiIncubatingAttributes.GEN_AI_REQUEST_CHOICE_COUNT.getKey(), String.valueOf(options.getN()));
+    }
+
+    /**
+     * Records the token usage, which the Spring AI conventions don't record for image calls.
+     */
+    protected KeyValues usageTokens(KeyValues keyValues, ImageModelObservationContext context) {
+        return context.getResponse() != null
+                ? GenAiUsage.tokenKeyValues(keyValues, context.getResponse().getMetadata().getUsage())
+                : keyValues;
     }
 
     private boolean recordsContentOnSpanAttributes() {

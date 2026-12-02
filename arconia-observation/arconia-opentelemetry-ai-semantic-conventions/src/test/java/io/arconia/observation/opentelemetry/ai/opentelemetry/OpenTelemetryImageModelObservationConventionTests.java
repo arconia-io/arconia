@@ -1,13 +1,20 @@
 package io.arconia.observation.opentelemetry.ai.opentelemetry;
 
+import java.util.List;
+
 import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingMetrics;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.metadata.DefaultUsage;
+import org.springframework.ai.image.Image;
+import org.springframework.ai.image.ImageGeneration;
 import org.springframework.ai.image.ImageOptionsBuilder;
 import org.springframework.ai.image.ImagePrompt;
+import org.springframework.ai.image.ImageResponse;
+import org.springframework.ai.image.ImageResponseMetadata;
 import org.springframework.ai.image.observation.ImageModelObservationContext;
 import org.springframework.ai.observation.conventions.AiProvider;
 import org.springframework.boot.test.json.BasicJsonTester;
@@ -116,6 +123,19 @@ class OpenTelemetryImageModelObservationConventionTests {
         KeyValues keyValues = convention.getHighCardinalityKeyValues(context);
         assertThat(keyValues).noneMatch(keyValue ->
                 keyValue.getKey().equals(GenAiIncubatingAttributes.GEN_AI_REQUEST_CHOICE_COUNT.getKey()));
+    }
+
+    @Test
+    void shouldHaveTokenUsageWhenReported() {
+        ImageModelObservationContext context = createContext("gpt-image-1");
+        ImageResponseMetadata metadata = new ImageResponseMetadata();
+        metadata.setUsage(new DefaultUsage(20, 4000, 4020));
+        context.setResponse(new ImageResponse(List.of(new ImageGeneration(new Image("https://example.com/sunset.png", null))),
+                metadata));
+
+        assertThat(convention.getHighCardinalityKeyValues(context)).contains(
+                KeyValue.of(GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS.getKey(), "20"),
+                KeyValue.of(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS.getKey(), "4000"));
     }
 
     @Test

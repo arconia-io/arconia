@@ -17,6 +17,7 @@ import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConv
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiContent;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
+import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
 
 /**
  * Convention for the calls to text-to-speech models, following the OpenTelemetry GenAI semantic conventions for
@@ -86,10 +87,20 @@ public class OpenTelemetryTextToSpeechModelObservationConvention extends Default
         var keyValues = super.getHighCardinalityKeyValues(context)
                 .and(GenAiIncubatingAttributes.GEN_AI_OUTPUT_TYPE.getKey(),
                         GenAiIncubatingAttributes.GenAiOutputTypeIncubatingValues.SPEECH);
+        keyValues = usageTokens(keyValues, context);
         if (properties.capturesMessageContent() && recordsContentOnSpanAttributes()) {
             keyValues = inputMessages(keyValues, context);
         }
         return keyValues;
+    }
+
+    /**
+     * Records the token usage, which the Spring AI conventions don't record for text-to-speech calls.
+     */
+    protected KeyValues usageTokens(KeyValues keyValues, TextToSpeechModelObservationContext context) {
+        return context.getResponse() != null
+                ? GenAiUsage.tokenKeyValues(keyValues, context.getResponse().getMetadata().getUsage())
+                : keyValues;
     }
 
     private boolean recordsContentOnSpanAttributes() {

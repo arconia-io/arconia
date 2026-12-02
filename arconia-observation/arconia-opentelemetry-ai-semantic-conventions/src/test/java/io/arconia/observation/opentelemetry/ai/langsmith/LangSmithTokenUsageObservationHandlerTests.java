@@ -28,6 +28,11 @@ import org.springframework.ai.audio.transcription.AudioTranscriptionPrompt;
 import org.springframework.ai.audio.transcription.AudioTranscriptionResponse;
 import org.springframework.ai.audio.transcription.AudioTranscriptionResponseMetadata;
 import org.springframework.ai.audio.transcription.observation.TranscriptionModelObservationContext;
+import org.springframework.ai.audio.tts.Speech;
+import org.springframework.ai.audio.tts.TextToSpeechPrompt;
+import org.springframework.ai.audio.tts.TextToSpeechResponse;
+import org.springframework.ai.audio.tts.TextToSpeechResponseMetadata;
+import org.springframework.ai.audio.tts.observation.TextToSpeechModelObservationContext;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.metadata.ChatResponseMetadata;
@@ -345,6 +350,36 @@ class LangSmithTokenUsageObservationHandlerTests {
             SpanData span = observeWithTracing(new LangSmithTranscriptionModelObservationConvention(properties), context);
 
             assertNumericTokenUsage(span, 30L, 12L, 42L);
+        }
+
+        @Test
+        void keepsImageTokenUsageAsNumbers() {
+            ImageModelObservationContext context = ImageModelObservationContext.builder()
+                    .imagePrompt(new ImagePrompt("A sunset over the ocean"))
+                    .provider(AiProvider.OPENAI.value())
+                    .build();
+            ImageResponseMetadata metadata = new ImageResponseMetadata();
+            metadata.setUsage(new DefaultUsage(20, 4000, 4020));
+            context.setResponse(new ImageResponse(List.of(new ImageGeneration(new Image("https://example.com/sunset.png", null))), metadata));
+
+            SpanData span = observeWithTracing(new LangSmithImageModelObservationConvention(properties), context);
+
+            assertNumericTokenUsage(span, 20L, 4000L, 4020L);
+        }
+
+        @Test
+        void keepsTextToSpeechTokenUsageAsNumbers() {
+            TextToSpeechModelObservationContext context = TextToSpeechModelObservationContext.builder()
+                    .prompt(new TextToSpeechPrompt("Welcome to Arconia"))
+                    .provider(AiProvider.OPENAI.value())
+                    .build();
+            TextToSpeechResponseMetadata metadata = new TextToSpeechResponseMetadata();
+            metadata.setUsage(new DefaultUsage(30, 120, 150));
+            context.setResponse(new TextToSpeechResponse(List.of(new Speech(new byte[] { 1, 2, 3 })), metadata));
+
+            SpanData span = observeWithTracing(new LangSmithTextToSpeechModelObservationConvention(properties), context);
+
+            assertNumericTokenUsage(span, 30L, 120L, 150L);
         }
 
         private <C extends Observation.Context> SpanData observeWithTracing(ObservationConvention<C> convention, C context) {

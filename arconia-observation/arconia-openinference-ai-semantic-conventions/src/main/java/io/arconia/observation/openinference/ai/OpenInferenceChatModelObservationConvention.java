@@ -167,11 +167,15 @@ public final class OpenInferenceChatModelObservationConvention extends DefaultCh
                         messageKeyValues.add(KeyValue.of(messagePrefix + "." + SemanticConventions.MESSAGE_TOOL_CALL_ID,
                                 toolResponse.id()));
                     }
-                    messageKeyValues.add(KeyValue.of(messagePrefix + "." + SemanticConventions.MESSAGE_NAME,
-                            toolResponse.name()));
+                    // The name and the response data are null for results built from parts without them,
+                    // such as a result with media only.
+                    if (StringUtils.hasText(toolResponse.name())) {
+                        messageKeyValues.add(KeyValue.of(messagePrefix + "." + SemanticConventions.MESSAGE_NAME,
+                                toolResponse.name()));
+                    }
                     messageKeyValues.add(KeyValue.of(messagePrefix + "." + SemanticConventions.MESSAGE_CONTENT,
                             openInferenceOptions.isHideInputText() ? OpenInferenceOptions.REDACTED_PLACEHOLDER
-                                    : toolResponse.responseData()));
+                                    : Objects.requireNonNullElse(toolResponse.responseData(), "")));
                     i++;
                 }
                 continue;
@@ -418,8 +422,10 @@ public final class OpenInferenceChatModelObservationConvention extends DefaultCh
         if (StringUtils.hasText(response.id())) {
             messageMap.put("tool_call_id", response.id());
         }
-        messageMap.put("name", response.name());
-        messageMap.put("content", response.responseData());
+        if (StringUtils.hasText(response.name())) {
+            messageMap.put("name", response.name());
+        }
+        messageMap.put("content", Objects.requireNonNullElse(response.responseData(), ""));
         return messageMap;
     }
 

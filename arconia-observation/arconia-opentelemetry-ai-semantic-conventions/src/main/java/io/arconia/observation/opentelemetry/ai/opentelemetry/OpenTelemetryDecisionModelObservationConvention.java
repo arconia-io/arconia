@@ -74,9 +74,17 @@ public class OpenTelemetryDecisionModelObservationConvention extends DefaultDeci
         return isUsageReported(context) ? super.usageInputTokens(keyValues, context) : keyValues;
     }
 
+    /**
+     * Records the output tokens including the reasoning tokens, as the conventions require, also for the providers
+     * whose usage leaves them out.
+     */
     @Override
     protected KeyValues usageOutputTokens(KeyValues keyValues, DecisionModelObservationContext context) {
-        return isUsageReported(context) ? super.usageOutputTokens(keyValues, context) : keyValues;
+        Integer outputTokens = isUsageReported(context) ? AiProviderUsage.outputTokens(usage(context)) : null;
+        if (outputTokens == null) {
+            return keyValues;
+        }
+        return keyValues.and(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS.getKey(), String.valueOf(outputTokens));
     }
 
     @Override

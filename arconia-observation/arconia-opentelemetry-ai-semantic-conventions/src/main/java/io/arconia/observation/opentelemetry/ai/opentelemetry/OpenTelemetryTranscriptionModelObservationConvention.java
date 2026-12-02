@@ -9,7 +9,6 @@ import org.springframework.ai.audio.transcription.AudioTranscriptionOptions;
 import org.springframework.ai.audio.transcription.AudioTranscriptionResponse;
 import org.springframework.ai.audio.transcription.observation.DefaultTranscriptionModelObservationConvention;
 import org.springframework.ai.audio.transcription.observation.TranscriptionModelObservationContext;
-import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.util.JsonHelper;
 import org.springframework.util.StringUtils;
 
@@ -116,19 +115,7 @@ public class OpenTelemetryTranscriptionModelObservationConvention extends Defaul
         if (context.getResponse() == null) {
             return keyValues;
         }
-        Usage usage = AiProviderUsage.transcriptionUsage(context.getResponse().getMetadata());
-        if (GenAiUsage.isUnreported(usage)) {
-            return keyValues;
-        }
-        if (usage.getPromptTokens() != null) {
-            keyValues = keyValues.and(GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS.getKey(),
-                    String.valueOf(usage.getPromptTokens()));
-        }
-        if (usage.getCompletionTokens() != null) {
-            keyValues = keyValues.and(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS.getKey(),
-                    String.valueOf(usage.getCompletionTokens()));
-        }
-        return keyValues;
+        return GenAiUsage.tokenKeyValues(keyValues, AiProviderUsage.transcriptionUsage(context.getResponse().getMetadata()));
     }
 
     private boolean recordsContentOnSpanAttributes() {
