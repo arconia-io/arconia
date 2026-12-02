@@ -9,7 +9,7 @@ Spring AI provides built-in instrumentation for models, tools, and agentic workf
 
 [WARNING]
 ====
-The https://opentelemetry.io/docs/specs/semconv/gen-ai/[OpenTelemetry Semantic Conventions for Generative AI] are still experimental, and they might change in the future.
+The https://opentelemetry.io/docs/specs/semconv/gen-ai/[OpenTelemetry Semantic Conventions for Generative AI] are still in development, and they might change in the future.
 ====
 
 == Getting Started
@@ -32,11 +32,12 @@ Arize Phoenix accepts these conventions too, with a few differences from the Ope
 
 == Features
 
-* Chat model spans, with the model and its parameters.
-* Embedding model spans, with the model and the number of dimensions.
+* Chat model spans, with the model, its parameters, and the token usage.
+* Embedding model spans, with the model, the number of dimensions, and the token usage.
+* Image model spans, with the model, the image parameters, and the token usage.
 * Decision model spans, with the model and the token usage.
-* Text-to-speech model spans, with the model, the voice, the audio format, and the speed.
-* Transcription model spans, with the model.
+* Text-to-speech model spans, with the model, the voice, the audio format, the speed, and the token usage.
+* Transcription model spans, with the model and the token usage.
 * Tool execution spans.
 * Advisor spans.
 * Chat client spans, recorded as agent invocations. The conversation ID of the chat memory is recorded on them and on the spans nested in them.
@@ -117,6 +118,34 @@ The `openai.response.service_tier` and `openai.response.system_fingerprint` attr
 
 Model calls and tool executions can carry sensitive data, so capturing their content is opt-in. Three properties enable it: `capture-message-content` for the input and output messages of model calls, `capture-tool-definitions` for the definitions of the tools available to the model, and `capture-tool-call-content` for the arguments and result of tool executions.
 
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+arconia:
+  observations:
+    conventions:
+      opentelemetry:
+        ai:
+          capture-message-content: true
+          capture-tool-definitions: true
+          capture-tool-call-content: true
+----
+
+Properties::
++
+[source,properties]
+----
+arconia.observations.conventions.opentelemetry.ai.capture-message-content=true
+arconia.observations.conventions.opentelemetry.ai.capture-tool-definitions=true
+arconia.observations.conventions.opentelemetry.ai.capture-tool-call-content=true
+----
+======
+
+include::partial$content-capturing-warning.adoc[]
+
 The `inference-content-destination` property decides where the captured messages and tool definitions of a model call are recorded:
 
 * `span-attributes` (default): as attributes of the model call span.
@@ -129,7 +158,7 @@ Binary media in messages, such as images sent as bytes or as base64 data URIs, i
 
 The prompt of an image model, with any image sent along to edit, and the text read out by a text-to-speech model are recorded as input messages, and the transcript returned by a transcription model as an output message. The generated images and the audio aren't recorded. The conventions define the `gen_ai.client.inference.operation.details` event for inference operations only, so this content is recorded only with the `span-attributes` destination.
 
-The arguments and result of tool executions are always recorded as attributes of the tool execution span. The same goes for the input and output messages of a chat client call, recorded on the agent invocation span: they are recorded only with the `span-attributes` destination, since with the other destinations the model calls of the chat client already carry them in their events.
+The arguments and result of tool executions are always recorded as attributes of the tool execution span, whatever the destination. The input and output messages of a chat client call are different: they're recorded on the agent invocation span only with the `span-attributes` destination, since with the other destinations the model calls of the chat client already carry them in their events.
 
 == Histograms
 

@@ -5,7 +5,7 @@ Spring Boot applications instrumented with the Micrometer APIs can export teleme
 
 The xref:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions] are applied by default by the xref:opentelemetry:index.adoc[Arconia OpenTelemetry Spring Boot Starter]. The other conventions are opt-in: add their module to your project.
 
-The semantic conventions modules build on the Micrometer APIs and work with any OpenTelemetry setup: the xref:opentelemetry:index.adoc[Arconia OpenTelemetry Spring Boot Starter] as well as the https://docs.spring.io/spring-boot/reference/actuator/observability.html[Spring Boot OpenTelemetry partial support] (`spring-boot-starter-opentelemetry`).
+The semantic conventions modules build on the Micrometer APIs and work with any OpenTelemetry setup: the xref:opentelemetry:index.adoc[Arconia OpenTelemetry Spring Boot Starter] as well as the https://docs.spring.io/spring-boot/reference/actuator/observability.html[Spring Boot OpenTelemetry support] (`spring-boot-starter-opentelemetry`).
 
 Arconia provides support for the following semantic conventions:
 

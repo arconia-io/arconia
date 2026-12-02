@@ -12,7 +12,7 @@ Arconia provides an OpenLIT Dev Service you can use during development and testi
 
 [WARNING]
 ====
-The https://docs.openlit.io[OpenLIT Semantic Conventions] are still experimental, and they might change in the future.
+The https://docs.openlit.io[OpenLIT Semantic Conventions] are still in development, and they might change in the future.
 ====
 
 == Getting Started

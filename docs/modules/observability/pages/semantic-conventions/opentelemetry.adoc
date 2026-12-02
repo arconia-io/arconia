@@ -52,7 +52,7 @@ Maven::
 ----
 ======
 
-If you use one of the available xref:dev-services:index.adoc[OpenTelemetry Dev Services] during development or testing, Arconia will configure OpenTelemetry automatically to export logs, metrics, and traces to the specific service based on the OpenTelemetry Semantic Conventions.
+With one of the xref:dev-services:index.adoc[OpenTelemetry Dev Services] during development or testing, Arconia sets up the export of logs, metrics, and traces to it automatically.
 
 === Spring Boot Conventions
 
@@ -60,7 +60,7 @@ Spring Boot chooses the conventions with the `management.observations.convention
 
 The Arconia OpenTelemetry Semantic Conventions module sets this property to `open-telemetry` by default, so the Arconia OpenTelemetry Spring Boot Starter, or the module on its own, is all you need. On top of what Spring Boot covers, Arconia applies the conventions to the garbage collection metrics, the HTTP client requests, the gRPC calls, errors, and scheduled tasks, and extends the ones for HTTP server requests.
 
-The property is the switch for all of them. To go back to the Micrometer conventions, set it to `micrometer`: neither Spring Boot nor Arconia applies the OpenTelemetry conventions then.
+The property is the switch for all of them. To go back to the Micrometer conventions, set it to `micrometer`. Then neither Spring Boot nor Arconia applies the OpenTelemetry conventions.
 
 [tabs]
 ======
@@ -262,10 +262,6 @@ The Datasource Micrometer instrumentation currently deviates from the OpenTeleme
 * The `db.namespace` attribute is not recorded for Microsoft SQL Server.
 * The `db.system.name` attribute is set to `other_sql` for all the databases except PostgreSQL, MySQL, MariaDB, and Microsoft SQL Server, instead of the values the conventions define for the other databases, such as `h2database`, `oracle.db`, and `ibm.db2`.
 * The `db.operation.name` and `db.collection.name` attributes are extracted from the query text, which the conventions advise against for SQL databases.
-
-== Generative AI
-
-The OpenTelemetry Semantic Conventions for Generative AI are still in development and are provided by a separate module. Learn more about the xref:semantic-conventions/opentelemetry-ai.adoc[OpenTelemetry Semantic Conventions for Generative AI].
 
 == Histograms
 

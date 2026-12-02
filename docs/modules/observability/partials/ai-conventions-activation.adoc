@@ -1,4 +1,4 @@
 [NOTE]
 ====
-If another Generative AI convention module is also active, Arconia fails at startup with an actionable error message. Disable the unwanted module via its `enabled` property.
+If another generative AI conventions module is also active, Arconia fails at startup with an error explaining what to do. Set `arconia.observations.conventions.opentelemetry.ai.enabled` or `arconia.observations.conventions.openinference.ai.enabled` to `false` for the module you don't want.
 ====

@@ -10,7 +10,7 @@ Spring AI provides built-in instrumentation for models, tools, and agentic workf
 
 [WARNING]
 ====
-The https://docs.langchain.com/langsmith/trace-with-opentelemetry[LangSmith Semantic Conventions] are still experimental, and they might change in the future.
+The https://docs.langchain.com/langsmith/trace-with-opentelemetry[LangSmith Semantic Conventions] are still in development, and they might change in the future.
 ====
 
 == Getting Started

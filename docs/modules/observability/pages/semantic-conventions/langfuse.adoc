@@ -13,7 +13,7 @@ Arconia provides a Langfuse Dev Service you can use during development and testi
 
 [WARNING]
 ====
-The https://opentelemetry.io/docs/specs/semconv/gen-ai/[OpenTelemetry Semantic Conventions for Generative AI] are still experimental, and they might change in the future.
+The https://opentelemetry.io/docs/specs/semconv/gen-ai/[OpenTelemetry Semantic Conventions for Generative AI] are still in development, and they might change in the future.
 ====
 
 == Getting Started
@@ -78,6 +78,8 @@ Maven::
 ----
 ======
 
+The application logs show the URL of the Langfuse UI, where you can sign in with `arconia@example.com` (email) and `password` (password) and find the traces in the `Arconia` project.
+
 When the Dev Service is active, Arconia configures OpenTelemetry automatically to send the traces to Langfuse, authenticated with the API keys of the Langfuse project. No additional OTLP configuration is needed for local development.
 
 === Langfuse Cloud
@@ -120,7 +122,7 @@ OTEL_EXPORTER_OTLP_ENDPOINT=https://cloud.langfuse.com/api/public/otel
 OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <base64-encoded-api-keys>,x-langfuse-ingestion-version=4"
 ----
 
-Since Langfuse supports only traces via OTLP with the HTTP/Protobuf protocol, you might want to disable the export of logs and metrics:
+Langfuse accepts only traces, and only over OTLP with HTTP/Protobuf, the default protocol. You might want to disable the export of logs and metrics:
 
 include::partial$otlp-traces-only.adoc[]
 

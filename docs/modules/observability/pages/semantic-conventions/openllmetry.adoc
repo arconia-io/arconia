@@ -10,7 +10,7 @@ Spring AI provides built-in instrumentation for models, tools, and agentic workf
 
 [WARNING]
 ====
-The https://traceloop.com/docs/openllmetry[OpenLLMetry Semantic Conventions] are still experimental, and they might change in the future.
+The https://traceloop.com/docs/openllmetry[OpenLLMetry Semantic Conventions] are still in development, and they might change in the future.
 ====
 
 == Getting Started

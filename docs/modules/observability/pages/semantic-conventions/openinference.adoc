@@ -1,5 +1,5 @@
 = OpenInference Semantic Conventions
-:page-aliases: observation:semantic-conventions/openinference.adoc, observability:generative-ai.adoc, observability:ai.adoc
+:page-aliases: observation:semantic-conventions/openinference.adoc, observability:ai.adoc
 
 Spring AI provides built-in instrumentation for models, tools, and agentic workflows based on the Micrometer APIs. Arconia lets you configure your Spring AI applications to export telemetry data adopting the https://arize-ai.github.io/openinference/spec/[OpenInference Semantic Conventions] instead of the default Micrometer conventions, enabling rich trace visualization in platforms like https://arize.com/docs/phoenix[Arize Phoenix] and https://arize.com/products/ax/[Arize AX].
 
@@ -7,7 +7,7 @@ Arconia provides a Phoenix Dev Service you can use during development and testin
 
 [WARNING]
 ====
-The https://arize-ai.github.io/openinference/spec/[OpenInference Semantic Conventions] are still experimental, and they might change in the future.
+The https://arize-ai.github.io/openinference/spec/[OpenInference Semantic Conventions] are still in development, and they might change in the future.
 ====
 
 == Getting Started
@@ -67,6 +67,8 @@ Maven::
 </dependency>
 ----
 ======
+
+The application logs show the URL of the Phoenix UI, where the traces appear shortly after the application calls a model.
 
 When the Dev Service is active, Arconia configures OpenTelemetry automatically to export traces to Phoenix based on the OpenInference Semantic Conventions. No additional OTLP configuration is needed for local development.
 
@@ -223,6 +225,8 @@ The module records OpenInference spans for:
 * Tool executions, with the arguments and the result.
 * Chat client calls, recorded as agents and grouped into sessions by the conversation ID of the chat memory.
 * Advisors, recorded as chains or guardrails.
+
+Image, text-to-speech, and transcription model calls keep the Spring AI conventions, since OpenInference has no span kind for them.
 
 Content is captured by default, following the OpenInference specification. Use the `+hide-*+` properties below to leave out what must not be recorded.
 
