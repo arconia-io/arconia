@@ -33,7 +33,7 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
 @Incubating
 public class OpenTelemetryTextToSpeechModelObservationConvention extends DefaultTextToSpeechModelObservationConvention {
 
-    protected final JsonHelper jsonHelper = new JsonHelper();
+    private final JsonHelper jsonHelper = new JsonHelper();
 
     private final OpenTelemetryAiConventionsProperties properties;
 

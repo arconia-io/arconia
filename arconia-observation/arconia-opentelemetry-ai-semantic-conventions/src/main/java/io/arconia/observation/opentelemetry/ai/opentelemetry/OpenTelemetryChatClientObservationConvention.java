@@ -32,12 +32,16 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConversations;
 @Incubating
 public class OpenTelemetryChatClientObservationConvention extends DefaultChatClientObservationConvention {
 
-    protected final JsonHelper jsonHelper = new JsonHelper();
+    private final JsonHelper jsonHelper = new JsonHelper();
 
     private final OpenTelemetryAiConventionsProperties properties;
 
     public OpenTelemetryChatClientObservationConvention(OpenTelemetryAiConventionsProperties properties) {
         this.properties = properties;
+    }
+
+    protected JsonHelper getJsonHelper() {
+        return jsonHelper;
     }
 
     @Override

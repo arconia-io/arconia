@@ -63,7 +63,7 @@ public final class LangSmithChatClientObservationConvention extends OpenTelemetr
             return keyValues;
         }
         return keyValues.and(LangSmithAttributes.GEN_AI_PROMPT,
-                jsonHelper.toJson(LangSmithMessages.fromMessages(messages)));
+                getJsonHelper().toJson(LangSmithMessages.fromMessages(messages)));
     }
 
     @Override
@@ -73,7 +73,7 @@ public final class LangSmithChatClientObservationConvention extends OpenTelemetr
             return keyValues;
         }
         return keyValues.and(LangSmithAttributes.GEN_AI_COMPLETION,
-                jsonHelper.toJson(LangSmithMessages.fromGenerations(chatResponse.getResults())));
+                getJsonHelper().toJson(LangSmithMessages.fromGenerations(chatResponse.getResults())));
     }
 
 }

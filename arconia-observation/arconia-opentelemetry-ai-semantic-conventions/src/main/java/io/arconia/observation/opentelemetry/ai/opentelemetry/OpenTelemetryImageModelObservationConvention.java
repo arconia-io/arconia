@@ -25,7 +25,7 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
 @Incubating
 public class OpenTelemetryImageModelObservationConvention extends DefaultImageModelObservationConvention {
 
-    protected final JsonHelper jsonHelper = new JsonHelper();
+    private final JsonHelper jsonHelper = new JsonHelper();
 
     private final OpenTelemetryAiConventionsProperties properties;
 

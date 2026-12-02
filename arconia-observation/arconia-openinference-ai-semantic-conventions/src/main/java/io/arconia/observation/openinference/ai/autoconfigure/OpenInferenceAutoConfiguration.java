@@ -23,12 +23,7 @@ import io.arconia.observation.openinference.ai.OpenInferenceToolCallingObservati
 /**
  * Auto-configuration for OpenInference instrumentation in Spring AI.
  */
-@AutoConfiguration(beforeName = {
-        "org.springframework.ai.model.chat.client.autoconfigure.ChatClientAutoConfiguration",
-        "org.springframework.ai.model.chat.observation.autoconfigure.ChatObservationAutoConfiguration",
-        "org.springframework.ai.model.embedding.observation.autoconfigure.EmbeddingObservationAutoConfiguration",
-        "org.springframework.ai.model.tool.autoconfigure.ToolCallingAutoConfiguration",
-})
+@AutoConfiguration
 @ConditionalOnClass(ModelObservationContext.class)
 @ConditionalOnBooleanProperty(prefix = OpenInferenceProperties.CONFIG_PREFIX, value = "enabled", matchIfMissing = true)
 @EnableConfigurationProperties(OpenInferenceProperties.class)

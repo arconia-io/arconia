@@ -89,7 +89,7 @@ public final class OpenLLMetryChatClientObservationConvention extends OpenTeleme
         if (inputMessages.isEmpty()) {
             return keyValues;
         }
-        return keyValues.and(OpenLLMetryAttributes.TRACELOOP_ENTITY_INPUT, jsonHelper.toJson(inputMessages));
+        return keyValues.and(OpenLLMetryAttributes.TRACELOOP_ENTITY_INPUT, getJsonHelper().toJson(inputMessages));
     }
 
     @Override
@@ -102,7 +102,7 @@ public final class OpenLLMetryChatClientObservationConvention extends OpenTeleme
         if (outputMessages.isEmpty()) {
             return keyValues;
         }
-        return keyValues.and(OpenLLMetryAttributes.TRACELOOP_ENTITY_OUTPUT, jsonHelper.toJson(outputMessages));
+        return keyValues.and(OpenLLMetryAttributes.TRACELOOP_ENTITY_OUTPUT, getJsonHelper().toJson(outputMessages));
     }
 
 }
