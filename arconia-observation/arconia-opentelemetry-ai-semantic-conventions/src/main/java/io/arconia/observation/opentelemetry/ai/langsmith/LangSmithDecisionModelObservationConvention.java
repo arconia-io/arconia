@@ -33,6 +33,27 @@ public final class LangSmithDecisionModelObservationConvention extends OpenTelem
     }
 
     @Override
+    protected KeyValues usageInputTokens(KeyValues keyValues, DecisionModelObservationContext context) {
+        // LangSmith requires integer token counts, but Micrometer only supports Strings.
+        // Therefore, the token usage is captured via OpenTelemetry APIs directly.
+        return keyValues;
+    }
+
+    @Override
+    protected KeyValues usageOutputTokens(KeyValues keyValues, DecisionModelObservationContext context) {
+        // LangSmith requires integer token counts, but Micrometer only supports Strings.
+        // Therefore, the token usage is captured via OpenTelemetry APIs directly.
+        return keyValues;
+    }
+
+    @Override
+    protected KeyValues usageTotalTokens(KeyValues keyValues, DecisionModelObservationContext context) {
+        // LangSmith requires integer token counts, but Micrometer only supports Strings.
+        // Therefore, the token usage is captured via OpenTelemetry APIs directly.
+        return keyValues;
+    }
+
+    @Override
     protected KeyValues usageReasoningOutputTokens(KeyValues keyValues, DecisionModelObservationContext context) {
         // LangSmith requires integer reasoning tokens, but Micrometer only supports Strings.
         // Therefore, the token usage is captured via OpenTelemetry APIs directly.

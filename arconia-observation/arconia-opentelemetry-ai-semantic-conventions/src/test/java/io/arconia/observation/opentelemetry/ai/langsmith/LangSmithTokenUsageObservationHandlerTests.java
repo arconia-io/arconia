@@ -5,9 +5,14 @@ import java.util.List;
 import com.openai.models.audio.transcriptions.Transcription;
 import com.openai.models.completions.CompletionUsage;
 import io.micrometer.observation.Observation;
+import io.micrometer.observation.ObservationConvention;
+import io.micrometer.observation.ObservationHandler;
 import io.micrometer.observation.ObservationRegistry;
+import io.micrometer.tracing.handler.DefaultTracingObservationHandler;
 import io.micrometer.tracing.handler.TracingObservationHandler;
+import io.micrometer.tracing.otel.bridge.OtelCurrentTraceContext;
 import io.micrometer.tracing.otel.bridge.OtelSpan;
+import io.micrometer.tracing.otel.bridge.OtelTracer;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter;
 import io.opentelemetry.sdk.trace.SdkTracerProvider;
@@ -54,6 +59,8 @@ import org.springframework.ai.image.observation.ImageModelObservationContext;
 import org.springframework.ai.observation.conventions.AiProvider;
 import org.springframework.ai.openai.metadata.OpenAiAudioTranscriptionResponseMetadata;
 import org.springframework.core.io.ByteArrayResource;
+
+import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -131,7 +138,7 @@ class LangSmithTokenUsageObservationHandlerTests {
             assertThat(observe(context).getAttributes().isEmpty()).isTrue();
         }
 
-        private ChatModelObservationContext chatContext(Usage usage) {
+        private static ChatModelObservationContext chatContext(Usage usage) {
             ChatModelObservationContext context = ChatModelObservationContext.builder()
                     .prompt(new Prompt(List.of(new UserMessage("Hi"))))
                     .provider(AiProvider.SPRING_AI.value())
@@ -175,7 +182,7 @@ class LangSmithTokenUsageObservationHandlerTests {
             assertThat(observe(context).getAttributes().isEmpty()).isTrue();
         }
 
-        private EmbeddingModelObservationContext embeddingContext(Usage usage) {
+        private static EmbeddingModelObservationContext embeddingContext(Usage usage) {
             EmbeddingModelObservationContext context = EmbeddingModelObservationContext.builder()
                     .embeddingRequest(new EmbeddingRequest(List.of("Hi"), EmbeddingOptions.builder().build()))
                     .provider(AiProvider.SPRING_AI.value())
@@ -206,7 +213,7 @@ class LangSmithTokenUsageObservationHandlerTests {
             assertThat(span.getAttributes().isEmpty()).isTrue();
         }
 
-        private DecisionModelObservationContext decisionContext(Usage usage) {
+        private static DecisionModelObservationContext decisionContext(Usage usage) {
             DecisionPrompt prompt = DecisionPrompt.builder()
                     .text("Win a free cruise, click here!")
                     .question("spam", YesNoQuestion.of("Is this message spam?"))
@@ -285,6 +292,78 @@ class LangSmithTokenUsageObservationHandlerTests {
             assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS)).isEqualTo(20L);
             assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS)).isEqualTo(4000L);
             assertThat(span.getAttributes().get(LangSmithAttributes.GEN_AI_USAGE_TOTAL_TOKENS)).isEqualTo(4020L);
+        }
+
+    }
+
+    /**
+     * Runs each LangSmith convention with the tracing handler and the token handler registered as Spring Boot does:
+     * the tracing handler first, so that the token handler stops before it and the span attributes written from the
+     * key values come last. The token counts must still be numbers, since the conventions leave them out of the key
+     * values.
+     */
+    @Nested
+    class WithConventionsAndTracing {
+
+        private final OpenTelemetryAiConventionsProperties properties = new OpenTelemetryAiConventionsProperties();
+
+        @Test
+        void keepsChatTokenUsageAsNumbers() {
+            SpanData span = observeWithTracing(new LangSmithChatModelObservationConvention(properties),
+                    ChatModel.chatContext(new DefaultUsage(100, 20, 120)));
+
+            assertNumericTokenUsage(span, 100L, 20L, 120L);
+        }
+
+        @Test
+        void keepsEmbeddingTokenUsageAsNumbers() {
+            SpanData span = observeWithTracing(new LangSmithEmbeddingModelObservationConvention(),
+                    EmbeddingModel.embeddingContext(new DefaultUsage(100, 0, 100)));
+
+            assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS)).isEqualTo(100L);
+            assertThat(span.getAttributes().get(LangSmithAttributes.GEN_AI_USAGE_TOTAL_TOKENS)).isEqualTo(100L);
+        }
+
+        @Test
+        void keepsDecisionTokenUsageAsNumbers() {
+            SpanData span = observeWithTracing(new LangSmithDecisionModelObservationConvention(),
+                    DecisionModel.decisionContext(new DefaultUsage(50, 1, 51)));
+
+            assertNumericTokenUsage(span, 50L, 1L, 51L);
+        }
+
+        @Test
+        void keepsTranscriptionTokenUsageAsNumbers() {
+            TranscriptionModelObservationContext context = TranscriptionModelObservationContext.builder()
+                    .prompt(new AudioTranscriptionPrompt(new ByteArrayResource(new byte[] { 1, 2, 3 })))
+                    .provider(AiProvider.OPENAI.value())
+                    .build();
+            AudioTranscriptionResponseMetadata metadata = new AudioTranscriptionResponseMetadata();
+            metadata.setUsage(new DefaultUsage(30, 12, 42));
+            context.setResponse(new AudioTranscriptionResponse(new AudioTranscription("Hello"), metadata));
+
+            SpanData span = observeWithTracing(new LangSmithTranscriptionModelObservationConvention(properties), context);
+
+            assertNumericTokenUsage(span, 30L, 12L, 42L);
+        }
+
+        private <C extends Observation.Context> SpanData observeWithTracing(ObservationConvention<C> convention, C context) {
+            OtelTracer tracer = new OtelTracer(tracerProvider.get("test"), new OtelCurrentTraceContext(), event -> {});
+            ObservationRegistry registry = ObservationRegistry.create();
+            registry.observationConfig()
+                    .observationHandler(new ObservationHandler.FirstMatchingCompositeObservationHandler(
+                            new DefaultTracingObservationHandler(tracer)))
+                    .observationHandler(handler);
+            Observation.createNotStarted(convention, () -> context, registry).start().stop();
+
+            assertThat(spanExporter.getFinishedSpanItems()).hasSize(1);
+            return spanExporter.getFinishedSpanItems().getFirst();
+        }
+
+        private static void assertNumericTokenUsage(SpanData span, long input, long output, long total) {
+            assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_INPUT_TOKENS)).isEqualTo(input);
+            assertThat(span.getAttributes().get(GenAiIncubatingAttributes.GEN_AI_USAGE_OUTPUT_TOKENS)).isEqualTo(output);
+            assertThat(span.getAttributes().get(LangSmithAttributes.GEN_AI_USAGE_TOTAL_TOKENS)).isEqualTo(total);
         }
 
     }

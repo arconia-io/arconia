@@ -112,7 +112,7 @@ public class OpenTelemetryTranscriptionModelObservationConvention extends Defaul
     /**
      * Records the token usage, which some providers report only in their own response metadata.
      */
-    private KeyValues usageTokens(KeyValues keyValues, TranscriptionModelObservationContext context) {
+    protected KeyValues usageTokens(KeyValues keyValues, TranscriptionModelObservationContext context) {
         if (context.getResponse() == null) {
             return keyValues;
         }

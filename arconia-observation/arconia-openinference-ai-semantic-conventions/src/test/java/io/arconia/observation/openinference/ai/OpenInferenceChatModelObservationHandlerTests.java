@@ -6,11 +6,14 @@ import com.arize.semconv.trace.SemanticConventions;
 import com.openai.models.completions.CompletionUsage;
 
 import io.micrometer.observation.Observation;
+import io.micrometer.observation.ObservationHandler;
 import io.micrometer.observation.ObservationRegistry;
 import io.micrometer.tracing.Tracer;
 import io.micrometer.tracing.handler.DefaultTracingObservationHandler;
 import io.micrometer.tracing.handler.TracingObservationHandler;
+import io.micrometer.tracing.otel.bridge.OtelCurrentTraceContext;
 import io.micrometer.tracing.otel.bridge.OtelSpan;
+import io.micrometer.tracing.otel.bridge.OtelTracer;
 import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter;
@@ -113,6 +116,26 @@ class OpenInferenceChatModelObservationHandlerTests {
     }
 
     // Helpers
+
+    @Test
+    void setsTypedTokenCountsBeforeTheTracingHandlerEndsTheSpan() {
+        // Registered after the tracing handlers, as Spring Boot does, so that it stops before the span ends.
+        OtelTracer tracer = new OtelTracer(tracerProvider.get("test"), new OtelCurrentTraceContext(), event -> {});
+        ObservationRegistry registry = ObservationRegistry.create();
+        registry.observationConfig()
+                .observationHandler(new ObservationHandler.FirstMatchingCompositeObservationHandler(
+                        new DefaultTracingObservationHandler(tracer)))
+                .observationHandler(handler);
+        ChatModelObservationContext context = createContext(new DefaultUsage(100, 20, 120, null, 80L, 10L));
+
+        Observation.createNotStarted(new OpenInferenceChatModelObservationConvention(new OpenInferenceOptions()),
+                () -> context, registry).start().stop();
+
+        assertThat(spanExporter.getFinishedSpanItems()).singleElement().satisfies(span -> {
+            assertThat(span.getAttributes().get(CACHE_READ)).isEqualTo(80L);
+            assertThat(span.getAttributes().get(CACHE_WRITE)).isEqualTo(10L);
+        });
+    }
 
     private SpanData observe(ChatModelObservationContext context) {
         Span span = tracerProvider.get("test").spanBuilder("chat gpt-5").startSpan();
