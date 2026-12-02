@@ -108,7 +108,7 @@ OTEL_EXPORTER_OTLP_ENDPOINT=https://<your-phoenix-endpoint>
 OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer <your-phoenix-api-key>"
 ----
 
-You can also set the project name to control how traces are grouped in Phoenix:
+Phoenix groups traces into projects, named after the `openinference.project.name` resource attribute. If it's not set, the traces go to the `default` project. With the Arconia OpenTelemetry Spring Boot Starter, set it through the xref:opentelemetry:resource.adoc[resource] attributes:
 
 [tabs]
 ======
@@ -117,22 +117,21 @@ YAML::
 [source,yaml]
 ----
 arconia:
-  observations:
-    conventions:
-      openinference:
-        ai:
-          project-name: my-app
+  otel:
+    resource:
+      attributes:
+        openinference.project.name: my-app
 ----
 
 Properties::
 +
 [source,properties]
 ----
-arconia.observations.conventions.openinference.ai.project-name=my-app
+arconia.otel.resource.attributes.openinference.project.name=my-app
 ----
 ======
 
-The project name is the `openinference.project.name` resource attribute, which Arconia contributes through the xref:opentelemetry:resource.adoc[resource support] of the Arconia OpenTelemetry Spring Boot Starter, using the service name when the property is not set. With the Spring Boot OpenTelemetry support, set the resource attribute directly instead, otherwise Phoenix files the traces under its `default` project:
+With the Spring Boot OpenTelemetry support, set it through the Spring Boot resource attributes:
 
 [tabs]
 ======
@@ -153,6 +152,13 @@ Properties::
 management.opentelemetry.resource-attributes.openinference.project.name=my-app
 ----
 ======
+
+In both cases, you can also use the `OTEL_RESOURCE_ATTRIBUTES` environment variable:
+
+[source,env]
+----
+OTEL_RESOURCE_ATTRIBUTES=openinference.project.name=my-app
+----
 
 Since Phoenix only supports traces, you might want to disable the export of logs and metrics, or export them to a different backend:
 
@@ -205,7 +211,7 @@ OTEL_EXPORTER_OTLP_HEADERS="authorization=<your-arize-api-key>,arize-space-id=<y
 
 Exporting over gRPC requires additional dependencies, as described in the xref:opentelemetry:index.adoc#_grpc[gRPC exporter] documentation.
 
-Arize AX files the traces under the project name configured as described for Phoenix. Since Arize AX also supports only traces, the same configuration to disable the export of logs and metrics applies.
+Arize AX files the traces under the project set with the `openinference.project.name` resource attribute, as described for Phoenix. Since Arize AX also supports only traces, the same configuration to disable the export of logs and metrics applies.
 
 == Features
 
@@ -235,10 +241,6 @@ You can configure the OpenInference Semantic Conventions via configuration prope
 | `arconia.observations.conventions.openinference.ai.enabled`
 | `true`
 | Whether to enable the OpenInference AI Semantic Conventions module.
-
-| `arconia.observations.conventions.openinference.ai.project-name`
-| -
-| Name of the project in the OpenInference backend where to send the telemetry data. If not set, the `service.name` resource attribute is used.
 
 | `arconia.observations.conventions.openinference.ai.base64-image-max-length`
 | `32000`

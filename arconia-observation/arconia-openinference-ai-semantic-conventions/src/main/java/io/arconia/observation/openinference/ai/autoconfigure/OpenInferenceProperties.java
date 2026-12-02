@@ -1,6 +1,5 @@
 package io.arconia.observation.openinference.ai.autoconfigure;
 
-import org.jspecify.annotations.Nullable;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import io.arconia.core.annotations.Incubating;
@@ -20,27 +19,12 @@ public class OpenInferenceProperties extends OpenInferenceOptions {
      */
     private boolean enabled = true;
 
-    /**
-     * Name of the project in the OpenInference backend where to send the telemetry data.
-     * If not set, the service.name resource attribute is used.
-     */
-    @Nullable
-    private String projectName;
-
     public boolean isEnabled() {
         return enabled;
     }
 
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
-    }
-
-    public @Nullable String getProjectName() {
-        return projectName;
-    }
-
-    public void setProjectName(@Nullable String projectName) {
-        this.projectName = projectName;
     }
 
 }

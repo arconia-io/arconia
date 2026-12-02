@@ -32,7 +32,7 @@ import io.arconia.observation.openinference.ai.OpenInferenceToolCallingObservati
 @ConditionalOnClass(ModelObservationContext.class)
 @ConditionalOnBooleanProperty(prefix = OpenInferenceProperties.CONFIG_PREFIX, value = "enabled", matchIfMissing = true)
 @EnableConfigurationProperties(OpenInferenceProperties.class)
-@Import({OpenInferenceChatClientConfiguration.class, OpenInferenceResourceConfiguration.class})
+@Import(OpenInferenceChatClientConfiguration.class)
 public final class OpenInferenceAutoConfiguration {
 
     @Bean
