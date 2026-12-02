@@ -55,11 +55,13 @@ public final class EffectiveOtlpExporterConfig {
 
         URI signalEndpoint = signalProperties.getEndpoint();
         if (signalEndpoint != null) {
+            assertHttpUrl(signalEndpoint);
             return signalEndpoint.toString();
         }
 
         URI commonEndpoint = commonProperties.getOtlp().getEndpoint();
         if (commonEndpoint != null) {
+            assertHttpUrl(commonEndpoint);
             if (protocol == Protocol.GRPC) {
                 return commonEndpoint.toString();
             }
@@ -70,6 +72,25 @@ public final class EffectiveOtlpExporterConfig {
             case HTTP_PROTOBUF -> "http://localhost:" + OtlpConnectionDetails.DEFAULT_HTTP_PORT + signalPath;
             case GRPC -> "http://localhost:" + OtlpConnectionDetails.DEFAULT_GRPC_PORT;
         };
+    }
+
+    /**
+     * An endpoint without a scheme, such as {@code localhost:4318}, is still a valid URI,
+     * where the host name is taken as the scheme and there is no path. It's reported here
+     * with the way to fix it, since it would fail later with a less helpful error.
+     */
+    private static void assertHttpUrl(URI endpoint) {
+        String scheme = endpoint.getScheme();
+        Assert.state(("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) && !endpoint.isOpaque(),
+                () -> "The OTLP endpoint '%s' must start with http:// or https://".formatted(withoutUserInfo(endpoint)));
+    }
+
+    /**
+     * The endpoint as it's configured, without any user information, which may hold credentials.
+     */
+    private static String withoutUserInfo(URI endpoint) {
+        String value = endpoint.toString();
+        return value.substring(value.lastIndexOf('@') + 1);
     }
 
     public Duration getTimeout() {

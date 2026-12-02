@@ -14,6 +14,8 @@ import io.opentelemetry.sdk.common.export.RetryPolicy;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.ssl.DefaultSslBundleRegistry;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.pem.PemSslStoreBundle;
@@ -114,6 +116,33 @@ class EffectiveOtlpExporterConfigTests {
 
             assertThat(config.getUrl(Protocol.HTTP_PROTOBUF, SIGNAL_PATH)).isEqualTo("https://traces.example.com/custom");
             assertThat(config.getUrl(Protocol.GRPC, SIGNAL_PATH)).isEqualTo("https://traces.example.com/custom");
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = { "otel-collector:4318", "localhost:4318", "http:localhost:4318", "grpc://localhost:4317" })
+        void failsWhenCommonEndpointIsNotAnHttpUrl(String endpoint) {
+            commonProperties.getOtlp().setEndpoint(URI.create(endpoint));
+
+            assertThatIllegalStateException().isThrownBy(() -> config.getUrl(Protocol.HTTP_PROTOBUF, SIGNAL_PATH))
+                    .withMessage("The OTLP endpoint '%s' must start with http:// or https://".formatted(endpoint));
+            assertThatIllegalStateException().isThrownBy(() -> config.getUrl(Protocol.GRPC, SIGNAL_PATH))
+                    .withMessage("The OTLP endpoint '%s' must start with http:// or https://".formatted(endpoint));
+        }
+
+        @Test
+        void failsWhenSignalEndpointIsNotAnHttpUrl() {
+            signalProperties.setEndpoint(URI.create("otel-collector:4318"));
+
+            assertThatIllegalStateException().isThrownBy(() -> config.getUrl(Protocol.HTTP_PROTOBUF, SIGNAL_PATH))
+                    .withMessage("The OTLP endpoint 'otel-collector:4318' must start with http:// or https://");
+        }
+
+        @Test
+        void failureDoesNotIncludeUserInformation() {
+            commonProperties.getOtlp().setEndpoint(URI.create("user:secret@otel-collector:4318"));
+
+            assertThatIllegalStateException().isThrownBy(() -> config.getUrl(Protocol.HTTP_PROTOBUF, SIGNAL_PATH))
+                    .withMessage("The OTLP endpoint 'otel-collector:4318' must start with http:// or https://");
         }
 
     }
