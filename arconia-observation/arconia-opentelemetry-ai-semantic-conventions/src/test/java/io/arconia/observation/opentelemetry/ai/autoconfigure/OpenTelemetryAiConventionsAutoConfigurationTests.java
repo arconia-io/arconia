@@ -120,6 +120,17 @@ class OpenTelemetryAiConventionsAutoConfigurationTests {
         }
 
         @Test
+        void doesNotActivateWhenOpenTelemetryApiNotOnClasspath() {
+            contextRunner
+                    .withClassLoader(new FilteredClassLoader("io.opentelemetry.api.common.AttributeKey"))
+                    .run(context -> {
+                        assertThat(context).hasNotFailed();
+                        assertThat(context).doesNotHaveBean(AiObservationConventionsProvider.class);
+                        assertThat(context).doesNotHaveBean(OpenTelemetryChatModelObservationConvention.class);
+                    });
+        }
+
+        @Test
         void doesNotActivateWhenSpringAiNotOnClasspath() {
             contextRunner
                     .withClassLoader(new FilteredClassLoader(ChatModelObservationConvention.class))

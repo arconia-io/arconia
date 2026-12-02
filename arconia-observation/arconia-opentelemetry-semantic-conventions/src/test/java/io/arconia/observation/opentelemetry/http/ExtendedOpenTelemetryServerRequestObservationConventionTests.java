@@ -422,4 +422,19 @@ class ExtendedOpenTelemetryServerRequestObservationConventionTests {
         assertThat(convention.getContextualName(context)).isEqualTo("QUERY");
     }
 
+
+    @Test
+    void omitsAddressesAndSchemeWhenTheContainerNoLongerHasThem() {
+        // Servlet containers can return null once the connection is gone, such as for an async request ending
+        // after the client disconnected.
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRemoteAddr(null);
+        request.setServerName(null);
+        request.setScheme(null);
+        ServerRequestObservationContext context = new ServerRequestObservationContext(request, new MockHttpServletResponse());
+
+        KeyValues keyValues = convention.getLowCardinalityKeyValues(context).and(convention.getHighCardinalityKeyValues(context));
+
+        assertThat(keyValues).extracting(KeyValue::getKey).doesNotContain("client.address", "server.address", "url.scheme");
+    }
 }

@@ -2,6 +2,7 @@ package io.arconia.observation.ai.provider;
 
 import com.google.genai.types.GenerateContentResponseUsageMetadata;
 import com.openai.core.JsonMissing;
+import com.openai.core.JsonValue;
 import com.openai.models.audio.transcriptions.Transcription;
 import com.openai.models.completions.CompletionUsage;
 import com.openai.models.decisions.Decision;
@@ -141,6 +142,30 @@ class AiProviderUsageTests {
             assertThat(usage.getCompletionTokens()).isEqualTo(30);
             assertThat(usage.getTotalTokens()).isEqualTo(150);
             assertThat(usage.getNativeUsage()).isSameAs(nativeUsage);
+        }
+
+        @Test
+        void shouldNotReadTranscriptionUsageWithMissingTokenCounts() {
+            Transcription.Usage nativeUsage = Transcription.Usage.ofTokens(Transcription.Usage.Tokens.builder()
+                    .inputTokens(JsonMissing.of())
+                    .outputTokens(30)
+                    .totalTokens(150)
+                    .build());
+            var metadata = new OpenAiAudioTranscriptionResponseMetadata(null, null, nativeUsage, null, null);
+
+            assertThat(AiProviderUsage.transcriptionUsage(metadata)).isInstanceOf(EmptyUsage.class);
+        }
+
+        @Test
+        void shouldNotReadTranscriptionUsageWithTokenCountsOfUnexpectedType() {
+            Transcription.Usage nativeUsage = Transcription.Usage.ofTokens(Transcription.Usage.Tokens.builder()
+                    .inputTokens(JsonValue.from("many"))
+                    .outputTokens(30)
+                    .totalTokens(150)
+                    .build());
+            var metadata = new OpenAiAudioTranscriptionResponseMetadata(null, null, nativeUsage, null, null);
+
+            assertThat(AiProviderUsage.transcriptionUsage(metadata)).isInstanceOf(EmptyUsage.class);
         }
 
         @Test

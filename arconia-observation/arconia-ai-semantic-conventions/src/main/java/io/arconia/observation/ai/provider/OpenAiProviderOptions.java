@@ -45,7 +45,7 @@ public final class OpenAiProviderOptions {
      * request doesn't go to OpenAI.
      */
     public static @Nullable String apiType(@Nullable ChatOptions options) {
-        return OPENAI_PRESENT && options != null ? Reader.apiType(options) : null;
+        return OPENAI_PRESENT && options != null ? ProviderReads.read(options, Reader::apiType) : null;
     }
 
     /**
@@ -53,7 +53,7 @@ public final class OpenAiProviderOptions {
      * for one.
      */
     public static @Nullable String serviceTier(@Nullable ChatOptions options) {
-        return OPENAI_PRESENT && options != null ? Reader.serviceTier(options) : null;
+        return OPENAI_PRESENT && options != null ? ProviderReads.read(options, Reader::serviceTier) : null;
     }
 
     /**

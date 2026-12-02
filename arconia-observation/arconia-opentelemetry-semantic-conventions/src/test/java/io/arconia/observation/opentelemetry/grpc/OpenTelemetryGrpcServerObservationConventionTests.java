@@ -49,6 +49,16 @@ class OpenTelemetryGrpcServerObservationConventionTests {
                 KeyValue.of("server.port", "50051"));
     }
 
+    @Test
+    void recordsNoServerPortWhenTheAuthorityHasNone() {
+        // Clients often send an :authority without a port, for which Micrometer reports -1.
+        GrpcServerObservationContext context = context(Status.Code.OK);
+        context.setPeerPort(-1);
+
+        assertThat(convention.getHighCardinalityKeyValues(context))
+                .containsExactly(KeyValue.of("server.address", "greeter.example.com"));
+    }
+
     @ParameterizedTest
     @EnumSource(value = Status.Code.class, names = { "UNKNOWN", "DEADLINE_EXCEEDED", "UNIMPLEMENTED", "INTERNAL", "UNAVAILABLE", "DATA_LOSS" })
     void recordsStatusCodeAsErrorTypeForServerErrors(Status.Code statusCode) {

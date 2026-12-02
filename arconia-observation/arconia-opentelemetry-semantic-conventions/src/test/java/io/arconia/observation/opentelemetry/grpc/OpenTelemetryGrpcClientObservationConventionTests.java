@@ -47,6 +47,18 @@ class OpenTelemetryGrpcClientObservationConventionTests {
     }
 
     @Test
+    void recordsNoServerPortWhenTheAuthorityHasNone() {
+        // Micrometer reports -1 when the authority has no port, such as for the dns:///greeter.example.com target.
+        GrpcClientObservationContext context = context(Status.Code.OK);
+        context.setPeerPort(-1);
+
+        assertThat(convention.getLowCardinalityKeyValues(context))
+                .contains(KeyValue.of("server.address", "greeter.example.com"))
+                .extracting(KeyValue::getKey)
+                .doesNotContain("server.port");
+    }
+
+    @Test
     void recordsStatusCodeAsErrorTypeForEveryCodeButOk() {
         assertThat(convention.getLowCardinalityKeyValues(context(Status.Code.NOT_FOUND)))
                 .contains(KeyValue.of("rpc.status_code", "NOT_FOUND"), KeyValue.of("error.type", "NOT_FOUND"));

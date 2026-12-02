@@ -35,7 +35,9 @@ import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
         "org.springframework.ai.model.image.observation.autoconfigure.ImageObservationAutoConfiguration",
         "org.springframework.ai.model.tool.autoconfigure.ToolCallingAutoConfiguration",
 })
-@ConditionalOnClass({ ChatModelObservationConvention.class, EmbeddingModelObservationConvention.class, ToolCallingObservationConvention.class })
+// The conventions read their attribute keys from the OpenTelemetry API, which the semantic conventions library doesn't bring.
+@ConditionalOnClass(value = { ChatModelObservationConvention.class, EmbeddingModelObservationConvention.class,
+        ToolCallingObservationConvention.class }, name = "io.opentelemetry.api.common.AttributeKey")
 @ConditionalOnBooleanProperty(prefix = OpenTelemetryAiConventionsProperties.CONFIG_PREFIX, value = "enabled", matchIfMissing = true)
 @EnableConfigurationProperties(OpenTelemetryAiConventionsProperties.class)
 @Import({ OpenTelemetryFlavorConfiguration.class, OpenLLMetryFlavorConfiguration.class, LangSmithFlavorConfiguration.class,

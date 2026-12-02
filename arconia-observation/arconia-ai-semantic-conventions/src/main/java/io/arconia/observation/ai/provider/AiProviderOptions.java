@@ -59,14 +59,16 @@ public final class AiProviderOptions {
      * Whether a chat request asks for JSON output through the provider options, with or without a schema.
      */
     public static boolean requestsJsonOutput(@Nullable ChatOptions options) {
-        return options != null && READERS.stream().anyMatch(reader -> reader.requestsJsonOutput(options));
+        return options != null && READERS.stream()
+                .anyMatch(reader -> Boolean.TRUE.equals(ProviderReads.read(reader, r -> r.requestsJsonOutput(options))));
     }
 
     /**
      * Whether a chat request asks for speech output through the provider options.
      */
     public static boolean requestsSpeechOutput(@Nullable ChatOptions options) {
-        return options != null && READERS.stream().anyMatch(reader -> reader.requestsSpeechOutput(options));
+        return options != null && READERS.stream()
+                .anyMatch(reader -> Boolean.TRUE.equals(ProviderReads.read(reader, r -> r.requestsSpeechOutput(options))));
     }
 
     /**
@@ -76,11 +78,11 @@ public final class AiProviderOptions {
         if (options == null) {
             return List.of();
         }
-        return READERS.stream()
-                .map(reader -> reader.encodingFormats(options))
-                .filter(formats -> !formats.isEmpty())
-                .findFirst()
-                .orElse(List.of());
+        List<String> encodingFormats = first(reader -> {
+            List<String> formats = reader.encodingFormats(options);
+            return formats.isEmpty() ? null : formats;
+        });
+        return encodingFormats != null ? encodingFormats : List.of();
     }
 
     /**
@@ -91,7 +93,11 @@ public final class AiProviderOptions {
     }
 
     private static <T> @Nullable T first(Function<ProviderOptionsReader, @Nullable T> setting) {
-        return READERS.stream().map(setting).filter(Objects::nonNull).findFirst().orElse(null);
+        return READERS.stream()
+                .map(reader -> ProviderReads.read(reader, setting))
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
     }
 
     /**

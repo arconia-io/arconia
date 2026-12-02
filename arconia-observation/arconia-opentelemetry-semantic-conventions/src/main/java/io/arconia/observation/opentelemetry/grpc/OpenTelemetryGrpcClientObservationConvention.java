@@ -41,7 +41,8 @@ public final class OpenTelemetryGrpcClientObservationConvention implements GrpcC
         }
         if (context.getPeerName() != null) {
             keyValues = keyValues.and(ServerAttributes.SERVER_ADDRESS.getKey(), context.getPeerName());
-            if (context.getPeerPort() != null) {
+            // Micrometer reports -1 when the authority has no port, such as for the dns:///example.com target.
+            if (context.getPeerPort() != null && context.getPeerPort() > 0) {
                 keyValues = keyValues.and(ServerAttributes.SERVER_PORT.getKey(), String.valueOf(context.getPeerPort()));
             }
         }

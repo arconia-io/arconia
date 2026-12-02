@@ -20,6 +20,7 @@ import io.opentelemetry.semconv.UserAgentAttributes;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.server.observation.OpenTelemetryServerRequestObservationConvention;
 import org.springframework.http.server.observation.ServerRequestObservationContext;
+import org.springframework.util.StringUtils;
 
 import io.arconia.core.annotations.Incubating;
 
@@ -123,8 +124,9 @@ public final class ExtendedOpenTelemetryServerRequestObservationConvention exten
     }
 
     private KeyValues urlScheme(KeyValues keyValues, ServerRequestObservationContext context) {
-        if (context.getCarrier() != null) {
-            return keyValues.and(UrlAttributes.URL_SCHEME.getKey(), context.getCarrier().getScheme());
+        String scheme = context.getCarrier() != null ? context.getCarrier().getScheme() : null;
+        if (StringUtils.hasText(scheme)) {
+            return keyValues.and(UrlAttributes.URL_SCHEME.getKey(), scheme);
         }
         return keyValues;
     }
@@ -185,15 +187,19 @@ public final class ExtendedOpenTelemetryServerRequestObservationConvention exten
     }
 
     private KeyValues clientAddress(KeyValues keyValues, ServerRequestObservationContext context) {
-        if (context.getCarrier() != null) {
-            return keyValues.and(ClientAttributes.CLIENT_ADDRESS.getKey(), context.getCarrier().getRemoteAddr());
+        // The servlet container can return null once the connection is gone, such as when an async request ends
+        // after the client disconnected.
+        String remoteAddress = context.getCarrier() != null ? context.getCarrier().getRemoteAddr() : null;
+        if (StringUtils.hasText(remoteAddress)) {
+            return keyValues.and(ClientAttributes.CLIENT_ADDRESS.getKey(), remoteAddress);
         }
         return keyValues;
     }
 
     private KeyValues serverAddress(KeyValues keyValues, ServerRequestObservationContext context) {
-        if (context.getCarrier() != null) {
-            return keyValues.and(ServerAttributes.SERVER_ADDRESS.getKey(), context.getCarrier().getServerName());
+        String serverName = context.getCarrier() != null ? context.getCarrier().getServerName() : null;
+        if (StringUtils.hasText(serverName)) {
+            return keyValues.and(ServerAttributes.SERVER_ADDRESS.getKey(), serverName);
         }
         return keyValues;
     }

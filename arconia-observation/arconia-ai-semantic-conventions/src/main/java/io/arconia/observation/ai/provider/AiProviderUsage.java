@@ -59,7 +59,7 @@ public final class AiProviderUsage {
             return null;
         }
         Long reasoningTokens = first(reader -> reader.reasoningTokensNotInOutputTokens(usage));
-        return reasoningTokens != null ? Math.toIntExact(usage.getCompletionTokens() + reasoningTokens)
+        return reasoningTokens != null ? ProviderReads.toInt(usage.getCompletionTokens() + reasoningTokens)
                 : usage.getCompletionTokens();
     }
 
@@ -79,7 +79,11 @@ public final class AiProviderUsage {
     }
 
     private static <T> @Nullable T first(Function<ProviderUsageReader, @Nullable T> value) {
-        return READERS.stream().map(value).filter(Objects::nonNull).findFirst().orElse(null);
+        return READERS.stream()
+                .map(reader -> ProviderReads.read(reader, value))
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
     }
 
     /**
