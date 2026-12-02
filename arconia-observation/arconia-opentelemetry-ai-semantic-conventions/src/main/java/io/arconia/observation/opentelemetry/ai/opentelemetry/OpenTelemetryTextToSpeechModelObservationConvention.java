@@ -48,11 +48,7 @@ public class OpenTelemetryTextToSpeechModelObservationConvention extends Default
     @Override
     public String getContextualName(TextToSpeechModelObservationContext context) {
         TextToSpeechOptions options = context.getRequest().getOptions();
-        String operationName = operationName(context);
-        if (options != null && StringUtils.hasText(options.getModel())) {
-            return "%s %s".formatted(operationName, options.getModel());
-        }
-        return operationName;
+        return GenAiConventionsConverter.toSpanName(operationName(context), options != null ? options.getModel() : null);
     }
 
     @Override
@@ -88,7 +84,7 @@ public class OpenTelemetryTextToSpeechModelObservationConvention extends Default
                 .and(GenAiIncubatingAttributes.GEN_AI_OUTPUT_TYPE.getKey(),
                         GenAiIncubatingAttributes.GenAiOutputTypeIncubatingValues.SPEECH);
         keyValues = usageTokens(keyValues, context);
-        if (properties.capturesMessageContent() && recordsContentOnSpanAttributes()) {
+        if (properties.capturesMessageContent() && properties.recordsContentOnSpanAttributes()) {
             keyValues = inputMessages(keyValues, context);
         }
         return keyValues;
@@ -101,10 +97,6 @@ public class OpenTelemetryTextToSpeechModelObservationConvention extends Default
         return context.getResponse() != null
                 ? GenAiUsage.tokenKeyValues(keyValues, context.getResponse().getMetadata().getUsage())
                 : keyValues;
-    }
-
-    private boolean recordsContentOnSpanAttributes() {
-        return properties.contentDestination() == OpenTelemetryAiConventionsProperties.InferenceContentDestination.SPAN_ATTRIBUTES;
     }
 
     // Content

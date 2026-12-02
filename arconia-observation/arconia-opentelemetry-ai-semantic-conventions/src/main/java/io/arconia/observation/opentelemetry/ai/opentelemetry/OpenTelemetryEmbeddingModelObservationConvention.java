@@ -11,7 +11,6 @@ import io.opentelemetry.semconv.incubating.GenAiIncubatingMetrics;
 import org.springframework.ai.embedding.EmbeddingOptions;
 import org.springframework.ai.embedding.observation.DefaultEmbeddingModelObservationConvention;
 import org.springframework.ai.embedding.observation.EmbeddingModelObservationContext;
-import org.springframework.util.StringUtils;
 
 import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.ai.provider.AiProviderOptions;
@@ -34,11 +33,7 @@ public class OpenTelemetryEmbeddingModelObservationConvention extends DefaultEmb
     @Override
     public String getContextualName(EmbeddingModelObservationContext context) {
         EmbeddingOptions options = context.getRequest().getOptions();
-        String operationName = GenAiConventionsConverter.toOperationName(context.getOperationMetadata().operationType());
-        if (options != null && StringUtils.hasText(options.getModel())) {
-            return "%s %s".formatted(operationName, options.getModel());
-        }
-        return operationName;
+        return GenAiConventionsConverter.toSpanName(GenAiConventionsConverter.toOperationName(context.getOperationMetadata().operationType()), options != null ? options.getModel() : null);
     }
 
     // LOW CARDINALITY

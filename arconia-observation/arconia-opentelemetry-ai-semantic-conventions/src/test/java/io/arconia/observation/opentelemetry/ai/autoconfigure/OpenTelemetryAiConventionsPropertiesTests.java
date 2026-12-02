@@ -64,6 +64,16 @@ class OpenTelemetryAiConventionsPropertiesTests {
             properties.setInferenceContentDestination(InferenceContentDestination.LOG_EVENTS);
 
             assertThat(properties.contentDestination()).isEqualTo(InferenceContentDestination.SPAN_ATTRIBUTES);
+            assertThat(properties.recordsContentOnSpanAttributes()).isTrue();
+        }
+
+        @ParameterizedTest
+        @EnumSource(InferenceContentDestination.class)
+        void shouldRecordContentOnSpanAttributesOnlyForThatDestination(InferenceContentDestination destination) {
+            properties.setInferenceContentDestination(destination);
+
+            assertThat(properties.recordsContentOnSpanAttributes())
+                    .isEqualTo(destination == InferenceContentDestination.SPAN_ATTRIBUTES);
         }
 
     }

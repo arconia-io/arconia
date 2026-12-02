@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EmptySource;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -13,6 +14,20 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * Unit tests for {@link GenAiConventionsConverter}.
  */
 class GenAiConventionsConverterTests {
+
+    // toSpanName
+
+    @Test
+    void toSpanNameShouldAddModel() {
+        assertThat(GenAiConventionsConverter.toSpanName("chat", "gpt-5")).isEqualTo("chat gpt-5");
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = { "", " " })
+    void toSpanNameShouldUseOperationNameWithoutModel(String model) {
+        assertThat(GenAiConventionsConverter.toSpanName("chat", model)).isEqualTo("chat");
+    }
 
     // toProviderName
 

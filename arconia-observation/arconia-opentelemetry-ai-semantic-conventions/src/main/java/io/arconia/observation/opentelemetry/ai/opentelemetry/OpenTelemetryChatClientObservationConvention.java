@@ -60,15 +60,11 @@ public class OpenTelemetryChatClientObservationConvention extends DefaultChatCli
     public KeyValues getHighCardinalityKeyValues(ChatClientObservationContext context) {
         var keyValues = super.getHighCardinalityKeyValues(context);
         keyValues = requestModel(keyValues, context);
-        if (properties.capturesMessageContent() && recordsContentOnSpanAttributes()) {
+        if (properties.capturesMessageContent() && properties.recordsContentOnSpanAttributes()) {
             keyValues = inputMessages(keyValues, context);
             keyValues = outputMessages(keyValues, context);
         }
         return keyValues;
-    }
-
-    private boolean recordsContentOnSpanAttributes() {
-        return properties.contentDestination() == OpenTelemetryAiConventionsProperties.InferenceContentDestination.SPAN_ATTRIBUTES;
     }
 
     protected KeyValues requestModel(KeyValues keyValues, ChatClientObservationContext context) {

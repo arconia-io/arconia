@@ -62,6 +62,8 @@ public class OpenTelemetryToolCallingObservationConvention extends DefaultToolCa
         var keyValues = KeyValues.empty();
         keyValues = toolDefinitionDescription(keyValues, context);
         keyValues = toolCallId(keyValues, context);
+        // The input schema of the tool, which Spring AI records as spring.ai.tool.definition.schema, is left out:
+        // the conventions record it with the tool definitions of the model call already.
         if (properties.capturesToolCallContent()) {
             keyValues = toolCallArguments(keyValues, context);
             keyValues = toolCallResult(keyValues, context);

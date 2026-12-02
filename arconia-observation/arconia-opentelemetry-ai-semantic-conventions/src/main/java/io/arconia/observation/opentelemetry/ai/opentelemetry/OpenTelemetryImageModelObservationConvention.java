@@ -60,7 +60,7 @@ public class OpenTelemetryImageModelObservationConvention extends DefaultImageMo
         keyValues = outputType(keyValues, context);
         keyValues = requestChoiceCount(keyValues, context);
         keyValues = usageTokens(keyValues, context);
-        if (properties.capturesMessageContent() && recordsContentOnSpanAttributes()) {
+        if (properties.capturesMessageContent() && properties.recordsContentOnSpanAttributes()) {
             keyValues = inputMessages(keyValues, context);
         }
         return keyValues;
@@ -89,10 +89,6 @@ public class OpenTelemetryImageModelObservationConvention extends DefaultImageMo
         return context.getResponse() != null
                 ? GenAiUsage.tokenKeyValues(keyValues, context.getResponse().getMetadata().getUsage())
                 : keyValues;
-    }
-
-    private boolean recordsContentOnSpanAttributes() {
-        return properties.contentDestination() == OpenTelemetryAiConventionsProperties.InferenceContentDestination.SPAN_ATTRIBUTES;
     }
 
     // Content

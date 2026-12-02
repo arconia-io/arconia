@@ -49,11 +49,7 @@ public class OpenTelemetryTranscriptionModelObservationConvention extends Defaul
     @Override
     public String getContextualName(TranscriptionModelObservationContext context) {
         AudioTranscriptionOptions options = context.getRequest().getOptions();
-        String operationName = operationName(context);
-        if (options != null && StringUtils.hasText(options.getModel())) {
-            return "%s %s".formatted(operationName, options.getModel());
-        }
-        return operationName;
+        return GenAiConventionsConverter.toSpanName(operationName(context), options != null ? options.getModel() : null);
     }
 
     @Override
@@ -90,7 +86,7 @@ public class OpenTelemetryTranscriptionModelObservationConvention extends Defaul
                         GenAiIncubatingAttributes.GenAiOutputTypeIncubatingValues.TEXT);
         keyValues = requestTemperature(keyValues, context);
         keyValues = usageTokens(keyValues, context);
-        if (properties.capturesMessageContent() && recordsContentOnSpanAttributes()) {
+        if (properties.capturesMessageContent() && properties.recordsContentOnSpanAttributes()) {
             keyValues = outputMessages(keyValues, context);
         }
         return keyValues;
@@ -116,10 +112,6 @@ public class OpenTelemetryTranscriptionModelObservationConvention extends Defaul
             return keyValues;
         }
         return GenAiUsage.tokenKeyValues(keyValues, AiProviderUsage.transcriptionUsage(context.getResponse().getMetadata()));
-    }
-
-    private boolean recordsContentOnSpanAttributes() {
-        return properties.contentDestination() == OpenTelemetryAiConventionsProperties.InferenceContentDestination.SPAN_ATTRIBUTES;
     }
 
     // Content

@@ -132,6 +132,13 @@ public class OpenTelemetryAiConventionsProperties {
         return flavor == GenAiConventionFlavor.OPENTELEMETRY ? inferenceContentDestination : InferenceContentDestination.SPAN_ATTRIBUTES;
     }
 
+    /**
+     * Whether the captured content of model calls is recorded as attributes of the inference span.
+     */
+    public boolean recordsContentOnSpanAttributes() {
+        return contentDestination() == InferenceContentDestination.SPAN_ATTRIBUTES;
+    }
+
     private boolean orFlavorDefault(@Nullable Boolean value) {
         return value != null ? value : flavor.capturesContentByDefault();
     }

@@ -10,7 +10,6 @@ import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.decision.DecisionOptions;
 import org.springframework.ai.decision.observation.DecisionModelObservationContext;
 import org.springframework.ai.decision.observation.DefaultDecisionModelObservationConvention;
-import org.springframework.util.StringUtils;
 
 import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.ai.provider.AiProviderUsage;
@@ -34,11 +33,7 @@ public class OpenTelemetryDecisionModelObservationConvention extends DefaultDeci
     @Override
     public String getContextualName(DecisionModelObservationContext context) {
         DecisionOptions options = context.getRequest().getOptions();
-        String operationName = GenAiConventionsConverter.toOperationName(context.getOperationMetadata().operationType());
-        if (options != null && StringUtils.hasText(options.getModel())) {
-            return "%s %s".formatted(operationName, options.getModel());
-        }
-        return operationName;
+        return GenAiConventionsConverter.toSpanName(GenAiConventionsConverter.toOperationName(context.getOperationMetadata().operationType()), options != null ? options.getModel() : null);
     }
 
     @Override

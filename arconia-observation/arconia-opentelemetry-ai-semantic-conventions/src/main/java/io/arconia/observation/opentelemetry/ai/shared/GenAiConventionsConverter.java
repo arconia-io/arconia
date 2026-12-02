@@ -10,6 +10,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.ai.observation.conventions.AiOperationType;
 import org.springframework.ai.observation.conventions.AiProvider;
 import org.springframework.util.Assert;
+import org.springframework.util.StringUtils;
 
 import io.arconia.core.annotations.Internal;
 
@@ -39,6 +40,14 @@ public final class GenAiConventionsConverter {
             case AiOperationType.EXECUTE_TOOL -> GenAiIncubatingAttributes.GenAiOperationNameIncubatingValues.EXECUTE_TOOL;
             default -> type.value();
         };
+    }
+
+    /**
+     * Returns the span name of a model call: the operation name followed by the requested model, or the operation
+     * name alone when the request doesn't name a model.
+     */
+    public static String toSpanName(String operationName, @Nullable String model) {
+        return StringUtils.hasText(model) ? "%s %s".formatted(operationName, model) : operationName;
     }
 
     /**

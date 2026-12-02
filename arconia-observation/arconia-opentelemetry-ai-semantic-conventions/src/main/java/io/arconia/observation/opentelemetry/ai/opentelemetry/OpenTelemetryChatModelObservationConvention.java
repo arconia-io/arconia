@@ -87,11 +87,7 @@ public class OpenTelemetryChatModelObservationConvention extends DefaultChatMode
     @Override
     public String getContextualName(ChatModelObservationContext context) {
         ChatOptions options = context.getRequest().getOptions();
-        String operationName = GenAiConventionsConverter.toOperationName(context.getOperationMetadata().operationType());
-        if (options != null && StringUtils.hasText(options.getModel())) {
-            return "%s %s".formatted(operationName, options.getModel());
-        }
-        return operationName;
+        return GenAiConventionsConverter.toSpanName(GenAiConventionsConverter.toOperationName(context.getOperationMetadata().operationType()), options != null ? options.getModel() : null);
     }
 
     // LOW CARDINALITY
@@ -118,15 +114,11 @@ public class OpenTelemetryChatModelObservationConvention extends DefaultChatMode
         keyValues = requestChoiceCount(keyValues, context);
         keyValues = usageReasoningOutputTokens(keyValues, context);
         keyValues = openAiAttributes(keyValues, context);
-        if (properties.capturesMessageContent() && recordsContentOnSpanAttributes()) {
+        if (properties.capturesMessageContent() && properties.recordsContentOnSpanAttributes()) {
             keyValues = inputMessages(keyValues, context);
             keyValues = outputMessages(keyValues, context);
         }
         return keyValues;
-    }
-
-    private boolean recordsContentOnSpanAttributes() {
-        return properties.contentDestination() == OpenTelemetryAiConventionsProperties.InferenceContentDestination.SPAN_ATTRIBUTES;
     }
 
     // Generic attributes read from the provider options too
@@ -178,7 +170,7 @@ public class OpenTelemetryChatModelObservationConvention extends DefaultChatMode
      */
     @Override
     protected KeyValues requestTools(KeyValues keyValues, ChatModelObservationContext context) {
-        if (!properties.capturesToolDefinitions() || !recordsContentOnSpanAttributes()) {
+        if (!properties.capturesToolDefinitions() || !properties.recordsContentOnSpanAttributes()) {
             return super.requestTools(keyValues, context);
         }
         var toolDefinitions = GenAiContent.toolDefinitions(context.getRequest().getOptions());
