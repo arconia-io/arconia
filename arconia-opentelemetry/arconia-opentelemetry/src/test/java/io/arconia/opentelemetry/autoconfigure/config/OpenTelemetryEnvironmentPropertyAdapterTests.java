@@ -23,6 +23,7 @@ import org.springframework.core.env.SystemEnvironmentPropertySource;
 import org.springframework.mock.env.MockEnvironment;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.entry;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
@@ -272,7 +273,7 @@ class OpenTelemetryEnvironmentPropertyAdapterTests {
             var adapter = adapter(environment).mapMap("external.map", "arconia.map");
 
             assertThat(adapter.getArconiaProperties())
-                    .containsEntry("arconia.map", Map.of("key1", "a,b=c", "key2", "dGVzdA==", "key3", "a+b"));
+                    .containsOnly(entry("arconia.map[key1]", "a,b=c"), entry("arconia.map[key2]", "dGVzdA=="), entry("arconia.map[key3]", "a+b"));
         }
 
         @Test
@@ -281,7 +282,7 @@ class OpenTelemetryEnvironmentPropertyAdapterTests {
 
             var adapter = adapter(environment).mapMap("external.map", "arconia.map");
 
-            assertThat(adapter.getArconiaProperties()).containsEntry("arconia.map", Map.of("key3", "value3"));
+            assertThat(adapter.getArconiaProperties()).containsOnly(entry("arconia.map[key3]", "value3"));
             assertThat(output)
                     .contains("Ignoring an invalid key-value pair in external.map")
                     .doesNotContain("secret-token");
@@ -293,10 +294,20 @@ class OpenTelemetryEnvironmentPropertyAdapterTests {
 
             var adapter = adapter(environment).mapMap("external.map", "arconia.map");
 
-            assertThat(adapter.getArconiaProperties()).containsEntry("arconia.map", Map.of("key2", "value 2"));
+            assertThat(adapter.getArconiaProperties()).containsOnly(entry("arconia.map[key2]", "value 2"));
             assertThat(output)
                     .contains("Ignoring the 'key1' entry in external.map because its value is not correctly percent-encoded")
                     .doesNotContain("secret%");
+        }
+
+        @Test
+        void shouldKeepTheCaseAndTheDotsOfKeys() {
+            var environment = new MockEnvironment().withProperty("external.map", "Authorization=token,k8s.pod.name=pod-1");
+
+            var adapter = adapter(environment).mapMap("external.map", "arconia.map");
+
+            assertThat(adapter.getArconiaProperties())
+                    .containsOnly(entry("arconia.map[Authorization]", "token"), entry("arconia.map[k8s.pod.name]", "pod-1"));
         }
 
         @Test

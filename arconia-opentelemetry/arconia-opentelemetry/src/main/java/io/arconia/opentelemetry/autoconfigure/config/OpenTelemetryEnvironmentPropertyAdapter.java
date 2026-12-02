@@ -2,7 +2,6 @@ package io.arconia.opentelemetry.autoconfigure.config;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -170,25 +169,34 @@ final class OpenTelemetryEnvironmentPropertyAdapter {
     /**
      * Maps a comma-separated list of percent-encoded {@code key=value} pairs.
      * The values are never logged, since they may hold secrets (e.g. authorization headers).
+     * <p>
+     * Each pair becomes a property of its own, such as {@code arconia.map[key]}, so that the entries
+     * are merged with the ones set through the Arconia properties. A map adapted as a single value
+     * would be ignored as soon as the Arconia properties set one entry of the same map.
      */
     OpenTelemetryEnvironmentPropertyAdapter mapMap(String externalKey, String arconiaKey) {
-        return mapProperty(externalKey, arconiaKey, value -> {
-            Map<String, String> propertyMap = new HashMap<>();
-            for (String pair : StringUtils.tokenizeToStringArray(value, ",")) {
-                String[] entry = pair.split("=", 2);
-                if (entry.length != 2 || !StringUtils.hasText(entry[0]) || !StringUtils.hasText(entry[1])) {
-                    logger.warn("Ignoring an invalid key-value pair in %s".formatted(externalKey));
-                    continue;
-                }
-                String key = entry[0].strip();
-                try {
-                    propertyMap.put(key, StringUtils.uriDecode(entry[1].strip(), StandardCharsets.UTF_8));
-                } catch (IllegalArgumentException ex) {
-                    logger.warn("Ignoring the '%s' entry in %s because its value is not correctly percent-encoded".formatted(key, externalKey));
-                }
+        Assert.hasText(externalKey, "externalKey cannot be null or empty");
+        Assert.hasText(arconiaKey, "arconiaKey cannot be null or empty");
+        String value = environment.getProperty(externalKey);
+        if (!StringUtils.hasText(value)) {
+            return this;
+        }
+        Origin origin = new OpenTelemetryPropertyOrigin(externalKey, findOrigin(externalKey));
+        for (String pair : StringUtils.tokenizeToStringArray(value, ",")) {
+            String[] entry = pair.split("=", 2);
+            if (entry.length != 2 || !StringUtils.hasText(entry[0]) || !StringUtils.hasText(entry[1])) {
+                logger.warn("Ignoring an invalid key-value pair in %s".formatted(externalKey));
+                continue;
             }
-            return propertyMap.isEmpty() ? null : propertyMap;
-        });
+            String key = entry[0].strip();
+            try {
+                String entryValue = StringUtils.uriDecode(entry[1].strip(), StandardCharsets.UTF_8);
+                arconiaProperties.put("%s[%s]".formatted(arconiaKey, key), OriginTrackedValue.of(entryValue, origin));
+            } catch (IllegalArgumentException ex) {
+                logger.warn("Ignoring the '%s' entry in %s because its value is not correctly percent-encoded".formatted(key, externalKey));
+            }
+        }
+        return this;
     }
 
     /**

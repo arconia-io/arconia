@@ -58,8 +58,9 @@ class OpenTelemetryEnvironmentPropertyAdaptersTests {
         var adapter = OpenTelemetryEnvironmentPropertyAdapters.general(adapter(environment));
 
         assertThat(adapter.getArconiaProperties().get(OpenTelemetryProperties.CONFIG_PREFIX + ".enabled")).isEqualTo(false);
-        assertThat(adapter.getArconiaProperties().get(OpenTelemetryResourceProperties.CONFIG_PREFIX + ".attributes"))
-                .isEqualTo(Map.of("key1", "value1", "key2", "value2"));
+        assertThat(adapter.getArconiaProperties())
+                .containsEntry(OpenTelemetryResourceProperties.CONFIG_PREFIX + ".attributes[key1]", "value1")
+                .containsEntry(OpenTelemetryResourceProperties.CONFIG_PREFIX + ".attributes[key2]", "value2");
         assertThat(adapter.getArconiaProperties().get(OpenTelemetryResourceProperties.CONFIG_PREFIX + ".service-name")).isEqualTo("test-service");
         assertThat((List<PropagationType>) adapter.getArconiaProperties().get("management.tracing.propagation.type"))
                 .containsExactlyInAnyOrder(PropagationType.W3C, PropagationType.B3);
@@ -83,8 +84,10 @@ class OpenTelemetryEnvironmentPropertyAdaptersTests {
 
         var adapter = OpenTelemetryEnvironmentPropertyAdapters.general(adapter(environment));
 
-        assertThat(adapter.getArconiaProperties().get(OpenTelemetryResourceProperties.CONFIG_PREFIX + ".attributes"))
-                .isEqualTo(Map.of("key1", "a,b=c", "key2", "100%", "key3", "a+b"));
+        assertThat(adapter.getArconiaProperties())
+                .containsEntry(OpenTelemetryResourceProperties.CONFIG_PREFIX + ".attributes[key1]", "a,b=c")
+                .containsEntry(OpenTelemetryResourceProperties.CONFIG_PREFIX + ".attributes[key2]", "100%")
+                .containsEntry(OpenTelemetryResourceProperties.CONFIG_PREFIX + ".attributes[key3]", "a+b");
     }
 
     @Test
@@ -308,8 +311,9 @@ class OpenTelemetryEnvironmentPropertyAdaptersTests {
             .isEqualTo(Protocol.GRPC);
         assertThat(adapter.getArconiaProperties().get(OpenTelemetryExporterProperties.CONFIG_PREFIX + ".otlp.endpoint"))
             .isEqualTo("http://localhost:4317");
-        assertThat(adapter.getArconiaProperties().get(OpenTelemetryExporterProperties.CONFIG_PREFIX + ".otlp.headers"))
-            .isEqualTo(Map.of("key1", "value1", "key2", "value2"));
+        assertThat(adapter.getArconiaProperties())
+                .containsEntry(OpenTelemetryExporterProperties.CONFIG_PREFIX + ".otlp.headers[key1]", "value1")
+                .containsEntry(OpenTelemetryExporterProperties.CONFIG_PREFIX + ".otlp.headers[key2]", "value2");
         assertThat(adapter.getArconiaProperties().get(OpenTelemetryExporterProperties.CONFIG_PREFIX + ".otlp.compression"))
             .isEqualTo(Compression.GZIP);
         assertThat(adapter.getArconiaProperties().get(OpenTelemetryExporterProperties.CONFIG_PREFIX + ".otlp.timeout"))
@@ -319,8 +323,9 @@ class OpenTelemetryEnvironmentPropertyAdaptersTests {
                 .isEqualTo(Protocol.HTTP_PROTOBUF);
         assertThat(adapter.getArconiaProperties().get(OpenTelemetryLoggingExporterProperties.CONFIG_PREFIX + ".otlp.endpoint"))
                 .isEqualTo("http://localhost:4318");
-        assertThat(adapter.getArconiaProperties().get(OpenTelemetryLoggingExporterProperties.CONFIG_PREFIX + ".otlp.headers"))
-                .isEqualTo(Map.of("key1", "value1", "key2", "value2"));
+        assertThat(adapter.getArconiaProperties())
+                .containsEntry(OpenTelemetryLoggingExporterProperties.CONFIG_PREFIX + ".otlp.headers[key1]", "value1")
+                .containsEntry(OpenTelemetryLoggingExporterProperties.CONFIG_PREFIX + ".otlp.headers[key2]", "value2");
         assertThat(adapter.getArconiaProperties().get(OpenTelemetryLoggingExporterProperties.CONFIG_PREFIX + ".otlp.compression"))
                 .isEqualTo(Compression.NONE);
         assertThat(adapter.getArconiaProperties().get(OpenTelemetryLoggingExporterProperties.CONFIG_PREFIX + ".otlp.timeout"))
@@ -330,8 +335,9 @@ class OpenTelemetryEnvironmentPropertyAdaptersTests {
                 .isEqualTo(Protocol.HTTP_PROTOBUF);
         assertThat(adapter.getArconiaProperties().get(OpenTelemetryMetricsExporterProperties.CONFIG_PREFIX + ".otlp.endpoint"))
                 .isEqualTo("http://localhost:4318");
-        assertThat(adapter.getArconiaProperties().get(OpenTelemetryMetricsExporterProperties.CONFIG_PREFIX + ".otlp.headers"))
-                .isEqualTo(Map.of("key1", "value1", "key2", "value2"));
+        assertThat(adapter.getArconiaProperties())
+                .containsEntry(OpenTelemetryMetricsExporterProperties.CONFIG_PREFIX + ".otlp.headers[key1]", "value1")
+                .containsEntry(OpenTelemetryMetricsExporterProperties.CONFIG_PREFIX + ".otlp.headers[key2]", "value2");
         assertThat(adapter.getArconiaProperties().get(OpenTelemetryMetricsExporterProperties.CONFIG_PREFIX + ".otlp.compression"))
                 .isEqualTo(Compression.NONE);
         assertThat(adapter.getArconiaProperties().get(OpenTelemetryMetricsExporterProperties.CONFIG_PREFIX + ".otlp.timeout"))
@@ -341,8 +347,9 @@ class OpenTelemetryEnvironmentPropertyAdaptersTests {
                 .isEqualTo(Protocol.HTTP_PROTOBUF);
         assertThat(adapter.getArconiaProperties().get(OpenTelemetryTracingExporterProperties.CONFIG_PREFIX + ".otlp.endpoint"))
                 .isEqualTo("http://localhost:4318");
-        assertThat(adapter.getArconiaProperties().get(OpenTelemetryTracingExporterProperties.CONFIG_PREFIX + ".otlp.headers"))
-                .isEqualTo(Map.of("key1", "value1", "key2", "value2"));
+        assertThat(adapter.getArconiaProperties())
+                .containsEntry(OpenTelemetryTracingExporterProperties.CONFIG_PREFIX + ".otlp.headers[key1]", "value1")
+                .containsEntry(OpenTelemetryTracingExporterProperties.CONFIG_PREFIX + ".otlp.headers[key2]", "value2");
         assertThat(adapter.getArconiaProperties().get(OpenTelemetryTracingExporterProperties.CONFIG_PREFIX + ".otlp.compression"))
                 .isEqualTo(Compression.NONE);
         assertThat(adapter.getArconiaProperties().get(OpenTelemetryTracingExporterProperties.CONFIG_PREFIX + ".otlp.timeout"))

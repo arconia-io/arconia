@@ -15,6 +15,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.ssl.SslAutoConfiguration;
+import org.springframework.boot.context.properties.bind.Bindable;
+import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.SslBundles;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -26,12 +28,14 @@ import org.springframework.core.io.ClassPathResource;
 
 import io.arconia.opentelemetry.autoconfigure.OpenTelemetryProperties;
 import io.arconia.opentelemetry.autoconfigure.exporter.ExporterType;
+import io.arconia.opentelemetry.autoconfigure.exporter.OpenTelemetryExporterProperties;
 import io.arconia.opentelemetry.autoconfigure.logs.exporter.OpenTelemetryLoggingExporterProperties;
 import io.arconia.opentelemetry.autoconfigure.metrics.exporter.OpenTelemetryMetricsExporterProperties;
 import io.arconia.opentelemetry.autoconfigure.resource.OpenTelemetryResourceProperties;
 import io.arconia.opentelemetry.autoconfigure.traces.exporter.OpenTelemetryTracingExporterProperties;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.entry;
 
 /**
  * Integration tests for {@link OpenTelemetryEnvironmentPostProcessor}.
@@ -272,6 +276,23 @@ class OpenTelemetryEnvironmentPostProcessorIT {
             .isNull();
         assertThat(context.getEnvironment().getProperty(OpenTelemetryTracingExporterProperties.CONFIG_PREFIX + ".type"))
             .isNull();
+    }
+
+    @Test
+    void runWhenMapIsSetWithOtelAndArconiaPropertiesShouldMergeEntries() {
+        ConfigurableApplicationContext context = this.application.run(
+            "--otel.resource.attributes=k8s.pod.name=pod-1,team=platform",
+            "--arconia.otel.resource.attributes.region=eu",
+            "--arconia.otel.resource.attributes.team=payments",
+            "--otel.exporter.otlp.headers=Authorization=Bearer%20token",
+            "--arconia.otel.exporter.otlp.headers.x-tenant=acme"
+        );
+
+        Binder binder = Binder.get(context.getEnvironment());
+        assertThat(binder.bind(OpenTelemetryResourceProperties.CONFIG_PREFIX + ".attributes", Bindable.mapOf(String.class, String.class)).get())
+            .containsOnly(entry("k8s.pod.name", "pod-1"), entry("team", "platform"), entry("region", "eu"));
+        assertThat(binder.bind(OpenTelemetryExporterProperties.CONFIG_PREFIX + ".otlp.headers", Bindable.mapOf(String.class, String.class)).get())
+            .containsOnly(entry("Authorization", "Bearer token"), entry("x-tenant", "acme"));
     }
 
     @Test
