@@ -32,7 +32,7 @@ class OpenInferenceChatClientConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(OpenInferenceConversationIdObservationHandler.class)
-    OpenInferenceConversationIdObservationHandler conversationIdObservationHandler() {
+    OpenInferenceConversationIdObservationHandler openInferenceConversationIdObservationHandler() {
         return new OpenInferenceConversationIdObservationHandler();
     }
 
