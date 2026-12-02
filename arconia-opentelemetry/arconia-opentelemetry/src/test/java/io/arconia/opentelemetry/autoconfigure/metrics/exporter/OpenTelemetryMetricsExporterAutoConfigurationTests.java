@@ -56,7 +56,7 @@ class OpenTelemetryMetricsExporterAutoConfigurationTests {
                 )
                 .run(context -> {
                     assertThat(context).getBeanNames(OpenTelemetryMeterProviderBuilderCustomizer.class)
-                            .containsExactly("periodicMetricReaders");
+                            .containsExactly("openTelemetryPeriodicMetricReaders");
                 });
     }
 
@@ -69,7 +69,7 @@ class OpenTelemetryMetricsExporterAutoConfigurationTests {
                 )
                 .run(context -> {
                     assertThat(context).getBeanNames(OpenTelemetryMeterProviderBuilderCustomizer.class)
-                            .containsExactly("periodicMetricReaders");
+                            .containsExactly("openTelemetryPeriodicMetricReaders");
                 });
     }
 

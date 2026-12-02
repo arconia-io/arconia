@@ -63,7 +63,7 @@ class OpenTelemetryMetricsAutoConfigurationTests {
         try (OpenTelemetrySdk openTelemetry = OpenTelemetrySdk.builder()
                 .setMeterProvider(SdkMeterProvider.builder().registerMetricReader(metricReader).build())
                 .build()) {
-            Meter meter = new OpenTelemetryMetricsAutoConfiguration().meter(openTelemetry);
+            Meter meter = new OpenTelemetryMetricsAutoConfiguration().openTelemetryMeter(openTelemetry);
             meter.counterBuilder("test.counter").build().add(1);
 
             InstrumentationScopeInfo scope = metricReader.collectAllMetrics().iterator().next().getInstrumentationScopeInfo();

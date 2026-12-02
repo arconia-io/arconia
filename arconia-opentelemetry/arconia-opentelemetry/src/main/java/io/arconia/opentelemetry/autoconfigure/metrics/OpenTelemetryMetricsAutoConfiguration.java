@@ -29,10 +29,10 @@ public final class OpenTelemetryMetricsAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    SdkMeterProvider meterProvider(Clock clock,
-                                   ExemplarFilter exemplarFilter,
-                                   Resource resource,
-                                   ObjectProvider<OpenTelemetryMeterProviderBuilderCustomizer> customizers
+    SdkMeterProvider openTelemetrySdkMeterProvider(Clock clock,
+                                                   ExemplarFilter exemplarFilter,
+                                                   Resource resource,
+                                                   ObjectProvider<OpenTelemetryMeterProviderBuilderCustomizer> customizers
     ) {
         SdkMeterProviderBuilder builder = SdkMeterProvider.builder()
                 .setClock(clock)
@@ -44,7 +44,7 @@ public final class OpenTelemetryMetricsAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    CardinalityLimitSelector cardinalityLimitSelector(OpenTelemetryMetricsProperties properties) {
+    CardinalityLimitSelector openTelemetryCardinalityLimitSelector(OpenTelemetryMetricsProperties properties) {
         return instrumentType -> properties.getCardinalityLimit();
     }
 
@@ -54,7 +54,7 @@ public final class OpenTelemetryMetricsAutoConfiguration {
      */
     @Bean
     @ConditionalOnMissingBean
-    ExemplarFilter exemplarFilter(TracingProperties tracingProperties) {
+    ExemplarFilter openTelemetryExemplarFilter(TracingProperties tracingProperties) {
         return switch (tracingProperties.getExemplars().getInclude()) {
             case ALL -> ExemplarFilter.alwaysOn();
             case NONE -> ExemplarFilter.alwaysOff();
@@ -64,7 +64,7 @@ public final class OpenTelemetryMetricsAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    Meter meter(OpenTelemetry openTelemetry) {
+    Meter openTelemetryMeter(OpenTelemetry openTelemetry) {
         return openTelemetry.meterBuilder(INSTRUMENTATION_SCOPE_NAME)
                 .setInstrumentationVersion(SpringBootVersion.getVersion())
                 .build();

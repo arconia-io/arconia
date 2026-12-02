@@ -28,11 +28,11 @@ public final class OpenTelemetryLoggingAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    SdkLoggerProvider loggerProvider(Clock clock,
-                                     LogLimits logLimits,
-                                     Resource resource,
-                                     ObjectProvider<LogRecordProcessor> logRecordProcessors,
-                                     ObjectProvider<OpenTelemetryLoggerProviderBuilderCustomizer> customizers
+    SdkLoggerProvider openTelemetrySdkLoggerProvider(Clock clock,
+                                                     LogLimits logLimits,
+                                                     Resource resource,
+                                                     ObjectProvider<LogRecordProcessor> logRecordProcessors,
+                                                     ObjectProvider<OpenTelemetryLoggerProviderBuilderCustomizer> customizers
     ) {
         SdkLoggerProviderBuilder loggerProviderBuilder = SdkLoggerProvider.builder()
                 .setClock(clock)
@@ -45,7 +45,7 @@ public final class OpenTelemetryLoggingAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    LogLimits logLimits(OpenTelemetryLoggingProperties properties) {
+    LogLimits openTelemetryLogLimits(OpenTelemetryLoggingProperties properties) {
         return LogLimits.builder()
                 .setMaxAttributeValueLength(properties.getLimits().getMaxAttributeValueLength())
                 .setMaxNumberOfAttributes(properties.getLimits().getMaxNumberOfAttributes())
@@ -54,7 +54,7 @@ public final class OpenTelemetryLoggingAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    BatchLogRecordProcessor logRecordProcessor(OpenTelemetryLoggingProperties properties, ObjectProvider<LogRecordExporter> logRecordExporters, ObjectProvider<MeterProvider> meterProvider) {
+    BatchLogRecordProcessor openTelemetryBatchLogRecordProcessor(OpenTelemetryLoggingProperties properties, ObjectProvider<LogRecordExporter> logRecordExporters, ObjectProvider<MeterProvider> meterProvider) {
         BatchLogRecordProcessorBuilder builder = BatchLogRecordProcessor.builder(LogRecordExporter.composite(logRecordExporters.orderedStream().toList()))
             .setExporterTimeout(properties.getProcessor().getExportTimeout())
             .setScheduleDelay(properties.getProcessor().getScheduleDelay())

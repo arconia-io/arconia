@@ -37,10 +37,10 @@ public final class OpenTelemetryMetricsExporterAutoConfiguration {
     private static final String THREAD_NAME_PREFIX = "otel-metrics";
 
     @Bean
-    OpenTelemetryMeterProviderBuilderCustomizer periodicMetricReaders(OpenTelemetryMetricsExporterProperties properties,
-                                                                      CardinalityLimitSelector cardinalityLimitSelector,
-                                                                      ObjectProvider<MetricExporter> metricExporters,
-                                                                      Environment environment
+    OpenTelemetryMeterProviderBuilderCustomizer openTelemetryPeriodicMetricReaders(OpenTelemetryMetricsExporterProperties properties,
+                                                                                   CardinalityLimitSelector cardinalityLimitSelector,
+                                                                                   ObjectProvider<MetricExporter> metricExporters,
+                                                                                   Environment environment
     ) {
         ThreadFactory threadFactory = Threading.VIRTUAL.isActive(environment)
                 ? new VirtualThreadTaskExecutor(THREAD_NAME_PREFIX + "-").getVirtualThreadFactory()

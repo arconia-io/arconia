@@ -48,7 +48,7 @@ public final class OpenTelemetryAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    Clock clock() {
+    Clock openTelemetryClock() {
         return Clock.getDefault();
     }
 
@@ -59,7 +59,7 @@ public final class OpenTelemetryAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnOpenTelemetry(enabled = false)
-    Resource resource() {
+    Resource openTelemetryResource() {
         return Resource.empty();
     }
 

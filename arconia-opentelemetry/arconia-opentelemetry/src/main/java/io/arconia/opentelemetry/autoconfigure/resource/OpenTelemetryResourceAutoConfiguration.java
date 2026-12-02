@@ -43,8 +43,8 @@ public final class OpenTelemetryResourceAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    Resource resource(ObjectProvider<ResourceContributor> resourceContributors,
-                      ObjectProvider<OpenTelemetryResourceBuilderCustomizer> customizers
+    Resource openTelemetryResource(ObjectProvider<ResourceContributor> resourceContributors,
+                                   ObjectProvider<OpenTelemetryResourceBuilderCustomizer> customizers
     ) {
         ResourceBuilder builder = Resource.getDefault().toBuilder().setSchemaUrl(SchemaUrls.V1_45_0);
         resourceContributors.orderedStream().forEach(contributor -> contributor.contribute(builder));
@@ -111,7 +111,7 @@ public final class OpenTelemetryResourceAutoConfiguration {
     }
 
     @Bean
-    OpenTelemetryResourceBuilderCustomizer filterAttributes(OpenTelemetryResourceProperties properties) {
+    OpenTelemetryResourceBuilderCustomizer openTelemetryResourceAttributesFilter(OpenTelemetryResourceProperties properties) {
         return builder -> {
             Map<String, Boolean> enable = properties.getEnable();
             if (!enable.isEmpty()) {

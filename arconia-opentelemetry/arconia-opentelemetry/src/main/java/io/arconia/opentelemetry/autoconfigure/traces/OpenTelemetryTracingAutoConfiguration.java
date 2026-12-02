@@ -57,12 +57,12 @@ public final class OpenTelemetryTracingAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    SdkTracerProvider tracerProvider(Clock clock,
-                                     Resource resource,
-                                     Sampler sampler,
-                                     SpanLimits spanLimits,
-                                     ObjectProvider<SpanProcessor> spanProcessors,
-                                     ObjectProvider<OpenTelemetryTracerProviderBuilderCustomizer> customizers
+    SdkTracerProvider otelSdkTracerProvider(Clock clock,
+                                            Resource resource,
+                                            Sampler sampler,
+                                            SpanLimits spanLimits,
+                                            ObjectProvider<SpanProcessor> spanProcessors,
+                                            ObjectProvider<OpenTelemetryTracerProviderBuilderCustomizer> customizers
     ) {
         SdkTracerProviderBuilder builder = SdkTracerProvider.builder()
                 .setResource(resource)
@@ -76,7 +76,7 @@ public final class OpenTelemetryTracingAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    Sampler sampler(OpenTelemetryTracingProperties properties, TracingProperties tracingProperties) {
+    Sampler otelSampler(OpenTelemetryTracingProperties properties, TracingProperties tracingProperties) {
         return switch (properties.getSampling().getStrategy()) {
             case ALWAYS_ON -> Sampler.alwaysOn();
             case ALWAYS_OFF -> Sampler.alwaysOff();
@@ -89,7 +89,7 @@ public final class OpenTelemetryTracingAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    SpanLimits spanLimits(OpenTelemetryTracingProperties properties) {
+    SpanLimits otelSpanLimits(OpenTelemetryTracingProperties properties) {
         return SpanLimits.builder()
                 .setMaxAttributeValueLength(properties.getLimits().getMaxAttributeValueLength())
                 .setMaxNumberOfAttributes(properties.getLimits().getMaxNumberOfAttributes())
@@ -102,12 +102,12 @@ public final class OpenTelemetryTracingAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    BatchSpanProcessor micrometerBatchSpanProcessor(OpenTelemetryTracingProperties properties,
-                                               ObjectProvider<SpanExporter> spanExporters,
-                                               ObjectProvider<SpanExportingPredicate> spanExportingPredicates,
-                                               ObjectProvider<SpanReporter> spanReporters,
-                                               ObjectProvider<SpanFilter> spanFilters,
-                                               ObjectProvider<MeterProvider> meterProvider
+    BatchSpanProcessor otelSpanProcessor(OpenTelemetryTracingProperties properties,
+                                         ObjectProvider<SpanExporter> spanExporters,
+                                         ObjectProvider<SpanExportingPredicate> spanExportingPredicates,
+                                         ObjectProvider<SpanReporter> spanReporters,
+                                         ObjectProvider<SpanFilter> spanFilters,
+                                         ObjectProvider<MeterProvider> meterProvider
     ) {
         SpanExporter spanExporter = new CompositeSpanExporter(spanExporters.orderedStream().toList(), spanExportingPredicates.orderedStream().toList(),
                 spanReporters.orderedStream().toList(), spanFilters.orderedStream().toList());
@@ -126,7 +126,7 @@ public final class OpenTelemetryTracingAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    ContextPropagators contextPropagators(ObjectProvider<TextMapPropagator> textMapPropagators) {
+    ContextPropagators otelContextPropagators(ObjectProvider<TextMapPropagator> textMapPropagators) {
         return ContextPropagators.create(TextMapPropagator.composite(textMapPropagators.orderedStream().toList()));
     }
 

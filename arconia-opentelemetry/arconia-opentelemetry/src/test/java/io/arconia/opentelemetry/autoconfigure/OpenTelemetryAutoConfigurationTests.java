@@ -6,6 +6,7 @@ import io.opentelemetry.sdk.OpenTelemetrySdk;
 import io.opentelemetry.sdk.common.Clock;
 import io.opentelemetry.sdk.logs.SdkLoggerProvider;
 import io.opentelemetry.sdk.metrics.SdkMeterProvider;
+import io.opentelemetry.sdk.resources.Resource;
 import io.opentelemetry.sdk.trace.SdkTracerProvider;
 
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,7 @@ import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.ByteArrayResource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -48,6 +50,20 @@ class OpenTelemetryAutoConfigurationTests {
                 .run(context -> {
                     assertThat(context).hasSingleBean(OpenTelemetry.class);
                     assertThat(context.getBean(OpenTelemetry.class)).isSameAs(OpenTelemetry.noop());
+                });
+    }
+
+    @Test
+    void applicationBeansWithCommonNamesDoNotClash() {
+        // The resource is only defined here when OpenTelemetry is disabled.
+        contextRunner.withUserConfiguration(CommonBeanNamesConfiguration.class)
+                .withPropertyValues("arconia.otel.enabled=false")
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+                    assertThat(context).hasSingleBean(Clock.class);
+                    assertThat(context).hasSingleBean(Resource.class);
+                    assertThat(context).hasBean("clock");
+                    assertThat(context).hasBean("resource");
                 });
     }
 
@@ -146,6 +162,21 @@ class OpenTelemetryAutoConfigurationTests {
         @Bean
         ContextPropagators propagators() {
             return propagators;
+        }
+
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    static class CommonBeanNamesConfiguration {
+
+        @Bean
+        java.time.Clock clock() {
+            return java.time.Clock.systemUTC();
+        }
+
+        @Bean
+        org.springframework.core.io.Resource resource() {
+            return new ByteArrayResource(new byte[0]);
         }
 
     }

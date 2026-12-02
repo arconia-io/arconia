@@ -166,7 +166,7 @@ class OpenTelemetryTracingAutoConfigurationTests {
                 assertThat(context).hasSingleBean(SpanExporter.class);
                 assertThat(context).getBeanNames(BatchSpanProcessor.class)
                         .hasSize(1)
-                        .containsExactly("micrometerBatchSpanProcessor");
+                        .containsExactly("otelSpanProcessor");
             });
     }
 
