@@ -175,8 +175,12 @@ class OpenInferenceEmbeddingModelObservationConventionTests {
         String embeddingTextKey = SemanticConventions.EMBEDDING_EMBEDDINGS + ".0." + SemanticConventions.EMBEDDING_TEXT;
         String embeddingVectorKey = SemanticConventions.EMBEDDING_EMBEDDINGS + ".0." + SemanticConventions.EMBEDDING_VECTOR;
 
-        assertRedactionBehavior(context, OpenInferenceOptions::setHideLlmInvocationParameters,
-                SemanticConventions.EMBEDDING_INVOCATION_PARAMETERS);
+        OpenInferenceOptions hidingOptions = new OpenInferenceOptions();
+        hidingOptions.setHideLlmInvocationParameters(true);
+        // Left out rather than redacted, since the attribute holds JSON.
+        assertThat(new OpenInferenceEmbeddingModelObservationConvention(hidingOptions).getHighCardinalityKeyValues(context))
+                .extracting(KeyValue::getKey)
+                .doesNotContain(SemanticConventions.EMBEDDING_INVOCATION_PARAMETERS);
         assertRedactionBehavior(context, OpenInferenceOptions::setHideInputs, embeddingTextKey);
         assertRedactionBehavior(context, OpenInferenceOptions::setHideEmbeddingsText, embeddingTextKey);
         assertRedactionBehavior(context, OpenInferenceOptions::setHideOutputs, embeddingVectorKey);

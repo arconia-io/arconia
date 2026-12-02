@@ -108,7 +108,9 @@ public final class OpenInferenceEmbeddingModelObservationConvention extends Defa
 
     private KeyValues embeddingInvocationParameters(KeyValues keyValues, EmbeddingModelObservationContext context) {
         if (openInferenceOptions.isHideLlmInvocationParameters()) {
-            return keyValues.and(SemanticConventions.EMBEDDING_INVOCATION_PARAMETERS, OpenInferenceOptions.REDACTED_PLACEHOLDER);
+            // Left out rather than redacted, as the OpenInference instrumentations do: the attribute holds a list or
+            // JSON, which a placeholder string would break for the consumers.
+            return keyValues;
         }
 
         EmbeddingOptions options = context.getRequest().getOptions();

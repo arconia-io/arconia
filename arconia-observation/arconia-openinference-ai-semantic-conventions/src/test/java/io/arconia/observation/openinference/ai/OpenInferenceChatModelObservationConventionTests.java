@@ -361,7 +361,7 @@ class OpenInferenceChatModelObservationConventionTests {
     }
 
     @Test
-    void shouldRedactToolsWhenHideLlmTools() {
+    void shouldOmitToolsWhenHideLlmTools() {
         OpenInferenceOptions options = new OpenInferenceOptions();
         options.setHideLlmTools(true);
         var convention = new OpenInferenceChatModelObservationConvention(options);
@@ -373,9 +373,8 @@ class OpenInferenceChatModelObservationConventionTests {
                 .build();
 
         KeyValues keyValues = convention.getHighCardinalityKeyValues(context);
-        assertThat(keyValues).contains(KeyValue.of(SemanticConventions.LLM_TOOLS, OpenInferenceOptions.REDACTED_PLACEHOLDER));
-        assertThat(keyValues).noneSatisfy(kv ->
-                assertThat(kv.getKey()).startsWith(SemanticConventions.LLM_TOOLS + ".0."));
+        assertThat(keyValues).extracting(KeyValue::getKey)
+                .noneMatch(key -> key.startsWith(SemanticConventions.LLM_TOOLS));
         // The input messages are not affected.
         assertThat(keyValues).contains(
                 KeyValue.of(SemanticConventions.LLM_INPUT_MESSAGES + ".0." + SemanticConventions.MESSAGE_CONTENT, "Hi"));
@@ -912,17 +911,17 @@ class OpenInferenceChatModelObservationConventionTests {
         String inputMessageContentKey = SemanticConventions.LLM_INPUT_MESSAGES + ".0." + SemanticConventions.MESSAGE_CONTENT;
         String outputMessageContentKey = SemanticConventions.LLM_OUTPUT_MESSAGES + ".0." + SemanticConventions.MESSAGE_CONTENT;
 
-        assertRedactionBehavior(context, OpenInferenceOptions::setHideLlmInvocationParameters,
+        assertOmissionBehavior(context, OpenInferenceOptions::setHideLlmInvocationParameters,
                 SemanticConventions.LLM_INVOCATION_PARAMETERS);
-        assertRedactionBehavior(context, OpenInferenceOptions::setHideInputs,
+        assertOmissionBehavior(context, OpenInferenceOptions::setHideInputs,
                 SemanticConventions.LLM_INPUT_MESSAGES);
-        assertRedactionBehavior(context, OpenInferenceOptions::setHideInputMessages,
+        assertOmissionBehavior(context, OpenInferenceOptions::setHideInputMessages,
                 SemanticConventions.LLM_INPUT_MESSAGES);
         assertRedactionBehavior(context, OpenInferenceOptions::setHideInputText,
                 inputMessageContentKey);
-        assertRedactionBehavior(context, OpenInferenceOptions::setHideOutputs,
+        assertOmissionBehavior(context, OpenInferenceOptions::setHideOutputs,
                 SemanticConventions.LLM_OUTPUT_MESSAGES);
-        assertRedactionBehavior(context, OpenInferenceOptions::setHideOutputMessages,
+        assertOmissionBehavior(context, OpenInferenceOptions::setHideOutputMessages,
                 SemanticConventions.LLM_OUTPUT_MESSAGES);
         assertRedactionBehavior(context, OpenInferenceOptions::setHideOutputText,
                 outputMessageContentKey);
@@ -973,7 +972,7 @@ class OpenInferenceChatModelObservationConventionTests {
 
         String toolCallArgsKey = SemanticConventions.LLM_OUTPUT_MESSAGES + ".0." + SemanticConventions.MESSAGE_TOOL_CALLS + ".0." + SemanticConventions.TOOL_CALL_FUNCTION_ARGUMENTS_JSON;
 
-        assertRedactionBehavior(context, OpenInferenceOptions::setHideInputs, SemanticConventions.LLM_TOOLS);
+        assertOmissionBehavior(context, OpenInferenceOptions::setHideInputs, SemanticConventions.LLM_TOOLS);
         assertRedactionBehavior(context, OpenInferenceOptions::setHideOutputText, toolCallArgsKey);
     }
 
@@ -996,6 +995,21 @@ class OpenInferenceChatModelObservationConventionTests {
         assertThat(redactingConvention.getHighCardinalityKeyValues(context)).contains(
                 KeyValue.of(expectedKey, OpenInferenceOptions.REDACTED_PLACEHOLDER)
         );
+    }
+
+    /**
+     * Asserts that the attributes holding a list or JSON are left out, rather than redacted, when hidden.
+     */
+    private void assertOmissionBehavior(ChatModelObservationContext context,
+                                        BiConsumer<OpenInferenceOptions, Boolean> optionSetter,
+                                        String omittedKey) {
+        OpenInferenceOptions hidingOptions = new OpenInferenceOptions();
+        optionSetter.accept(hidingOptions, true);
+        OpenInferenceChatModelObservationConvention hidingConvention =
+                new OpenInferenceChatModelObservationConvention(hidingOptions);
+
+        assertThat(hidingConvention.getHighCardinalityKeyValues(context)).extracting(KeyValue::getKey)
+                .noneMatch(key -> key.equals(omittedKey) || key.startsWith(omittedKey + "."));
     }
 
     static class TestUsage implements Usage {

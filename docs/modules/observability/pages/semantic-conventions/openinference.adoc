@@ -228,7 +228,7 @@ Content is captured by default, following the OpenInference specification. Use t
 
 include::partial$content-capturing-warning.adoc[]
 
-The `+hide-*+` properties follow the OpenInference configuration. On model calls and chat client calls, they also hide any other attribute carrying the same content, such as `input.value` when hiding the input messages, so Arconia sometimes hides more than the reference instrumentations. As in the reference instrumentations, the arguments and the result of tool executions are only hidden by `hide-inputs` and `hide-outputs`. Reasoning counts as text, so `hide-input-text` and `hide-output-text` hide it too.
+The `+hide-*+` properties follow the OpenInference configuration. As in the reference instrumentations, hidden messages, tool definitions, and invocation parameters are left out of the span, while a hidden text, such as `input.value` or the content of a message, is replaced with `+__REDACTED__+`. On model calls and chat client calls, they also hide any other attribute carrying the same content, such as `input.value` when hiding the input messages, so Arconia sometimes hides more than the reference instrumentations. As in the reference instrumentations, the arguments and the result of tool executions are only hidden by `hide-inputs` and `hide-outputs`. Reasoning counts as text, so `hide-input-text` and `hide-output-text` hide it too.
 
 == Configuration Properties
 

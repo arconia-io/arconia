@@ -146,7 +146,9 @@ public final class OpenInferenceChatModelObservationConvention extends DefaultCh
 
     private KeyValues llmInputMessages(KeyValues keyValues, ChatModelObservationContext context) {
         if (openInferenceOptions.isHideInputs() || openInferenceOptions.isHideInputMessages()) {
-            return keyValues.and(SemanticConventions.LLM_INPUT_MESSAGES, OpenInferenceOptions.REDACTED_PLACEHOLDER);
+            // Left out rather than redacted, as the OpenInference instrumentations do: the attribute holds a list or
+            // JSON, which a placeholder string would break for the consumers.
+            return keyValues;
         }
 
         if (CollectionUtils.isEmpty(context.getRequest().getInstructions())) {
@@ -192,7 +194,9 @@ public final class OpenInferenceChatModelObservationConvention extends DefaultCh
 
     private KeyValues llmInvocationParameters(KeyValues keyValues, ChatModelObservationContext context) {
         if (openInferenceOptions.isHideLlmInvocationParameters()) {
-            return keyValues.and(SemanticConventions.LLM_INVOCATION_PARAMETERS, OpenInferenceOptions.REDACTED_PLACEHOLDER);
+            // Left out rather than redacted, as the OpenInference instrumentations do: the attribute holds a list or
+            // JSON, which a placeholder string would break for the consumers.
+            return keyValues;
         }
 
         ChatOptions options = context.getRequest().getOptions();
@@ -229,7 +233,9 @@ public final class OpenInferenceChatModelObservationConvention extends DefaultCh
 
     private KeyValues llmTools(KeyValues keyValues, ChatModelObservationContext context) {
         if (openInferenceOptions.isHideInputs() || openInferenceOptions.isHideLlmTools()) {
-            return keyValues.and(SemanticConventions.LLM_TOOLS, OpenInferenceOptions.REDACTED_PLACEHOLDER);
+            // Left out rather than redacted, as the OpenInference instrumentations do: the attribute holds a list or
+            // JSON, which a placeholder string would break for the consumers.
+            return keyValues;
         }
 
         if (!(context.getRequest().getOptions() instanceof ToolCallingChatOptions options)) {
@@ -294,7 +300,9 @@ public final class OpenInferenceChatModelObservationConvention extends DefaultCh
 
     private KeyValues llmOutputMessages(KeyValues keyValues, ChatModelObservationContext context) {
         if (openInferenceOptions.isHideOutputs() || openInferenceOptions.isHideOutputMessages()) {
-            return keyValues.and(SemanticConventions.LLM_OUTPUT_MESSAGES, OpenInferenceOptions.REDACTED_PLACEHOLDER);
+            // Left out rather than redacted, as the OpenInference instrumentations do: the attribute holds a list or
+            // JSON, which a placeholder string would break for the consumers.
+            return keyValues;
         }
 
         if (context.getResponse() == null || CollectionUtils.isEmpty(context.getResponse().getResults())) {
