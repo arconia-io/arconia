@@ -191,9 +191,9 @@ class EffectiveOtlpExporterConfigTests {
         void usesCommonRetry() {
             RetryConfig commonRetry = commonProperties.getOtlp().getRetry();
             commonRetry.setMaxAttempts(3);
-            commonRetry.getBackoffConfig().setFirstBackoff(Duration.ofSeconds(2));
-            commonRetry.getBackoffConfig().setMaxBackoff(Duration.ofSeconds(20));
-            commonRetry.getBackoffConfig().setMultiplier(2.0);
+            commonRetry.getBackoff().setFirstBackoff(Duration.ofSeconds(2));
+            commonRetry.getBackoff().setMaxBackoff(Duration.ofSeconds(20));
+            commonRetry.getBackoff().setMultiplier(2.0);
 
             RetryPolicy retryPolicy = config.getRetryPolicy();
 
@@ -208,9 +208,9 @@ class EffectiveOtlpExporterConfigTests {
             commonProperties.getOtlp().getRetry().setMaxAttempts(3);
             SignalRetryConfig retry = signalProperties.getRetry();
             retry.setMaxAttempts(2);
-            retry.getBackoffConfig().setFirstBackoff(Duration.ofMillis(500));
-            retry.getBackoffConfig().setMaxBackoff(Duration.ofSeconds(10));
-            retry.getBackoffConfig().setMultiplier(3.0);
+            retry.getBackoff().setFirstBackoff(Duration.ofMillis(500));
+            retry.getBackoff().setMaxBackoff(Duration.ofSeconds(10));
+            retry.getBackoff().setMultiplier(3.0);
 
             RetryPolicy retryPolicy = config.getRetryPolicy();
 
@@ -222,7 +222,7 @@ class EffectiveOtlpExporterConfigTests {
 
         @Test
         void unsetSignalRetrySettingsFallBackToCommon() {
-            commonProperties.getOtlp().getRetry().getBackoffConfig().setMaxBackoff(Duration.ofSeconds(30));
+            commonProperties.getOtlp().getRetry().getBackoff().setMaxBackoff(Duration.ofSeconds(30));
             signalProperties.getRetry().setMaxAttempts(3);
 
             RetryPolicy retryPolicy = config.getRetryPolicy();

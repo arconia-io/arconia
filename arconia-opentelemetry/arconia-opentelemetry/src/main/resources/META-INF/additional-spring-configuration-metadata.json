@@ -1,6 +1,114 @@
 {
   "properties": [
     {
+      "name": "arconia.otel.exporter.otlp.retry.backoff-config.first-backoff",
+      "type": "java.time.Duration",
+      "deprecation": {
+        "level": "error",
+        "replacement": "arconia.otel.exporter.otlp.retry.backoff.first-backoff",
+        "since": "0.34.0"
+      }
+    },
+    {
+      "name": "arconia.otel.exporter.otlp.retry.backoff-config.max-backoff",
+      "type": "java.time.Duration",
+      "deprecation": {
+        "level": "error",
+        "replacement": "arconia.otel.exporter.otlp.retry.backoff.max-backoff",
+        "since": "0.34.0"
+      }
+    },
+    {
+      "name": "arconia.otel.exporter.otlp.retry.backoff-config.multiplier",
+      "type": "java.lang.Double",
+      "deprecation": {
+        "level": "error",
+        "replacement": "arconia.otel.exporter.otlp.retry.backoff.multiplier",
+        "since": "0.34.0"
+      }
+    },
+    {
+      "name": "arconia.otel.logs.exporter.otlp.retry.backoff-config.first-backoff",
+      "type": "java.time.Duration",
+      "deprecation": {
+        "level": "error",
+        "replacement": "arconia.otel.logs.exporter.otlp.retry.backoff.first-backoff",
+        "since": "0.34.0"
+      }
+    },
+    {
+      "name": "arconia.otel.logs.exporter.otlp.retry.backoff-config.max-backoff",
+      "type": "java.time.Duration",
+      "deprecation": {
+        "level": "error",
+        "replacement": "arconia.otel.logs.exporter.otlp.retry.backoff.max-backoff",
+        "since": "0.34.0"
+      }
+    },
+    {
+      "name": "arconia.otel.logs.exporter.otlp.retry.backoff-config.multiplier",
+      "type": "java.lang.Double",
+      "deprecation": {
+        "level": "error",
+        "replacement": "arconia.otel.logs.exporter.otlp.retry.backoff.multiplier",
+        "since": "0.34.0"
+      }
+    },
+    {
+      "name": "arconia.otel.metrics.exporter.otlp.retry.backoff-config.first-backoff",
+      "type": "java.time.Duration",
+      "deprecation": {
+        "level": "error",
+        "replacement": "arconia.otel.metrics.exporter.otlp.retry.backoff.first-backoff",
+        "since": "0.34.0"
+      }
+    },
+    {
+      "name": "arconia.otel.metrics.exporter.otlp.retry.backoff-config.max-backoff",
+      "type": "java.time.Duration",
+      "deprecation": {
+        "level": "error",
+        "replacement": "arconia.otel.metrics.exporter.otlp.retry.backoff.max-backoff",
+        "since": "0.34.0"
+      }
+    },
+    {
+      "name": "arconia.otel.metrics.exporter.otlp.retry.backoff-config.multiplier",
+      "type": "java.lang.Double",
+      "deprecation": {
+        "level": "error",
+        "replacement": "arconia.otel.metrics.exporter.otlp.retry.backoff.multiplier",
+        "since": "0.34.0"
+      }
+    },
+    {
+      "name": "arconia.otel.traces.exporter.otlp.retry.backoff-config.first-backoff",
+      "type": "java.time.Duration",
+      "deprecation": {
+        "level": "error",
+        "replacement": "arconia.otel.traces.exporter.otlp.retry.backoff.first-backoff",
+        "since": "0.34.0"
+      }
+    },
+    {
+      "name": "arconia.otel.traces.exporter.otlp.retry.backoff-config.max-backoff",
+      "type": "java.time.Duration",
+      "deprecation": {
+        "level": "error",
+        "replacement": "arconia.otel.traces.exporter.otlp.retry.backoff.max-backoff",
+        "since": "0.34.0"
+      }
+    },
+    {
+      "name": "arconia.otel.traces.exporter.otlp.retry.backoff-config.multiplier",
+      "type": "java.lang.Double",
+      "deprecation": {
+        "level": "error",
+        "replacement": "arconia.otel.traces.exporter.otlp.retry.backoff.multiplier",
+        "since": "0.34.0"
+      }
+    },
+    {
       "name": "arconia.otel.enabled",
       "type": "java.lang.Boolean",
       "description": "Whether OpenTelemetry support should be enabled.",

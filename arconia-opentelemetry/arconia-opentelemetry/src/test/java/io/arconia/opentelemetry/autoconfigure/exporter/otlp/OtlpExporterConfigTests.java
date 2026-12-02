@@ -24,9 +24,9 @@ class OtlpExporterConfigTests {
         assertThat(config.getProtocol()).isNull();
         assertThat(config.getCompression()).isNull();
         assertThat(config.getRetry().getMaxAttempts()).isNull();
-        assertThat(config.getRetry().getBackoffConfig().getFirstBackoff()).isNull();
-        assertThat(config.getRetry().getBackoffConfig().getMaxBackoff()).isNull();
-        assertThat(config.getRetry().getBackoffConfig().getMultiplier()).isNull();
+        assertThat(config.getRetry().getBackoff().getFirstBackoff()).isNull();
+        assertThat(config.getRetry().getBackoff().getMaxBackoff()).isNull();
+        assertThat(config.getRetry().getBackoff().getMultiplier()).isNull();
         assertThat(config.getHeaders()).isEmpty();
         assertThat(config.isMetrics()).isNull();
     }

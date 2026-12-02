@@ -190,15 +190,15 @@ NOTE: If a value is not provided specifically for logs, the value configured for
 | `5`
 | Maximum number of attempts, including the original request. Must be between 2 and 5.
 
-| `arconia.otel.logs.exporter.otlp.retry.backoff-config.first-backoff`
+| `arconia.otel.logs.exporter.otlp.retry.backoff.first-backoff`
 | `1s`
 | Initial backoff time.
 
-| `arconia.otel.logs.exporter.otlp.retry.backoff-config.max-backoff`
+| `arconia.otel.logs.exporter.otlp.retry.backoff.max-backoff`
 | `5s`
 | Maximum backoff time.
 
-| `arconia.otel.logs.exporter.otlp.retry.backoff-config.multiplier`
+| `arconia.otel.logs.exporter.otlp.retry.backoff.multiplier`
 | `1.5`
 | Backoff multiplier.
 |===

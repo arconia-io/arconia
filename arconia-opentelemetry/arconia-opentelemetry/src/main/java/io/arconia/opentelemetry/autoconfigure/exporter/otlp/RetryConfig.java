@@ -12,7 +12,7 @@ public class RetryConfig {
      */
     private int maxAttempts = 5;
 
-    private final BackoffConfig backoffConfig = new BackoffConfig();
+    private final BackoffConfig backoff = new BackoffConfig();
 
     public int getMaxAttempts() {
         return maxAttempts;
@@ -22,8 +22,8 @@ public class RetryConfig {
         this.maxAttempts = maxAttempts;
     }
 
-    public BackoffConfig getBackoffConfig() {
-        return backoffConfig;
+    public BackoffConfig getBackoff() {
+        return backoff;
     }
 
     public static final class BackoffConfig {

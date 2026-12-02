@@ -16,7 +16,7 @@ public class SignalRetryConfig {
     @Nullable
     private Integer maxAttempts;
 
-    private final BackoffConfig backoffConfig = new BackoffConfig();
+    private final BackoffConfig backoff = new BackoffConfig();
 
     @Nullable
     public Integer getMaxAttempts() {
@@ -27,8 +27,8 @@ public class SignalRetryConfig {
         this.maxAttempts = maxAttempts;
     }
 
-    public BackoffConfig getBackoffConfig() {
-        return backoffConfig;
+    public BackoffConfig getBackoff() {
+        return backoff;
     }
 
     public static final class BackoffConfig {

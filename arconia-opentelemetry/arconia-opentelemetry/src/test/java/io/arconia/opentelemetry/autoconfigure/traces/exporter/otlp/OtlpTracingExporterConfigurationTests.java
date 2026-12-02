@@ -331,7 +331,7 @@ class OtlpTracingExporterConfigurationTests {
     void signalRetrySettingsCombineWithCommonOnes() {
         contextRunner
             .withPropertyValues(
-                "arconia.otel.exporter.otlp.retry.backoff-config.max-backoff=30s",
+                "arconia.otel.exporter.otlp.retry.backoff.max-backoff=30s",
                 "arconia.otel.traces.exporter.otlp.retry.max-attempts=3"
             )
             .run(context -> {

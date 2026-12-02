@@ -112,14 +112,14 @@ public final class EffectiveOtlpExporterConfig {
         SignalRetryConfig retry = signalProperties.getRetry();
         RetryConfig commonRetry = commonProperties.getOtlp().getRetry();
         Integer maxAttempts = retry.getMaxAttempts();
-        Duration firstBackoff = retry.getBackoffConfig().getFirstBackoff();
-        Duration maxBackoff = retry.getBackoffConfig().getMaxBackoff();
-        Double multiplier = retry.getBackoffConfig().getMultiplier();
+        Duration firstBackoff = retry.getBackoff().getFirstBackoff();
+        Duration maxBackoff = retry.getBackoff().getMaxBackoff();
+        Double multiplier = retry.getBackoff().getMultiplier();
         return RetryPolicy.builder()
                 .setMaxAttempts(maxAttempts != null ? maxAttempts : commonRetry.getMaxAttempts())
-                .setInitialBackoff(firstBackoff != null ? firstBackoff : commonRetry.getBackoffConfig().getFirstBackoff())
-                .setMaxBackoff(maxBackoff != null ? maxBackoff : commonRetry.getBackoffConfig().getMaxBackoff())
-                .setBackoffMultiplier(multiplier != null ? multiplier : commonRetry.getBackoffConfig().getMultiplier())
+                .setInitialBackoff(firstBackoff != null ? firstBackoff : commonRetry.getBackoff().getFirstBackoff())
+                .setMaxBackoff(maxBackoff != null ? maxBackoff : commonRetry.getBackoff().getMaxBackoff())
+                .setBackoffMultiplier(multiplier != null ? multiplier : commonRetry.getBackoff().getMultiplier())
                 .build();
     }
 
