@@ -259,7 +259,7 @@ class OpenTelemetryEnvironmentPropertyAdaptersTests {
         var environment = new MockEnvironment()
             .withProperty("otel.metrics.exemplar.filter", "always_on")
             .withProperty("otel.metric.export.interval", "60000")
-            .withProperty("otel.metric.export.timeout", "60000");
+            .withProperty("otel.metric.export.timeout", "45000");
 
         var adapter = OpenTelemetryEnvironmentPropertyAdapters.metrics(adapter(environment));
 
@@ -267,8 +267,9 @@ class OpenTelemetryEnvironmentPropertyAdaptersTests {
             .isEqualTo(Include.ALL);
         assertThat(adapter.getArconiaProperties().get(OpenTelemetryMetricsExporterProperties.CONFIG_PREFIX + ".interval"))
                 .isEqualTo(Duration.ofSeconds(60));
-        assertThat(adapter.getArconiaProperties().get(OpenTelemetryMetricsExporterProperties.CONFIG_PREFIX + ".otlp.timeout"))
-                .isEqualTo(Duration.ofSeconds(60));
+        assertThat(adapter.getArconiaProperties().get(OpenTelemetryMetricsExporterProperties.CONFIG_PREFIX + ".export-timeout"))
+                .isEqualTo(Duration.ofSeconds(45));
+        assertThat(adapter.getArconiaProperties()).doesNotContainKey(OpenTelemetryMetricsExporterProperties.CONFIG_PREFIX + ".otlp.timeout");
     }
 
     @Test

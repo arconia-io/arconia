@@ -49,6 +49,7 @@ public final class OpenTelemetryMetricsExporterAutoConfiguration {
             metricExporters.orderedStream().forEach(metricExporter ->
                     builder.registerMetricReader(PeriodicMetricReader.builder(metricExporter)
                             .setInterval(properties.getInterval())
+                            .setExporterTimeout(properties.getExportTimeout())
                             .setExecutor(Executors.newSingleThreadScheduledExecutor(threadFactory))
                             .build(), cardinalityLimitSelector));
         };

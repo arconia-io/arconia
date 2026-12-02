@@ -102,6 +102,10 @@ NOTE: If a value is not provided specifically for metrics, the value configured 
 | `60s`
 | The interval between two consecutive exports of metrics.
 
+| `arconia.otel.metrics.exporter.export-timeout`
+| `30s`
+| The maximum allowed time to export metrics.
+
 | `arconia.otel.metrics.exporter.type`
 | -
 | The type of OpenTelemetry exporter to use for metrics. Options: `console`, `otlp`, `none`.

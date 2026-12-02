@@ -23,6 +23,11 @@ public class OpenTelemetryMetricsExporterProperties {
     private Duration interval = Duration.ofSeconds(60);
 
     /**
+     * The maximum allowed time to export metrics.
+     */
+    private Duration exportTimeout = Duration.ofSeconds(30);
+
+    /**
      * The type of OpenTelemetry exporter to use for metrics.
      */
     @Nullable
@@ -50,6 +55,14 @@ public class OpenTelemetryMetricsExporterProperties {
 
     public void setInterval(Duration interval) {
         this.interval = interval;
+    }
+
+    public Duration getExportTimeout() {
+        return exportTimeout;
+    }
+
+    public void setExportTimeout(Duration exportTimeout) {
+        this.exportTimeout = exportTimeout;
     }
 
     @Nullable

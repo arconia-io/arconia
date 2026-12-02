@@ -250,7 +250,7 @@ class OpenTelemetryEnvironmentPropertyAdapters {
                 // OTEL_METRIC_EXPORT_INTERVAL
                 .mapDuration("otel.metric.export.interval", OpenTelemetryMetricsExporterProperties.CONFIG_PREFIX + ".interval")
                 // OTEL_METRIC_EXPORT_TIMEOUT
-                .mapTimeout("otel.metric.export.timeout", OpenTelemetryMetricsExporterProperties.CONFIG_PREFIX + ".otlp.timeout");
+                .mapTimeout("otel.metric.export.timeout", OpenTelemetryMetricsExporterProperties.CONFIG_PREFIX + ".export-timeout");
     }
 
     /**

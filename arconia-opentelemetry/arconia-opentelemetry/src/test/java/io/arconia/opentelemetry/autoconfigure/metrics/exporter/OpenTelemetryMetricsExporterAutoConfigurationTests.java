@@ -1,10 +1,19 @@
 package io.arconia.opentelemetry.autoconfigure.metrics.exporter;
 
+import java.time.Duration;
+import java.util.Map;
+
+import io.opentelemetry.sdk.metrics.SdkMeterProvider;
+import io.opentelemetry.sdk.metrics.SdkMeterProviderBuilder;
 import io.opentelemetry.sdk.metrics.export.CardinalityLimitSelector;
+import io.opentelemetry.sdk.metrics.export.MetricExporter;
+import io.opentelemetry.sdk.metrics.export.PeriodicMetricReader;
+import io.opentelemetry.sdk.testing.exporter.InMemoryMetricExporter;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import io.arconia.opentelemetry.autoconfigure.exporter.OpenTelemetryExporterAutoConfiguration;
 import io.arconia.opentelemetry.autoconfigure.metrics.OpenTelemetryMeterProviderBuilderCustomizer;
@@ -45,6 +54,29 @@ class OpenTelemetryMetricsExporterAutoConfigurationTests {
             assertThat(context).hasSingleBean(OpenTelemetryMetricsExporterProperties.class);
             assertThat(context).hasSingleBean(OpenTelemetryMetricsExporterAutoConfiguration.class);
         });
+    }
+
+    @Test
+    void periodicMetricReadersConfiguredWithIntervalAndExportTimeout() {
+        contextRunner
+                .withBean(MetricExporter.class, InMemoryMetricExporter::create)
+                .withPropertyValues(
+                        "arconia.otel.metrics.exporter.type=none",
+                        "arconia.otel.metrics.exporter.interval=10s",
+                        "arconia.otel.metrics.exporter.export-timeout=4s"
+                )
+                .run(context -> {
+                    SdkMeterProviderBuilder builder = SdkMeterProvider.builder();
+                    context.getBean(OpenTelemetryMeterProviderBuilderCustomizer.class).customize(builder);
+
+                    Map<?, ?> metricReaders = (Map<?, ?>) ReflectionTestUtils.getField(builder, "metricReaders");
+                    assertThat(metricReaders).hasSize(1);
+                    Object metricReader = metricReaders.keySet().iterator().next();
+                    assertThat(metricReader).isInstanceOf(PeriodicMetricReader.class)
+                            .hasFieldOrPropertyWithValue("intervalNanos", Duration.ofSeconds(10).toNanos())
+                            .hasFieldOrPropertyWithValue("exporterTimeoutNanos", Duration.ofSeconds(4).toNanos());
+                    ((PeriodicMetricReader) metricReader).close();
+                });
     }
 
     @Test
