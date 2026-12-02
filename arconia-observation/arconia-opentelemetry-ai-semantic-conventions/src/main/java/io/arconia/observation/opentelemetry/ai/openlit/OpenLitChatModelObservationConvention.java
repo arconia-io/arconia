@@ -9,6 +9,7 @@ import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
 
 import org.springframework.ai.chat.observation.ChatModelObservationContext;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryChatModelObservationConvention;
@@ -40,7 +41,7 @@ public final class OpenLitChatModelObservationConvention extends OpenTelemetryCh
     @Override
     public KeyValues getHighCardinalityKeyValues(ChatModelObservationContext context) {
         KeyValues keyValues = super.getHighCardinalityKeyValues(context);
-        if (!getProperties().capturesMessageContent() || context.getResponse() == null) {
+        if (!getProperties().capturesContentIn(GenAiContentDestination.SPAN_ATTRIBUTES) || context.getResponse() == null) {
             return keyValues;
         }
         String reasoning = context.getResponse().getResults().stream()

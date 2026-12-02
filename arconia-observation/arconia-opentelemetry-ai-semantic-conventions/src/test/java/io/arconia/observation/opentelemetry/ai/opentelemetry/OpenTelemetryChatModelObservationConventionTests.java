@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import com.google.genai.types.GenerateContentResponseUsageMetadata;
 import com.openai.models.completions.CompletionUsage;
@@ -44,6 +45,7 @@ import org.springframework.ai.openai.responses.OpenAiResponsesChatOptions;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
@@ -193,7 +195,7 @@ class OpenTelemetryChatModelObservationConventionTests {
 
     @Test
     void shouldNotIncludeToolDefinitionsWhenDisabled() {
-        properties.setCaptureToolDefinitions(false);
+        properties.setCaptureContent(Set.of());
 
         ToolCallingChatOptions chatOptions = ToolCallingChatOptions.builder()
                 .model("mistral")
@@ -218,7 +220,7 @@ class OpenTelemetryChatModelObservationConventionTests {
 
     @Test
     void shouldNotIncludeToolDefinitionsWhenToolCallbacksAreNull() {
-        properties.setCaptureToolDefinitions(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
 
         ToolCallingChatOptions chatOptions = ToolCallingChatOptions.builder()
                 .model("mistral")
@@ -237,7 +239,7 @@ class OpenTelemetryChatModelObservationConventionTests {
 
     @Test
     void shouldIncludeToolDefinitionsWhenEnabled() throws JSONException {
-        properties.setCaptureToolDefinitions(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
 
         ToolDefinition weatherTool = ToolDefinition.builder()
                 .name("get_weather")
@@ -266,8 +268,7 @@ class OpenTelemetryChatModelObservationConventionTests {
 
     @Test
     void shouldNotFailObservationOnMalformedContent() {
-        properties.setCaptureMessageContent(true);
-        properties.setCaptureToolDefinitions(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
 
         ToolDefinition weatherTool = ToolDefinition.builder()
                 .name("get_weather")
@@ -300,26 +301,8 @@ class OpenTelemetryChatModelObservationConventionTests {
     }
 
     @Test
-    void shouldRecordContentOnSpanAttributesForOtherFlavorsWhateverTheDestination() {
-        properties.setFlavor(GenAiConventionFlavor.LANGFUSE);
-        properties.setInferenceContentDestination(OpenTelemetryAiConventionsProperties.InferenceContentDestination.LOG_EVENTS);
-        ChatModelObservationContext context = ChatModelObservationContext.builder()
-                .prompt(new Prompt(List.of(new UserMessage("Hello")), ChatOptions.builder().model("mistral").build()))
-                .provider(AiProvider.SPRING_AI.value())
-                .build();
-        context.setResponse(ChatResponse.builder()
-                .generations(List.of(new Generation(AssistantMessage.builder().content("Hi!").build())))
-                .build());
-
-        assertThat(convention.getHighCardinalityKeyValues(context))
-                .anySatisfy(keyValue -> assertThat(keyValue.getKey()).isEqualTo(GenAiAttributes.GEN_AI_INPUT_MESSAGES.getKey()))
-                .anySatisfy(keyValue -> assertThat(keyValue.getKey()).isEqualTo(GenAiAttributes.GEN_AI_OUTPUT_MESSAGES.getKey()));
-    }
-
-    @Test
     void shouldNotIncludeToolDefinitionsWhenDestinationIsNotSpanAttributes() {
-        properties.setCaptureToolDefinitions(true);
-        properties.setInferenceContentDestination(OpenTelemetryAiConventionsProperties.InferenceContentDestination.LOG_EVENTS);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.LOG_EVENTS));
 
         ToolDefinition weatherTool = ToolDefinition.builder()
                 .name("get_weather")
@@ -380,7 +363,7 @@ class OpenTelemetryChatModelObservationConventionTests {
 
     @Test
     void shouldIncludeContentWhenCaptureMessageContentIsEnabled() throws JSONException {
-        properties.setCaptureMessageContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         ChatModelObservationContext context = createContextWithMessages(
                 List.of(new SystemMessage("Be helpful"), new UserMessage("Hi")),
                 "mistral"
@@ -405,8 +388,7 @@ class OpenTelemetryChatModelObservationConventionTests {
 
     @Test
     void shouldNotIncludeContentWhenDestinationIsSpanEvents() {
-        properties.setCaptureMessageContent(true);
-        properties.setInferenceContentDestination(OpenTelemetryAiConventionsProperties.InferenceContentDestination.SPAN_EVENTS);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_EVENTS));
         ChatModelObservationContext context = createContext("mistral");
         setResponse(context, "mistral-42", "Hello", "stop");
 

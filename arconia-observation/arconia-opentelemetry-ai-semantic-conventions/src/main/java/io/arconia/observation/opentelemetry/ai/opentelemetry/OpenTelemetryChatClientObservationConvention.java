@@ -15,6 +15,7 @@ import org.springframework.ai.util.JsonHelper;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
@@ -60,7 +61,7 @@ public class OpenTelemetryChatClientObservationConvention extends DefaultChatCli
     public KeyValues getHighCardinalityKeyValues(ChatClientObservationContext context) {
         var keyValues = super.getHighCardinalityKeyValues(context);
         keyValues = requestModel(keyValues, context);
-        if (properties.capturesMessageContent() && properties.recordsContentOnSpanAttributes()) {
+        if (properties.capturesContentIn(GenAiContentDestination.SPAN_ATTRIBUTES)) {
             keyValues = inputMessages(keyValues, context);
             keyValues = outputMessages(keyValues, context);
         }

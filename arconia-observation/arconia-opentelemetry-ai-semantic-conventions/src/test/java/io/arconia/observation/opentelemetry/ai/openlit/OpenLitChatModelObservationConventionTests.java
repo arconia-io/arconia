@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
@@ -35,6 +36,7 @@ import org.springframework.ai.observation.conventions.AiProvider;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
@@ -74,7 +76,7 @@ class OpenLitChatModelObservationConventionTests {
 
     @Test
     void shouldNotRecordReasoningWhenContentIsNotCaptured() {
-        properties.setCaptureMessageContent(false);
+        properties.setCaptureContent(Set.of());
         ChatModelObservationContext context = createContext("qwen3");
         context.setResponse(ChatResponse.builder().generations(List.of(new Generation(AssistantMessage.builder()
                 .parts(List.of(ReasoningPart.of("The user asks about France."), TextPart.of("Paris.")))
@@ -156,7 +158,7 @@ class OpenLitChatModelObservationConventionTests {
 
     @Test
     void shouldIncludeToolDefinitionsWhenEnabled() throws JSONException {
-        properties.setCaptureToolDefinitions(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
 
         ToolDefinition weatherTool = ToolDefinition.builder()
                 .name("get_weather")
@@ -197,7 +199,7 @@ class OpenLitChatModelObservationConventionTests {
 
     @Test
     void shouldIncludeContentWhenCaptureContentIsSpanAttributes() throws JSONException {
-        properties.setCaptureMessageContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         ChatModelObservationContext context = createContextWithMessages(
                 List.of(new SystemMessage("Be helpful"), new UserMessage("Hi")),
                 "mistral"
@@ -218,19 +220,6 @@ class OpenLitChatModelObservationConventionTests {
                 [
                   {"role": "assistant", "parts": [{"type": "text", "content": "Hello!"}], "finish_reason": "stop"}
                 ]""", outputJson, JSONCompareMode.STRICT);
-    }
-
-    @Test
-    void shouldRecordContentOnSpanAttributesWhateverTheDestination() {
-        properties.setFlavor(GenAiConventionFlavor.OPENLIT);
-        properties.setCaptureMessageContent(true);
-        properties.setInferenceContentDestination(OpenTelemetryAiConventionsProperties.InferenceContentDestination.SPAN_EVENTS);
-        ChatModelObservationContext context = createContext("mistral");
-        setResponse(context, "mistral-42", "Hello!", "stop");
-
-        assertThat(convention.getHighCardinalityKeyValues(context))
-                .anySatisfy(keyValue -> assertThat(keyValue.getKey()).isEqualTo(GenAiAttributes.GEN_AI_INPUT_MESSAGES.getKey()))
-                .anySatisfy(keyValue -> assertThat(keyValue.getKey()).isEqualTo(GenAiAttributes.GEN_AI_OUTPUT_MESSAGES.getKey()));
     }
 
     @Test

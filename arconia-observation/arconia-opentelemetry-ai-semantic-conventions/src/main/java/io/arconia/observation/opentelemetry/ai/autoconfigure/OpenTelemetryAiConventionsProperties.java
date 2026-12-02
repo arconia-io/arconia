@@ -1,9 +1,18 @@
 package io.arconia.observation.opentelemetry.ai.autoconfigure;
 
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import org.jspecify.annotations.Nullable;
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.source.InvalidConfigurationPropertyValueException;
 
 import io.arconia.core.annotations.Incubating;
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
 
 /**
@@ -11,7 +20,7 @@ import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
  */
 @Incubating
 @ConfigurationProperties(prefix = OpenTelemetryAiConventionsProperties.CONFIG_PREFIX)
-public class OpenTelemetryAiConventionsProperties {
+public class OpenTelemetryAiConventionsProperties implements InitializingBean {
 
     public static final String CONFIG_PREFIX = "arconia.observations.conventions.opentelemetry.ai";
 
@@ -26,32 +35,13 @@ public class OpenTelemetryAiConventionsProperties {
     private GenAiConventionFlavor flavor = GenAiConventionFlavor.OPENTELEMETRY;
 
     /**
-     * Whether to capture the input and output messages of model calls. The default depends on the flavor:
-     * the opentelemetry flavor doesn't capture them, the other flavors do.
+     * Where to record the content of model calls and tool executions, such as messages, tool definitions, and tool
+     * arguments and results. An empty value turns capturing off. The default depends on the flavor: the
+     * opentelemetry flavor doesn't capture content, the other flavors record it on span attributes. Accepted values:
+     * span-attributes, span-events, log-events. The flavors other than opentelemetry support span-attributes only.
      */
     @Nullable
-    private Boolean captureMessageContent;
-
-    /**
-     * Whether to capture the definitions of the tools available to the model in model calls. The default depends
-     * on the flavor: the opentelemetry flavor doesn't capture them, the other flavors do.
-     */
-    @Nullable
-    private Boolean captureToolDefinitions;
-
-    /**
-     * Whether to capture the arguments and result of tool executions. The default depends on the flavor:
-     * the opentelemetry flavor doesn't capture them, the other flavors do.
-     */
-    @Nullable
-    private Boolean captureToolCallContent;
-
-    /**
-     * Where to record the captured messages and tool definitions of model calls. Only the opentelemetry flavor
-     * supports it, the other flavors record the content where their platform expects it.
-     * Accepted values: span-attributes, span-events, log-events.
-     */
-    private InferenceContentDestination inferenceContentDestination = InferenceContentDestination.SPAN_ATTRIBUTES;
+    private Set<GenAiContentDestination> captureContent;
 
     public boolean isEnabled() {
         return enabled;
@@ -69,102 +59,59 @@ public class OpenTelemetryAiConventionsProperties {
         this.flavor = flavor;
     }
 
-    public @Nullable Boolean getCaptureMessageContent() {
-        return captureMessageContent;
+    public @Nullable Set<GenAiContentDestination> getCaptureContent() {
+        return captureContent;
     }
 
-    public void setCaptureMessageContent(@Nullable Boolean captureMessageContent) {
-        this.captureMessageContent = captureMessageContent;
+    public void setCaptureContent(@Nullable Set<GenAiContentDestination> captureContent) {
+        this.captureContent = captureContent;
     }
 
-    public @Nullable Boolean getCaptureToolDefinitions() {
-        return captureToolDefinitions;
+    @Override
+    public void afterPropertiesSet() {
+        validateCaptureContent();
     }
 
-    public void setCaptureToolDefinitions(@Nullable Boolean captureToolDefinitions) {
-        this.captureToolDefinitions = captureToolDefinitions;
+    private void validateCaptureContent() {
+        if (captureContent == null) {
+            return;
+        }
+        Set<GenAiContentDestination> unsupported = EnumSet.noneOf(GenAiContentDestination.class);
+        unsupported.addAll(captureContent);
+        unsupported.removeAll(flavor.supportedContentDestinations());
+        if (!unsupported.isEmpty()) {
+            throw new InvalidConfigurationPropertyValueException(CONFIG_PREFIX + ".capture-content", toPropertyValues(captureContent),
+                    "The %s flavor supports only these destinations: %s".formatted(toPropertyValue(flavor),
+                            toPropertyValues(flavor.supportedContentDestinations())));
+        }
     }
 
-    public @Nullable Boolean getCaptureToolCallContent() {
-        return captureToolCallContent;
+    private static String toPropertyValues(Collection<? extends Enum<?>> values) {
+        return values.stream()
+                .sorted()
+                .map(OpenTelemetryAiConventionsProperties::toPropertyValue)
+                .collect(Collectors.joining(", "));
     }
 
-    public void setCaptureToolCallContent(@Nullable Boolean captureToolCallContent) {
-        this.captureToolCallContent = captureToolCallContent;
-    }
-
-    public InferenceContentDestination getInferenceContentDestination() {
-        return inferenceContentDestination;
-    }
-
-    public void setInferenceContentDestination(InferenceContentDestination inferenceContentDestination) {
-        this.inferenceContentDestination = inferenceContentDestination;
+    private static String toPropertyValue(Enum<?> value) {
+        return value.name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 
     // The methods below resolve the effective settings. They aren't getters, so that they aren't bound as properties.
 
     /**
-     * Whether the input and output messages of model calls are captured, by default when the flavor captures content.
+     * Returns where the captured content is recorded: the configured destinations, or the default ones of the flavor.
+     * The content isn't captured when it's empty.
      */
-    public boolean capturesMessageContent() {
-        return orFlavorDefault(captureMessageContent);
+    public Set<GenAiContentDestination> contentDestinations() {
+        return captureContent != null ? captureContent : flavor.defaultContentDestinations();
     }
 
     /**
-     * Whether the tool definitions of model calls are captured, by default when the flavor captures content.
+     * Whether the captured content is recorded in the given destination.
      */
-    public boolean capturesToolDefinitions() {
-        return orFlavorDefault(captureToolDefinitions);
-    }
-
-    /**
-     * Whether the arguments and result of tool executions are captured, by default when the flavor captures content.
-     */
-    public boolean capturesToolCallContent() {
-        return orFlavorDefault(captureToolCallContent);
-    }
-
-    /**
-     * Returns where the captured content of model calls is recorded: the configured destination for the
-     * opentelemetry flavor, the span attributes for the other flavors, which record it where their platform expects it.
-     */
-    public InferenceContentDestination contentDestination() {
-        return flavor == GenAiConventionFlavor.OPENTELEMETRY ? inferenceContentDestination : InferenceContentDestination.SPAN_ATTRIBUTES;
-    }
-
-    /**
-     * Whether the captured content of model calls is recorded as attributes of the inference span.
-     */
-    public boolean recordsContentOnSpanAttributes() {
-        return contentDestination() == InferenceContentDestination.SPAN_ATTRIBUTES;
-    }
-
-    private boolean orFlavorDefault(@Nullable Boolean value) {
-        return value != null ? value : flavor.capturesContentByDefault();
-    }
-
-    /**
-     * Where to record the captured content of an inference observation.
-     */
-    public enum InferenceContentDestination {
-
-        /**
-         * Record the content as attributes of the inference span.
-         */
-        SPAN_ATTRIBUTES,
-
-        /**
-         * Record the content in a {@code gen_ai.client.inference.operation.details} event
-         * attached to the inference span.
-         */
-        SPAN_EVENTS,
-
-        /**
-         * Record the content in a {@code gen_ai.client.inference.operation.details} event
-         * exported through the OpenTelemetry Logs API and correlated with the inference span.
-         */
-        LOG_EVENTS
-
+    public boolean capturesContentIn(GenAiContentDestination destination) {
+        return contentDestinations().contains(destination);
     }
 
 }

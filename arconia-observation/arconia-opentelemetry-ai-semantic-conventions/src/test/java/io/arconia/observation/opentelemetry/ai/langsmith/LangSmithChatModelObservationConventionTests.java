@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import com.openai.models.completions.CompletionUsage;
 import io.micrometer.common.KeyValue;
@@ -37,6 +38,7 @@ import org.springframework.ai.observation.conventions.AiProvider;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
@@ -187,7 +189,7 @@ class LangSmithChatModelObservationConventionTests {
 
     @Test
     void shouldIncludeContentAsPromptAndCompletionWhenEnabled() throws JSONException {
-        properties.setCaptureMessageContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         AssistantMessage toolCallMessage = AssistantMessage.builder()
                 .content("")
                 .toolCalls(List.of(new AssistantMessage.ToolCall("call-1", "function", "weather", "{\"city\":\"Rome\"}")))
@@ -224,7 +226,7 @@ class LangSmithChatModelObservationConventionTests {
 
     @Test
     void shouldRecordReasoningAsContentBlocks() throws JSONException {
-        properties.setCaptureMessageContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         ChatModelObservationContext context = ChatModelObservationContext.builder()
                 .prompt(new Prompt(List.of(new UserMessage("Capital of France?")), ChatOptions.builder().model("mistral").build()))
                 .provider(AiProvider.SPRING_AI.value())
@@ -247,20 +249,8 @@ class LangSmithChatModelObservationConventionTests {
     }
 
     @Test
-    void shouldRecordContentOnSpanAttributesWhateverTheDestination() {
-        properties.setFlavor(GenAiConventionFlavor.LANGSMITH);
-        properties.setCaptureMessageContent(true);
-        properties.setInferenceContentDestination(OpenTelemetryAiConventionsProperties.InferenceContentDestination.LOG_EVENTS);
-        ChatModelObservationContext context = createContext("mistral");
-        setResponse(context, "mistral-42", "Hello!", "stop");
-
-        assertThat(convention.getHighCardinalityKeyValues(context)).extracting(KeyValue::getKey)
-                .contains(LangSmithAttributes.GEN_AI_PROMPT, LangSmithAttributes.GEN_AI_COMPLETION);
-    }
-
-    @Test
     void shouldNotIncludeContentWhenDisabled() {
-        properties.setCaptureMessageContent(false);
+        properties.setCaptureContent(Set.of());
         ChatModelObservationContext context = createContext("mistral");
         setResponse(context, "mistral-42", "Hello", "stop");
 
@@ -273,7 +263,7 @@ class LangSmithChatModelObservationConventionTests {
 
     @Test
     void shouldNotIncludeToolDefinitionsWhenDisabled() {
-        properties.setCaptureToolDefinitions(false);
+        properties.setCaptureContent(Set.of());
 
         ToolCallingChatOptions chatOptions = ToolCallingChatOptions.builder()
                 .model("mistral")
@@ -298,7 +288,7 @@ class LangSmithChatModelObservationConventionTests {
 
     @Test
     void shouldNotIncludeToolDefinitionsWhenToolCallbacksAreNull() {
-        properties.setCaptureToolDefinitions(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
 
         ToolCallingChatOptions chatOptions = ToolCallingChatOptions.builder()
                 .model("mistral")
@@ -317,7 +307,7 @@ class LangSmithChatModelObservationConventionTests {
 
     @Test
     void shouldIncludeToolDefinitionsWhenEnabled() throws JSONException {
-        properties.setCaptureToolDefinitions(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
 
         ToolDefinition weatherTool = ToolDefinition.builder()
                 .name("get_weather")

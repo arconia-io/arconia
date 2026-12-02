@@ -9,6 +9,7 @@ import org.springframework.ai.tool.observation.ToolCallingObservationContext;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
@@ -64,7 +65,7 @@ public class OpenTelemetryToolCallingObservationConvention extends DefaultToolCa
         keyValues = toolCallId(keyValues, context);
         // The input schema of the tool, which Spring AI records as spring.ai.tool.definition.schema, is left out:
         // the conventions record it with the tool definitions of the model call already.
-        if (properties.capturesToolCallContent()) {
+        if (properties.capturesContentIn(GenAiContentDestination.SPAN_ATTRIBUTES)) {
             keyValues = toolCallArguments(keyValues, context);
             keyValues = toolCallResult(keyValues, context);
         }

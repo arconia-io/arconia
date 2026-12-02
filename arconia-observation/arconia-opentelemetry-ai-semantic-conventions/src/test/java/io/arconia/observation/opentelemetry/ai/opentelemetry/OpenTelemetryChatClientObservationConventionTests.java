@@ -2,6 +2,7 @@ package io.arconia.observation.opentelemetry.ai.opentelemetry;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
@@ -25,6 +26,7 @@ import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 
@@ -135,7 +137,7 @@ class OpenTelemetryChatClientObservationConventionTests {
 
     @Test
     void shouldIncludeContentWhenCaptureContentIsSpanAttributes() throws JSONException {
-        properties.setCaptureMessageContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         var context = createContextWithMessages(
                 List.of(new SystemMessage("Be helpful"), new UserMessage("Hi")));
         setResponse(context, "Hello!", "stop");
@@ -158,8 +160,7 @@ class OpenTelemetryChatClientObservationConventionTests {
 
     @Test
     void shouldNotIncludeContentWhenDestinationIsSpanEvents() {
-        properties.setCaptureMessageContent(true);
-        properties.setInferenceContentDestination(OpenTelemetryAiConventionsProperties.InferenceContentDestination.SPAN_EVENTS);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_EVENTS));
         var context = createContext("Hello");
         setResponse(context, "Hi there!", "stop");
 
@@ -172,7 +173,7 @@ class OpenTelemetryChatClientObservationConventionTests {
 
     @Test
     void shouldIncludeInputContentButNotOutputWhenNoResponse() throws JSONException {
-        properties.setCaptureMessageContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         var context = createContextWithMessages(List.of(new UserMessage("Hi")));
 
         KeyValues keyValues = convention.getHighCardinalityKeyValues(context);

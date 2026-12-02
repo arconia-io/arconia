@@ -46,7 +46,7 @@ The conventions also differ in what they capture by default. The OpenTelemetry S
 Arize Phoenix converts the OpenTelemetry attributes it receives to OpenInference ones, so the telemetry of the `opentelemetry` flavor is displayed as model calls, embeddings, tool executions, and agents, grouped into sessions by the conversation ID of the chat memory. A few differences remain compared with the OpenInference module:
 
 * Advisors are not given a span kind, since the OpenTelemetry conventions don't define one for them. The OpenInference module records them as chains or guardrails.
-* Content is captured only when you turn it on, and Phoenix reads it only from span attributes, so keep the default `inference-content-destination`.
+* Content is captured only when you turn it on, and Phoenix reads it only from span attributes, so include `span-attributes` in the `capture-content` property.
 * The conversion follows the version of the OpenTelemetry Semantic Conventions supported by your Phoenix version, so attributes added in later versions may not be converted.
 
 Prefer the OpenInference module for the full Phoenix experience, and the OpenTelemetry conventions when the same telemetry also goes to other backends.

@@ -1,5 +1,7 @@
 package io.arconia.observation.opentelemetry.ai.langsmith;
 
+import java.util.Set;
+
 import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
@@ -11,6 +13,7 @@ import org.skyscreamer.jsonassert.JSONCompareMode;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.ai.tool.observation.ToolCallingObservationContext;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -87,7 +90,7 @@ class LangSmithToolCallingObservationConventionTests {
 
     @Test
     void shouldIncludeArgumentsAsInput() throws JSONException {
-        properties.setCaptureToolCallContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         ToolCallingObservationContext context = createContext("get_weather", "Get weather",
                 """
                 {"location": "Paris"}""");
@@ -100,7 +103,7 @@ class LangSmithToolCallingObservationConventionTests {
 
     @Test
     void shouldWrapNonObjectResultAsJsonObject() throws JSONException {
-        properties.setCaptureToolCallContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         ToolCallingObservationContext context = createContext("get_weather", "Get weather", "{}");
         context.setToolCallResult("rainy, 57°F");
 
@@ -112,7 +115,7 @@ class LangSmithToolCallingObservationConventionTests {
 
     @Test
     void shouldWrapJsonArrayResultAsJsonObject() throws JSONException {
-        properties.setCaptureToolCallContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         ToolCallingObservationContext context = createContext("get_books", "Get books", "{}");
         context.setToolCallResult("""
                 [{"title": "His Dark Materials", "author": "Philip Pullman"}]""");
@@ -126,7 +129,7 @@ class LangSmithToolCallingObservationConventionTests {
 
     @Test
     void shouldWrapJsonNullResultAsJsonObject() throws JSONException {
-        properties.setCaptureToolCallContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         ToolCallingObservationContext context = createContext("get_weather", "Get weather", "{}");
         context.setToolCallResult("null");
 
@@ -138,7 +141,7 @@ class LangSmithToolCallingObservationConventionTests {
 
     @Test
     void shouldWrapMalformedObjectResultAsString() throws JSONException {
-        properties.setCaptureToolCallContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         ToolCallingObservationContext context = createContext("get_weather", "Get weather", "{}");
         context.setToolCallResult("{\"temperature\": \"57°F\"");
 
@@ -150,7 +153,7 @@ class LangSmithToolCallingObservationConventionTests {
 
     @Test
     void shouldPassThroughJsonObjectResult() throws JSONException {
-        properties.setCaptureToolCallContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         ToolCallingObservationContext context = createContext("get_weather", "Get weather", "{}");
         context.setToolCallResult("""
                 {"temperature": "57°F", "condition": "rainy"}""");
@@ -163,7 +166,7 @@ class LangSmithToolCallingObservationConventionTests {
 
     @Test
     void shouldNotIncludeOutputWhenResultIsNull() {
-        properties.setCaptureToolCallContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         ToolCallingObservationContext context = createContext("get_weather", "Get weather", "{}");
 
         KeyValues keyValues = convention.getHighCardinalityKeyValues(context);
@@ -173,7 +176,7 @@ class LangSmithToolCallingObservationConventionTests {
 
     @Test
     void shouldNotIncludeContentWhenDisabled() {
-        properties.setCaptureToolCallContent(false);
+        properties.setCaptureContent(Set.of());
         ToolCallingObservationContext context = createContext("get_weather", "Get weather", """
                 {"location": "Paris}""");
         context.setToolCallResult("rainy, 57°F");

@@ -23,6 +23,8 @@ import io.opentelemetry.context.Context;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingEvents;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.observation.ChatModelObservationContext;
 import org.springframework.ai.util.JacksonUtils;
 import org.springframework.util.Assert;
@@ -33,16 +35,16 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import io.arconia.core.annotations.Internal;
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
-import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties.InferenceContentDestination;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiContent;
 import io.arconia.observation.opentelemetry.ai.shared.MicrometerBridge;
 
 /**
- * Records the captured content of model calls in a {@code gen_ai.client.inference.operation.details} event,
- * when the content destination is an event: attached to the span of the observation for {@code span-events},
- * or as an OpenTelemetry log record correlated with that span for {@code log-events}. The log record also carries
+ * Records the captured content of model calls in a {@code gen_ai.client.inference.operation.details} event
+ * for each event destination: attached to the span of the observation for {@code span-events},
+ * and as an OpenTelemetry log record correlated with that span for {@code log-events}. The log record also carries
  * the attributes of the span, and the content in structured form.
  *
  * @see <a href="https://opentelemetry.io/docs/specs/semconv/general/events/">OpenTelemetry Semantic Conventions for Events</a>
@@ -80,21 +82,20 @@ public final class OpenTelemetryChatModelEventObservationHandler implements Obse
 
     @Override
     public void onStop(ChatModelObservationContext context) {
-        InferenceContentDestination destination = properties.contentDestination();
-        if (destination == InferenceContentDestination.SPAN_ATTRIBUTES
-                || !(properties.capturesMessageContent() || properties.capturesToolDefinitions())) {
+        boolean spanEvents = properties.capturesContentIn(GenAiContentDestination.SPAN_EVENTS);
+        boolean logEvents = properties.capturesContentIn(GenAiContentDestination.LOG_EVENTS);
+        if (!spanEvents && !logEvents) {
             return;
         }
         Span span = MicrometerBridge.extractOtelSpan(context.get(TracingObservationHandler.TracingContext.class));
-        if (destination == InferenceContentDestination.SPAN_EVENTS) {
-            // Events added to a span that isn't recording, such as an unsampled one, are dropped:
-            // serialising the messages for it would be wasted work.
-            if (span != null && span.isRecording()) {
-                addSpanEvent(span, context);
-            }
-            return;
+        // Events added to a span that isn't recording, such as an unsampled one, are dropped:
+        // serialising the messages for it would be wasted work.
+        if (spanEvents && span != null && span.isRecording()) {
+            addSpanEvent(span, context);
         }
-        emitLogRecord(span, context);
+        if (logEvents) {
+            emitLogRecord(span, context);
+        }
     }
 
     @Override
@@ -154,18 +155,13 @@ public final class OpenTelemetryChatModelEventObservationHandler implements Obse
      * Collects the content captured for the model call: the input and output messages, and the tool definitions.
      */
     private Content content(ChatModelObservationContext context) {
-        List<GenAiContent.InputMessage> inputMessages = List.of();
-        List<GenAiContent.OutputMessage> outputMessages = List.of();
-        if (properties.capturesMessageContent()) {
-            if (!CollectionUtils.isEmpty(context.getRequest().getInstructions())) {
-                inputMessages = GenAiContent.fromMessages(context.getRequest().getInstructions());
-            }
-            if (context.getResponse() != null && !CollectionUtils.isEmpty(context.getResponse().getResults())) {
-                outputMessages = GenAiContent.fromGenerations(context.getResponse().getResults());
-            }
-        }
-        List<Map<String, Object>> toolDefinitions = properties.capturesToolDefinitions()
-                ? GenAiContent.toolDefinitions(context.getRequest().getOptions()) : List.of();
+        List<Message> instructions = context.getRequest().getInstructions();
+        List<GenAiContent.InputMessage> inputMessages = CollectionUtils.isEmpty(instructions) ? List.of()
+                : GenAiContent.fromMessages(instructions);
+        ChatResponse response = context.getResponse();
+        List<GenAiContent.OutputMessage> outputMessages = response == null || CollectionUtils.isEmpty(response.getResults())
+                ? List.of() : GenAiContent.fromGenerations(response.getResults());
+        List<Map<String, Object>> toolDefinitions = GenAiContent.toolDefinitions(context.getRequest().getOptions());
         return new Content(inputMessages, outputMessages, toolDefinitions);
     }
 

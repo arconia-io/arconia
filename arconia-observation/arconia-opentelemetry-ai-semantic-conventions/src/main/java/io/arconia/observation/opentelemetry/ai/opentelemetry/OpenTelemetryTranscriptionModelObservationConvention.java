@@ -12,6 +12,7 @@ import org.springframework.ai.audio.transcription.observation.TranscriptionModel
 import org.springframework.ai.util.JsonHelper;
 import org.springframework.util.StringUtils;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.ai.provider.AiProviderOptions;
 import io.arconia.observation.ai.provider.AiProviderUsage;
@@ -86,7 +87,7 @@ public class OpenTelemetryTranscriptionModelObservationConvention extends Defaul
                         GenAiIncubatingAttributes.GenAiOutputTypeIncubatingValues.TEXT);
         keyValues = requestTemperature(keyValues, context);
         keyValues = usageTokens(keyValues, context);
-        if (properties.capturesMessageContent() && properties.recordsContentOnSpanAttributes()) {
+        if (properties.capturesContentIn(GenAiContentDestination.SPAN_ATTRIBUTES)) {
             keyValues = outputMessages(keyValues, context);
         }
         return keyValues;

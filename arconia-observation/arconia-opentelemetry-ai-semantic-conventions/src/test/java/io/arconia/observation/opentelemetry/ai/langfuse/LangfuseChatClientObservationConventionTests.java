@@ -16,7 +16,6 @@ import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
-import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties.InferenceContentDestination;
 import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 
@@ -54,26 +53,6 @@ class LangfuseChatClientObservationConventionTests {
         assertThat(convention.getHighCardinalityKeyValues(context)).contains(
                 KeyValue.of("gen_ai.conversation.id", "session-42"),
                 KeyValue.of("session.id", "session-42"));
-    }
-
-    @Test
-    void shouldRecordContentOnSpanAttributesWhateverTheDestination() {
-        properties.setFlavor(GenAiConventionFlavor.LANGFUSE);
-        properties.setCaptureMessageContent(true);
-        properties.setInferenceContentDestination(InferenceContentDestination.LOG_EVENTS);
-        var context = ChatClientObservationContext.builder()
-                .request(ChatClientRequest.builder()
-                        .prompt(new Prompt(List.of(new UserMessage("Hello"))))
-                        .build())
-                .build();
-        var chatResponse = ChatResponse.builder()
-                .generations(List.of(new Generation(AssistantMessage.builder().content("Hi!").build())))
-                .build();
-        context.setResponse(ChatClientResponse.builder().chatResponse(chatResponse).build());
-
-        assertThat(convention.getHighCardinalityKeyValues(context))
-                .anySatisfy(keyValue -> assertThat(keyValue.getKey()).isEqualTo(GenAiAttributes.GEN_AI_INPUT_MESSAGES.getKey()))
-                .anySatisfy(keyValue -> assertThat(keyValue.getKey()).isEqualTo(GenAiAttributes.GEN_AI_OUTPUT_MESSAGES.getKey()));
     }
 
 }

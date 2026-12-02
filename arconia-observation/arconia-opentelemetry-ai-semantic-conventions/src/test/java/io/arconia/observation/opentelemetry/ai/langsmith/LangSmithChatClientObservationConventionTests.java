@@ -2,6 +2,7 @@ package io.arconia.observation.opentelemetry.ai.langsmith;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
@@ -22,6 +23,7 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
 
@@ -99,7 +101,7 @@ class LangSmithChatClientObservationConventionTests {
 
     @Test
     void shouldIncludeContentAsPromptAndCompletionWhenEnabled() throws JSONException {
-        properties.setCaptureMessageContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         var context = ChatClientObservationContext.builder()
                 .request(ChatClientRequest.builder()
                         .prompt(new Prompt(List.of(new UserMessage("Hi"))))
@@ -122,26 +124,8 @@ class LangSmithChatClientObservationConventionTests {
     }
 
     @Test
-    void shouldRecordContentOnSpanAttributesWhateverTheDestination() {
-        properties.setFlavor(GenAiConventionFlavor.LANGSMITH);
-        properties.setCaptureMessageContent(true);
-        properties.setInferenceContentDestination(OpenTelemetryAiConventionsProperties.InferenceContentDestination.LOG_EVENTS);
-        var context = ChatClientObservationContext.builder()
-                .request(ChatClientRequest.builder()
-                        .prompt(new Prompt(List.of(new UserMessage("Hi"))))
-                        .build())
-                .build();
-        context.setResponse(ChatClientResponse.builder().chatResponse(ChatResponse.builder()
-                .generations(List.of(new Generation(AssistantMessage.builder().content("Hello!").build())))
-                .build()).build());
-
-        assertThat(convention.getHighCardinalityKeyValues(context)).extracting(KeyValue::getKey)
-                .contains(LangSmithAttributes.GEN_AI_PROMPT, LangSmithAttributes.GEN_AI_COMPLETION);
-    }
-
-    @Test
     void shouldNotIncludeContentWhenDisabled() {
-        properties.setCaptureMessageContent(false);
+        properties.setCaptureContent(Set.of());
         var context = createContext("Hello");
 
         KeyValues keyValues = convention.getHighCardinalityKeyValues(context);

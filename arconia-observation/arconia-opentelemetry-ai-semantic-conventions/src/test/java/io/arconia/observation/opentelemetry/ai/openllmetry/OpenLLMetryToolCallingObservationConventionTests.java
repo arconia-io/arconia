@@ -1,5 +1,7 @@
 package io.arconia.observation.opentelemetry.ai.openllmetry;
 
+import java.util.Set;
+
 import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
 import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
@@ -8,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.ai.tool.observation.ToolCallingObservationContext;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 
@@ -86,7 +89,7 @@ class OpenLLMetryToolCallingObservationConventionTests {
 
     @Test
     void shouldNotIncludeContentWhenDisabled() {
-        properties.setCaptureToolCallContent(false);
+        properties.setCaptureContent(Set.of());
         ToolCallingObservationContext context = createContext("get_weather", "Get weather", """
                 {"location": "Paris}""");
         context.setToolCallResult("rainy, 57°F");
@@ -99,7 +102,7 @@ class OpenLLMetryToolCallingObservationConventionTests {
 
     @Test
     void shouldIncludeContentWhenEnabled() {
-        properties.setCaptureToolCallContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         ToolCallingObservationContext context = createContext("get_weather", "Get weather", """
                 {"location": "Paris}""");
         context.setToolCallResult("rainy, 57°F");
@@ -117,7 +120,7 @@ class OpenLLMetryToolCallingObservationConventionTests {
 
     @Test
     void shouldHandleNullToolCallResult() {
-        properties.setCaptureToolCallContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         ToolCallingObservationContext context = createContext("get_weather", "Get weather", "{}");
 
         KeyValues keyValues = convention.getHighCardinalityKeyValues(context);

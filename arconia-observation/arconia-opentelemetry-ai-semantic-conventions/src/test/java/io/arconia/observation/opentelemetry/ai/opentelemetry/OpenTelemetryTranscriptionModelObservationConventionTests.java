@@ -1,5 +1,7 @@
 package io.arconia.observation.opentelemetry.ai.opentelemetry;
 
+import java.util.Set;
+
 import com.openai.models.audio.transcriptions.Transcription;
 import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
@@ -23,8 +25,8 @@ import org.springframework.ai.openai.metadata.OpenAiAudioTranscriptionResponseMe
 import org.springframework.boot.test.json.BasicJsonTester;
 import org.springframework.core.io.ByteArrayResource;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
-import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties.InferenceContentDestination;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -127,7 +129,7 @@ class OpenTelemetryTranscriptionModelObservationConventionTests {
 
     @Test
     void shouldCaptureTranscriptAsOutputMessage() {
-        properties.setCaptureMessageContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         TranscriptionModelObservationContext context = createContext("whisper-1", false);
         context.setResponse(createResponse(new EmptyUsage()));
 
@@ -140,7 +142,7 @@ class OpenTelemetryTranscriptionModelObservationConventionTests {
 
     @Test
     void shouldNotCaptureTranscriptWithoutResponse() {
-        properties.setCaptureMessageContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
 
         assertThat(convention.getHighCardinalityKeyValues(createContext("whisper-1", false))).extracting(KeyValue::getKey)
                 .doesNotContain(GenAiAttributes.GEN_AI_OUTPUT_MESSAGES.getKey());
@@ -148,8 +150,7 @@ class OpenTelemetryTranscriptionModelObservationConventionTests {
 
     @Test
     void shouldNotCaptureTranscriptWhenContentGoesToEvents() {
-        properties.setCaptureMessageContent(true);
-        properties.setInferenceContentDestination(InferenceContentDestination.SPAN_EVENTS);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_EVENTS));
         TranscriptionModelObservationContext context = createContext("whisper-1", false);
         context.setResponse(createResponse(new EmptyUsage()));
 

@@ -1,6 +1,7 @@
 package io.arconia.observation.opentelemetry.ai.opentelemetry;
 
 import java.util.List;
+import java.util.Set;
 
 import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
@@ -21,8 +22,8 @@ import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.observation.conventions.AiProvider;
 import org.springframework.boot.test.json.BasicJsonTester;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
-import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties.InferenceContentDestination;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -107,7 +108,7 @@ class OpenTelemetryTextToSpeechModelObservationConventionTests {
 
     @Test
     void shouldCaptureTextAsInputMessage() {
-        properties.setCaptureMessageContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
 
         KeyValues keyValues = convention.getHighCardinalityKeyValues(createContext("gpt-4o-mini-tts"));
 
@@ -118,8 +119,7 @@ class OpenTelemetryTextToSpeechModelObservationConventionTests {
 
     @Test
     void shouldNotCaptureTextWhenContentGoesToEvents() {
-        properties.setCaptureMessageContent(true);
-        properties.setInferenceContentDestination(InferenceContentDestination.LOG_EVENTS);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.LOG_EVENTS));
 
         assertThat(convention.getHighCardinalityKeyValues(createContext("gpt-4o-mini-tts"))).extracting(KeyValue::getKey)
                 .doesNotContain(GenAiAttributes.GEN_AI_INPUT_MESSAGES.getKey());

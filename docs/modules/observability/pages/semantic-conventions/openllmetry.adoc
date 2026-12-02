@@ -2,9 +2,6 @@
 :page-aliases: observation:semantic-conventions/openllmetry.adoc
 
 :flavor-value: openllmetry
-:flavor-default-capture-message-content: true
-:flavor-default-capture-tool-definitions: true
-:flavor-default-capture-tool-call-content: true
 
 Spring AI provides built-in instrumentation for models, tools, and agentic workflows based on the Micrometer APIs. Arconia lets you configure your Spring AI applications to export telemetry data adopting the https://traceloop.com/docs/openllmetry[OpenLLMetry Semantic Conventions] instead of the default Micrometer conventions, enabling rich trace visualization in platforms like https://www.traceloop.com[Traceloop].
 
@@ -97,7 +94,7 @@ The `openllmetry` flavor records Spring AI observations for Traceloop:
 * Advisors, recorded as Traceloop tasks.
 * Token usage, including the total and the cached input tokens.
 
-Content capturing is enabled by default, matching the behavior of the official OpenLLMetry SDKs. Set the `+capture-*+` properties below to `false` to turn it off.
+Content capturing is enabled by default and records the content as span attributes, matching the behavior of the official OpenLLMetry SDKs. Set the `capture-content` property below to an empty value to turn it off.
 
 include::partial$content-capturing-warning.adoc[]
 

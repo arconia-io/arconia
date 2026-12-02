@@ -1,6 +1,7 @@
 package io.arconia.observation.opentelemetry.ai.opentelemetry;
 
 import java.util.List;
+import java.util.Set;
 
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
@@ -39,8 +40,8 @@ import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.observation.conventions.AiProvider;
 import org.springframework.ai.tool.function.FunctionToolCallback;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
-import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties.InferenceContentDestination;
 import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 
@@ -76,8 +77,7 @@ class OpenTelemetryChatModelEventObservationHandlerTests {
 
     @Test
     void shouldNotRecordEventWhenDestinationIsSpanAttributes() {
-        properties.setCaptureMessageContent(true);
-        properties.setInferenceContentDestination(InferenceContentDestination.SPAN_ATTRIBUTES);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
 
         assertThat(observeWithSpan(createContext()).getEvents()).isEmpty();
         assertThat(logRecordExporter.getFinishedLogRecordItems()).isEmpty();
@@ -86,7 +86,6 @@ class OpenTelemetryChatModelEventObservationHandlerTests {
     @Test
     void shouldNotRecordEventForOtherFlavors() {
         properties.setFlavor(GenAiConventionFlavor.LANGFUSE);
-        properties.setInferenceContentDestination(InferenceContentDestination.LOG_EVENTS);
 
         observe(createContext());
 
@@ -97,16 +96,15 @@ class OpenTelemetryChatModelEventObservationHandlerTests {
     class SpanEvents {
 
         @Test
-        void shouldNotAddEventWhenNoContentIsCaptured() {
-            properties.setInferenceContentDestination(InferenceContentDestination.SPAN_EVENTS);
+        void shouldNotAddEventWhenContentIsNotCaptured() {
+            properties.setCaptureContent(Set.of());
 
             assertThat(observeWithSpan(createContext()).getEvents()).isEmpty();
         }
 
         @Test
         void shouldNotAddEventWhenSpanIsNotRecording() {
-            properties.setCaptureMessageContent(true);
-            properties.setInferenceContentDestination(InferenceContentDestination.SPAN_EVENTS);
+            properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_EVENTS));
             ChatModelObservationContext context = createContext();
             TracingObservationHandler.TracingContext tracingContext = new TracingObservationHandler.TracingContext();
             tracingContext.setSpan(OtelSpan.fromOtel(Span.getInvalid()));
@@ -119,8 +117,7 @@ class OpenTelemetryChatModelEventObservationHandlerTests {
 
         @Test
         void shouldAddEventWithMessages() {
-            properties.setCaptureMessageContent(true);
-            properties.setInferenceContentDestination(InferenceContentDestination.SPAN_EVENTS);
+            properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_EVENTS));
 
             EventData event = singleEvent(observeWithSpan(createContext()));
             assertThat(event.getName()).isEqualTo(GenAiIncubatingEvents.GEN_AI_CLIENT_INFERENCE_OPERATION_DETAILS);
@@ -130,15 +127,13 @@ class OpenTelemetryChatModelEventObservationHandlerTests {
         }
 
         @Test
-        void shouldAddEventWithToolDefinitionsOnly() {
-            properties.setCaptureToolDefinitions(true);
-            properties.setInferenceContentDestination(InferenceContentDestination.SPAN_EVENTS);
+        void shouldAddEventWithToolDefinitions() {
+            properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_EVENTS));
 
             EventData event = singleEvent(observeWithSpan(createContext(optionsWithTool())));
             assertThat(event.getAttributes().get(GenAiAttributes.GEN_AI_TOOL_DEFINITIONS))
                     .contains("get_weather").contains("Get the weather");
-            assertThat(event.getAttributes().get(GenAiAttributes.GEN_AI_INPUT_MESSAGES)).isNull();
-            assertThat(event.getAttributes().get(GenAiAttributes.GEN_AI_OUTPUT_MESSAGES)).isNull();
+            assertThat(event.getAttributes().get(GenAiAttributes.GEN_AI_INPUT_MESSAGES)).contains("What's the weather in Paris?");
         }
 
         private EventData singleEvent(SpanData span) {
@@ -152,8 +147,8 @@ class OpenTelemetryChatModelEventObservationHandlerTests {
     class LogEvents {
 
         @Test
-        void shouldNotEmitEventWhenNoContentIsCaptured() {
-            properties.setInferenceContentDestination(InferenceContentDestination.LOG_EVENTS);
+        void shouldNotEmitEventWhenContentIsNotCaptured() {
+            properties.setCaptureContent(Set.of());
 
             observe(createContext());
 
@@ -162,8 +157,7 @@ class OpenTelemetryChatModelEventObservationHandlerTests {
 
         @Test
         void shouldEmitEventWithSpanAttributes() {
-            properties.setCaptureMessageContent(true);
-            properties.setInferenceContentDestination(InferenceContentDestination.LOG_EVENTS);
+            properties.setCaptureContent(Set.of(GenAiContentDestination.LOG_EVENTS));
 
             observe(createContext());
 
@@ -185,8 +179,7 @@ class OpenTelemetryChatModelEventObservationHandlerTests {
 
         @Test
         void shouldUseInstrumentationScopeVersionWhenKnown() {
-            properties.setCaptureMessageContent(true);
-            properties.setInferenceContentDestination(InferenceContentDestination.LOG_EVENTS);
+            properties.setCaptureContent(Set.of(GenAiContentDestination.LOG_EVENTS));
             var versionedHandler = new OpenTelemetryChatModelEventObservationHandler(properties, openTelemetry, "1.2.3");
             ObservationRegistry registry = ObservationRegistry.create();
             registry.observationConfig().observationHandler(versionedHandler);
@@ -198,8 +191,7 @@ class OpenTelemetryChatModelEventObservationHandlerTests {
 
         @Test
         void shouldOmitInstrumentationScopeVersionWhenUnknown() {
-            properties.setCaptureMessageContent(true);
-            properties.setInferenceContentDestination(InferenceContentDestination.LOG_EVENTS);
+            properties.setCaptureContent(Set.of(GenAiContentDestination.LOG_EVENTS));
 
             observe(createContext());
 
@@ -208,8 +200,7 @@ class OpenTelemetryChatModelEventObservationHandlerTests {
 
         @Test
         void shouldEmitEventWithStructuredMessages() {
-            properties.setCaptureMessageContent(true);
-            properties.setInferenceContentDestination(InferenceContentDestination.LOG_EVENTS);
+            properties.setCaptureContent(Set.of(GenAiContentDestination.LOG_EVENTS));
 
             observe(createContext());
 
@@ -230,9 +221,8 @@ class OpenTelemetryChatModelEventObservationHandlerTests {
         }
 
         @Test
-        void shouldEmitEventWithStructuredToolDefinitionsOnly() {
-            properties.setInferenceContentDestination(InferenceContentDestination.LOG_EVENTS);
-            properties.setCaptureToolDefinitions(true);
+        void shouldEmitEventWithStructuredToolDefinitions() {
+            properties.setCaptureContent(Set.of(GenAiContentDestination.LOG_EVENTS));
 
             observe(createContext(optionsWithTool()));
 
@@ -242,14 +232,11 @@ class OpenTelemetryChatModelEventObservationHandlerTests {
             assertThat(toolDefinitions.asString()).contains("get_weather").contains("Get the weather");
             assertThat(singleLogRecord().getAttributes().get(AttributeKey.stringKey(GenAiAttributes.GEN_AI_TOOL_DEFINITIONS.getKey())))
                     .isNull();
-            assertThat(singleLogRecord().getAttributes().get(AttributeKey.valueKey(GenAiAttributes.GEN_AI_INPUT_MESSAGES.getKey())))
-                    .isNull();
         }
 
         @Test
         void shouldCorrelateEventWithObservationSpan() {
-            properties.setCaptureMessageContent(true);
-            properties.setInferenceContentDestination(InferenceContentDestination.LOG_EVENTS);
+            properties.setCaptureContent(Set.of(GenAiContentDestination.LOG_EVENTS));
 
             SpanData span = observeWithSpan(createContext());
 
@@ -261,6 +248,18 @@ class OpenTelemetryChatModelEventObservationHandlerTests {
             return logRecordExporter.getFinishedLogRecordItems().getFirst();
         }
 
+    }
+
+    @Test
+    void shouldRecordEventInBothDestinations() {
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_EVENTS, GenAiContentDestination.LOG_EVENTS));
+
+        SpanData span = observeWithSpan(createContext());
+
+        assertThat(span.getEvents()).singleElement()
+                .satisfies(event -> assertThat(event.getName()).isEqualTo(GenAiIncubatingEvents.GEN_AI_CLIENT_INFERENCE_OPERATION_DETAILS));
+        assertThat(logRecordExporter.getFinishedLogRecordItems()).singleElement()
+                .satisfies(logRecord -> assertThat(logRecord.getSpanContext()).isEqualTo(span.getSpanContext()));
     }
 
     // Helpers

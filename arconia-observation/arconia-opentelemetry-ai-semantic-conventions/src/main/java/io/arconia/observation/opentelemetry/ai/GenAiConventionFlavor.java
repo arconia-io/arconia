@@ -1,5 +1,8 @@
 package io.arconia.observation.opentelemetry.ai;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 import io.arconia.core.annotations.Incubating;
 
 /**
@@ -47,12 +50,21 @@ public enum GenAiConventionFlavor {
     LANGFUSE;
 
     /**
-     * Whether the flavor captures the content of model calls and tool executions unless configured otherwise.
-     * The OpenTelemetry flavor doesn't, as the conventions require, while the other flavors follow the
-     * instrumentations of their platform, which capture it.
+     * Returns where the flavor records the captured content unless configured otherwise. The OpenTelemetry flavor
+     * doesn't capture content, as the conventions require, while the other flavors follow the instrumentations of
+     * their platform, which record it on span attributes.
      */
-    public boolean capturesContentByDefault() {
-        return this != OPENTELEMETRY;
+    public Set<GenAiContentDestination> defaultContentDestinations() {
+        return this == OPENTELEMETRY ? Set.of() : Set.of(GenAiContentDestination.SPAN_ATTRIBUTES);
+    }
+
+    /**
+     * Returns where the flavor can record the captured content. The platforms of the flavors other than
+     * OpenTelemetry read the content from span attributes only.
+     */
+    public Set<GenAiContentDestination> supportedContentDestinations() {
+        return this == OPENTELEMETRY ? EnumSet.allOf(GenAiContentDestination.class)
+                : Set.of(GenAiContentDestination.SPAN_ATTRIBUTES);
     }
 
 }

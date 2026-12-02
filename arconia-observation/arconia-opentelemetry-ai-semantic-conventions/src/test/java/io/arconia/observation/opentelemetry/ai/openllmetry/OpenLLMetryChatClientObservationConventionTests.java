@@ -2,6 +2,7 @@ package io.arconia.observation.opentelemetry.ai.openllmetry;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
@@ -24,6 +25,7 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
 
@@ -118,7 +120,7 @@ class OpenLLMetryChatClientObservationConventionTests {
 
     @Test
     void shouldIncludeContentWhenCaptureContentIsSpanAttributes() throws JSONException {
-        properties.setCaptureMessageContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         var context = createContextWithMessages(
                 List.of(new SystemMessage("Be helpful"), new UserMessage("Hi")));
         setResponse(context, "Hello!", "stop");
@@ -140,23 +142,8 @@ class OpenLLMetryChatClientObservationConventionTests {
     }
 
     @Test
-    void shouldIncludeContentRegardlessOfInferenceContentDestination() {
-        properties.setFlavor(GenAiConventionFlavor.OPENLLMETRY);
-        properties.setCaptureMessageContent(true);
-        properties.setInferenceContentDestination(OpenTelemetryAiConventionsProperties.InferenceContentDestination.SPAN_EVENTS);
-        var context = createContext("Hello");
-        setResponse(context, "Hi there!", "stop");
-
-        KeyValues keyValues = convention.getHighCardinalityKeyValues(context);
-        assertThat(keyValues).anySatisfy(kv ->
-                assertThat(kv.getKey()).isEqualTo(OpenLLMetryAttributes.TRACELOOP_ENTITY_INPUT));
-        assertThat(keyValues).anySatisfy(kv ->
-                assertThat(kv.getKey()).isEqualTo(OpenLLMetryAttributes.TRACELOOP_ENTITY_OUTPUT));
-    }
-
-    @Test
     void shouldIncludeInputContentButNotOutputWhenNoResponse() throws JSONException {
-        properties.setCaptureMessageContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         var context = createContextWithMessages(List.of(new UserMessage("Hi")));
 
         KeyValues keyValues = convention.getHighCardinalityKeyValues(context);
@@ -175,7 +162,7 @@ class OpenLLMetryChatClientObservationConventionTests {
 
     @Test
     void shouldNotIncludeContentWithoutMessageContent() {
-        properties.setCaptureMessageContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
         var context = createContextWithMessages(List.of(new UserMessage("")));
         context.setResponse(ChatClientResponse.builder().chatResponse(ChatResponse.builder()
                 .generations(List.of(new Generation(AssistantMessage.builder().content("").build())))

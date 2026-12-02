@@ -106,19 +106,6 @@ class OpenLitChatClientObservationConventionTests {
                 assertThat(kv.getKey()).startsWith(GenAiAttributes.GEN_AI_OUTPUT_MESSAGES.getKey()));
     }
 
-    @Test
-    void shouldRecordContentOnSpanAttributesWhateverTheDestination() {
-        properties.setFlavor(GenAiConventionFlavor.OPENLIT);
-        properties.setCaptureMessageContent(true);
-        properties.setInferenceContentDestination(OpenTelemetryAiConventionsProperties.InferenceContentDestination.SPAN_EVENTS);
-        var context = createContext("Hello");
-        setResponse(context, "Hello!");
-
-        assertThat(convention.getHighCardinalityKeyValues(context))
-                .anySatisfy(keyValue -> assertThat(keyValue.getKey()).isEqualTo(GenAiAttributes.GEN_AI_INPUT_MESSAGES.getKey()))
-                .anySatisfy(keyValue -> assertThat(keyValue.getKey()).isEqualTo(GenAiAttributes.GEN_AI_OUTPUT_MESSAGES.getKey()));
-    }
-
     // Helpers
 
     private ChatClientObservationContext createContext(String content) {

@@ -27,6 +27,7 @@ import org.springframework.ai.model.decision.observation.autoconfigure.DecisionO
 import org.springframework.ai.model.image.observation.autoconfigure.ImageObservationAutoConfiguration;
 import org.springframework.ai.tool.observation.ToolCallingObservationConvention;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.context.properties.source.InvalidConfigurationPropertyValueException;
 import org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetrySdkAutoConfiguration;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -563,6 +564,15 @@ class OpenTelemetryAiConventionsAutoConfigurationTests {
             contextRunner
                     .withPropertyValues("arconia.observations.conventions.opentelemetry.ai.flavor=unknown")
                     .run(context -> assertThat(context).hasFailed());
+        }
+
+        @Test
+        void failsWhenCaptureContentDestinationIsNotSupportedByFlavor() {
+            contextRunner
+                    .withPropertyValues("arconia.observations.conventions.opentelemetry.ai.flavor=langfuse",
+                            "arconia.observations.conventions.opentelemetry.ai.capture-content=log-events")
+                    .run(context -> assertThat(context).hasFailed()
+                            .getFailure().rootCause().isInstanceOf(InvalidConfigurationPropertyValueException.class));
         }
 
         @Test

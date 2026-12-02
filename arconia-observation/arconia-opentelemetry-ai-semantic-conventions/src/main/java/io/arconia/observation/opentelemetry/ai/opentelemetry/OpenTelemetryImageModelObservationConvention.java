@@ -14,6 +14,7 @@ import org.springframework.ai.image.observation.ImageModelObservationContext;
 import org.springframework.ai.util.JsonHelper;
 import org.springframework.util.CollectionUtils;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
@@ -60,7 +61,7 @@ public class OpenTelemetryImageModelObservationConvention extends DefaultImageMo
         keyValues = outputType(keyValues, context);
         keyValues = requestChoiceCount(keyValues, context);
         keyValues = usageTokens(keyValues, context);
-        if (properties.capturesMessageContent() && properties.recordsContentOnSpanAttributes()) {
+        if (properties.capturesContentIn(GenAiContentDestination.SPAN_ATTRIBUTES)) {
             keyValues = inputMessages(keyValues, context);
         }
         return keyValues;

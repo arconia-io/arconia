@@ -21,7 +21,7 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConversationIdObserva
 
 /**
  * Conventions of the {@code opentelemetry} flavor: the OpenTelemetry GenAI semantic conventions, with the
- * content of inference observations recorded where {@code inference-content-destination} says.
+ * captured content recorded in the destinations {@code capture-content} lists.
  */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnGenAiConventionFlavor(GenAiConventionFlavor.OPENTELEMETRY)

@@ -21,6 +21,7 @@ import org.springframework.ai.util.JsonHelper;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.ai.provider.AiProviderOptions;
 import io.arconia.observation.ai.provider.AiProviderUsage;
@@ -114,7 +115,7 @@ public class OpenTelemetryChatModelObservationConvention extends DefaultChatMode
         keyValues = requestChoiceCount(keyValues, context);
         keyValues = usageReasoningOutputTokens(keyValues, context);
         keyValues = openAiAttributes(keyValues, context);
-        if (properties.capturesMessageContent() && properties.recordsContentOnSpanAttributes()) {
+        if (properties.capturesContentIn(GenAiContentDestination.SPAN_ATTRIBUTES)) {
             keyValues = inputMessages(keyValues, context);
             keyValues = outputMessages(keyValues, context);
         }
@@ -170,7 +171,7 @@ public class OpenTelemetryChatModelObservationConvention extends DefaultChatMode
      */
     @Override
     protected KeyValues requestTools(KeyValues keyValues, ChatModelObservationContext context) {
-        if (!properties.capturesToolDefinitions() || !properties.recordsContentOnSpanAttributes()) {
+        if (!properties.capturesContentIn(GenAiContentDestination.SPAN_ATTRIBUTES)) {
             return super.requestTools(keyValues, context);
         }
         var toolDefinitions = GenAiContent.toolDefinitions(context.getRequest().getOptions());

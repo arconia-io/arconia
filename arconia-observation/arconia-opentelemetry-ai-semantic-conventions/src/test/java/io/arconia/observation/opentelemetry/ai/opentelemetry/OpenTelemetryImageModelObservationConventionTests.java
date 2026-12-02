@@ -1,6 +1,7 @@
 package io.arconia.observation.opentelemetry.ai.opentelemetry;
 
 import java.util.List;
+import java.util.Set;
 
 import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
@@ -19,6 +20,7 @@ import org.springframework.ai.image.observation.ImageModelObservationContext;
 import org.springframework.ai.observation.conventions.AiProvider;
 import org.springframework.boot.test.json.BasicJsonTester;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 
@@ -156,7 +158,7 @@ class OpenTelemetryImageModelObservationConventionTests {
 
     @Test
     void shouldCapturePromptAsInputMessage() {
-        properties.setCaptureMessageContent(true);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.SPAN_ATTRIBUTES));
 
         KeyValues keyValues = convention.getHighCardinalityKeyValues(createContext("dall-e-3"));
 
@@ -167,8 +169,7 @@ class OpenTelemetryImageModelObservationConventionTests {
 
     @Test
     void shouldNotCapturePromptWhenContentGoesToEvents() {
-        properties.setCaptureMessageContent(true);
-        properties.setInferenceContentDestination(OpenTelemetryAiConventionsProperties.InferenceContentDestination.LOG_EVENTS);
+        properties.setCaptureContent(Set.of(GenAiContentDestination.LOG_EVENTS));
 
         assertThat(convention.getHighCardinalityKeyValues(createContext("dall-e-3"))).extracting(KeyValue::getKey)
                 .doesNotContain(GenAiAttributes.GEN_AI_INPUT_MESSAGES.getKey());

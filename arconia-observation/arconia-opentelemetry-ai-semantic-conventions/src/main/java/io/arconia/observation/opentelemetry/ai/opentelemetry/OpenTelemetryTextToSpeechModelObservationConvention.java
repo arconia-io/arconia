@@ -12,6 +12,7 @@ import org.springframework.ai.audio.tts.observation.TextToSpeechModelObservation
 import org.springframework.ai.util.JsonHelper;
 import org.springframework.util.StringUtils;
 
+import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
@@ -84,7 +85,7 @@ public class OpenTelemetryTextToSpeechModelObservationConvention extends Default
                 .and(GenAiIncubatingAttributes.GEN_AI_OUTPUT_TYPE.getKey(),
                         GenAiIncubatingAttributes.GenAiOutputTypeIncubatingValues.SPEECH);
         keyValues = usageTokens(keyValues, context);
-        if (properties.capturesMessageContent() && properties.recordsContentOnSpanAttributes()) {
+        if (properties.capturesContentIn(GenAiContentDestination.SPAN_ATTRIBUTES)) {
             keyValues = inputMessages(keyValues, context);
         }
         return keyValues;
