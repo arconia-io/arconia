@@ -119,6 +119,6 @@ include::partial$ssl-properties.adoc[]
 
 include::partial$using-ssl.adoc[]
 
-The OTLP receiver then serves both its gRPC and HTTP ports over SSL only, and clients are not asked for a certificate. The certificate and key are set from the command line, on top of the configuration file, so they also apply to a xref:_customizing_the_collector_configuration[custom configuration] that defines the `otlp` receiver with both protocols. The OTLP links reported at startup still use `http`.
+The OTLP receiver then serves both its gRPC and HTTP ports over SSL only, and clients are not asked for a certificate. The certificate and key are set from the command line, on top of the configuration file, so they also apply to a xref:_customizing_the_collector_configuration[custom configuration] that defines the `otlp` receiver with both protocols.
 
 include::partial$disabling-dev-service.adoc[]

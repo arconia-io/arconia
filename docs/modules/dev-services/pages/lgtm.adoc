@@ -351,6 +351,6 @@ include::partial$ssl-properties.adoc[]
 
 include::partial$using-ssl.adoc[]
 
-The OpenTelemetry Collector of the stack then serves both its OTLP gRPC and HTTP ports over SSL only, and clients are not asked for a certificate. Grafana, Prometheus, Loki, and Tempo keep serving plain HTTP. The certificate and key are passed to the collector through `OTELCOL_EXTRA_ARGS`, after any arguments you set in that variable. The OTLP links reported at startup still use `http`.
+The OpenTelemetry Collector of the stack then serves both its OTLP gRPC and HTTP ports over SSL only, and clients are not asked for a certificate. Grafana, Prometheus, Loki, and Tempo keep serving plain HTTP. The certificate and key are passed to the collector through `OTELCOL_EXTRA_ARGS`, after any arguments you set in that variable.
 
 include::partial$disabling-dev-service.adoc[]
