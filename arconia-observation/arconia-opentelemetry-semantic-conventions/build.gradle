@@ -34,6 +34,13 @@ dependencies {
     testImplementation "io.grpc:grpc-inprocess"
     testImplementation "io.grpc:grpc-stub"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+
+    constraints {
+        // TEMPORARY: CVE fix in guava, which grpc-api pins to a vulnerable version and Spring Boot does not manage.
+        optional("com.google.guava:guava:33.8.0-jre") {
+            because "GHSA-xxph-c9ww-hj94 (fixed in 33.7.2)"
+        }
+    }
 }
 
 dependencyManagement {

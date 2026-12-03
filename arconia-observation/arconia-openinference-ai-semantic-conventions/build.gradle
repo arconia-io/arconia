@@ -28,6 +28,13 @@ dependencies {
     testImplementation "org.springframework.ai:spring-ai-openai"
     testRuntimeOnly project(":arconia-opentelemetry")
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+
+    constraints {
+        // TEMPORARY: CVE fix in guava, which spring-ai-google-genai pins to a vulnerable version (test classpath only).
+        testImplementation("com.google.guava:guava:33.8.0-jre") {
+            because "GHSA-xxph-c9ww-hj94 (fixed in 33.7.2)"
+        }
+    }
 }
 
 dependencyManagement {
