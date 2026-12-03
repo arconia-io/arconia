@@ -33,8 +33,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @EnabledIfDockerAvailable
 class LangfuseContainerIT {
 
-    private static final DockerImageName IMAGE = DockerImageName.parse("langfuse/langfuse:4.90");
-    private static final String WORKER_IMAGE = "langfuse/langfuse-worker:4.90";
+    private static final DockerImageName IMAGE = DockerImageName.parse("langfuse/langfuse:4.92");
+    private static final String WORKER_IMAGE = "langfuse/langfuse-worker:4.92";
     private static final String POSTGRES_IMAGE = "postgres:19.0-alpine";
     private static final String CLICKHOUSE_IMAGE = "clickhouse/clickhouse-server:26.11-distroless";
     private static final String REDIS_IMAGE = "redis:8.12-alpine";

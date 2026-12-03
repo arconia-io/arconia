@@ -5,7 +5,7 @@ package io.arconia.ai.document.docling;
  */
 public class Images {
 
-    public static final String DOCLING = "ghcr.io/docling-project/docling-serve-cpu:v1.40.0";
+    public static final String DOCLING = "ghcr.io/docling-project/docling-serve-cpu:v1.41.0";
 
     private Images() {
     }

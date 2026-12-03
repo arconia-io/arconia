@@ -31,12 +31,12 @@ public class LangfuseDevServicesProperties implements DevServicesProperties {
     /**
      * Full name of the container image used in the dev service.
      */
-    private String imageName = "langfuse/langfuse:4.90";
+    private String imageName = "langfuse/langfuse:4.92";
 
     /**
      * Full name of the container image used for the Langfuse worker.
      */
-    private String workerImageName = "langfuse/langfuse-worker:4.90";
+    private String workerImageName = "langfuse/langfuse-worker:4.92";
 
     /**
      * Full name of the container image used for the internal PostgreSQL instance.
