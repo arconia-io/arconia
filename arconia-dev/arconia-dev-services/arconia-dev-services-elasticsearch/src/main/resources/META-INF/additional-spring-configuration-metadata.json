@@ -1,15 +1,6 @@
 {
   "properties": [
     {
-      "name": "arconia.dev.services.elasticsearch.reuse",
-      "type": "java.lang.Boolean",
-      "deprecation": {
-        "level": "error",
-        "reason": "Replaced by 'arconia.dev.services.elasticsearch.reuse-strategy'. Use 'testcontainers' instead of 'true'.",
-        "since": "0.31.0"
-      }
-    },
-    {
       "name": "arconia.dev.services.elasticsearch.ssl.enabled",
       "type": "java.lang.Boolean",
       "description": "Whether to enable SSL support for the dev service.",
