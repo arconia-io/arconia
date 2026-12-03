@@ -10,7 +10,7 @@ Furthermore, make sure you check the xref:what-is-new.adoc[What's New in Arconia
 
 == Prerequisites
 
-Arconia 0.34 baselines on Spring Boot 4.2. Your application must already be on Spring Boot 4.2 before you upgrade Arconia.
+Arconia 0.35 baselines on Spring Boot 4.2. Your application must already be on Spring Boot 4.2 before you upgrade Arconia.
 
 If your application is still on Spring Boot 4.0/4.1, upgrade it first by applying the automated https://docs.arconia.io/arconia-migrations/latest/spring/spring-boot/4-2/[Spring Boot 4.2 OpenRewrite recipes], or remain on Arconia `0.33.0` until you have migrated.
 
@@ -22,7 +22,7 @@ Using the https://arconia.io/docs/arconia-cli/latest/[Arconia CLI], you can upgr
 
 [source,shell]
 ----
-arconia update framework --to-version 0.34
+arconia update framework --to-version 0.35
 ----
 
 === Gradle OpenRewrite Plugin
@@ -38,7 +38,7 @@ initscript {
         gradlePluginPortal()
     }
     dependencies {
-        classpath("org.openrewrite:plugin:latest.release")
+        classpath("org.openrewrite:plugin:7.39.0")
     }
 }
 
@@ -70,7 +70,7 @@ Then, run the following command:
 ./gradlew rewriteRun \
     --init-script init.gradle \
     --no-parallel \
-    -DactiveRecipe=io.arconia.rewrite.framework.UpgradeArconia_0_34
+    -DactiveRecipe=io.arconia.rewrite.framework.UpgradeArconia_0_35
 ----
 
 Finally, you can remove the `init.gradle` file.
@@ -81,7 +81,7 @@ Using the https://docs.openrewrite.org[OpenRewrite Maven Plugin], you can apply 
 
 [source, shell]
 ----
-./mvnw -U org.openrewrite.maven:rewrite-maven-plugin:run \
+./mvnw -U org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run \
   -Drewrite.recipeArtifactCoordinates=io.arconia.migrations:rewrite-arconia:LATEST \
-  -Drewrite.activeRecipes=io.arconia.rewrite.framework.UpgradeArconia_0_34
+  -Drewrite.activeRecipes=io.arconia.rewrite.framework.UpgradeArconia_0_35
 ----
