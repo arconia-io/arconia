@@ -49,7 +49,7 @@ dependencies {
     testImplementation "io.opentelemetry:opentelemetry-sdk-testing"
     testImplementation "io.opentelemetry:opentelemetry-exporter-sender-grpc-managed-channel"
     testImplementation "org.testcontainers:testcontainers-junit-jupiter"
-    testRuntimeOnly "io.grpc:grpc-netty-shaded:1.85.1"
+    testRuntimeOnly "io.grpc:grpc-netty-shaded:1.86.0"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 
     constraints {
