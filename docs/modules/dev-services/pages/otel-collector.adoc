@@ -1,10 +1,14 @@
 = OpenTelemetry Collector Dev Service
 :service-name: otel-collector
-:opentelemetry-dev-service:
 
 A service providing an https://opentelemetry.io/docs/collector[OpenTelemetry Collector] for development and testing purposes.
 
-It works with xref:opentelemetry:index.adoc[Arconia OpenTelemetry], which the Dev Service adds to your application.
+It works with the libraries that export OpenTelemetry data over OTLP, including:
+
+* xref:opentelemetry:index.adoc[Arconia OpenTelemetry] (`arconia-opentelemetry-spring-boot-starter`).
+* The OpenTelemetry support of Spring Boot (`spring-boot-starter-opentelemetry`).
+
+The Dev Service provides the connection details of the library your application uses, both when the application starts the container and when it connects to an OpenTelemetry Collector Dev Service started by another application. For a library without Spring Boot connection details, such as the https://opentelemetry.io/docs/zero-code/java/agent/[OpenTelemetry Java agent], bind the OTLP ports of the Dev Service to fixed ports on the host with the `port` (OTLP over HTTP) and `otlp-grpc-port` properties, and point the library to them. For example, with `arconia.dev.services.{service-name}.port=4318`, the OpenTelemetry Java agent sends its data to the Dev Service with its default configuration.
 
 [NOTE]
 ====
@@ -19,7 +23,7 @@ include::partial$dependencies.adoc[]
 
 include::partial$running-application.adoc[]
 
-The Dev Service only starts when the application exports logs, metrics, or traces via OTLP, since it would receive nothing otherwise. The xref:opentelemetry:index.adoc#_testing[Arconia OpenTelemetry Spring Boot Starter for testing] turns off the export of telemetry in tests, so the Dev Service is skipped there. For the tests that verify the telemetry the application exports, turn the export back on with the `spring.test.logging.export`, `spring.test.metrics.export`, and `spring.test.tracing.export` properties, preferably in a configuration shared by those tests, such as an `application-test.yml` file, so that they share one application context and one container (see xref:index.adoc#_dev_services_in_test_mode[Dev Services in Test Mode]).
+With Arconia OpenTelemetry, the Dev Service only starts when the application exports logs, metrics, or traces via OTLP, since it would receive nothing otherwise. With another library, the Dev Service always starts, since how the application exports its telemetry is not known: disable it with the `arconia.dev.services.{service-name}.enabled` property when the application doesn't use it. The xref:opentelemetry:index.adoc#_testing[Arconia OpenTelemetry Spring Boot Starter for testing] turns off the export of telemetry in tests, so the Dev Service is skipped there. For the tests that verify the telemetry the application exports, turn the export back on with the `spring.test.logging.export`, `spring.test.metrics.export`, and `spring.test.tracing.export` properties, preferably in a configuration shared by those tests, such as an `application-test.yml` file, so that they share one application context and one container (see xref:index.adoc#_dev_services_in_test_mode[Dev Services in Test Mode]).
 
 By default, when running the application in dev mode, multiple applications running simultaneously use the same OpenTelemetry Collector Dev Service: the application connects to a running OpenTelemetry Collector Dev Service started by another application if available, or else starts its own that other applications can discover in turn. To always start a container for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
 

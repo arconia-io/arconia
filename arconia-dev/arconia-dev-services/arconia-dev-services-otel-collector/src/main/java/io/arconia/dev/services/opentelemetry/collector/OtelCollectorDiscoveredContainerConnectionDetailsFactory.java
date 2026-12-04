@@ -33,12 +33,12 @@ abstract class OtelCollectorDiscoveredContainerConnectionDetailsFactory<D extend
 
         @Override
         protected OtlpTracingConnectionDetails getDiscoveredContainerConnectionDetails(DiscoveredContainer container) {
-            OtlpEndpoints endpoints = OtlpEndpoints.of(container);
+            OtelCollectorOtlpEndpoints endpoints = OtelCollectorOtlpEndpoints.of(container);
             return new OtlpTracingConnectionDetails() {
 
                 @Override
                 public String getTracesUrl(Protocol protocol) {
-                    return endpoints.url(protocol, OtlpTracingConnectionDetails.TRACES_PATH);
+                    return url(endpoints, protocol, OtlpTracingConnectionDetails.TRACES_PATH);
                 }
 
                 @Override
@@ -58,12 +58,12 @@ abstract class OtelCollectorDiscoveredContainerConnectionDetailsFactory<D extend
 
         @Override
         protected OtlpMetricsConnectionDetails getDiscoveredContainerConnectionDetails(DiscoveredContainer container) {
-            OtlpEndpoints endpoints = OtlpEndpoints.of(container);
+            OtelCollectorOtlpEndpoints endpoints = OtelCollectorOtlpEndpoints.of(container);
             return new OtlpMetricsConnectionDetails() {
 
                 @Override
                 public String getMetricsUrl(Protocol protocol) {
-                    return endpoints.url(protocol, OtlpMetricsConnectionDetails.METRICS_PATH);
+                    return url(endpoints, protocol, OtlpMetricsConnectionDetails.METRICS_PATH);
                 }
 
                 @Override
@@ -83,12 +83,12 @@ abstract class OtelCollectorDiscoveredContainerConnectionDetailsFactory<D extend
 
         @Override
         protected OtlpLoggingConnectionDetails getDiscoveredContainerConnectionDetails(DiscoveredContainer container) {
-            OtlpEndpoints endpoints = OtlpEndpoints.of(container);
+            OtelCollectorOtlpEndpoints endpoints = OtelCollectorOtlpEndpoints.of(container);
             return new OtlpLoggingConnectionDetails() {
 
                 @Override
                 public String getLogsUrl(Protocol protocol) {
-                    return endpoints.url(protocol, OtlpLoggingConnectionDetails.LOGS_PATH);
+                    return url(endpoints, protocol, OtlpLoggingConnectionDetails.LOGS_PATH);
                 }
 
                 @Override
@@ -102,26 +102,14 @@ abstract class OtelCollectorDiscoveredContainerConnectionDetailsFactory<D extend
     }
 
     /**
-     * Where the discovered container receives OTLP data, over HTTPS when the dev service is
-     * secured with SSL.
+     * The URL to send a signal to with the given protocol: the base URL of the HTTP receiver
+     * followed by the path of the signal, or the base URL of the gRPC receiver.
      */
-    private record OtlpEndpoints(String httpUrl, String grpcUrl, @Nullable SslBundle sslBundle) {
-
-        static OtlpEndpoints of(DiscoveredContainer container) {
-            String scheme = (container.sslBundle() != null) ? "https" : "http";
-            return new OtlpEndpoints(
-                    "%s://%s:%d".formatted(scheme, container.host(), container.mappedPort(ArconiaOtelCollectorContainer.OTLP_HTTP_PORT)),
-                    "%s://%s:%d".formatted(scheme, container.host(), container.mappedPort(ArconiaOtelCollectorContainer.OTLP_GRPC_PORT)),
-                    container.sslBundle());
-        }
-
-        String url(Protocol protocol, String httpPath) {
-            return switch (protocol) {
-                case HTTP_PROTOBUF -> httpUrl + httpPath;
-                case GRPC -> grpcUrl;
-            };
-        }
-
+    private static String url(OtelCollectorOtlpEndpoints endpoints, Protocol protocol, String httpPath) {
+        return switch (protocol) {
+            case HTTP_PROTOBUF -> endpoints.httpUrl() + httpPath;
+            case GRPC -> endpoints.grpcUrl();
+        };
     }
 
 }

@@ -3,7 +3,10 @@ package io.arconia.dev.services.opentelemetry.collector;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.assertj.AssertableApplicationContext;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.testcontainers.containers.GenericContainer;
 
 import io.arconia.dev.services.tests.BaseDevServicesAutoConfigurationTests;
@@ -45,6 +48,39 @@ class OtelCollectorDevServicesAutoConfigurationTests extends BaseDevServicesAuto
         assertThat(connectionDetails.getTracesUrl(Protocol.HTTP_PROTOBUF))
                 .isEqualTo("http://%s:%d".formatted(container.getHost(), container.getMappedPort(ArconiaOtelCollectorContainer.OTLP_HTTP_PORT)) + OtlpTracingConnectionDetails.TRACES_PATH);
         assertThat(connectionDetails.getTracesUrl(Protocol.GRPC)).isEqualTo("http://%s:%d".formatted(container.getHost(), container.getMappedPort(ArconiaOtelCollectorContainer.OTLP_GRPC_PORT)));
+
+        // The Spring Boot OTLP support connects to the discovered container too, as to a container it starts itself.
+        String httpUrl = "http://%s:%d".formatted(container.getHost(), container.getMappedPort(ArconiaOtelCollectorContainer.OTLP_HTTP_PORT));
+        String grpcUrl = "http://%s:%d".formatted(container.getHost(), container.getMappedPort(ArconiaOtelCollectorContainer.OTLP_GRPC_PORT));
+        assertThat(context.getBean(org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.otlp.OtlpTracingConnectionDetails.class)
+                .getUrl(org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.otlp.Transport.HTTP))
+                .isEqualTo(httpUrl + "/v1/traces");
+        assertThat(context.getBean(org.springframework.boot.micrometer.metrics.autoconfigure.export.otlp.OtlpMetricsConnectionDetails.class).getUrl())
+                .isEqualTo(httpUrl + "/v1/metrics");
+        assertThat(context.getBean(org.springframework.boot.opentelemetry.autoconfigure.logging.otlp.OtlpLoggingConnectionDetails.class)
+                .getUrl(org.springframework.boot.opentelemetry.autoconfigure.logging.otlp.Transport.GRPC))
+                .isEqualTo(grpcUrl + "/v1/logs");
+    }
+
+    @Test
+    void connectionDetailsAvailableForSpringBootOpenTelemetry() {
+        getContextRunner()
+                .withConfiguration(AutoConfigurations.of(ServiceConnectionAutoConfiguration.class))
+                .withSystemProperties("arconia.bootstrap.mode=test")
+                .run(context -> {
+                    assertThat(context).hasSingleBean(org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.otlp.OtlpTracingConnectionDetails.class);
+                    assertThat(context).hasSingleBean(org.springframework.boot.micrometer.metrics.autoconfigure.export.otlp.OtlpMetricsConnectionDetails.class);
+                    assertThat(context).hasSingleBean(org.springframework.boot.opentelemetry.autoconfigure.logging.otlp.OtlpLoggingConnectionDetails.class);
+                });
+    }
+
+    @Test
+    void activatedWithoutArconiaOpenTelemetryWhateverTheExportConfiguration() {
+        // Without Arconia OpenTelemetry, there is no telling whether and how the application exports its telemetry.
+        getContextRunner()
+                .withClassLoader(new FilteredClassLoader("io.arconia.opentelemetry"))
+                .withPropertyValues("arconia.otel.exporter.type=none", "management.tracing.export.enabled=false")
+                .run(context -> assertThat(context).hasSingleBean(getContainerClass()));
     }
 
     @Test

@@ -1,4 +1,7 @@
 org.springframework.boot.autoconfigure.service.connection.ConnectionDetailsFactory=\
   io.arconia.dev.services.opentelemetry.collector.OtelCollectorDiscoveredContainerConnectionDetailsFactory$Logging,\
   io.arconia.dev.services.opentelemetry.collector.OtelCollectorDiscoveredContainerConnectionDetailsFactory$Metrics,\
-  io.arconia.dev.services.opentelemetry.collector.OtelCollectorDiscoveredContainerConnectionDetailsFactory$Tracing
+  io.arconia.dev.services.opentelemetry.collector.OtelCollectorDiscoveredContainerConnectionDetailsFactory$Tracing,\
+  io.arconia.dev.services.opentelemetry.collector.OtelCollectorSpringBootDiscoveredContainerConnectionDetailsFactory$Logging,\
+  io.arconia.dev.services.opentelemetry.collector.OtelCollectorSpringBootDiscoveredContainerConnectionDetailsFactory$Metrics,\
+  io.arconia.dev.services.opentelemetry.collector.OtelCollectorSpringBootDiscoveredContainerConnectionDetailsFactory$Tracing
