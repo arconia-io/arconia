@@ -9,7 +9,7 @@ It works with Spring Boot libraries that support OpenTelemetry, including:
 
 [NOTE]
 ====
-Phoenix accepts OpenTelemetry traces only. While the Phoenix Dev Service module is on the classpath, logs and metrics are not exported, also when the application connects to a Phoenix instance of its own instead of the Dev Service.
+Phoenix accepts OpenTelemetry traces only. While the Phoenix Dev Service is enabled, logs and metrics are not exported, also when the application connects to a Phoenix instance of its own instead of the Dev Service. To export them, disable the Dev Service.
 ====
 
 [NOTE]

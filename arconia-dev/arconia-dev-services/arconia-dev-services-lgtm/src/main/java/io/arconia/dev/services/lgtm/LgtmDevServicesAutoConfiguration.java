@@ -121,7 +121,8 @@ public final class LgtmDevServicesAutoConfiguration {
 
     /**
      * The dev service is only started when the application exports at least one signal via OTLP,
-     * since it would receive nothing otherwise, as it is the case in tests by default.
+     * since it would receive nothing otherwise. That is the case in tests using the Arconia
+     * OpenTelemetry Spring Boot Starter for testing, which turns the export off.
      */
     static class OtlpExportEnabled extends AnyNestedCondition {
 
