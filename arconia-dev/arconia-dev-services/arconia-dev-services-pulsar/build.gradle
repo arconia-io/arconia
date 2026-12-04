@@ -10,9 +10,10 @@ dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
 
     api project(":arconia-dev-services-core")
-    api "org.springframework.boot:spring-boot-pulsar"
     api "org.springframework.boot:spring-boot-autoconfigure"
     api "org.testcontainers:testcontainers-pulsar"
+
+    optional "org.springframework.boot:spring-boot-pulsar"
 
     testImplementation testFixtures(project(":arconia-dev-services-core"))
     testImplementation "org.springframework.boot:spring-boot-starter-test"

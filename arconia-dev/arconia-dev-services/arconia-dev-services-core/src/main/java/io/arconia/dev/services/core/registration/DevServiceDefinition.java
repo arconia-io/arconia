@@ -1,11 +1,9 @@
 package io.arconia.dev.services.core.registration;
 
 import java.util.List;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.boot.autoconfigure.service.connection.ConnectionDetails;
 import org.springframework.util.Assert;
 import org.testcontainers.containers.Container;
 import org.testcontainers.containers.GenericContainer;
@@ -29,9 +27,7 @@ import io.arconia.dev.services.core.ssl.SslKeyStoreRequirement;
  * @param properties the configuration properties of the dev service
  * @param containerType the type of the container the dev service runs in
  * @param containerSupplier the supplier providing the container instance
- * @param serviceConnection whether the container bean carries the {@code @ServiceConnection} annotation
  * @param serviceConnectionName the name of the service connection, if an explicit one is needed
- * @param discovery how to connect to a container started by another application, if declared
  * @param port the container port the common {@code port} property binds to the host, if declared
  * @param additionalPorts the other container ports bound to fixed host ports
  * @param links the links the dev service exposes
@@ -48,9 +44,7 @@ record DevServiceDefinition(
         DevServicesProperties properties,
         Class<? extends GenericContainer<?>> containerType,
         Supplier<? extends GenericContainer<?>> containerSupplier,
-        boolean serviceConnection,
         @Nullable String serviceConnectionName,
-        @Nullable Discovery discovery,
         @Nullable Integer port,
         List<PortBinding> additionalPorts,
         List<LinkDefinition> links,
@@ -113,11 +107,8 @@ record DevServiceDefinition(
         private Class<? extends GenericContainer<?>> containerType;
         @Nullable
         private Supplier<? extends GenericContainer<?>> containerSupplier;
-        private boolean serviceConnection = true;
         @Nullable
         private String serviceConnectionName;
-        @Nullable
-        private Discovery discovery;
         @Nullable
         private Integer port;
         private List<PortBinding> additionalPorts = List.of();
@@ -173,18 +164,8 @@ record DevServiceDefinition(
             return this;
         }
 
-        Builder serviceConnection(boolean serviceConnection) {
-            this.serviceConnection = serviceConnection;
-            return this;
-        }
-
         Builder serviceConnectionName(@Nullable String serviceConnectionName) {
             this.serviceConnectionName = serviceConnectionName;
-            return this;
-        }
-
-        Builder discovery(@Nullable Discovery discovery) {
-            this.discovery = discovery;
             return this;
         }
 
@@ -217,7 +198,7 @@ record DevServiceDefinition(
             Assert.notNull(additionalPorts, "additionalPorts cannot be null");
             Assert.notNull(links, "links cannot be null");
             return new DevServiceDefinition(name, title, description, documentation, propertiesPrefix, icon, category, properties, containerType, containerSupplier,
-                    serviceConnection, serviceConnectionName, discovery, port, additionalPorts, links, sslSupport);
+                    serviceConnectionName, port, additionalPorts, links, sslSupport);
         }
 
     }
@@ -227,22 +208,6 @@ record DevServiceDefinition(
      * which is how a fixed-port property reads when it is not set.
      */
     record PortBinding(int containerPort, int hostPort) {}
-
-    /**
-     * How to connect to the dev service running in a container started by another application:
-     * the type of {@link ConnectionDetails} provided and the factory building it for a discovered container.
-     */
-    record Discovery(
-            Class<? extends ConnectionDetails> type,
-            Function<DiscoveredContainer, ? extends ConnectionDetails> factory
-    ) {
-
-        Discovery {
-            Assert.notNull(type, "type cannot be null");
-            Assert.notNull(factory, "factory cannot be null");
-        }
-
-    }
 
     /**
      * A link declared in terms of the container port it points to, resolved into a

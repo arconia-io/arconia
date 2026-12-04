@@ -2,7 +2,6 @@ package io.arconia.dev.services.core.registration;
 
 import java.lang.annotation.Annotation;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,6 +20,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ListableBeanFactory;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.beans.factory.support.GenericBeanDefinition;
 import org.springframework.beans.factory.support.InstanceSupplier;
@@ -52,7 +52,6 @@ import io.arconia.dev.services.api.registration.DevServiceLink;
 import io.arconia.dev.services.api.registration.DevServiceRegistration;
 import io.arconia.dev.services.core.container.ContainerConfigurer;
 import io.arconia.dev.services.core.container.DevServiceContainerCustomizer;
-import io.arconia.dev.services.core.registration.DevServiceDefinition.Discovery;
 import io.arconia.dev.services.core.registration.DevServiceDefinition.PortBinding;
 import io.arconia.dev.services.core.registration.DevServiceSslSupport.DevServiceSslBundle;
 
@@ -148,12 +147,9 @@ public final class DevServicesRegistry {
 
         // 2. A disabled dev service is not started nor registered. The auto-configuration
         // condition normally backs off earlier; this honors the properties contract for a dev
-        // service whose condition doesn't read the property. A ConnectionDetails bean of the
-        // declared type defined by the application takes precedence over the dev service as well,
-        // mirroring Spring Boot's service connection behavior: the application connects to the
-        // service of its choice. Either way, a container kept across a DevTools restart is no
-        // longer needed. A skipped dev service takes no part in the mutual exclusion below.
-        if (isDisabled(service) || isConnectionDetailsDefinedByApplication(service)) {
+        // service whose condition doesn't read the property. A container kept across a DevTools
+        // restart is no longer needed. A disabled dev service takes no part in the mutual exclusion below.
+        if (isDisabled(service)) {
             restartSupport.discardKeptContainer(service.name(), containerBeanName);
             return;
         }
@@ -239,28 +235,6 @@ public final class DevServicesRegistry {
         return true;
     }
 
-    /**
-     * Whether the application defines a {@link ConnectionDetails} bean of the type the dev
-     * service declares. Only a dev service declaring its discovery states that type.
-     */
-    private boolean isConnectionDetailsDefinedByApplication(DevServiceDefinition service) {
-        Discovery discovery = service.discovery();
-        if (discovery == null || !(beanDefinitionRegistry instanceof ListableBeanFactory listableBeanFactory)) {
-            return false;
-        }
-        // The connection details registered for a discovered dev service don't count: another dev
-        // service of the same category must fail on the conflict, not back off.
-        String[] existingBeanNames = Arrays.stream(listableBeanFactory.getBeanNamesForType(discovery.type(), true, false))
-                .filter(beanName -> !beanName.startsWith(BeanName.PREFIX))
-                .toArray(String[]::new);
-        if (existingBeanNames.length == 0) {
-            return false;
-        }
-        logger.info("Dev Service '{}' is not started: a {} bean already exists in the application ({})",
-                service.name(), discovery.type().getSimpleName(), String.join(", ", existingBeanNames));
-        return true;
-    }
-
     // DISCOVERED
 
     /**
@@ -323,16 +297,7 @@ public final class DevServicesRegistry {
      * there is no way to connect to the container.
      */
     private Map<Class<?>, ConnectionDetails> createDiscoveredConnectionDetails(DevServiceDefinition service, DiscoveredContainer candidate) {
-        Map<Class<?>, ConnectionDetails> connectionDetails = new LinkedHashMap<>(connectionDetailsFactories.get().getConnectionDetails(candidate, false));
-
-        // A dev service that still declares its discovery in its specification.
-        Discovery discovery = service.discovery();
-        if (connectionDetails.isEmpty() && discovery != null) {
-            ConnectionDetails declared = discovery.factory().apply(candidate);
-            Assert.state(discovery.type().isInstance(declared), "connectionDetails must be an instance of " + discovery.type().getName());
-            connectionDetails.put(discovery.type(), declared);
-        }
-        return connectionDetails;
+        return connectionDetailsFactories.get().getConnectionDetails(candidate, false);
     }
 
     /**
@@ -364,9 +329,9 @@ public final class DevServicesRegistry {
                     return false;
                 }
                 logger.info("Dev Service '{}': the application has its own {} bean ({}), which is kept. " +
-                                "If the application doesn't use the dev service, disable it with '{}.enabled=false'.",
+                                "If the application doesn't use the dev service, disable it with '{}'.",
                         service.name(), type.getSimpleName(), String.join(", ", existingBeanNames),
-                        (service.propertiesPrefix() != null) ? service.propertiesPrefix() : "arconia.dev.services." + service.name());
+                        enabledProperty(service));
                 return true;
             });
         }
@@ -430,14 +395,12 @@ public final class DevServicesRegistry {
         // what makes the application connect over SSL when the dev service is secured with it.
         List<Annotation> annotations = new ArrayList<>();
         annotations.add(AnnotationUtils.synthesizeAnnotation(DevServiceContainer.class));
-        if (service.serviceConnection()) {
-            Map<String, Object> annotationAttributes = new HashMap<>();
-            if (StringUtils.hasText(service.serviceConnectionName())) {
-                // Sets the "value" attribute for the @ServiceConnection annotation
-                annotationAttributes.put("value", service.serviceConnectionName());
-            }
-            annotations.add(AnnotationUtils.synthesizeAnnotation(annotationAttributes, ServiceConnection.class, null));
+        Map<String, Object> annotationAttributes = new HashMap<>();
+        if (StringUtils.hasText(service.serviceConnectionName())) {
+            // Sets the "value" attribute for the @ServiceConnection annotation
+            annotationAttributes.put("value", service.serviceConnectionName());
         }
+        annotations.add(AnnotationUtils.synthesizeAnnotation(annotationAttributes, ServiceConnection.class, null));
         if (service.isSslEnabled()) {
             annotations.addAll(DevServiceSslSupport.createAnnotations(sslBundle));
         }
@@ -488,10 +451,52 @@ public final class DevServicesRegistry {
             boolean reuseWorthReporting = reuse.effective() != ReuseStrategy.NONE || reuse.reason() != null;
             DevServiceStartupLogger.ready(registration, container.getContainerId(), imageNameOf(container), address, containerKept,
                     reuseWorthReporting ? reuse : null, service.isSslEnabled());
+            reportIfNotConnected(service, containerBeanName, registeredBean.getBeanFactory());
             return registration;
         });
 
         return beanDefinition;
+    }
+
+    /**
+     * Report a dev service whose container the application doesn't connect to: Spring Boot
+     * provides no connection details for it, except the ones stating that it is the container
+     * of a dev service. Either none of the libraries the dev service supports is a dependency of
+     * the application, or the application defines its own connection details.
+     * <p>
+     * Spring Boot marks the connection details it provides for a container with the
+     * {@link ServiceConnection} attribute and names them after the container bean. Nothing is
+     * reported when it provides connection details for no container at all, as when its service
+     * connections are not in use.
+     */
+    private static void reportIfNotConnected(DevServiceDefinition service, String containerBeanName, ConfigurableListableBeanFactory beanFactory) {
+        String serviceConnectionAttribute = ServiceConnection.class.getName();
+        String containerSuffix = "For" + StringUtils.capitalize(containerBeanName);
+        String markerClassName = DevServiceContainerConnectionDetailsFactory.DevServiceContainerConnectionDetails.class.getName();
+        boolean serviceConnectionsInUse = false;
+        for (String beanName : beanFactory.getBeanDefinitionNames()) {
+            BeanDefinition beanDefinition = beanFactory.getBeanDefinition(beanName);
+            if (beanDefinition.getAttribute(serviceConnectionAttribute) == null) {
+                continue;
+            }
+            serviceConnectionsInUse = true;
+            if (beanName.endsWith(containerSuffix) && !markerClassName.equals(beanDefinition.getBeanClassName())) {
+                return;
+            }
+        }
+        if (serviceConnectionsInUse) {
+            logger.info("Dev Service '{}' is running, but the application doesn't connect to it: none of the libraries it supports was found, " +
+                    "or the application defines its own connection details. If the application doesn't use it, disable it with '{}'.",
+                    service.name(), enabledProperty(service));
+        }
+    }
+
+    /**
+     * The property that disables the given dev service, set to false.
+     */
+    static String enabledProperty(DevServiceDefinition service) {
+        String prefix = (service.propertiesPrefix() != null) ? service.propertiesPrefix() : "arconia.dev.services." + service.name();
+        return prefix + ".enabled=false";
     }
 
     /**

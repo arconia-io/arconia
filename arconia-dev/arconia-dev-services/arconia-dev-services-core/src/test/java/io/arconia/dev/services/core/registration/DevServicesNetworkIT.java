@@ -40,14 +40,12 @@ class DevServicesNetworkIT {
                 .name("peer-a")
                 .title("Test Dev Service")
                 .properties(TestDevServicesProperties.DEFAULT)
-                .container(TestPeerContainer.class, () -> new TestPeerContainer().withNetworkAliases("peer-a"))
-                        .serviceConnection(false));
+                .container(TestPeerContainer.class, () -> new TestPeerContainer().withNetworkAliases("peer-a")));
         registry.registerDevService(service -> service
                 .name("peer-b")
                 .title("Test Dev Service")
                 .properties(TestDevServicesProperties.DEFAULT)
-                .container(TestPeerContainer.class, () -> new TestPeerContainer().withNetworkAliases("peer-b"))
-                        .serviceConnection(false));
+                .container(TestPeerContainer.class, () -> new TestPeerContainer().withNetworkAliases("peer-b")));
 
         var peerA = beanFactory.getBean(BeanName.CONTAINER.of("peer-a"), TestPeerContainer.class);
         var peerB = beanFactory.getBean(BeanName.CONTAINER.of("peer-b"), TestPeerContainer.class);
@@ -83,14 +81,12 @@ class DevServicesNetworkIT {
                 .name("peer-a")
                 .title("Test Dev Service")
                 .properties(TestDevServicesProperties.DEFAULT)
-                .container(TestPeerContainer.class, () -> new TestPeerContainer().withNetworkAliases("peer-a"))
-                        .serviceConnection(false));
+                .container(TestPeerContainer.class, () -> new TestPeerContainer().withNetworkAliases("peer-a")));
         registry.registerDevService(service -> service
                 .name("peer-b")
                 .title("Test Dev Service")
                 .properties(TestDevServicesProperties.DEFAULT)
-                .container(TestPeerContainer.class, () -> new TestPeerContainer().withNetworkAliases("peer-b"))
-                        .serviceConnection(false));
+                .container(TestPeerContainer.class, () -> new TestPeerContainer().withNetworkAliases("peer-b")));
 
         var peerA = beanFactory.getBean(BeanName.CONTAINER.of("peer-a"), TestPeerContainer.class);
         var peerB = beanFactory.getBean(BeanName.CONTAINER.of("peer-b"), TestPeerContainer.class);

@@ -11,8 +11,9 @@ dependencies {
 
     api project(":arconia-dev-services-core")
     api project(":arconia-testcontainers-redis")
-    api "org.springframework.boot:spring-boot-data-redis"
     api "org.springframework.boot:spring-boot-autoconfigure"
+
+    optional "org.springframework.boot:spring-boot-data-redis"
 
     testImplementation testFixtures(project(":arconia-dev-services-core"))
     testImplementation "org.springframework.boot:spring-boot-starter-test"

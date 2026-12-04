@@ -10,9 +10,10 @@ dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
 
     api project(":arconia-dev-services-core")
-    api project(":arconia-docling")
     api "ai.docling:docling-testcontainers"
     api "org.springframework.boot:spring-boot-autoconfigure"
+
+    optional project(":arconia-docling")
 
     testImplementation testFixtures(project(":arconia-dev-services-core"))
     testImplementation "org.springframework.boot:spring-boot-starter-test"

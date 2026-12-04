@@ -7,9 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import io.arconia.dev.services.api.registration.DevServiceLink;
 import io.arconia.dev.services.core.TestDevServicesProperties;
-import io.arconia.dev.services.core.registration.DevServiceDefinition.Discovery;
 import io.arconia.dev.services.core.registration.DevServiceDefinition.LinkDefinition;
-import io.arconia.dev.services.core.registration.DevServicesTestSupport.TestConnectionDetails;
 import io.arconia.dev.services.core.registration.DevServicesTestSupport.TestPostgresContainer;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -42,9 +40,7 @@ class DevServiceDefinitionTests {
         DevServiceDefinition definition = definition().build();
 
         assertThat(definition.category()).isNull();
-        assertThat(definition.serviceConnection()).isTrue();
         assertThat(definition.serviceConnectionName()).isNull();
-        assertThat(definition.discovery()).isNull();
         assertThat(definition.port()).isNull();
         assertThat(definition.additionalPorts()).isEmpty();
         assertThat(definition.links()).isEmpty();
@@ -64,20 +60,6 @@ class DevServiceDefinitionTests {
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> definition(null))
                 .withMessageContaining("links cannot be null");
-    }
-
-    @Test
-    void whenDiscoveryTypeIsNullThenThrow() {
-        assertThatIllegalArgumentException()
-                .isThrownBy(() -> new Discovery(null, container -> new TestConnectionDetails(container.host())))
-                .withMessageContaining("type cannot be null");
-    }
-
-    @Test
-    void whenDiscoveryFactoryIsNullThenThrow() {
-        assertThatIllegalArgumentException()
-                .isThrownBy(() -> new Discovery(TestConnectionDetails.class, null))
-                .withMessageContaining("factory cannot be null");
     }
 
     @Test

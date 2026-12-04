@@ -5,12 +5,10 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.boot.autoconfigure.service.connection.ConnectionDetails;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.core.annotation.AnnotatedElementUtils;
@@ -24,7 +22,6 @@ import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.services.api.config.DevServicesProperties;
 import io.arconia.dev.services.api.config.SslDevServicesProperties;
 import io.arconia.dev.services.api.registration.HttpUrls;
-import io.arconia.dev.services.core.registration.DevServiceDefinition.Discovery;
 import io.arconia.dev.services.core.registration.DevServiceDefinition.LinkDefinition;
 import io.arconia.dev.services.core.registration.DevServiceDefinition.PortBinding;
 import io.arconia.dev.services.core.registration.DevServiceDefinition.SslSupport;
@@ -74,16 +71,11 @@ public final class DevServiceSpec {
     @Nullable
     private Supplier<? extends GenericContainer<?>> containerSupplier;
 
-    private boolean serviceConnection = true;
 
     @Nullable
     private String serviceConnectionName;
 
-    @Nullable
-    private Class<? extends ConnectionDetails> connectionDetailsType;
 
-    @Nullable
-    private Function<DiscoveredContainer, ? extends ConnectionDetails> connectionDetailsFactory;
 
     @Nullable
     private Integer port;
@@ -200,24 +192,6 @@ public final class DevServiceSpec {
     }
 
     /**
-     * Whether the {@link ServiceConnection} annotation is added to the registered container
-     * bean, for Spring Boot to provide the connection details for the container. Enabled by default.
-     * <p>
-     * Disable it when no {@code ContainerConnectionDetailsFactory} is available for the
-     * container, since Spring Boot fails to start an application having a service
-     * connection that provides no connection details. In that case, the application is
-     * connected to the dev service via properties instead (see {@link DevServicesRegistrar#addDynamicProperty(String, Supplier)}).
-     * A dev service with the service connection disabled can still declare its
-     * {@link #discovery(Class, Function) discovery}: a discovered container is then exposed to the
-     * application through the declared {@code ConnectionDetails}, while a container the
-     * application starts is exposed through the properties.
-     */
-    public DevServiceSpec serviceConnection(boolean serviceConnection) {
-        this.serviceConnection = serviceConnection;
-        return this;
-    }
-
-    /**
      * The name of the {@link ServiceConnection} annotation added to the registered container bean.
      * <p>
      * By default, the annotation is added with no explicit name, and Spring Boot determines
@@ -227,26 +201,6 @@ public final class DevServiceSpec {
      */
     public DevServiceSpec serviceConnectionName(String serviceConnectionName) {
         this.serviceConnectionName = serviceConnectionName;
-        return this;
-    }
-
-    /**
-     * How to connect to the dev service running in a container started by another
-     * application: the type of {@link ConnectionDetails} provided for the dev service and a
-     * factory function providing the instance for a container discovered as running.
-     * <p>
-     * With the {@code framework} reuse strategy, the dev service container is discoverable by
-     * other applications. The application connects to a running container (used as it
-     * runs, with the configuration of the application that started it) if one is discovered,
-     * instead of starting a new one. A dev service that declares no discovery never participates
-     * in it, even when the {@code framework} reuse strategy is configured.
-     * <p>
-     * The declared type is used to look up existing user-defined {@code ConnectionDetails}
-     * beans: when one is present, it takes precedence over the one provided by the dev service.
-     */
-    public <D extends ConnectionDetails> DevServiceSpec discovery(Class<D> connectionDetailsType, Function<DiscoveredContainer, ? extends D> connectionDetails) {
-        this.connectionDetailsType = connectionDetailsType;
-        this.connectionDetailsFactory = connectionDetails;
         return this;
     }
 
@@ -295,8 +249,8 @@ public final class DevServiceSpec {
      * dev service is true. Declaring it is what opts the dev service into SSL: its properties
      * must implement {@link SslDevServicesProperties}, and setting the property for a dev service
      * declaring no SSL support fails at startup. The configurer receives the SSL bundle built
-     * from the {@code ssl} properties, which must configure a key store. SSL support requires
-     * the service connection, through which Spring Boot connects the application over SSL.
+     * from the {@code ssl} properties, which must configure a key store. Spring Boot connects
+     * the application over SSL through the service connection of the container.
      */
     public <C extends Container<?>> DevServiceSpec ssl(DevServiceSslConfigurer<C> configurer) {
         return ssl(configurer, SslKeyStoreRequirement.REQUIRED);
@@ -334,12 +288,8 @@ public final class DevServiceSpec {
         Assert.notNull(properties, () -> prefix + "properties cannot be null");
         Assert.notNull(containerType, () -> prefix + "container type cannot be null");
         Assert.notNull(containerSupplier, () -> prefix + "container supplier cannot be null");
-        Assert.state(serviceConnection || serviceConnectionName == null,
-                () -> prefix + "a service connection name has no effect when the service connection is disabled");
         Assert.isTrue(serviceConnectionName == null || StringUtils.hasText(serviceConnectionName),
                 () -> prefix + "service connection name cannot be empty");
-        Assert.state(sslSupport == null || serviceConnection,
-                () -> prefix + "SSL support requires the service connection");
 
         validateProperties(prefix, properties);
         validatePort(prefix, properties);
@@ -356,9 +306,7 @@ public final class DevServiceSpec {
                 .category(category)
                 .properties(properties)
                 .container(containerType, containerSupplier)
-                .serviceConnection(serviceConnection)
                 .serviceConnectionName(serviceConnectionName)
-                .discovery(buildDiscovery(prefix))
                 .port(port)
                 .additionalPorts(additionalPorts)
                 .links(links)
@@ -389,20 +337,6 @@ public final class DevServiceSpec {
             Assert.isTrue(containerPorts.add(additionalPort.containerPort()),
                     () -> prefix + "container port " + additionalPort.containerPort() + " is declared more than once");
         }
-    }
-
-    /**
-     * The discovery, when declared. Both the type and the factory are needed, so declaring
-     * either one as null is an error rather than a way to opt out.
-     */
-    @Nullable
-    private Discovery buildDiscovery(String prefix) {
-        if (connectionDetailsType == null && connectionDetailsFactory == null) {
-            return null;
-        }
-        Assert.notNull(connectionDetailsType, () -> prefix + "discovery connection details type cannot be null");
-        Assert.notNull(connectionDetailsFactory, () -> prefix + "discovery connection details factory cannot be null");
-        return new Discovery(connectionDetailsType, connectionDetailsFactory);
     }
 
     /**

@@ -19,7 +19,6 @@ import io.arconia.dev.services.core.TestDevServicesProperties;
 import io.arconia.dev.services.core.TestSslDevServicesProperties;
 import io.arconia.dev.services.core.registration.DevServiceDefinition.LinkDefinition;
 import io.arconia.dev.services.core.registration.DevServiceDefinition.PortBinding;
-import io.arconia.dev.services.core.registration.DevServicesTestSupport.TestConnectionDetails;
 import io.arconia.dev.services.core.registration.DevServicesTestSupport.TestPostgresContainer;
 import io.arconia.dev.services.core.ssl.DevServiceSslConfigurer;
 import io.arconia.dev.services.core.ssl.SslKeyStoreRequirement;
@@ -101,9 +100,7 @@ class DevServiceSpecTests {
             assertThat(definition.properties()).isSameAs(TestDevServicesProperties.DEFAULT);
             assertThat(definition.containerType()).isEqualTo(TestPostgresContainer.class);
             assertThat(definition.containerSupplier().get()).isInstanceOf(TestPostgresContainer.class);
-            assertThat(definition.serviceConnection()).isTrue();
             assertThat(definition.serviceConnectionName()).isEqualTo("postgres");
-            assertThat(definition.discovery()).isNull();
             assertThat(definition.links()).isEmpty();
         }
 
@@ -112,7 +109,6 @@ class DevServiceSpecTests {
             DevServiceDefinition definition = completeSpec().build();
 
             assertThat(definition.category()).isNull();
-            assertThat(definition.serviceConnection()).isTrue();
             assertThat(definition.serviceConnectionName()).isNull();
         }
 
@@ -208,65 +204,10 @@ class DevServiceSpecTests {
     class ServiceConnection {
 
         @Test
-        void whenServiceConnectionIsDisabledThenDefinitionSaysSo() {
-            DevServiceDefinition definition = completeSpec().serviceConnection(false).build();
-
-            assertThat(definition.serviceConnection()).isFalse();
-        }
-
-        @Test
         void whenServiceConnectionNameIsEmptyThenThrow() {
             assertThatIllegalArgumentException()
                     .isThrownBy(completeSpec().serviceConnectionName("")::build)
                     .withMessageContaining("Dev Service 'postgres': service connection name cannot be empty");
-        }
-
-        @Test
-        void whenServiceConnectionIsDisabledWithANameThenThrow() {
-            DevServiceSpec spec = completeSpec()
-                    .serviceConnection(false)
-                    .serviceConnectionName("postgres");
-
-            assertThatIllegalStateException()
-                    .isThrownBy(spec::build)
-                    .withMessageContaining("Dev Service 'postgres': a service connection name has no effect");
-        }
-
-    }
-
-    @Nested
-    class Discovery {
-
-        @Test
-        void whenDiscoveryIsDeclaredThenDefinitionCarriesIt() {
-            DevServiceDefinition definition = completeSpec()
-                    .discovery(TestConnectionDetails.class, container -> new TestConnectionDetails(container.host()))
-                    .build();
-
-            assertThat(definition.discovery()).isNotNull();
-            assertThat(definition.discovery().type()).isEqualTo(TestConnectionDetails.class);
-            assertThat(definition.discovery().factory().apply(DevServicesTestSupport.discoveredContainer()))
-                    .isEqualTo(new TestConnectionDetails("localhost"));
-        }
-
-        @Test
-        void whenDiscoveryTypeIsNullThenThrow() {
-            DevServiceSpec spec = completeSpec()
-                    .discovery(null, container -> new TestConnectionDetails(container.host()));
-
-            // Declaring a null type is an error, not a way to opt out of discovery.
-            assertThatIllegalArgumentException()
-                    .isThrownBy(spec::build)
-                    .withMessageContaining("Dev Service 'postgres': discovery connection details type cannot be null");
-        }
-
-        @Test
-        void whenDiscoveryFactoryIsNullThenThrow() {
-            DevServiceSpec spec = completeSpec().discovery(TestConnectionDetails.class, null);
-
-            assertThatIllegalArgumentException()
-                    .isThrownBy(spec::build)
-                    .withMessageContaining("Dev Service 'postgres': discovery connection details factory cannot be null");
         }
 
     }
@@ -351,19 +292,6 @@ class DevServiceSpecTests {
             assertThatIllegalArgumentException()
                     .isThrownBy(() -> completeSpec().ssl((TestPostgresContainer container, SslBundle bundle) -> {}, null))
                     .withMessageContaining("keyStoreRequirement cannot be null");
-        }
-
-        @Test
-        void whenSslSupportIsDeclaredWithoutServiceConnectionThenThrow() {
-            // The application is connected over SSL through the service connection only.
-            DevServiceSpec spec = completeSpec()
-                    .properties(new TestSslDevServicesProperties())
-                    .ssl((TestPostgresContainer container, SslBundle bundle) -> {})
-                    .serviceConnection(false);
-
-            assertThatIllegalStateException()
-                    .isThrownBy(spec::build)
-                    .withMessageContaining("Dev Service 'postgres': SSL support requires the service connection");
         }
 
         @Test

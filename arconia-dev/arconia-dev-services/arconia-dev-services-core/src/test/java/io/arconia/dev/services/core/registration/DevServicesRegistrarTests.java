@@ -83,13 +83,14 @@ class DevServicesRegistrarTests {
     }
 
     @Test
-    void whenApplicationDefinesConnectionDetailsThenDevServiceBacksOff() {
+    void whenApplicationDefinesConnectionDetailsThenDevServiceStillRuns() {
         new ApplicationContextRunner()
                 .withUserConfiguration(ApplicationConnectionDetailsConfiguration.class)
                 .run(context -> {
                     assertThat(context).hasNotFailed();
-                    assertThat(context).doesNotHaveBean(TestPostgresContainer.class);
-                    assertThat(context).doesNotHaveBean(DevServiceRegistration.class);
+                    // An enabled dev service always runs, and the application keeps its own connection details.
+                    assertThat(context).hasSingleBean(TestPostgresContainer.class);
+                    assertThat(context).hasSingleBean(DevServiceRegistration.class);
                     assertThat(context.getBean(TestConnectionDetails.class).host()).isEqualTo("application-defined");
                 });
     }

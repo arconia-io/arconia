@@ -3,6 +3,7 @@ package io.arconia.dev.services.core.registration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 import org.jspecify.annotations.Nullable;
@@ -107,7 +108,8 @@ final class DevServicesTestSupport {
     }
 
     /**
-     * Register a dev service with the {@code framework} reuse strategy and a discovery.
+     * Register the {@code postgres} dev service with the {@code framework} reuse strategy. The
+     * {@link PostgresConnectionDetailsFactory} connects to a discovered container of it.
      */
     static void registerSharedDevService(DevServicesRegistry registry) {
         registerSharedDevService(registry, service -> {});
@@ -118,9 +120,7 @@ final class DevServicesTestSupport {
             service.name("postgres")
                     .title("PostgreSQL Dev Service")
                     .properties(TestDevServicesProperties.FRAMEWORK)
-                    .container(TestPostgresContainer.class, TestPostgresContainer::new)
-                    .discovery(TestConnectionDetails.class,
-                            container -> new TestConnectionDetails(container.host()));
+                    .container(TestPostgresContainer.class, TestPostgresContainer::new);
             customizer.accept(service);
         });
     }
@@ -183,6 +183,27 @@ final class DevServicesTestSupport {
     record SecondConnectionDetails(String image) implements ConnectionDetails {}
 
     record AdaptedConnectionDetails(String address) implements ConnectionDetails {}
+
+    /**
+     * Provides the connection details of the {@code postgres} dev service: the address of its
+     * port 5432, so that a container not publishing it can't be connected to. The last container
+     * it was asked for is recorded.
+     */
+    static class PostgresConnectionDetailsFactory extends DiscoveredContainerConnectionDetailsFactory<TestConnectionDetails> {
+
+        static final AtomicReference<@Nullable DiscoveredContainer> lastContainer = new AtomicReference<>();
+
+        PostgresConnectionDetailsFactory() {
+            super("postgres");
+        }
+
+        @Override
+        protected TestConnectionDetails getDiscoveredContainerConnectionDetails(DiscoveredContainer container) {
+            lastContainer.set(container);
+            return new TestConnectionDetails(container.host() + ":" + container.mappedPort(5432));
+        }
+
+    }
 
     /**
      * Provides the connection details of the {@code shared} dev service for a first library.

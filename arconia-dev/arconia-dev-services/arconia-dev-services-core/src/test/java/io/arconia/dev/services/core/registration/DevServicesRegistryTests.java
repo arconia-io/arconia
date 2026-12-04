@@ -27,6 +27,14 @@ import org.springframework.context.support.SimpleThreadScope;
 import org.springframework.core.ResolvableType;
 import org.springframework.core.annotation.MergedAnnotations;
 import org.springframework.core.env.MapPropertySource;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.springframework.core.env.Environment;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -49,6 +57,7 @@ import io.arconia.dev.services.core.registration.DevServicesRegistry.BeanAttribu
 import io.arconia.dev.services.core.registration.DevServicesRegistry.BeanName;
 import io.arconia.dev.services.core.registration.DevServicesTestSupport.AdaptedConnectionDetails;
 import io.arconia.dev.services.core.registration.DevServicesTestSupport.OtherConnectionDetails;
+import io.arconia.dev.services.core.registration.DevServicesTestSupport.PostgresConnectionDetailsFactory;
 import io.arconia.dev.services.core.registration.DevServicesTestSupport.SecondConnectionDetails;
 import io.arconia.dev.services.core.registration.DevServicesTestSupport.SharedConnectionDetails;
 import io.arconia.dev.services.core.registration.DevServicesTestSupport.RestartingContainer;
@@ -163,20 +172,6 @@ class DevServicesRegistryTests {
         }
 
         @Test
-        void whenServiceConnectionIsDisabledThenContainerHasNoServiceConnectionAnnotation() {
-            registry.registerDevService(service -> service
-                    .name("postgres")
-                    .title("Test Dev Service")
-                    .properties(TestDevServicesProperties.DEFAULT)
-                    .container(TestPostgresContainer.class, TestPostgresContainer::new)
-                    .serviceConnection(false));
-
-            var beanDefinition = (DevServiceContainerBeanDefinition) beanFactory.getBeanDefinition(BeanName.CONTAINER.of("postgres"));
-
-            assertThat(beanDefinition.getAnnotations().isPresent(ServiceConnection.class)).isFalse();
-        }
-
-        @Test
         void whenSameCategoryRegisteredTwiceThenThrowBeforeAnyContainerIsCreated() {
             AtomicBoolean containerCreated = new AtomicBoolean(false);
             Supplier<TestPostgresContainer> containerSupplier = () -> {
@@ -219,16 +214,14 @@ class DevServicesRegistryTests {
         }
 
         @Test
-        void whenApplicationDefinesConnectionDetailsThenManagedDevServiceIsNotRegistered(CapturedOutput output) {
+        void whenApplicationDefinesConnectionDetailsThenDevServiceIsStillRegistered() {
             beanFactory.registerSingleton("userConnectionDetails", new TestConnectionDetails("user-defined"));
 
-            // Outside dev mode no discovery happens, so the container would have been started by the application.
             registerSharedDevService(registry);
 
-            // The application connects to the service of its choice: the dev service is neither
-            // started nor registered.
-            assertThat(beanFactory.getBeanDefinitionNames()).noneMatch(name -> name.startsWith(BeanName.PREFIX));
-            assertThat(output).contains("Dev Service 'postgres' is not started: a TestConnectionDetails bean already exists in the application (userConnectionDetails)");
+            // A dev service always runs while enabled: the application turns it off with the enabled property.
+            assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isTrue();
+            assertThat(beanFactory.containsBeanDefinition(BeanName.REGISTRATION.of("postgres"))).isTrue();
         }
 
         @Test
@@ -243,23 +236,6 @@ class DevServicesRegistryTests {
             // properties contract for a dev service whose condition doesn't read the property.
             assertThat(beanFactory.getBeanDefinitionNames()).noneMatch(name -> name.startsWith(BeanName.PREFIX));
             assertThat(output).contains("Dev Service 'postgres' is disabled");
-        }
-
-        @Test
-        void whenApplicationDefinesConnectionDetailsThenNoDiscoveryHappens() {
-            enableDevMode();
-            AtomicInteger lookups = new AtomicInteger();
-            DevServicesRegistry registry = new DevServicesRegistry(beanFactory, new StandardEnvironment(), new DefaultResourceLoader(), serviceName -> {
-                lookups.incrementAndGet();
-                return List.of(discoveredContainer());
-            }, () -> false);
-            beanFactory.registerSingleton("userConnectionDetails", new TestConnectionDetails("user-defined"));
-
-            registerSharedDevService(registry);
-
-            // The container runtime is never queried either.
-            assertThat(beanFactory.getBeanDefinitionNames()).noneMatch(name -> name.startsWith(BeanName.PREFIX));
-            assertThat(lookups.get()).isZero();
         }
 
         @Test
@@ -427,8 +403,7 @@ class DevServicesRegistryTests {
                     .name("postgres")
                     .title("Test Dev Service")
                     .properties(TestDevServicesProperties.TESTCONTAINERS)
-                    .container(TestPostgresContainer.class, TestPostgresContainer::new)
-                    .discovery(TestConnectionDetails.class, container -> new TestConnectionDetails(container.host())));
+                    .container(TestPostgresContainer.class, TestPostgresContainer::new));
 
             var container = beanFactory.getBean(BeanName.CONTAINER.of("postgres"), GenericContainer.class);
 
@@ -620,7 +595,7 @@ class DevServicesRegistryTests {
             assertThat(ContainerImageMetadata.getFrom(connectionDetailsDefinition).imageName()).isEqualTo("postgres:latest");
 
             var connectionDetails = beanFactory.getBean(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class), TestConnectionDetails.class);
-            assertThat(connectionDetails.host()).isEqualTo("localhost");
+            assertThat(connectionDetails.host()).isEqualTo("localhost:54321");
 
             BeanDefinition registrationDefinition = beanFactory.getBeanDefinition(BeanName.REGISTRATION.of("postgres"));
             assertThat(registrationDefinition.getDependsOn()).isNull();
@@ -636,16 +611,14 @@ class DevServicesRegistryTests {
             DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer());
             registerSharedDevService(registry, service -> service.category("jdbc"));
 
-            // The connection details registered for the discovered dev service are not the
-            // application's own: the second dev service fails on the conflict instead of backing off.
+            // A discovered dev service takes its category all the same.
             assertThatExceptionOfType(MultipleDevServicesException.class)
                     .isThrownBy(() -> registry.registerDevService(service -> service
                             .name("other")
                             .title("Other Dev Service")
                             .category("jdbc")
                             .properties(TestDevServicesProperties.FRAMEWORK)
-                            .container(TestPostgresContainer.class, TestPostgresContainer::new)
-                            .discovery(TestConnectionDetails.class, container -> new TestConnectionDetails(container.host()))));
+                            .container(TestPostgresContainer.class, TestPostgresContainer::new)));
         }
 
         @Test
@@ -653,42 +626,6 @@ class DevServicesRegistryTests {
             DevServicesRegistry registry = registryDiscovering(beanFactory, null);
 
             registerSharedDevService(registry);
-
-            assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isTrue();
-            assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class))).isFalse();
-        }
-
-        @Test
-        @SuppressWarnings({"unchecked", "rawtypes"})
-        void whenConnectionDetailsFactoryReturnsWrongTypeThenManagedContainerIsRegistered() {
-            DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer());
-
-            registry.registerDevService(service -> service
-                    .name("postgres")
-                    .title("Test Dev Service")
-                    .properties(TestDevServicesProperties.FRAMEWORK)
-                    .container(TestPostgresContainer.class, TestPostgresContainer::new)
-                    // Raw type to bypass the compile-time check and exercise the runtime net.
-                    .discovery((Class) OtherConnectionDetails.class,
-                            container -> new TestConnectionDetails(container.host())));
-
-            assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isTrue();
-            assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class))).isFalse();
-        }
-
-        @Test
-        void whenConnectionDetailsFactoryFailsThenManagedContainerIsRegistered() {
-            DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer());
-
-            registry.registerDevService(service -> service
-                    .name("postgres")
-                    .title("Test Dev Service")
-                    .properties(TestDevServicesProperties.FRAMEWORK)
-                    .container(TestPostgresContainer.class, TestPostgresContainer::new)
-                    .discovery(TestConnectionDetails.class,
-                            container -> {
-                                throw new IllegalStateException("boom");
-                            }));
 
             assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isTrue();
             assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class))).isFalse();
@@ -711,9 +648,7 @@ class DevServicesRegistryTests {
                     .name("postgres")
                     .title("Test Dev Service")
                     .properties(TestDevServicesProperties.FRAMEWORK)
-                    .container(TestPostgresContainer.class, TestPostgresContainer::new)
-                    .discovery(TestConnectionDetails.class,
-                            container -> new TestConnectionDetails(container.host() + ":" + container.mappedPort(5432))));
+                    .container(TestPostgresContainer.class, TestPostgresContainer::new));
 
             assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isFalse();
             assertThat(beanFactory.getBean(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class), TestConnectionDetails.class).host())
@@ -819,9 +754,7 @@ class DevServicesRegistryTests {
                     .name("postgres")
                     .title("Test Dev Service")
                     .properties(TestDevServicesProperties.DEFAULT)
-                    .container(TestPostgresContainer.class, TestPostgresContainer::new)
-                    .discovery(TestConnectionDetails.class,
-                            container -> new TestConnectionDetails(container.host())));
+                    .container(TestPostgresContainer.class, TestPostgresContainer::new));
 
             assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isTrue();
             assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class))).isFalse();
@@ -836,9 +769,7 @@ class DevServicesRegistryTests {
                     .name("postgres")
                     .title("Test Dev Service")
                     .properties(TestDevServicesProperties.TESTCONTAINERS)
-                    .container(TestPostgresContainer.class, TestPostgresContainer::new)
-                    .discovery(TestConnectionDetails.class,
-                            container -> new TestConnectionDetails(container.host())));
+                    .container(TestPostgresContainer.class, TestPostgresContainer::new));
 
             // A container started by another application is not discovered: reuse is left to Testcontainers.
             assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isTrue();
@@ -927,20 +858,18 @@ class DevServicesRegistryTests {
         }
 
         @Test
-        void whenDevServiceIsSkippedAfterRestartThenKeptContainerIsStopped() {
+        void whenDevServiceIsDisabledAfterRestartThenKeptContainerIsStopped() {
             RestartingContainer first = restart(Map.of(), TestDevServicesProperties.DEFAULT, List.of());
-            // The application now defines its own connection details, so the dev service is not registered.
+            // The dev service is now disabled, so it is not registered.
             var restarted = new DefaultListableBeanFactory();
             restarted.registerScope(DevServiceRestartSupport.SCOPE_NAME, restartScope);
-            restarted.registerSingleton("userConnectionDetails", new TestConnectionDetails("user-defined"));
 
             new DevServicesRegistry(restarted, new StandardEnvironment(), new DefaultResourceLoader(), serviceName -> List.of(), () -> false)
                     .registerDevService(service -> service
                             .name("postgres")
                             .title("Test Dev Service")
-                            .properties(TestDevServicesProperties.DEFAULT)
-                            .container(RestartingContainer.class, RestartingContainer::new)
-                            .discovery(TestConnectionDetails.class, container -> new TestConnectionDetails(container.host())));
+                            .properties(TestDevServicesProperties.DEFAULT.withEnabled(false))
+                            .container(RestartingContainer.class, RestartingContainer::new));
 
             // The kept container would otherwise run until the JVM exits, holding e.g. its fixed port.
             assertThat(restarted.getBeanDefinitionNames()).noneMatch(name -> name.startsWith(BeanName.PREFIX));
@@ -984,9 +913,7 @@ class DevServicesRegistryTests {
                             .name("postgres")
                             .title("Test Dev Service")
                             .properties(properties)
-                            .container(containerType, containerSupplier)
-                            .discovery(TestConnectionDetails.class,
-                                    container -> new TestConnectionDetails(container.host())));
+                            .container(containerType, containerSupplier));
             return restartedBeanFactory;
         }
 
@@ -1113,7 +1040,7 @@ class DevServicesRegistryTests {
         @Test
         void whenSslEnabledAndContainerDiscoveredThenConnectionDetailsGetTheTrustBundle() {
             enableDevMode();
-            AtomicReference<DiscoveredContainer> discovered = new AtomicReference<>();
+            PostgresConnectionDetailsFactory.lastContainer.set(null);
             DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer());
 
             registry.registerDevService(service -> service
@@ -1121,34 +1048,29 @@ class DevServicesRegistryTests {
                     .title("Test Dev Service")
                     .properties(TestSslDevServicesProperties.pem().withReuseStrategy(ReuseStrategy.FRAMEWORK))
                     .container(TestLinkContainer.class, TestLinkContainer::new)
-                    .ssl(configurer)
-                    .discovery(TestConnectionDetails.class, container -> {
-                        discovered.set(container);
-                        return new TestConnectionDetails(container.host());
-                    }));
+                    .ssl(configurer));
 
             assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isFalse();
             assertThat(beanFactory.containsBeanDefinition("devService.sslBundle.postgres")).isTrue();
             // The application trusts the certificate the dev service is configured to present, and presents none.
-            assertThat(discovered.get().sslBundle()).isNotNull();
-            assertThat(discovered.get().sslBundle().getStores().getTrustStore()).isNotNull();
-            assertThat(discovered.get().sslBundle().getStores().getKeyStore()).isNull();
+            DiscoveredContainer discovered = PostgresConnectionDetailsFactory.lastContainer.get();
+            assertThat(discovered).isNotNull();
+            assertThat(discovered.sslBundle()).isNotNull();
+            assertThat(discovered.sslBundle().getStores().getTrustStore()).isNotNull();
+            assertThat(discovered.sslBundle().getStores().getKeyStore()).isNull();
 
             var registration = beanFactory.getBean(BeanName.REGISTRATION.of("postgres"), DevServiceRegistration.class);
             assertThat(registration.getSslBundleName()).isEqualTo("dev-services-postgres");
         }
 
         @Test
-        void whenSslEnabledAndDevServiceSkippedThenNoBundleIsRegistered() {
-            beanFactory.registerBeanDefinition("myConnectionDetails", new RootBeanDefinition(TestConnectionDetails.class, () -> new TestConnectionDetails("localhost")));
-
+        void whenSslEnabledAndDevServiceDisabledThenNoBundleIsRegistered() {
             registry.registerDevService(service -> service
                     .name("secure")
                     .title("Test Dev Service")
-                    .properties(TestSslDevServicesProperties.pem())
+                    .properties(TestSslDevServicesProperties.pem().withEnabled(false))
                     .container(TestLinkContainer.class, TestLinkContainer::new)
-                    .ssl(configurer)
-                    .discovery(TestConnectionDetails.class, container -> new TestConnectionDetails(container.host())));
+                    .ssl(configurer));
 
             assertThat(beanFactory.containsBeanDefinition("devService.sslBundle.secure")).isFalse();
         }
@@ -1160,6 +1082,85 @@ class DevServicesRegistryTests {
                     .properties(properties)
                     .container(TestLinkContainer.class, TestLinkContainer::new)
                     .ssl(configurer));
+        }
+
+    }
+
+    @Nested
+    class NotConnectedReport {
+
+        private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(ServiceConnectionAutoConfiguration.class));
+
+        @Test
+        void whenNoSupportedLibraryIsFoundThenEachDevServiceIsReported(CapturedOutput output) {
+            contextRunner
+                    .withUserConfiguration(UnsupportedDevServicesConfiguration.class)
+                    .run(context -> {
+                        assertThat(context).hasNotFailed();
+                        // Spring Boot provides the connection details stating that a container is the
+                        // one of a dev service once, so the second dev service has none at all.
+                        assertThat(output)
+                                .contains("Dev Service 'postgres' is running, but the application doesn't connect to it")
+                                .contains("Dev Service 'linky' is running, but the application doesn't connect to it")
+                                .contains("disable it with 'arconia.dev.services.postgres.enabled=false'");
+                    });
+        }
+
+        @Test
+        void whenSupportedLibraryIsFoundThenNothingIsReported(CapturedOutput output) {
+            contextRunner
+                    .withUserConfiguration(SupportedDevServiceConfiguration.class)
+                    .run(context -> {
+                        assertThat(context).hasNotFailed();
+                        assertThat(context).hasSingleBean(JdbcConnectionDetails.class);
+                        assertThat(output).doesNotContain("the application doesn't connect to it");
+                    });
+        }
+
+        @Test
+        void whenServiceConnectionsAreNotInUseThenNothingIsReported(CapturedOutput output) {
+            new ApplicationContextRunner()
+                    .withUserConfiguration(UnsupportedDevServicesConfiguration.class)
+                    .run(context -> {
+                        assertThat(context).hasNotFailed();
+                        assertThat(output).doesNotContain("the application doesn't connect to it");
+                    });
+        }
+
+        @Configuration(proxyBeanMethods = false)
+        @Import(UnsupportedDevServicesRegistrar.class)
+        static class UnsupportedDevServicesConfiguration {}
+
+        @Configuration(proxyBeanMethods = false)
+        @Import(SupportedDevServiceRegistrar.class)
+        static class SupportedDevServiceConfiguration {}
+
+        static class UnsupportedDevServicesRegistrar extends DevServicesRegistrar {
+
+            @Override
+            protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
+                registerPostgresDevService(registry);
+                registry.registerDevService(service -> service
+                        .name("linky")
+                        .title("Test Dev Service")
+                        .properties(TestDevServicesProperties.DEFAULT)
+                        .container(TestLinkContainer.class, TestLinkContainer::new));
+            }
+
+        }
+
+        static class SupportedDevServiceRegistrar extends DevServicesRegistrar {
+
+            @Override
+            protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
+                registry.registerDevService(service -> service
+                        .name("postgresql")
+                        .title("Test Dev Service")
+                        .properties(TestDevServicesProperties.DEFAULT)
+                        .container(PostgreSQLContainer.class, () -> new PostgreSQLContainer("postgres:latest")));
+            }
+
         }
 
     }
@@ -1201,8 +1202,7 @@ class DevServicesRegistryTests {
                     .name("reusable")
                     .title("Test Dev Service")
                     .properties(TestDevServicesProperties.FRAMEWORK)
-                    .container(TestLinkContainer.class, TestLinkContainer::new)
-                    .discovery(TestConnectionDetails.class, container -> new TestConnectionDetails("discovered")));
+                    .container(TestLinkContainer.class, TestLinkContainer::new));
 
             beanFactory.getBean(BeanName.REGISTRATION.of("reusable"), DevServiceRegistration.class);
 
