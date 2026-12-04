@@ -23,6 +23,8 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 === Grafana LGTM, OpenTelemetry Collector and OpenLIT
 
+* The Grafana LGTM Dev Service no longer requires Arconia OpenTelemetry. It connects the OpenTelemetry support of Spring Boot as well, both to a container the application starts and to one started by another application, and it can receive the data of any other OTLP exporter, such as the OpenTelemetry Java agent, through its fixed OTLP ports. Without Arconia OpenTelemetry, it starts whenever it's enabled. Learn more about the xref:dev-services:lgtm.adoc[Grafana LGTM Dev Service].
+
 * The connection details of these Dev Services are now provided for each OpenTelemetry signal separately. If your application defines its own connection details for one signal, for example `OtlpTracingConnectionDetails` to send traces elsewhere, metrics and logs keep going to the Dev Service. Before, defining the connection details of one signal disconnected all three from the Dev Service.
 
 === Ollama

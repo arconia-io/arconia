@@ -2,6 +2,7 @@ package io.arconia.dev.services.core.registration;
 
 import java.lang.annotation.Annotation;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -273,8 +274,9 @@ public final class DevServicesRegistry {
                             service.name(), ContainerRuntimeInfo.shortId(candidate.containerInfo().getId()));
                     continue;
                 }
-                withDerivedConnectionDetails(service, connectionDetails).forEach((type, details) ->
-                        beanDefinitionRegistry.registerBeanDefinition(BeanName.CONNECTION_DETAILS.of(service.name(), type),
+                Map<Class<?>, ConnectionDetails> registered = withDerivedConnectionDetails(service, connectionDetails);
+                registered.forEach((type, details) ->
+                        beanDefinitionRegistry.registerBeanDefinition(BeanName.CONNECTION_DETAILS.of(service.name(), type, registered.keySet()),
                                 createDiscoveredConnectionDetailsBeanDefinition(details, candidate.containerInfo())));
                 beanDefinitionRegistry.registerBeanDefinition(registrationBeanName,
                         createDiscoveredRegistrationBeanDefinition(service, reuse, candidate, trustBundle != null));
@@ -648,10 +650,24 @@ public final class DevServicesRegistry {
 
         /**
          * The name of this bean for the dev service with the given name,
-         * when the dev service has one for each of several types.
+         * when the dev service has one for each of several types. The type is
+         * named by its simple name, or in full when another of the types shares
+         * that simple name, as the OTLP connection details of Arconia and of
+         * Spring Boot do.
+         */
+        String of(String serviceName, Class<?> type, Collection<Class<?>> types) {
+            String simpleName = ClassUtils.getShortNameAsProperty(type);
+            boolean shared = types.stream()
+                    .anyMatch(other -> other != type && ClassUtils.getShortNameAsProperty(other).equals(simpleName));
+            return of(serviceName) + "." + (shared ? type.getName() : simpleName);
+        }
+
+        /**
+         * The name of this bean for the dev service with the given name and the
+         * type, when no other of its types shares the simple name of that type.
          */
         String of(String serviceName, Class<?> type) {
-            return of(serviceName) + "." + ClassUtils.getShortNameAsProperty(type);
+            return of(serviceName, type, List.of(type));
         }
 
         /**

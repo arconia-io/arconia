@@ -3,4 +3,6 @@ org.springframework.boot.autoconfigure.service.connection.ConnectionDetailsFacto
   io.arconia.dev.services.core.registration.DevServicesTestSupport$SharedConnectionDetailsFactory,\
   io.arconia.dev.services.core.registration.DevServicesTestSupport$SecondConnectionDetailsFactory,\
   io.arconia.dev.services.core.registration.DevServicesTestSupport$AdaptedConnectionDetailsFactory,\
-  io.arconia.dev.services.core.registration.DevServicesTestSupport$FailingConnectionDetailsFactory
+  io.arconia.dev.services.core.registration.DevServicesTestSupport$FailingConnectionDetailsFactory,\
+  io.arconia.dev.services.core.registration.DevServicesTestSupport$FirstLibrary$Factory,\
+  io.arconia.dev.services.core.registration.DevServicesTestSupport$SecondLibrary$Factory

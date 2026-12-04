@@ -664,9 +664,9 @@ class DevServicesRegistryTests {
             // One bean for each library the dev service can be connected to with, and one for the
             // connection details derived from them.
             assertThat(beanFactory.getBeanDefinitionNames()).containsExactlyInAnyOrder(
-                    "devService.connectionDetails.shared.sharedConnectionDetails",
-                    "devService.connectionDetails.shared.secondConnectionDetails",
-                    "devService.connectionDetails.shared.adaptedConnectionDetails",
+                    BeanName.CONNECTION_DETAILS.of("shared", SharedConnectionDetails.class),
+                    BeanName.CONNECTION_DETAILS.of("shared", SecondConnectionDetails.class),
+                    BeanName.CONNECTION_DETAILS.of("shared", AdaptedConnectionDetails.class),
                     BeanName.REGISTRATION.of("shared"));
             assertThat(beanFactory.getBean(SharedConnectionDetails.class).address()).isEqualTo("localhost:54321");
             assertThat(beanFactory.getBean(SecondConnectionDetails.class).image()).isEqualTo(TestDevServicesProperties.FRAMEWORK.getImageName());
@@ -687,8 +687,8 @@ class DevServicesRegistryTests {
 
             assertThat(beanFactory.getBeanDefinitionNames()).containsExactlyInAnyOrder(
                     "applicationConnectionDetails",
-                    "devService.connectionDetails.shared.sharedConnectionDetails",
-                    "devService.connectionDetails.shared.adaptedConnectionDetails",
+                    BeanName.CONNECTION_DETAILS.of("shared", SharedConnectionDetails.class),
+                    BeanName.CONNECTION_DETAILS.of("shared", AdaptedConnectionDetails.class),
                     BeanName.REGISTRATION.of("shared"));
             assertThat(beanFactory.getBean(SecondConnectionDetails.class).image()).isEqualTo("application-defined");
         }
@@ -704,7 +704,7 @@ class DevServicesRegistryTests {
             // What is derived follows the connection details in use, which are the application's own.
             assertThat(beanFactory.getBeanDefinitionNames()).containsExactlyInAnyOrder(
                     "applicationConnectionDetails",
-                    "devService.connectionDetails.shared.secondConnectionDetails",
+                    BeanName.CONNECTION_DETAILS.of("shared", SecondConnectionDetails.class),
                     BeanName.REGISTRATION.of("shared"));
             assertThat(output).contains("Dev Service 'shared': the application has its own SharedConnectionDetails bean (applicationConnectionDetails)")
                     .contains("'arconia.dev.services.shared.enabled=false'");
@@ -723,6 +723,19 @@ class DevServicesRegistryTests {
             // The application doesn't start a container of its own next to the one it could share.
             assertThat(beanFactory.getBeanDefinitionNames()).containsExactlyInAnyOrder(
                     "applicationConnectionDetails", "otherApplicationConnectionDetails", BeanName.REGISTRATION.of("shared"));
+        }
+
+        @Test
+        void whenTypesShareTheirSimpleNameThenTheirBeansAreNamedAfterTheFullName() {
+            DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer("clashing"));
+
+            registerFactoryDevService(registry, "clashing");
+
+            // As the OTLP connection details of Arconia and of Spring Boot, which an application can have both of.
+            assertThat(beanFactory.getBeanDefinitionNames()).containsExactlyInAnyOrder(
+                    "devService.connectionDetails.clashing." + DevServicesTestSupport.FirstLibrary.ClashingConnectionDetails.class.getName(),
+                    "devService.connectionDetails.clashing." + DevServicesTestSupport.SecondLibrary.ClashingConnectionDetails.class.getName(),
+                    BeanName.REGISTRATION.of("clashing"));
         }
 
         @Test

@@ -254,6 +254,50 @@ final class DevServicesTestSupport {
     /**
      * Fails to provide the connection details of the {@code failing} dev service.
      */
+    /**
+     * A library whose connection details type has the same simple name as the one of {@link SecondLibrary}.
+     */
+    static final class FirstLibrary {
+
+        record ClashingConnectionDetails(String library) implements ConnectionDetails {}
+
+        static class Factory extends DiscoveredContainerConnectionDetailsFactory<ClashingConnectionDetails> {
+
+            Factory() {
+                super("clashing");
+            }
+
+            @Override
+            protected ClashingConnectionDetails getDiscoveredContainerConnectionDetails(DiscoveredContainer container) {
+                return new ClashingConnectionDetails("first");
+            }
+
+        }
+
+    }
+
+    /**
+     * A library whose connection details type has the same simple name as the one of {@link FirstLibrary}.
+     */
+    static final class SecondLibrary {
+
+        record ClashingConnectionDetails(String library) implements ConnectionDetails {}
+
+        static class Factory extends DiscoveredContainerConnectionDetailsFactory<ClashingConnectionDetails> {
+
+            Factory() {
+                super("clashing");
+            }
+
+            @Override
+            protected ClashingConnectionDetails getDiscoveredContainerConnectionDetails(DiscoveredContainer container) {
+                return new ClashingConnectionDetails("second");
+            }
+
+        }
+
+    }
+
     static class FailingConnectionDetailsFactory extends DiscoveredContainerConnectionDetailsFactory<SharedConnectionDetails> {
 
         FailingConnectionDetailsFactory() {
