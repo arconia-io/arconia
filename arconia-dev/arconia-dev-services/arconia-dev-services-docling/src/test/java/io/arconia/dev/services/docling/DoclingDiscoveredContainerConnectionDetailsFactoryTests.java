@@ -35,6 +35,17 @@ class DoclingDiscoveredContainerConnectionDetailsFactoryTests {
     }
 
     @Test
+    void connectionDetailsStripTheApiKeyPropertyAsAContainerTheApplicationStartsDoes() {
+        var properties = new DoclingDevServicesProperties();
+        properties.setApiKey(" property-key\n");
+
+        var connectionDetails = factory.getConnectionDetails(discoveredContainer(properties));
+
+        assertThat(connectionDetails).isNotNull();
+        assertThat(connectionDetails.getApiKey()).isEqualTo("property-key");
+    }
+
+    @Test
     void connectionDetailsPreferTheApiKeySetThroughTheEnvironment() {
         var properties = new DoclingDevServicesProperties();
         properties.setApiKey("property-key");

@@ -36,8 +36,11 @@ class DoclingDiscoveredContainerConnectionDetailsFactory extends DiscoveredConta
             DoclingDevServicesProperties properties = container.properties(DoclingDevServicesProperties.class);
             this.baseUrl = URI.create("http://%s:%d".formatted(container.host(), container.mappedPort(DEFAULT_PORT)));
             // As for a container the application starts itself, an API key set through the
-            // environment variables takes precedence over the api-key property.
-            this.apiKey = properties.getEnvironment().getOrDefault(API_KEY_ENVIRONMENT_VARIABLE, properties.getApiKey());
+            // environment variables takes precedence over the api-key property, and the
+            // api-key property is stripped of surrounding whitespace.
+            String propertyApiKey = properties.getApiKey();
+            this.apiKey = properties.getEnvironment().getOrDefault(API_KEY_ENVIRONMENT_VARIABLE,
+                    (propertyApiKey != null) ? propertyApiKey.strip() : null);
         }
 
         @Override
