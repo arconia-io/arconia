@@ -13,7 +13,7 @@ import io.arconia.dev.services.core.registration.JdbcDiscoveredContainerConnecti
 class MySqlDiscoveredContainerConnectionDetailsFactory extends JdbcDiscoveredContainerConnectionDetailsFactory {
 
     MySqlDiscoveredContainerConnectionDetailsFactory() {
-        super("mysql");
+        super(MySqlDevServicesAutoConfiguration.SERVICE_NAME);
     }
 
     @Override

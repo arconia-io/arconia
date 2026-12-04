@@ -58,7 +58,7 @@ public final class LangfuseDevServicesAutoConfiguration {
                     .name(SERVICE_NAME)
                     .title("Langfuse")
                     .description("Open-source LLM engineering platform for tracing, evaluating, and debugging AI applications.")
-                    .icon("scan-eye")
+                    .icon("messages-square")
                     .category(DevServiceCategories.OPENTELEMETRY)
                     .properties(properties)
                     .container(LangfuseContainer.class, () -> createContainer(properties))

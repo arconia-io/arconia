@@ -1,8 +1,5 @@
 package io.arconia.dev.services.openlit;
 
-import org.jspecify.annotations.Nullable;
-import org.springframework.boot.ssl.SslBundle;
-
 import io.arconia.dev.services.core.registration.DiscoveredContainer;
 import io.arconia.dev.services.core.registration.DiscoveredContainerConnectionDetailsFactory;
 import io.arconia.opentelemetry.autoconfigure.exporter.otlp.OtlpConnectionDetails;
@@ -14,7 +11,7 @@ import io.arconia.testcontainers.openlit.OpenLitContainer;
 
 /**
  * Base class for the factories providing the {@link OtlpConnectionDetails} of each
- * OpenTelemetry signal for a OpenLIT dev service running in a container discovered from
+ * OpenTelemetry signal for an OpenLIT dev service running in a container discovered from
  * another application. There is one factory for each signal, so that an application
  * defining the connection details of one signal keeps getting the ones of the other signals.
  *
@@ -42,11 +39,6 @@ abstract class OpenLitDiscoveredContainerConnectionDetailsFactory<D extends Otlp
                     return endpoints.url(protocol, OtlpTracingConnectionDetails.TRACES_PATH);
                 }
 
-                @Override
-                public @Nullable SslBundle getSslBundle() {
-                    return endpoints.sslBundle();
-                }
-
             };
         }
 
@@ -65,11 +57,6 @@ abstract class OpenLitDiscoveredContainerConnectionDetailsFactory<D extends Otlp
                 @Override
                 public String getMetricsUrl(Protocol protocol) {
                     return endpoints.url(protocol, OtlpMetricsConnectionDetails.METRICS_PATH);
-                }
-
-                @Override
-                public @Nullable SslBundle getSslBundle() {
-                    return endpoints.sslBundle();
                 }
 
             };
@@ -92,28 +79,21 @@ abstract class OpenLitDiscoveredContainerConnectionDetailsFactory<D extends Otlp
                     return endpoints.url(protocol, OtlpLoggingConnectionDetails.LOGS_PATH);
                 }
 
-                @Override
-                public @Nullable SslBundle getSslBundle() {
-                    return endpoints.sslBundle();
-                }
-
             };
         }
 
     }
 
     /**
-     * Where the discovered container receives OTLP data, over HTTPS when the dev service is
-     * secured with SSL.
+     * Where the discovered container receives OTLP data. The OpenLIT dev service doesn't
+     * support SSL, so it's always plain HTTP.
      */
-    private record OtlpEndpoints(String httpUrl, String grpcUrl, @Nullable SslBundle sslBundle) {
+    private record OtlpEndpoints(String httpUrl, String grpcUrl) {
 
         static OtlpEndpoints of(DiscoveredContainer container) {
-            String scheme = (container.sslBundle() != null) ? "https" : "http";
             return new OtlpEndpoints(
-                    "%s://%s:%d".formatted(scheme, container.host(), container.mappedPort(OpenLitContainer.OTLP_HTTP_PORT)),
-                    "%s://%s:%d".formatted(scheme, container.host(), container.mappedPort(OpenLitContainer.OTLP_GRPC_PORT)),
-                    container.sslBundle());
+                    "http://%s:%d".formatted(container.host(), container.mappedPort(OpenLitContainer.OTLP_HTTP_PORT)),
+                    "http://%s:%d".formatted(container.host(), container.mappedPort(OpenLitContainer.OTLP_GRPC_PORT)));
         }
 
         String url(Protocol protocol, String httpPath) {

@@ -155,8 +155,8 @@ final class DevServiceRestartSupport {
 
     /**
      * Discard the container the {@code restart} scope holds for the dev service, if any, when
-     * the dev service is not registered after a restart (for example, because the application now
-     * defines its own connection details): the container is removed from the scope and released,
+     * the dev service is not registered after a restart (for example, because it's now disabled
+     * with its {@code enabled} property): the container is removed from the scope and released,
      * so that whatever it holds, such as a fixed port, is available again.
      */
     void discardKeptContainer(String serviceName, String containerBeanName) {

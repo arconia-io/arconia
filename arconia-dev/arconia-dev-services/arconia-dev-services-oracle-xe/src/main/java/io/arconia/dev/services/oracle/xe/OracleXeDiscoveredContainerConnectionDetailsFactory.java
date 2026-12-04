@@ -11,7 +11,7 @@ import io.arconia.dev.services.core.registration.JdbcDiscoveredContainerConnecti
 class OracleXeDiscoveredContainerConnectionDetailsFactory extends JdbcDiscoveredContainerConnectionDetailsFactory {
 
     OracleXeDiscoveredContainerConnectionDetailsFactory() {
-        super("oracle-xe");
+        super(OracleXeDevServicesAutoConfiguration.SERVICE_NAME);
     }
 
     @Override

@@ -13,7 +13,7 @@ import io.arconia.dev.services.core.registration.JdbcDiscoveredContainerConnecti
 class PostgresqlDiscoveredContainerConnectionDetailsFactory extends JdbcDiscoveredContainerConnectionDetailsFactory {
 
     PostgresqlDiscoveredContainerConnectionDetailsFactory() {
-        super("postgresql");
+        super(PostgresqlDevServicesAutoConfiguration.SERVICE_NAME);
     }
 
     @Override

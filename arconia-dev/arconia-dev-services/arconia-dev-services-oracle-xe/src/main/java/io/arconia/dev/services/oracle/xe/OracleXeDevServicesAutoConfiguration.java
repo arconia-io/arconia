@@ -23,6 +23,8 @@ import io.arconia.dev.services.oracle.xe.OracleXeDevServicesAutoConfiguration.Or
 @Import(OracleXeDevServicesRegistrar.class)
 public final class OracleXeDevServicesAutoConfiguration {
 
+    static final String SERVICE_NAME = "oracle-xe";
+
     static final String COMPATIBLE_IMAGE_NAME = "gvenzl/oracle-xe";
 
     static final int ORACLE_PORT = 1521;
@@ -38,7 +40,7 @@ public final class OracleXeDevServicesAutoConfiguration {
             var properties = bindProperties(OracleXeDevServicesProperties.CONFIG_PREFIX, OracleXeDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("oracle-xe")
+                    .name(SERVICE_NAME)
                     .title("Oracle XE")
                     .description("Enterprise relational database in its free Express Edition, up to version 21c.")
                     .icon("database")

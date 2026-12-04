@@ -23,6 +23,8 @@ import io.arconia.dev.services.mysql.MySqlDevServicesAutoConfiguration.MySqlDevS
 @Import(MySqlDevServicesRegistrar.class)
 public final class MySqlDevServicesAutoConfiguration {
 
+    static final String SERVICE_NAME = "mysql";
+
     static final String COMPATIBLE_IMAGE_NAME = "mysql";
 
     static MySQLContainer createContainer(MySqlDevServicesProperties properties) {
@@ -36,7 +38,7 @@ public final class MySqlDevServicesAutoConfiguration {
             var properties = bindProperties(MySqlDevServicesProperties.CONFIG_PREFIX, MySqlDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("mysql")
+                    .name(SERVICE_NAME)
                     .title("MySQL")
                     .description("Open-source relational database for transactional applications.")
                     .icon("database")

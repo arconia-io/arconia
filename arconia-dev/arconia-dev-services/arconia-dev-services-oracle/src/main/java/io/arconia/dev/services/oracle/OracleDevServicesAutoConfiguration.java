@@ -23,6 +23,8 @@ import io.arconia.dev.services.oracle.OracleDevServicesAutoConfiguration.OracleD
 @Import(OracleDevServicesRegistrar.class)
 public final class OracleDevServicesAutoConfiguration {
 
+    static final String SERVICE_NAME = "oracle";
+
     static final String COMPATIBLE_IMAGE_NAME = "gvenzl/oracle-free";
 
     static final int ORACLE_PORT = 1521;
@@ -38,7 +40,7 @@ public final class OracleDevServicesAutoConfiguration {
             var properties = bindProperties(OracleDevServicesProperties.CONFIG_PREFIX, OracleDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("oracle")
+                    .name(SERVICE_NAME)
                     .title("Oracle")
                     .description("Enterprise relational database in its free edition, from version 23ai.")
                     .icon("database")

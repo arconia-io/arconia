@@ -25,6 +25,8 @@ import io.arconia.dev.services.postgresql.PostgresqlDevServicesAutoConfiguration
 @Import(PostgresqlDevServicesRegistrar.class)
 public final class PostgresqlDevServicesAutoConfiguration {
 
+    static final String SERVICE_NAME = "postgresql";
+
     static final String COMPATIBLE_IMAGE_NAME = "postgres";
 
     static final String READY_REGEX = ".*database system is ready to accept connections.*\\s";
@@ -51,7 +53,7 @@ public final class PostgresqlDevServicesAutoConfiguration {
             var properties = bindProperties(PostgresqlDevServicesProperties.CONFIG_PREFIX, PostgresqlDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("postgresql")
+                    .name(SERVICE_NAME)
                     .title("PostgreSQL")
                     .description("Open-source relational database known for its reliability and extensibility.")
                     .icon("database")

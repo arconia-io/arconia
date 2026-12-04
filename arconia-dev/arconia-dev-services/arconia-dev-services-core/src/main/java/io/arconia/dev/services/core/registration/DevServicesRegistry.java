@@ -284,7 +284,7 @@ public final class DevServicesRegistry {
                     .sslBundle(trustBundle)
                     .build();
             try {
-                Map<Class<?>, ConnectionDetails> connectionDetails = createDiscoveredConnectionDetails(service, candidate);
+                Map<Class<?>, ConnectionDetails> connectionDetails = createDiscoveredConnectionDetails(candidate);
                 if (connectionDetails.isEmpty()) {
                     logger.debug("Dev Service '{}': no connection details are provided for the discovered container {}",
                             service.name(), ContainerRuntimeInfo.shortId(candidate.containerInfo().getId()));
@@ -314,7 +314,7 @@ public final class DevServicesRegistry {
      * factories} of the dev service provide for the libraries the application has. None means
      * there is no way to connect to the container.
      */
-    private Map<Class<?>, ConnectionDetails> createDiscoveredConnectionDetails(DevServiceDefinition service, DiscoveredContainer candidate) {
+    private Map<Class<?>, ConnectionDetails> createDiscoveredConnectionDetails(DiscoveredContainer candidate) {
         return connectionDetailsFactories.get().getConnectionDetails(candidate, false);
     }
 

@@ -11,7 +11,7 @@ import io.arconia.dev.services.core.registration.JdbcDiscoveredContainerConnecti
 class MariaDbDiscoveredContainerConnectionDetailsFactory extends JdbcDiscoveredContainerConnectionDetailsFactory {
 
     MariaDbDiscoveredContainerConnectionDetailsFactory() {
-        super("mariadb");
+        super(MariaDbDevServicesAutoConfiguration.SERVICE_NAME);
     }
 
     @Override

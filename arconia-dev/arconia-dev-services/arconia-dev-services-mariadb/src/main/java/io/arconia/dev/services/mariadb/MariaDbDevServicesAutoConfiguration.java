@@ -23,6 +23,8 @@ import io.arconia.dev.services.mariadb.MariaDbDevServicesAutoConfiguration.Maria
 @Import(MariaDbDevServicesRegistrar.class)
 public final class MariaDbDevServicesAutoConfiguration {
 
+    static final String SERVICE_NAME = "mariadb";
+
     static final String COMPATIBLE_IMAGE_NAME = "mariadb";
 
     static final int MARIADB_PORT = 3306;
@@ -38,7 +40,7 @@ public final class MariaDbDevServicesAutoConfiguration {
             var properties = bindProperties(MariaDbDevServicesProperties.CONFIG_PREFIX, MariaDbDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("mariadb")
+                    .name(SERVICE_NAME)
                     .title("MariaDB")
                     .description("Open-source relational database, compatible with MySQL.")
                     .icon("database")
