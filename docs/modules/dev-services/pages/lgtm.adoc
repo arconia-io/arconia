@@ -1,5 +1,6 @@
 = Grafana LGTM Dev Service
 :service-name: lgtm
+:opentelemetry-dev-service:
 
 A service providing a Grafana LGTM observability platform based on OpenTelemetry for development and testing purposes. It consists of:
 
@@ -9,9 +10,7 @@ A service providing a Grafana LGTM observability platform based on OpenTelemetry
 * https://prometheus.io[Prometheus] for storing and querying metrics.
 * https://grafana.com/oss/tempo[Grafana Tempo] for storing and querying traces.
 
-It works with Spring Boot libraries that support OpenTelemetry, including:
-
-* xref:opentelemetry:index.adoc[Arconia OpenTelemetry].
+It works with xref:opentelemetry:index.adoc[Arconia OpenTelemetry], which the Dev Service adds to your application.
 
 [NOTE]
 ====

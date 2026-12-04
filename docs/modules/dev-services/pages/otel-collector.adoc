@@ -1,11 +1,10 @@
 = OpenTelemetry Collector Dev Service
 :service-name: otel-collector
+:opentelemetry-dev-service:
 
 A service providing an https://opentelemetry.io/docs/collector[OpenTelemetry Collector] for development and testing purposes.
 
-It works with Spring Boot libraries that support OpenTelemetry, including:
-
-* xref:opentelemetry:index.adoc[Arconia OpenTelemetry].
+It works with xref:opentelemetry:index.adoc[Arconia OpenTelemetry], which the Dev Service adds to your application.
 
 [NOTE]
 ====

@@ -24,6 +24,10 @@ Maven::
 ----
 ======
 
+ifndef::opentelemetry-dev-service[]
+The Dev Service runs the service, and it doesn't add the library your application connects to it with. Add that library as a regular dependency of your application, since the application needs it in production too. The Dev Service provides the connection details of each supported library it finds (see xref:index.adoc#_service_connections[Service Connections]).
+endif::[]
+
 You can optionally include the https://docs.spring.io/spring-boot/reference/using/devtools.html[Spring Boot DevTools] dependency to enable live reload of your application during development.
 
 [tabs]

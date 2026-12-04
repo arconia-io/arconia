@@ -1,5 +1,6 @@
 = Langfuse Dev Service
 :service-name: langfuse
+:opentelemetry-dev-service:
 
 A service providing https://langfuse.com[Langfuse], an open-source LLM engineering platform for tracing, evaluating, and debugging AI applications, for development and testing purposes. It consists of:
 
@@ -7,9 +8,7 @@ A service providing https://langfuse.com[Langfuse], an open-source LLM engineeri
 * https://www.postgresql.org[PostgreSQL], https://clickhouse.com[ClickHouse], and https://redis.io[Redis] as the Langfuse backends.
 * xref:floci.adoc[Floci] as the S3-compatible storage for the ingested events and media.
 
-It works with Spring Boot libraries that support OpenTelemetry, including:
-
-* xref:opentelemetry:index.adoc[Arconia OpenTelemetry].
+It works with xref:opentelemetry:index.adoc[Arconia OpenTelemetry], which the Dev Service adds to your application.
 
 For Spring AI applications, use it together with the xref:observability:semantic-conventions/langfuse.adoc[Langfuse Semantic Conventions].
 

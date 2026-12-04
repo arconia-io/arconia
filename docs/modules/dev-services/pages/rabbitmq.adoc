@@ -10,7 +10,7 @@ It works with the Spring Boot libraries that connect to RabbitMQ, whichever your
 * Spring AMQP with a generic AMQP 1.0 client (`spring-boot-starter-amqp`)
 * https://spring.io/projects/spring-cloud-stream[Spring Cloud Stream]
 
-The Dev Service connects each of the libraries your application has, both when the application starts the container and when it connects to a RabbitMQ Dev Service started by another application. The Dev Service doesn't bring any of them: add the one you use as a dependency of your application, as you would to run it in production.
+The Dev Service connects each of the libraries your application has, both when the application starts the container and when it connects to a RabbitMQ Dev Service started by another application.
 
 NOTE: Spring Boot has no SSL support for the generic AMQP 1.0 client yet. When SSL is enabled for the Dev Service, that client keeps connecting to the plain AMQP port.
 

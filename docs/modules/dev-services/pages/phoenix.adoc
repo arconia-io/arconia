@@ -1,11 +1,10 @@
 = Arize Phoenix Dev Service
 :service-name: phoenix
+:opentelemetry-dev-service:
 
 A service providing https://arize.com/docs/phoenix[Arize Phoenix], an AI Observability and Evaluation platform based on OpenTelemetry and OpenInference, for development and testing purposes.
 
-It works with Spring Boot libraries that support OpenTelemetry, including:
-
-* xref:opentelemetry:index.adoc[Arconia OpenTelemetry].
+It works with xref:opentelemetry:index.adoc[Arconia OpenTelemetry], which the Dev Service adds to your application.
 
 [NOTE]
 ====

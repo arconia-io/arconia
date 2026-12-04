@@ -1,14 +1,13 @@
 = OpenLIT Dev Service
 :service-name: openlit
+:opentelemetry-dev-service:
 
 A service providing https://openlit.io[OpenLIT], an AI Observability and Evaluation platform based on OpenTelemetry, for development and testing purposes. It consists of:
 
 * https://openlit.io[OpenLIT] for visualizing and exploring telemetry data from AI applications.
 * https://clickhouse.com[ClickHouse] as the backend database for storing telemetry data.
 
-It works with Spring Boot libraries that support OpenTelemetry, including:
-
-* xref:opentelemetry:index.adoc[Arconia OpenTelemetry].
+It works with xref:opentelemetry:index.adoc[Arconia OpenTelemetry], which the Dev Service adds to your application.
 
 [NOTE]
 ====

@@ -167,8 +167,7 @@ public final class FancyDbDevServicesAutoConfiguration {
                     .properties(properties)
                     .container(FancyDbContainer.class, () -> createContainer(properties))
                     .port(FancyDbContainer.FANCYDB_PORT)
-                    .additionalPort(FancyDbContainer.CONSOLE_PORT, properties.getConsolePort())
-                    .serviceConnection(false));
+                    .additionalPort(FancyDbContainer.CONSOLE_PORT, properties.getConsolePort()));
 
             addDynamicProperty("acme.fancydb.url", () ->
                     getBeanFactory().getBean(FancyDbContainer.class).getUrl());
@@ -185,7 +184,7 @@ public final class FancyDbDevServicesAutoConfiguration {
 
 The `container(...)` call declares the container type and how to create an instance, which the framework then configures and starts. The `port(...)` call declares the container port of the main service, which the common `port` property binds to a fixed port on the host when a user sets it. Each `additionalPort(...)` call declares another container port together with the host port a property of your own binds it to; a value of `0`, the default of such a property, binds nothing and the port is published on a random available port.
 
-FancyDB has no Spring Boot integration, so the example disables the service connection and connects the application through a property of the FancyDB client, `acme.fancydb.url`, instead (see xref:custom-dev-services.adoc#_wiring_the_application_to_the_service[Wiring the Application to the Service]). For a service Spring Boot supports, such as one running in a `PostgreSQLContainer`, leave `serviceConnection(false)` and the property out: Spring Boot connects the application through its service connection.
+FancyDB has no Spring Boot integration, so the example connects the application through a property of the FancyDB client, `acme.fancydb.url` (see xref:custom-dev-services.adoc#_wiring_the_application_to_the_service[Wiring the Application to the Service]). For a service Spring Boot supports, such as one running in a `PostgreSQLContainer`, leave the property out: Spring Boot connects the application through its service connection.
 
 [IMPORTANT]
 ====
@@ -197,7 +196,6 @@ A few constraints apply to the registration, enforced at startup:
 * The `port` property can only be set for a Dev Service declaring its container port with `port(...)`. Otherwise, the property would be silently ignored, so the application fails to start instead.
 * The common properties must return a value: a properties class returning `null` for one of them is reported by property name at startup.
 * The auto-configuration must declare `before = ServiceConnectionAutoConfiguration.class`, as in the example above: the container bean definition must exist by the time Spring Boot looks for the `@ServiceConnection` beans to provide the connection details for. Without it, the container starts, but the application is not connected to it.
-* `serviceConnectionName(...)` can't be combined with `serviceConnection(false)` (see xref:custom-dev-services.adoc#_wiring_the_application_to_the_service[Wiring the Application to the Service]).
 * Links (see xref:custom-dev-services.adoc#_exposing_links[Exposing Links]) are resolved as `http://` URLs.
 * SSL support (see xref:custom-dev-services.adoc#_supporting_ssl[Supporting SSL]) can only be declared by a Dev Service whose properties implement `SslDevServicesProperties`, and properties implementing it require the SSL support to be declared: `ssl.enabled` fails at startup otherwise.
 ====
@@ -229,41 +227,58 @@ The links appear in the startup message and in the `devservices` actuator endpoi
 
 == Wiring the Application to the Service
 
-The container is registered with Spring Boot's https://docs.spring.io/spring-boot/reference/testing/testcontainers.html#testing.testcontainers.service-connections[Service Connections] mechanism, which resolves a `ConnectionDetailsFactory` for the container. There are three ways to make the connection work, depending on what's available for your service:
+The container is registered with Spring Boot's https://docs.spring.io/spring-boot/reference/testing/testcontainers.html#testing.testcontainers.service-connections[Service Connections] mechanism, which provides the `ConnectionDetails` of every `ContainerConnectionDetailsFactory` matching the container. There are three ways to make the connection work, depending on what's available for your service:
 
-* By container type (the default): if a `ContainerConnectionDetailsFactory` exists for your container's type in Spring Boot (as is the case for many containers shipped with Testcontainers modules, like `PostgreSQLContainer`), no further configuration is needed.
+* By container type (the default): if a `ContainerConnectionDetailsFactory` exists for your container's type (as is the case in Spring Boot for many containers shipped with Testcontainers modules, like `PostgreSQLContainer`), no further configuration is needed. When several libraries can connect to the same service, each one has its own factory, and the application gets the connection details of the ones it has.
 * By connection name: if the factory for your service matches by name rather than type, set it explicitly with `serviceConnectionName("<name>")` when registering the service. The name must match the one the factory requires, which is typically the container image name without registry and tag.
-* By dynamic properties: if no `ConnectionDetails` abstraction exists for your service, disable the service connection with `serviceConnection(false)` and contribute configuration properties lazily from the registrar instead, as the FancyDB example does with `addDynamicProperty(...)`. Without `serviceConnection(false)`, Spring Boot fails at startup, because it finds no `ConnectionDetailsFactory` for the container.
+* By dynamic properties: if no `ConnectionDetails` abstraction exists for your service, contribute configuration properties lazily from the registrar instead, as the FancyDB example does with `addDynamicProperty(...)`.
 
 The property value is resolved lazily, every time the property is read, mirroring the semantics of Spring Boot's `@DynamicPropertySource`. Looking up the container bean from the supplier starts the container on demand if it isn't running yet, so the value is always the one of the running container.
 
+Your Dev Service runs the service, while the application brings the library it connects to it with. Declare the modules providing the `ConnectionDetails` types and the client classes your Dev Service refers to as optional dependencies of your module (`optional` with Maven, `compileOnly` with Gradle), so that they don't end up on the classpath of an application that doesn't use them. Spring Boot leaves out the factories whose types are missing. A Dev Service the application has no supported library for still starts, and the startup message says that the application doesn't connect to it.
+
 == Supporting Discovery
 
-To let multiple applications running simultaneously use the same container of your Dev Service through the `framework` reuse strategy (see xref:index.adoc#_reusing_dev_services[Reusing Dev Services]), declare how to connect to a container started by another application when registering the service: the `ConnectionDetails` type and a factory that builds it for a discovered container. Discovery requires a `ConnectionDetails` type for your service. The following example assumes the FancyDB integration provides one, `FancyDbConnectionDetails`, and that your module implements it for a discovered container in `FancyDbDiscoveredConnectionDetails`:
+To let multiple applications running simultaneously use the same container of your Dev Service through the `framework` reuse strategy (see xref:index.adoc#_reusing_dev_services[Reusing Dev Services]), provide the connection details for a container started by another application. Spring Boot can't do that for you, since the application has no container bean for a discovered container. You do it with a `DiscoveredContainerConnectionDetailsFactory`, one for each `ConnectionDetails` type the application can connect to your service with, the same way Spring Boot has one `ContainerConnectionDetailsFactory` for each. The following example assumes the FancyDB integration provides a `FancyDbConnectionDetails` type:
 
 [source,java]
 ----
-registry.registerDevService(service -> service
-        .name("fancydb")
-        .title("FancyDB")
-        .properties(properties)
-        .container(FancyDbContainer.class, () -> createContainer(properties))
-        .discovery(FancyDbConnectionDetails.class,
-                container -> new FancyDbDiscoveredConnectionDetails(
-                        container.host(), container.mappedPort(FancyDbContainer.FANCYDB_PORT))));
+class FancyDbDiscoveredContainerConnectionDetailsFactory
+        extends DiscoveredContainerConnectionDetailsFactory<FancyDbConnectionDetails> {
+
+    FancyDbDiscoveredContainerConnectionDetailsFactory() {
+        super("fancydb");
+    }
+
+    @Override
+    protected FancyDbConnectionDetails getDiscoveredContainerConnectionDetails(DiscoveredContainer container) {
+        var properties = container.properties(FancyDbDevServicesProperties.class);
+        String url = "fancydb://%s:%d".formatted(container.host(), container.mappedPort(FancyDbContainer.FANCYDB_PORT));
+        return new FancyDbDiscoveredConnectionDetails(url, properties.getUsername(), properties.getPassword());
+    }
+
+}
 ----
 
-Declaring the discovery is what opts your Dev Service into it: a service that declares none never participates, even when the `reuse-strategy` property is set to `framework`. In that case the strategy is not applied, and the startup message of the Dev Service says so. The `testcontainers` reuse strategy needs no support from your Dev Service: it is applied by the framework when the container is created. The two strategies are mutually exclusive, so a container kept running by Testcontainers is never advertised for discovery.
+The constructor takes the name of your Dev Service: the factory is only asked for the containers of that Dev Service. The `DiscoveredContainer` holds the information of the discovered container, the host address, the mapped ports, and the properties of your Dev Service in the application. Register the factory in `META-INF/spring.factories`:
 
-The factory receives a `DiscoveredContainer` holding the discovered container's information, the host address, and the mapped ports, and returns the `ConnectionDetails` implementation for your service, which is the same abstraction a `ConnectionDetailsFactory` would produce for an owned container. Declare the module providing the `ConnectionDetails` type as a regular dependency of your Dev Service module: applications using your Dev Service use the corresponding integration anyway, and the dependency only lands on their development and test classpaths. If it must remain optional (for example, when one Dev Service serves alternative integrations), guard the discovery declaration with `ClassUtils.isPresent(...)` and keep the class literal in a method that is only invoked when the type is present. The declared type also tells the framework which `ConnectionDetails` the application may define on its own: when the application defines a bean of that type, the Dev Service is neither started nor discovered, mirroring Spring Boot's service connections behavior (see xref:index.adoc#_service_connections[Service Connections]).
+[source]
+----
+org.springframework.boot.autoconfigure.service.connection.ConnectionDetailsFactory=\
+  com.example.acme.FancyDbDiscoveredContainerConnectionDetailsFactory
+----
 
-The `reuse-strategy` property is part of the `DevServicesProperties` contract and defaults to `none`. Choose the default for your Dev Service in your properties class: `framework` if it declares discovery and is the kind of service applications typically share, such as a message broker, and `none` otherwise.
+With the `framework` reuse strategy, the container of your Dev Service is discoverable by other applications. An application connects to a discovered container when at least one of your factories provides connection details for it, which depends on the libraries the application has, and starts a container of its own otherwise. A factory failing for a container, for example because a port isn't published, makes the application try the next one. Connection details Spring Boot derives from the ones your factories provide are provided too, as are the ones of Flyway and Liquibase for a JDBC database. The application keeps its own `ConnectionDetails` beans over the ones of the discovered container, type by type.
 
-When a container is discovered, the application has no container bean for your Dev Service, only the `ConnectionDetails` built by your factory. A dynamic property whose supplier looks up the container bean, as in the FancyDB example, fails in that case: if your Dev Service combines `serviceConnection(false)` with discovery, make the supplier fall back to the `ConnectionDetails` bean when there is no container bean.
+The `testcontainers` reuse strategy needs no support from your Dev Service: it is applied by the framework when the container is created. The two strategies are mutually exclusive, so a container kept running by Testcontainers is never advertised for discovery.
+
+The `reuse-strategy` property is part of the `DevServicesProperties` contract and defaults to `none`. Choose the default for your Dev Service in your properties class: `framework` if it provides discovered-container factories and is the kind of service applications typically share, such as a message broker, and `none` otherwise.
+
+When a container is discovered, the application has no container bean for your Dev Service, only the `ConnectionDetails` built by your factories. A dynamic property whose supplier looks up the container bean, as in the FancyDB example, fails in that case: make the supplier fall back to the `ConnectionDetails` bean when there is no container bean.
 
 A discovered container is used as it runs, with the configuration of the application that started it. In particular, credentials must be the same across the applications using the Dev Service; if your service is credential-protected, document this constraint for your users.
 
-For a relational database, declare `JdbcConnectionDetails` as the connection details type and return a `JdbcDiscoveredConnectionDetails` (which requires the `spring-boot-jdbc` module as a dependency of your Dev Service), building the JDBC URL from the discovered container's host and mapped port in the same format your container reports.
+For a relational database, extend `JdbcDiscoveredContainerConnectionDetailsFactory` instead: it takes the credentials from your `JdbcDevServicesProperties`, and you only build the JDBC URL from the discovered container's host and mapped port, in the same format your container reports.
 
 == Supporting SSL
 
@@ -308,7 +323,7 @@ static void configureSsl(FancyDbContainer container, SslBundle bundle) {
 }
 ----
 
-The framework takes care of the application side. It declares on the container bean the annotations Spring Boot reads to build the SSL bundle of the connection details, that is, the certificate chain to trust, inlined, and the SSL options. It also registers the bundle the application connects with in the `SslBundles` of the application, under the reserved `dev-services-<name>` name, and reports it at startup and in the `devservices` actuator endpoint. For the application to connect over SSL, the `ConnectionDetails` of your service must expose the bundle, as the Spring Boot ones listed in https://docs.spring.io/spring-boot/reference/testing/testcontainers.html#testing.testcontainers.service-connections.ssl[its documentation] do, which is why SSL support requires the service connection: it can't be combined with `serviceConnection(false)`. If your Dev Service declares discovery (see xref:custom-dev-services.adoc#_supporting_discovery[Supporting Discovery]), return the bundle the `DiscoveredContainer` carries from your `ConnectionDetails`: it trusts the certificate the Dev Service is configured to present.
+The framework takes care of the application side. It declares on the container bean the annotations Spring Boot reads to build the SSL bundle of the connection details, that is, the certificate chain to trust, inlined, and the SSL options. It also registers the bundle the application connects with in the `SslBundles` of the application, under the reserved `dev-services-<name>` name, and reports it at startup and in the `devservices` actuator endpoint. For the application to connect over SSL, the `ConnectionDetails` of your service must expose the bundle, as the Spring Boot ones listed in https://docs.spring.io/spring-boot/reference/testing/testcontainers.html#testing.testcontainers.service-connections.ssl[its documentation] do. If your Dev Service supports discovery (see xref:custom-dev-services.adoc#_supporting_discovery[Supporting Discovery]), return the bundle the `DiscoveredContainer` carries from your `ConnectionDetails`: it trusts the certificate the Dev Service is configured to present.
 
 [WARNING]
 ====
