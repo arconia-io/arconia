@@ -1,6 +1,7 @@
 package io.arconia.dev.services.oracle.xe;
 
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
@@ -8,6 +9,7 @@ import org.testcontainers.containers.OracleContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import io.arconia.dev.services.api.registration.ContainerInfo;
+import io.arconia.dev.services.api.registration.DevServiceLabels;
 import io.arconia.dev.services.core.container.ContainerConfigurer;
 import io.arconia.dev.services.core.registration.DiscoveredContainer;
 import io.arconia.dev.services.oracle.xe.OracleXeDevServicesAutoConfiguration.OracleXeDevServicesRegistrar;
@@ -15,10 +17,9 @@ import io.arconia.dev.services.oracle.xe.OracleXeDevServicesAutoConfiguration.Or
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Unit tests for the connection details of an Oracle XE dev service running in a
- * container discovered from another application.
+ * Unit tests for {@link OracleXeDiscoveredContainerConnectionDetailsFactory}.
  */
-class OracleXeDiscoveredConnectionDetailsTests {
+class OracleXeDiscoveredContainerConnectionDetailsFactoryTests {
 
     private static final String HOST = "docker.host";
 
@@ -42,8 +43,10 @@ class OracleXeDiscoveredConnectionDetailsTests {
     private static void assertThatConnectionDetailsMatchTheContainer(OracleXeDevServicesProperties properties) {
         OracleContainer container = reachableContainer(properties);
 
-        JdbcConnectionDetails connectionDetails = OracleXeDevServicesRegistrar
-                .discoveredConnectionDetails(discoveredContainer(), properties);
+        JdbcConnectionDetails connectionDetails = new OracleXeDiscoveredContainerConnectionDetailsFactory()
+                .getConnectionDetails(discoveredContainer(properties));
+
+        assertThat(connectionDetails).isNotNull();
 
         assertThat(connectionDetails.getJdbcUrl()).isEqualTo(container.getJdbcUrl());
         assertThat(connectionDetails.getUsername()).isEqualTo(container.getUsername());
@@ -73,14 +76,15 @@ class OracleXeDiscoveredConnectionDetailsTests {
         return container;
     }
 
-    private static DiscoveredContainer discoveredContainer() {
+    private static DiscoveredContainer discoveredContainer(OracleXeDevServicesProperties properties) {
         return DiscoveredContainer.builder().containerInfo(ContainerInfo.builder()
                 .id("abc123")
                 .imageName("oracle:latest")
+                .labels(Map.of(DevServiceLabels.NAME, "oracle-xe"))
                 .ports(List.of(new ContainerInfo.ContainerPort("0.0.0.0", OracleXeDevServicesAutoConfiguration.ORACLE_PORT, MAPPED_PORT, "tcp")))
                 .state("running")
                 .status("running")
-                .build()).host(HOST).build();
+                .build()).host(HOST).properties(properties).build();
     }
 
 }

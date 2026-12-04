@@ -2,7 +2,6 @@ package io.arconia.dev.services.oracle;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
@@ -13,8 +12,6 @@ import io.arconia.dev.services.core.autoconfigure.ConditionalOnDevServicesEnable
 import io.arconia.dev.services.core.registration.DevServiceCategories;
 import io.arconia.dev.services.core.registration.DevServicesRegistrar;
 import io.arconia.dev.services.core.registration.DevServicesRegistry;
-import io.arconia.dev.services.core.registration.DiscoveredContainer;
-import io.arconia.dev.services.core.registration.JdbcDiscoveredConnectionDetails;
 import io.arconia.dev.services.oracle.OracleDevServicesAutoConfiguration.OracleDevServicesRegistrar;
 
 /**
@@ -48,15 +45,7 @@ public final class OracleDevServicesAutoConfiguration {
                     .category(DevServiceCategories.JDBC)
                     .properties(properties)
                     .container(OracleContainer.class, () -> createContainer(properties))
-                    .port(ORACLE_PORT)
-                    .discovery(JdbcConnectionDetails.class,
-                            container -> discoveredConnectionDetails(container, properties)));
-        }
-
-        static JdbcDiscoveredConnectionDetails discoveredConnectionDetails(DiscoveredContainer container, OracleDevServicesProperties properties) {
-            String jdbcUrl = "jdbc:oracle:thin:@%s:%d/%s".formatted(container.host(),
-                    container.mappedPort(ORACLE_PORT), properties.getDbName());
-            return new JdbcDiscoveredConnectionDetails(jdbcUrl, properties.getUsername(), properties.getPassword());
+                    .port(ORACLE_PORT));
         }
 
     }

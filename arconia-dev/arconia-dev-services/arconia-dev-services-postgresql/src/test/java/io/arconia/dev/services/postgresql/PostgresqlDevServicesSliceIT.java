@@ -15,7 +15,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Integration tests for the PostgreSQL Dev Service in a test slice: the slice picks up the dev
  * service with no further configuration, and connects to its database instead of an embedded one.
  */
-@DataJdbcTest
+// Flyway and Liquibase are on the test classpath for the discovery tests, with nothing to migrate.
+@DataJdbcTest(properties = { "spring.flyway.enabled=false", "spring.liquibase.enabled=false" })
 @DisabledIfDockerUnavailable
 class PostgresqlDevServicesSliceIT {
 

@@ -4,7 +4,10 @@ import java.time.Duration;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.vectorstore.pgvector.PgVectorStore;
+import org.springframework.boot.flyway.autoconfigure.FlywayConnectionDetails;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseConnectionDetails;
 import org.springframework.boot.test.context.FilteredClassLoader;
+import org.springframework.boot.test.context.assertj.AssertableApplicationContext;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.testcontainers.containers.GenericContainer;
@@ -36,6 +39,26 @@ class PostgresqlDevServicesAutoConfigurationTests extends BaseJdbcDevServicesAut
     protected GenericContainer<?> createDiscoverableContainer(String ownerId) {
         var properties = new PostgresqlDevServicesProperties();
         return asDiscoverableContainer(PostgresqlDevServicesAutoConfiguration.createContainer(properties), properties, ownerId);
+    }
+
+    /**
+     * The database migration tools connect to the discovered database too, instead of the one
+     * their own properties may point to.
+     */
+    @Override
+    protected void assertDiscoveredConnectionDetails(AssertableApplicationContext context, GenericContainer<?> discoveredContainer) {
+        super.assertDiscoveredConnectionDetails(context, discoveredContainer);
+        var databaseContainer = (PostgreSQLContainer) discoveredContainer;
+
+        FlywayConnectionDetails flyway = context.getBean(FlywayConnectionDetails.class);
+        assertThat(flyway.getJdbcUrl()).isEqualTo(databaseContainer.getJdbcUrl());
+        assertThat(flyway.getUsername()).isEqualTo(databaseContainer.getUsername());
+        assertThat(flyway.getPassword()).isEqualTo(databaseContainer.getPassword());
+
+        LiquibaseConnectionDetails liquibase = context.getBean(LiquibaseConnectionDetails.class);
+        assertThat(liquibase.getJdbcUrl()).isEqualTo(databaseContainer.getJdbcUrl());
+        assertThat(liquibase.getUsername()).isEqualTo(databaseContainer.getUsername());
+        assertThat(liquibase.getPassword()).isEqualTo(databaseContainer.getPassword());
     }
 
     @Test

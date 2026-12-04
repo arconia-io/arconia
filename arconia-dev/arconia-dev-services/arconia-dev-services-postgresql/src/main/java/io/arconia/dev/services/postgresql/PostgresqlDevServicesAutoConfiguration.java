@@ -2,7 +2,6 @@ package io.arconia.dev.services.postgresql;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
@@ -15,8 +14,6 @@ import io.arconia.dev.services.core.autoconfigure.ConditionalOnDevServicesEnable
 import io.arconia.dev.services.core.registration.DevServiceCategories;
 import io.arconia.dev.services.core.registration.DevServicesRegistrar;
 import io.arconia.dev.services.core.registration.DevServicesRegistry;
-import io.arconia.dev.services.core.registration.DiscoveredContainer;
-import io.arconia.dev.services.core.registration.JdbcDiscoveredConnectionDetails;
 import io.arconia.dev.services.postgresql.PostgresqlDevServicesAutoConfiguration.PostgresqlDevServicesRegistrar;
 
 /**
@@ -61,15 +58,7 @@ public final class PostgresqlDevServicesAutoConfiguration {
                     .category(DevServiceCategories.JDBC)
                     .properties(properties)
                     .container(PostgreSQLContainer.class, () -> createContainer(properties))
-                    .port(PostgreSQLContainer.POSTGRESQL_PORT)
-                    .discovery(JdbcConnectionDetails.class,
-                            container -> discoveredConnectionDetails(container, properties)));
-        }
-
-        static JdbcDiscoveredConnectionDetails discoveredConnectionDetails(DiscoveredContainer container, PostgresqlDevServicesProperties properties) {
-            String jdbcUrl = "jdbc:postgresql://%s:%d/%s?loggerLevel=OFF".formatted(container.host(),
-                    container.mappedPort(PostgreSQLContainer.POSTGRESQL_PORT), properties.getDbName());
-            return new JdbcDiscoveredConnectionDetails(jdbcUrl, properties.getUsername(), properties.getPassword());
+                    .port(PostgreSQLContainer.POSTGRESQL_PORT));
         }
 
     }

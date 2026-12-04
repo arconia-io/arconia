@@ -7,6 +7,10 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 == Dev Services
 
+=== Reusing Dev Services
+
+* When an application connects to a relational database Dev Service started by another application (the `framework` reuse strategy), Flyway and Liquibase now connect to that database as well. Before, they kept using the `spring.flyway.*` and `spring.liquibase.*` connection properties when those were set.
+
 === Ollama
 
 * The Ollama Dev Service now connects the Spring AI OpenAI client to Ollama by providing `OpenAiConnectionDetails`, which Spring AI 2.1 introduces, instead of setting the `spring.ai.openai.base-url` and `spring.ai.openai.api-key` properties. The connection details still take precedence over those properties. If your application defines its own `OpenAiConnectionDetails` bean, that one is now used instead. Learn more about xref:dev-services:ollama.adoc#_spring_ai_openai_compatibility[Spring AI OpenAI Compatibility].
