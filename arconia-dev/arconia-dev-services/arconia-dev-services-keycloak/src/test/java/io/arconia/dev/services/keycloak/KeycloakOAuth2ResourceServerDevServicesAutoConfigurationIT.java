@@ -69,17 +69,39 @@ class KeycloakOAuth2ResourceServerDevServicesAutoConfigurationIT {
                 });
     }
 
+    @Test
+    void tokensSignedWithTheAlgorithmOfTheRealmAreAccepted() {
+        contextRunner
+                .withPropertyValues("arconia.dev.services.keycloak.realm.import-paths=classpath:keycloak/es256-realm.json")
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+
+                    String issuerUri = context.getEnvironment().getProperty(ISSUER_URI_PROPERTY);
+                    assertThat(issuerUri).endsWith("/realms/es256");
+
+                    // The realm signs with ES256: the decoder reads the algorithm from the realm.
+                    String token = obtainAccessToken(issuerUri, "tessa", "tessa", "test-client", "test-secret");
+                    Jwt jwt = context.getBean(JwtDecoder.class).decode(token);
+                    assertThat(jwt.getHeaders()).containsEntry("alg", "ES256");
+                });
+    }
+
     /**
      * An access token for a default user, obtained by direct access grant, which the generated
      * realm enables precisely so that a test needs no browser.
      */
     private static String obtainAccessToken(String issuerUri) throws Exception {
+        return obtainAccessToken(issuerUri, "isabella", "isabella",
+                KeycloakDevServicesProperties.Client.DEFAULT_CLIENT_ID, KeycloakDevServicesProperties.Client.DEFAULT_CLIENT_SECRET);
+    }
+
+    private static String obtainAccessToken(String issuerUri, String username, String password, String clientId,
+            String clientSecret) throws Exception {
         Map<String, Object> discoveryDocument = parseJson(
                 send(HttpRequest.newBuilder(URI.create(issuerUri + "/.well-known/openid-configuration")).GET()));
 
-        String form = "grant_type=password&username=isabella&password=isabella&client_id=%s&client_secret=%s&scope=openid"
-                .formatted(KeycloakDevServicesProperties.Client.DEFAULT_CLIENT_ID,
-                        KeycloakDevServicesProperties.Client.DEFAULT_CLIENT_SECRET);
+        String form = "grant_type=password&username=%s&password=%s&client_id=%s&client_secret=%s&scope=openid"
+                .formatted(username, password, clientId, clientSecret);
         String tokenResponse = send(HttpRequest.newBuilder(URI.create((String) discoveryDocument.get("token_endpoint")))
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(form)));

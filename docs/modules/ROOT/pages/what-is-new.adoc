@@ -27,6 +27,10 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 * The connection details of these Dev Services are now provided for each OpenTelemetry signal separately. If your application defines its own connection details for one signal, for example `OtlpTracingConnectionDetails` to send traces elsewhere, metrics and logs keep going to the Dev Service. Before, defining the connection details of one signal disconnected all three from the Dev Service.
 
+=== Keycloak
+
+* When the Keycloak Dev Service configures the OAuth2 Resource Server, Spring Boot now reads the signature algorithms from the realm instead of expecting `RS256`. Tokens from a realm signing with another algorithm, such as ES256, are now accepted. For that, the Dev Service sets `spring.security.oauth2.resourceserver.jwt.jwk-set-uri` to empty instead of the key set URL of the realm, and no longer sets `jws-algorithms`. `OidcConnectionDetails` and `KeycloakConnectionDetails` no longer have a `getJwkSetUri()` method. Learn more about xref:dev-services:keycloak.adoc#_protecting_a_resource_server[Protecting a Resource Server].
+
 === MySQL and MariaDB
 
 * The MySQL and MariaDB Dev Services now wait for the database to log that it's ready, instead of opening a JDBC connection. They now start when your application has no JDBC driver for them, and the startup message says that the application doesn't connect to them. Before, the application failed to start with a `NoDriverFoundException`.

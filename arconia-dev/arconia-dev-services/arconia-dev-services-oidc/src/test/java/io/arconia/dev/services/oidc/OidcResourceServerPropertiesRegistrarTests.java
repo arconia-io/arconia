@@ -3,12 +3,16 @@ package io.arconia.dev.services.oidc;
 import java.util.Objects;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerAutoConfiguration;
 import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerProperties;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.PropertySource;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.SupplierJwtDecoder;
 
 import io.arconia.dev.services.core.registration.DevServicesRegistrar;
 
@@ -24,8 +28,7 @@ class OidcResourceServerPropertiesRegistrarTests {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
             .withUserConfiguration(RegistrarConfiguration.class)
-            .withBean(OidcConnectionDetails.class, () -> new FixedConnectionDetails(
-                    "http://localhost:8180/realms/arconia", "http://localhost:8180/realms/arconia/certs"));
+            .withBean(OidcConnectionDetails.class, () -> new FixedConnectionDetails("http://localhost:8180/realms/arconia"));
 
     @Test
     void tokenPropertiesConfiguredByTheApplicationAreSupersededByTheDevService() {
@@ -44,14 +47,28 @@ class OidcResourceServerPropertiesRegistrarTests {
                     var environment = context.getEnvironment();
                     assertThat(environment.getProperty(ISSUER_URI_PROPERTY))
                             .isEqualTo("http://localhost:8180/realms/arconia");
-                    assertThat(environment.getProperty(JWT_PROPERTY_PREFIX + "jwk-set-uri"))
-                            .isEqualTo("http://localhost:8180/realms/arconia/certs");
+                    assertThat(environment.getProperty(JWT_PROPERTY_PREFIX + "jwk-set-uri")).isEmpty();
 
                     var jwt = Binder.get(environment)
                             .bindOrCreate("spring.security.oauth2.resourceserver", OAuth2ResourceServerProperties.class)
                             .getJwt();
-                    assertThat(jwt.getJwsAlgorithms()).containsExactly("RS256");
                     assertThat(jwt.getAudiences()).isEmpty();
+                });
+    }
+
+    @Test
+    void jwtDecoderReadsTheKeySetAndAlgorithmsFromTheIssuer() {
+        // With the key set URI cleared, Spring Boot configures the decoder from the issuer, which
+        // reads the key set and the signature algorithms from the provider, ignoring the ones the
+        // application configures for production.
+        contextRunner
+                .withConfiguration(AutoConfigurations.of(OAuth2ResourceServerAutoConfiguration.class))
+                .withPropertyValues(
+                        JWT_PROPERTY_PREFIX + "jwk-set-uri=https://idp.example.com/realms/production/certs",
+                        JWT_PROPERTY_PREFIX + "jws-algorithms[0]=ES256")
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+                    assertThat(context).getBean(JwtDecoder.class).isInstanceOf(SupplierJwtDecoder.class);
                 });
     }
 
@@ -85,16 +102,11 @@ class OidcResourceServerPropertiesRegistrarTests {
     static class RegistrarConfiguration {
     }
 
-    private record FixedConnectionDetails(String issuerUri, String jwkSetUri) implements OidcConnectionDetails {
+    private record FixedConnectionDetails(String issuerUri) implements OidcConnectionDetails {
 
         @Override
         public String getIssuerUri() {
             return issuerUri;
-        }
-
-        @Override
-        public String getJwkSetUri() {
-            return jwkSetUri;
         }
 
     }

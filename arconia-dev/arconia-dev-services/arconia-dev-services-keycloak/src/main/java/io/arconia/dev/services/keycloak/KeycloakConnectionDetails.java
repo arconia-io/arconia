@@ -28,9 +28,4 @@ public interface KeycloakConnectionDetails extends OidcConnectionDetails {
         return "%s/realms/%s".formatted(getAuthServerUrl(), getRealm());
     }
 
-    @Override
-    default String getJwkSetUri() {
-        return getIssuerUri() + "/protocol/openid-connect/certs";
-    }
-
 }

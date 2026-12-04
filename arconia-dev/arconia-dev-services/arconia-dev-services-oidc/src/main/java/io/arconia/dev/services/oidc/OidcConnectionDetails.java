@@ -18,9 +18,4 @@ public interface OidcConnectionDetails extends ConnectionDetails {
      */
     String getIssuerUri();
 
-    /**
-     * The URI of the JSON Web Key Set the provider signs its tokens with.
-     */
-    String getJwkSetUri();
-
 }

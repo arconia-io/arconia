@@ -19,16 +19,13 @@ public class OidcResourceServerPropertiesRegistrar extends DevServicesRegistrar 
 
     static final String JWT_PROPERTY_PREFIX = "spring.security.oauth2.resourceserver.jwt.";
 
-    /**
-     * The algorithm the supported providers sign their tokens with by default.
-     */
-    private static final String DEFAULT_SIGNATURE_ALGORITHM = "RS256";
-
     @Override
     protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
         addDynamicProperty(JWT_PROPERTY_PREFIX + "issuer-uri", () -> connectionDetails().getIssuerUri());
-        addDynamicProperty(JWT_PROPERTY_PREFIX + "jwk-set-uri", () -> connectionDetails().getJwkSetUri());
-        addDynamicProperty(JWT_PROPERTY_PREFIX + "jws-algorithms", () -> DEFAULT_SIGNATURE_ALGORITHM);
+        // Cleared, so that Spring Boot configures the decoder from the issuer alone: it then reads
+        // the key set and the signature algorithms from the provider, whatever the realm signs
+        // with, and the key set and algorithms an application configures for production don't apply.
+        addDynamicProperty(JWT_PROPERTY_PREFIX + "jwk-set-uri", () -> "");
         // Cleared rather than left alone: the tokens issued by the dev service cannot carry the
         // audience an application expects in production, so validating it would reject every one
         // of them. An empty value takes precedence over a list configured elsewhere.

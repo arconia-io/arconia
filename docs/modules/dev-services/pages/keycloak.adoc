@@ -55,8 +55,8 @@ The Dev Service's `ClientRegistrationRepository` replaces any your application d
 
 When Spring Security's OAuth2 Resource Server is on the classpath, the Dev Service configures it to validate the tokens issued by the realm, taking precedence over your own configuration. It sets these `spring.security.oauth2.resourceserver.jwt` properties:
 
-* `issuer-uri` and `jwk-set-uri`, pointing at the realm.
-* `jws-algorithms`, set to `RS256`.
+* `issuer-uri`, pointing at the realm.
+* `jwk-set-uri`, cleared, so that Spring Boot reads the key set and the signature algorithms from the realm, whatever algorithm it signs with. Your `jwk-set-uri` and `jws-algorithms` don't apply.
 * `audiences`, cleared, since the tokens can't carry the audience your production identity provider adds.
 
 Properties describing how your application reads a token, such as `authorities-claim-name`, are left as you configured them. To use your own configuration instead, set `arconia.dev.services.{service-name}.resource-server.enabled=false`.
