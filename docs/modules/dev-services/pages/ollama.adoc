@@ -61,11 +61,11 @@ Only containers started by the application are affected. When the application co
 
 == Spring AI OpenAI Compatibility
 
-When the Spring AI OpenAI module is on the classpath, the Ollama Dev Service automatically configures the OpenAI client to use the Ollama-compatible API endpoint. The `spring.ai.openai.base-url` and `spring.ai.openai.api-key` properties are set dynamically, pointing to the Ollama container when available or to the native Ollama service otherwise.
+When the Spring AI OpenAI module is on the classpath, the Ollama Dev Service automatically connects the OpenAI client to the OpenAI-compatible API of Ollama. It provides the connection details for it, pointing to the Ollama container when available or to the native Ollama service otherwise, with `ollama` as the API key.
 
 [NOTE]
 ====
-While the Ollama Dev Service is enabled, these properties take precedence over any user-defined configuration, and the API key is set to `ollama`.
+While the Ollama Dev Service is enabled, these connection details take precedence over the `spring.ai.openai.base-url` and `spring.ai.openai.api-key` properties. If your application defines its own `OpenAiConnectionDetails` bean, that one is used instead.
 
 If you want your application to use a real OpenAI endpoint in dev or test mode, opt out of the compatibility layer via `arconia.dev.services.ollama.openai-compatibility=false`. The Ollama Dev Service keeps running and your `+spring.ai.openai.*+` configuration is left untouched, which is useful when you use Ollama and OpenAI side by side. Disabling the Ollama Dev Service altogether via `arconia.dev.services.ollama.enabled=false` also works.
 ====

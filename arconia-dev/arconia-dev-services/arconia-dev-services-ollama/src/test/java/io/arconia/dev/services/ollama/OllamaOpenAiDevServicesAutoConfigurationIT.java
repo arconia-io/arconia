@@ -6,7 +6,9 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.model.openai.autoconfigure.OpenAiConnectionDetails;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.testcontainers.ollama.OllamaContainer;
 
@@ -36,13 +38,28 @@ class OllamaOpenAiDevServicesAutoConfigurationIT {
                     var container = context.getBean(OllamaContainer.class);
                     container.start();
 
-                    var environment = context.getEnvironment();
-                    String baseUrl = environment.getProperty("spring.ai.openai.base-url");
+                    var connectionDetails = context.getBean(OpenAiConnectionDetails.class);
+                    String baseUrl = connectionDetails.getBaseUrl();
                     assertThat(baseUrl).isEqualTo(container.getEndpoint() + "/v1");
-                    assertThat(environment.getProperty("spring.ai.openai.api-key"))
-                            .isEqualTo("ollama");
+                    assertThat(connectionDetails.getApiKey()).isEqualTo("ollama");
                     // The OpenAI client appends the operation path to the base URL, as for the model list.
                     assertThat(get(baseUrl + "/models")).isEqualTo(200);
+
+                    container.stop();
+                });
+    }
+
+    @Test
+    void openAiBaseUrlResolvedFromContainerWithoutTheSpringAiOllamaModule() {
+        contextRunner
+                .withClassLoader(new FilteredClassLoader("org.springframework.ai.model.ollama", "org.springframework.ai.ollama"))
+                .run(context -> {
+                    var container = context.getBean(OllamaContainer.class);
+                    container.start();
+
+                    var connectionDetails = context.getBean(OpenAiConnectionDetails.class);
+                    assertThat(connectionDetails.getBaseUrl()).isEqualTo(container.getEndpoint() + "/v1");
+                    assertThat(get(connectionDetails.getBaseUrl() + "/models")).isEqualTo(200);
 
                     container.stop();
                 });
@@ -61,12 +78,11 @@ class OllamaOpenAiDevServicesAutoConfigurationIT {
                     .run(context -> {
                         assertThat(context).doesNotHaveBean(OllamaContainer.class);
 
-                        var environment = context.getEnvironment();
-                        assertThat(environment.getProperty("spring.ai.openai.base-url"))
+                        var connectionDetails = context.getBean(OpenAiConnectionDetails.class);
+                        assertThat(connectionDetails.getBaseUrl())
                                 .isEqualTo("http://%s:%d/v1".formatted(
                                         discoveredContainer.getHost(), discoveredContainer.getMappedPort(ArconiaOllamaContainer.OLLAMA_PORT)));
-                        assertThat(environment.getProperty("spring.ai.openai.api-key"))
-                                .isEqualTo("ollama");
+                        assertThat(connectionDetails.getApiKey()).isEqualTo("ollama");
                     });
         }
     }
