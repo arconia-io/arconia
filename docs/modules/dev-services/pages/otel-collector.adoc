@@ -122,7 +122,7 @@ include::partial$ssl-properties.adoc[]
 
 include::partial$using-ssl.adoc[]
 
-The OTLP receiver then serves both its gRPC and HTTP ports over SSL only, and clients are not asked for a certificate. The certificate and key are set from the command line, on top of the configuration file, so they also apply to a xref:_customizing_the_collector_configuration[custom configuration] that defines the `otlp` receiver with both protocols.
+The OTLP receiver then serves both its gRPC and HTTP ports over SSL only, and clients are not asked for a certificate. The certificate and key are set from the command line, on top of the configuration file, so they also apply to a xref:_customizing_the_collector_configuration[custom configuration] that defines the `otlp` receiver with both protocols. The configuration file is named from its location in the contrib image, `/etc/otelcol-contrib/config.yaml`, so SSL needs that image or one built on it: with another distribution of the Collector, such as `otel/opentelemetry-collector`, the Collector fails to start.
 
 The `options` keys of the SSL bundle (`ciphers` and `enabled-protocols`) configure the OTLP exporters of the application. Arconia OpenTelemetry supports them, while the OpenTelemetry support of Spring Boot fails at startup when they are set for traces or logs.
 

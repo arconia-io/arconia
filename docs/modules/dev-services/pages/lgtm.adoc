@@ -131,7 +131,7 @@ Each dashboard lets you select the application and its instance, listing the mos
 
 === Contributing Dashboards
 
-Any Grafana dashboard JSON file under `META-INF/grafana/dashboards` on the classpath is provisioned as well, with no configuration needed. Place your own dashboards in the `src/main/resources/META-INF/grafana/dashboards` directory of your application.
+Any Grafana dashboard JSON file directly in a `META-INF/grafana/dashboards` directory on the classpath is provisioned as well, with no configuration needed. Files in its subdirectories are not. Place your own dashboards in the `src/main/resources/META-INF/grafana/dashboards` directory of your application.
 
 [source,text]
 ----

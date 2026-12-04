@@ -5,7 +5,7 @@ import io.arconia.dev.services.core.registration.DiscoveredContainer;
 import io.arconia.dev.services.core.registration.JdbcDiscoveredContainerConnectionDetailsFactory;
 
 /**
- * Provides the JDBC connection details for a Oracle dev service running in a container
+ * Provides the JDBC connection details for an Oracle dev service running in a container
  * discovered from another application.
  */
 class OracleDiscoveredContainerConnectionDetailsFactory extends JdbcDiscoveredContainerConnectionDetailsFactory {

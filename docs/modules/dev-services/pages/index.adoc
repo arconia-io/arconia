@@ -467,7 +467,7 @@ GenericContainer<?> daprContainer(Network devServicesNetwork) {
 }
 ----
 
-A user-defined `Network` bean takes precedence over the one Arconia provides.
+A user-defined `Network` bean takes precedence over the one Arconia provides. Declare it with `@RestartScope`, as you do for container beans, so that it's kept across DevTools restarts: otherwise, the network is removed and created anew at every restart, and containers created after a restart can't reach the Dev Service containers kept from before.
 
 === SSL with Dev Services
 
