@@ -759,6 +759,38 @@ class DevServicesRegistryTests {
         }
 
         @Test
+        void whenApplicationDefinesConnectionDetailsThenNothingIsDerivedFromTheDiscoveredOnes(CapturedOutput output) {
+            beanFactory.registerBeanDefinition("applicationConnectionDetails",
+                    new RootBeanDefinition(SharedConnectionDetails.class, () -> new SharedConnectionDetails("application-defined")));
+            DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer("shared"));
+
+            registerFactoryDevService(registry, "shared");
+
+            // What is derived follows the connection details in use, which are the application's own.
+            assertThat(beanFactory.getBeanDefinitionNames()).containsExactlyInAnyOrder(
+                    "applicationConnectionDetails",
+                    "devService.connectionDetails.shared.secondConnectionDetails",
+                    BeanName.REGISTRATION.of("shared"));
+            assertThat(output).contains("Dev Service 'shared': the application has its own SharedConnectionDetails bean (applicationConnectionDetails)")
+                    .contains("'arconia.dev.services.shared.enabled=false'");
+        }
+
+        @Test
+        void whenApplicationDefinesAllConnectionDetailsThenDiscoveredContainerIsStillUsed() {
+            beanFactory.registerBeanDefinition("applicationConnectionDetails",
+                    new RootBeanDefinition(SharedConnectionDetails.class, () -> new SharedConnectionDetails("application-defined")));
+            beanFactory.registerBeanDefinition("otherApplicationConnectionDetails",
+                    new RootBeanDefinition(SecondConnectionDetails.class, () -> new SecondConnectionDetails("application-defined")));
+            DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer("shared"));
+
+            registerFactoryDevService(registry, "shared");
+
+            // The application doesn't start a container of its own next to the one it could share.
+            assertThat(beanFactory.getBeanDefinitionNames()).containsExactlyInAnyOrder(
+                    "applicationConnectionDetails", "otherApplicationConnectionDetails", BeanName.REGISTRATION.of("shared"));
+        }
+
+        @Test
         void whenFactoryFailsThenManagedContainerIsRegistered() {
             DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer("failing"));
 

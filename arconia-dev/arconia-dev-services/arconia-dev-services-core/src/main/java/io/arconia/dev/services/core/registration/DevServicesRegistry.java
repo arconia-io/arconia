@@ -299,7 +299,9 @@ public final class DevServicesRegistry {
                             service.name(), ContainerRuntimeInfo.shortId(candidate.containerInfo().getId()));
                     continue;
                 }
-                connectionDetails.forEach((type, details) -> registerDiscoveredConnectionDetails(service, type, details, candidate.containerInfo()));
+                withDerivedConnectionDetails(service, connectionDetails).forEach((type, details) ->
+                        beanDefinitionRegistry.registerBeanDefinition(BeanName.CONNECTION_DETAILS.of(service.name(), type),
+                                createDiscoveredConnectionDetailsBeanDefinition(details, candidate.containerInfo())));
                 beanDefinitionRegistry.registerBeanDefinition(registrationBeanName,
                         createDiscoveredRegistrationBeanDefinition(service, reuse, candidate, trustBundle != null));
                 return true;
@@ -317,13 +319,11 @@ public final class DevServicesRegistry {
     /**
      * Create the connection details for a dev service running in a discovered container, by
      * the type they are provided as: the ones the {@link DiscoveredContainerConnectionDetailsFactory
-     * factories} of the dev service provide for the libraries the application has, and the
-     * ones other factories derive from those, such as the connection details of a database
-     * migration tool derived from the JDBC ones.
+     * factories} of the dev service provide for the libraries the application has. None means
+     * there is no way to connect to the container.
      */
     private Map<Class<?>, ConnectionDetails> createDiscoveredConnectionDetails(DevServiceDefinition service, DiscoveredContainer candidate) {
-        ConnectionDetailsFactories factories = connectionDetailsFactories.get();
-        Map<Class<?>, ConnectionDetails> connectionDetails = new LinkedHashMap<>(factories.getConnectionDetails(candidate, false));
+        Map<Class<?>, ConnectionDetails> connectionDetails = new LinkedHashMap<>(connectionDetailsFactories.get().getConnectionDetails(candidate, false));
 
         // A dev service that still declares its discovery in its specification.
         Discovery discovery = service.discovery();
@@ -332,30 +332,45 @@ public final class DevServicesRegistry {
             Assert.state(discovery.type().isInstance(declared), "connectionDetails must be an instance of " + discovery.type().getName());
             connectionDetails.put(discovery.type(), declared);
         }
-
-        for (ConnectionDetails details : List.copyOf(connectionDetails.values())) {
-            factories.getConnectionDetails(details, false).forEach(connectionDetails::putIfAbsent);
-        }
         return connectionDetails;
     }
 
     /**
-     * Register the bean for connection details of a dev service running in a discovered
-     * container, unless the application already has a bean of that type, which is kept, the
-     * same way Spring Boot keeps it over the connection details of a service connection.
+     * The connection details to register for a dev service running in a discovered container:
+     * the given ones, and the ones other factories derive from them, such as the connection
+     * details of a database migration tool derived from the JDBC ones.
+     * <p>
+     * Connection details of a type the application already has a bean of are left out, the
+     * same way Spring Boot keeps that bean over the connection details of a service
+     * connection. Nothing is derived from them either, so that what is derived always follows
+     * the connection details in use.
      */
-    private void registerDiscoveredConnectionDetails(DevServiceDefinition service, Class<?> type, ConnectionDetails connectionDetails,
-            ContainerInfo containerInfo) {
-        if (beanDefinitionRegistry instanceof ListableBeanFactory listableBeanFactory) {
-            String[] existingBeanNames = listableBeanFactory.getBeanNamesForType(type, true, false);
-            if (existingBeanNames.length > 0) {
-                logger.debug("Dev Service '{}': skipping the {} for the discovered container, a bean already exists in the application ({})",
-                        service.name(), type.getSimpleName(), String.join(", ", existingBeanNames));
-                return;
-            }
+    private Map<Class<?>, ConnectionDetails> withDerivedConnectionDetails(DevServiceDefinition service, Map<Class<?>, ConnectionDetails> provided) {
+        Map<Class<?>, ConnectionDetails> connectionDetails = withoutApplicationDefined(service, provided);
+        Map<Class<?>, ConnectionDetails> derived = new LinkedHashMap<>();
+        for (ConnectionDetails details : connectionDetails.values()) {
+            connectionDetailsFactories.get().getConnectionDetails(details, false).forEach(derived::putIfAbsent);
         }
-        beanDefinitionRegistry.registerBeanDefinition(BeanName.CONNECTION_DETAILS.of(service.name(), type),
-                createDiscoveredConnectionDetailsBeanDefinition(connectionDetails, containerInfo));
+        withoutApplicationDefined(service, derived).forEach(connectionDetails::putIfAbsent);
+        return connectionDetails;
+    }
+
+    private Map<Class<?>, ConnectionDetails> withoutApplicationDefined(DevServiceDefinition service, Map<Class<?>, ConnectionDetails> connectionDetails) {
+        Map<Class<?>, ConnectionDetails> result = new LinkedHashMap<>(connectionDetails);
+        if (beanDefinitionRegistry instanceof ListableBeanFactory listableBeanFactory) {
+            result.keySet().removeIf(type -> {
+                String[] existingBeanNames = listableBeanFactory.getBeanNamesForType(type, true, false);
+                if (existingBeanNames.length == 0) {
+                    return false;
+                }
+                logger.info("Dev Service '{}': the application has its own {} bean ({}), which is kept. " +
+                                "If the application doesn't use the dev service, disable it with '{}.enabled=false'.",
+                        service.name(), type.getSimpleName(), String.join(", ", existingBeanNames),
+                        (service.propertiesPrefix() != null) ? service.propertiesPrefix() : "arconia.dev.services." + service.name());
+                return true;
+            });
+        }
+        return result;
     }
 
     /**
