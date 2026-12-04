@@ -18,7 +18,6 @@ import io.arconia.opentelemetry.autoconfigure.exporter.OpenTelemetryExporterAuto
 import io.arconia.opentelemetry.autoconfigure.logs.exporter.OpenTelemetryLoggingExporterProperties;
 import io.arconia.opentelemetry.autoconfigure.metrics.exporter.OpenTelemetryMetricsExporterProperties;
 import io.arconia.opentelemetry.autoconfigure.traces.exporter.ConditionalOnOpenTelemetryTracingExporter;
-import io.arconia.opentelemetry.autoconfigure.traces.exporter.otlp.OtlpTracingConnectionDetails;
 import io.arconia.testcontainers.langfuse.LangfuseContainer;
 
 /**
@@ -29,6 +28,8 @@ import io.arconia.testcontainers.langfuse.LangfuseContainer;
 @EnableConfigurationProperties(LangfuseDevServicesProperties.class)
 @Import(LangfuseExportersRegistrar.class)
 public final class LangfuseDevServicesAutoConfiguration {
+
+    static final String SERVICE_NAME = "langfuse";
 
     static final String COMPATIBLE_IMAGE_NAME = "langfuse/langfuse";
 
@@ -54,7 +55,7 @@ public final class LangfuseDevServicesAutoConfiguration {
             var properties = bindProperties(LangfuseDevServicesProperties.CONFIG_PREFIX, LangfuseDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("langfuse")
+                    .name(SERVICE_NAME)
                     .title("Langfuse")
                     .description("Open-source LLM engineering platform for tracing, evaluating, and debugging AI applications.")
                     .icon("scan-eye")
@@ -62,8 +63,6 @@ public final class LangfuseDevServicesAutoConfiguration {
                     .properties(properties)
                     .container(LangfuseContainer.class, () -> createContainer(properties))
                     .port(LangfuseContainer.HTTP_PORT)
-                    .discovery(OtlpTracingConnectionDetails.class,
-                            container -> new LangfuseDiscoveredConnectionDetails(container, properties))
                     .link("Langfuse UI", LangfuseContainer.HTTP_PORT));
         }
 

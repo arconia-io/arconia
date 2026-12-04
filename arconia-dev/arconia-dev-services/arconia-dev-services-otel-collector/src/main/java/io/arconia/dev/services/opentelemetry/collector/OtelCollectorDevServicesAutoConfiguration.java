@@ -17,7 +17,6 @@ import io.arconia.dev.services.core.registration.DevServicesRegistry;
 import io.arconia.dev.services.core.ssl.SslBundleFiles;
 import io.arconia.dev.services.opentelemetry.collector.OtelCollectorDevServicesAutoConfiguration.OtelCollectorDevServicesRegistrar;
 import io.arconia.opentelemetry.autoconfigure.exporter.otlp.ConditionalOnOtlpExport;
-import io.arconia.opentelemetry.autoconfigure.exporter.otlp.OtlpConnectionDetails;
 
 /**
  * Auto-configuration for OpenTelemetry Collector Dev Services.
@@ -28,6 +27,8 @@ import io.arconia.opentelemetry.autoconfigure.exporter.otlp.OtlpConnectionDetail
 @EnableConfigurationProperties(OtelCollectorDevServicesProperties.class)
 @Import(OtelCollectorDevServicesRegistrar.class)
 public final class OtelCollectorDevServicesAutoConfiguration {
+
+    static final String SERVICE_NAME = "otel-collector";
 
     /**
      * Where the SSL files are copied in the container.
@@ -62,7 +63,7 @@ public final class OtelCollectorDevServicesAutoConfiguration {
             var properties = bindProperties(OtelCollectorDevServicesProperties.CONFIG_PREFIX, OtelCollectorDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("otel-collector")
+                    .name(SERVICE_NAME)
                     .title("OpenTelemetry Collector")
                     .description("Vendor-agnostic service for receiving, processing, and exporting telemetry data.")
                     .icon("telescope")
@@ -72,8 +73,7 @@ public final class OtelCollectorDevServicesAutoConfiguration {
                     .port(ArconiaOtelCollectorContainer.OTLP_HTTP_PORT)
                     .additionalPort(ArconiaOtelCollectorContainer.OTLP_GRPC_PORT, properties.getOtlpGrpcPort())
                     .ssl(OtelCollectorDevServicesAutoConfiguration::configureSsl)
-                    .serviceConnectionName(ArconiaOtelCollectorContainer.COMPATIBLE_IMAGE_NAME)
-                    .discovery(OtlpConnectionDetails.class, OtelCollectorDiscoveredConnectionDetails::new));
+                    .serviceConnectionName(ArconiaOtelCollectorContainer.COMPATIBLE_IMAGE_NAME));
         }
 
     }

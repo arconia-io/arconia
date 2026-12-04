@@ -13,7 +13,6 @@ import io.arconia.dev.services.core.registration.DevServicesRegistrar;
 import io.arconia.dev.services.core.registration.DevServicesRegistry;
 import io.arconia.dev.services.openlit.OpenLitDevServicesAutoConfiguration.OpenLitDevServicesRegistrar;
 import io.arconia.opentelemetry.autoconfigure.exporter.otlp.ConditionalOnOtlpExport;
-import io.arconia.opentelemetry.autoconfigure.exporter.otlp.OtlpConnectionDetails;
 import io.arconia.testcontainers.openlit.OpenLitContainer;
 
 /**
@@ -25,6 +24,8 @@ import io.arconia.testcontainers.openlit.OpenLitContainer;
 @EnableConfigurationProperties(OpenLitDevServicesProperties.class)
 @Import(OpenLitDevServicesRegistrar.class)
 public final class OpenLitDevServicesAutoConfiguration {
+
+    static final String SERVICE_NAME = "openlit";
 
     static final String COMPATIBLE_IMAGE_NAME = "ghcr.io/openlit/openlit";
 
@@ -41,7 +42,7 @@ public final class OpenLitDevServicesAutoConfiguration {
             var properties = bindProperties(OpenLitDevServicesProperties.CONFIG_PREFIX, OpenLitDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("openlit")
+                    .name(SERVICE_NAME)
                     .title("OpenLIT")
                     .description("Open-source platform based on OpenTelemetry for tracing, evaluating, and improving AI applications.")
                     .icon("scan-eye")
@@ -51,7 +52,6 @@ public final class OpenLitDevServicesAutoConfiguration {
                     .port(OpenLitContainer.UI_PORT)
                     .additionalPort(OpenLitContainer.OTLP_GRPC_PORT, properties.getOtlpGrpcPort())
                     .additionalPort(OpenLitContainer.OTLP_HTTP_PORT, properties.getOtlpHttpPort())
-                    .discovery(OtlpConnectionDetails.class, OpenLitDiscoveredConnectionDetails::new)
                     .link("OpenLIT UI", OpenLitContainer.UI_PORT));
         }
 

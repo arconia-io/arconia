@@ -1,0 +1,4 @@
+org.springframework.boot.autoconfigure.service.connection.ConnectionDetailsFactory=\
+  io.arconia.dev.services.lgtm.LgtmDiscoveredContainerConnectionDetailsFactory$Logging,\
+  io.arconia.dev.services.lgtm.LgtmDiscoveredContainerConnectionDetailsFactory$Metrics,\
+  io.arconia.dev.services.lgtm.LgtmDiscoveredContainerConnectionDetailsFactory$Tracing

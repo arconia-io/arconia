@@ -21,7 +21,6 @@ import io.arconia.opentelemetry.autoconfigure.exporter.OpenTelemetryExporterAuto
 import io.arconia.opentelemetry.autoconfigure.logs.exporter.OpenTelemetryLoggingExporterProperties;
 import io.arconia.opentelemetry.autoconfigure.metrics.exporter.OpenTelemetryMetricsExporterProperties;
 import io.arconia.opentelemetry.autoconfigure.traces.exporter.ConditionalOnOpenTelemetryTracingExporter;
-import io.arconia.opentelemetry.autoconfigure.traces.exporter.otlp.OtlpTracingConnectionDetails;
 import io.arconia.testcontainers.phoenix.PhoenixContainer;
 
 /**
@@ -32,6 +31,8 @@ import io.arconia.testcontainers.phoenix.PhoenixContainer;
 @EnableConfigurationProperties(PhoenixDevServicesProperties.class)
 @Import(PhoenixExportersRegistrar.class)
 public final class PhoenixDevServicesAutoConfiguration {
+
+    static final String SERVICE_NAME = "phoenix";
 
     static final String COMPATIBLE_IMAGE_NAME = "arizephoenix/phoenix";
 
@@ -65,7 +66,7 @@ public final class PhoenixDevServicesAutoConfiguration {
             var properties = bindProperties(PhoenixDevServicesProperties.CONFIG_PREFIX, PhoenixDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("phoenix")
+                    .name(SERVICE_NAME)
                     .title("Phoenix")
                     .description("AI observability platform for experimenting with, evaluating, and troubleshooting AI applications.")
                     .icon("flame")
@@ -75,7 +76,6 @@ public final class PhoenixDevServicesAutoConfiguration {
                     .port(PhoenixContainer.HTTP_PORT)
                     .additionalPort(PhoenixContainer.OTLP_GRPC_PORT, properties.getOtlpGrpcPort())
                     .ssl(PhoenixDevServicesAutoConfiguration::configureSsl)
-                    .discovery(OtlpTracingConnectionDetails.class, PhoenixDiscoveredConnectionDetails::new)
                     .link("Phoenix UI", PhoenixContainer.HTTP_PORT));
         }
 

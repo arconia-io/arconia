@@ -20,7 +20,6 @@ import io.arconia.dev.services.core.registration.DevServicesRegistry;
 import io.arconia.dev.services.core.ssl.SslBundleFiles;
 import io.arconia.dev.services.lgtm.LgtmDevServicesAutoConfiguration.LgtmDevServicesRegistrar;
 import io.arconia.opentelemetry.autoconfigure.exporter.otlp.ConditionalOnOtlpExport;
-import io.arconia.opentelemetry.autoconfigure.exporter.otlp.OtlpConnectionDetails;
 
 /**
  * Auto-configuration for Grafana LGTM Dev Services.
@@ -31,6 +30,8 @@ import io.arconia.opentelemetry.autoconfigure.exporter.otlp.OtlpConnectionDetail
 @EnableConfigurationProperties(LgtmDevServicesProperties.class)
 @Import(LgtmDevServicesRegistrar.class)
 public final class LgtmDevServicesAutoConfiguration {
+
+    static final String SERVICE_NAME = "lgtm";
 
     static final String COMPATIBLE_IMAGE_NAME = "grafana/otel-lgtm";
 
@@ -122,7 +123,7 @@ public final class LgtmDevServicesAutoConfiguration {
             var properties = bindProperties(LgtmDevServicesProperties.CONFIG_PREFIX, LgtmDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("lgtm")
+                    .name(SERVICE_NAME)
                     .title("Grafana LGTM")
                     .description("Observability platform based on OpenTelemetry for exploring logs, metrics, and traces with Grafana, Loki, Prometheus, and Tempo.")
                     .icon("chart-no-axes-combined")
@@ -139,7 +140,6 @@ public final class LgtmDevServicesAutoConfiguration {
                     .additionalPort(TEMPO_PORT, properties.getTempoPort())
                     .additionalPort(PROMETHEUS_PORT, properties.getPrometheusPort())
                     .ssl(LgtmDevServicesAutoConfiguration::configureSsl)
-                    .discovery(OtlpConnectionDetails.class, LgtmDiscoveredConnectionDetails::new)
                     .link("Grafana", GRAFANA_PORT)
                     .link("Prometheus", PROMETHEUS_PORT)
                     .link("Tempo MCP", TEMPO_PORT, TEMPO_MCP_PATH));

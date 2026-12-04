@@ -38,11 +38,6 @@ class OpenLitOtlpContainerConnectionDetailsFactoryTests extends OpenLitTestconta
     OtlpLoggingConnectionDetails loggingConnectionDetails;
 
     @Test
-    void shouldProvideSingleConnectionDetailsForAllSignals() {
-        assertThat(tracingConnectionDetails).isSameAs(metricsConnectionDetails).isSameAs(loggingConnectionDetails);
-    }
-
-    @Test
     void shouldProvideTracesConnectionDetailsForHttpProtobuf() {
         String url = tracingConnectionDetails.getTracesUrl(Protocol.HTTP_PROTOBUF);
         assertThat(url).isEqualTo("http://%s:%d%s".formatted(openLitContainer.getHost(),

@@ -5,9 +5,15 @@ io.arconia.opentelemetry.autoconfigure.config.OpenTelemetryEnvironmentPostProces
 # Connection Details Factories
 org.springframework.boot.autoconfigure.service.connection.ConnectionDetailsFactory=\
 io.arconia.opentelemetry.testcontainers.LangfuseOtlpTracingContainerConnectionDetailsFactory,\
-io.arconia.opentelemetry.testcontainers.LgtmOtlpContainerConnectionDetailsFactory,\
-io.arconia.opentelemetry.testcontainers.OtelCollectorOtlpContainerConnectionDetailsFactory,\
-io.arconia.opentelemetry.testcontainers.OpenLitOtlpContainerConnectionDetailsFactory,\
+io.arconia.opentelemetry.testcontainers.LgtmOtlpContainerConnectionDetailsFactory$Logging,\
+io.arconia.opentelemetry.testcontainers.LgtmOtlpContainerConnectionDetailsFactory$Metrics,\
+io.arconia.opentelemetry.testcontainers.LgtmOtlpContainerConnectionDetailsFactory$Tracing,\
+io.arconia.opentelemetry.testcontainers.OtelCollectorOtlpContainerConnectionDetailsFactory$Logging,\
+io.arconia.opentelemetry.testcontainers.OtelCollectorOtlpContainerConnectionDetailsFactory$Metrics,\
+io.arconia.opentelemetry.testcontainers.OtelCollectorOtlpContainerConnectionDetailsFactory$Tracing,\
+io.arconia.opentelemetry.testcontainers.OpenLitOtlpContainerConnectionDetailsFactory$Logging,\
+io.arconia.opentelemetry.testcontainers.OpenLitOtlpContainerConnectionDetailsFactory$Metrics,\
+io.arconia.opentelemetry.testcontainers.OpenLitOtlpContainerConnectionDetailsFactory$Tracing,\
 io.arconia.opentelemetry.testcontainers.PhoenixOtlpTracingContainerConnectionDetailsFactory
 
 # Application Listeners

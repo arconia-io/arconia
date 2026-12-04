@@ -16,6 +16,10 @@ We provide an automated way to upgrade your project to the latest version of Arc
 * The RabbitMQ and Artemis Dev Services now connect AMQP 1.0 clients as well when the application uses a Dev Service started by another application: `spring-boot-starter-amqp-rabbitmq` and `spring-boot-starter-amqp` for RabbitMQ, `spring-boot-starter-amqp` for Artemis. Before, only the AMQP 0.9.1 client of RabbitMQ and the JMS client of Artemis were connected in that case.
 * The two Dev Services no longer bring `spring-boot-rabbitmq` and `spring-boot-artemis` into your application. An application using only an AMQP 1.0 client no longer gets the auto-configuration of the other client on its development and test classpaths. If your application relied on the Dev Service for that dependency, add the Spring Boot starter of the client you use.
 
+=== Grafana LGTM, OpenTelemetry Collector and OpenLIT
+
+* The connection details of these Dev Services are now provided for each OpenTelemetry signal separately. If your application defines its own connection details for one signal, for example `OtlpTracingConnectionDetails` to send traces elsewhere, metrics and logs keep going to the Dev Service. Before, defining the connection details of one signal disconnected all three from the Dev Service.
+
 === Ollama
 
 * Applications using only the Spring AI OpenAI module now share the Ollama Dev Service with other applications too: they connect to an Ollama Dev Service started by another application, and the one they start can be discovered in turn. Before, this required the Spring AI Ollama module.

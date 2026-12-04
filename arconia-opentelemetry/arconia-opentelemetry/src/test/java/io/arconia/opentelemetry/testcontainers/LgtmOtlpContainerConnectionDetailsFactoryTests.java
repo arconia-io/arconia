@@ -2,10 +2,16 @@ package io.arconia.opentelemetry.testcontainers;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import org.testcontainers.grafana.LgtmStackContainer;
 
 import io.arconia.opentelemetry.autoconfigure.exporter.otlp.Protocol;
 import io.arconia.opentelemetry.autoconfigure.logs.exporter.otlp.OtlpLoggingConnectionDetails;
@@ -38,8 +44,16 @@ class LgtmOtlpContainerConnectionDetailsFactoryTests extends LgtmTestcontainers 
     OtlpLoggingConnectionDetails loggingConnectionDetails;
 
     @Test
-    void shouldProvideSingleConnectionDetailsForAllSignals() {
-        assertThat(tracingConnectionDetails).isSameAs(metricsConnectionDetails).isSameAs(loggingConnectionDetails);
+    void shouldKeepProvidingTheOtherSignalsWhenTheApplicationDefinesTheConnectionDetailsOfOne() {
+        new ApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(ServiceConnectionAutoConfiguration.class))
+                .withUserConfiguration(OwnTracingConnectionDetailsConfiguration.class)
+                .run(context -> {
+                    assertThat(context.getBean(OtlpTracingConnectionDetails.class).getTracesUrl(Protocol.HTTP_PROTOBUF))
+                            .isEqualTo("https://tracing.example.org");
+                    assertThat(context).hasSingleBean(OtlpMetricsConnectionDetails.class);
+                    assertThat(context).hasSingleBean(OtlpLoggingConnectionDetails.class);
+                });
     }
 
     @Test
@@ -76,6 +90,22 @@ class LgtmOtlpContainerConnectionDetailsFactoryTests extends LgtmTestcontainers 
     void shouldProvideLogsConnectionDetailsForGrpc() {
         String url = loggingConnectionDetails.getLogsUrl(Protocol.GRPC);
         assertThat(url).isEqualTo(lgtmContainer.getOtlpGrpcUrl());
+    }
+
+    // Not annotated with @Configuration, so that the test context of the class doesn't pick it up.
+    static class OwnTracingConnectionDetailsConfiguration {
+
+        @Bean
+        @ServiceConnection
+        LgtmStackContainer lgtmStackContainer() {
+            return new LgtmStackContainer(Images.LGTM);
+        }
+
+        @Bean
+        OtlpTracingConnectionDetails ownTracingConnectionDetails() {
+            return protocol -> "https://tracing.example.org";
+        }
+
     }
 
     @Configuration(proxyBeanMethods = false)
