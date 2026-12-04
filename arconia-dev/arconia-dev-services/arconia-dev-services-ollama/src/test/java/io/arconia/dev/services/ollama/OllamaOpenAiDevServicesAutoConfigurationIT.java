@@ -83,6 +83,27 @@ class OllamaOpenAiDevServicesAutoConfigurationIT {
                                 .isEqualTo("http://%s:%d/v1".formatted(
                                         discoveredContainer.getHost(), discoveredContainer.getMappedPort(ArconiaOllamaContainer.OLLAMA_PORT)));
                         assertThat(connectionDetails.getApiKey()).isEqualTo("ollama");
+                        // They are the ones of the discovered container, not derived from the Ollama ones.
+                        assertThat(context.getBeanNamesForType(OpenAiConnectionDetails.class))
+                                .containsExactly("devService.connectionDetails.ollama.openAiConnectionDetails");
+                    });
+        }
+    }
+
+    @Test
+    void openAiConnectionDetailsNotProvidedForDiscoveredContainerWhenCompatibilityIsDisabled() {
+        OllamaDevServicesProperties properties = new OllamaDevServicesProperties();
+        DevServiceContainers.awaitNoDiscoverableContainer("ollama");
+        try (OllamaContainer discoveredContainer = DevServiceContainers.discoverable(
+                new ArconiaOllamaContainer(properties), properties, "ollama", "another-application")) {
+            discoveredContainer.start();
+
+            contextRunner
+                    .withSystemProperties("arconia.bootstrap.mode=dev")
+                    .withPropertyValues("arconia.dev.services.ollama.openai-compatibility=false")
+                    .run(context -> {
+                        assertThat(context).doesNotHaveBean(OllamaContainer.class);
+                        assertThat(context).doesNotHaveBean(OpenAiConnectionDetails.class);
                     });
         }
     }

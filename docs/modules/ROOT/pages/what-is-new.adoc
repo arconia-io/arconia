@@ -18,4 +18,5 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 === Ollama
 
+* Applications using only the Spring AI OpenAI module now share the Ollama Dev Service with other applications too: they connect to an Ollama Dev Service started by another application, and the one they start can be discovered in turn. Before, this required the Spring AI Ollama module.
 * The Ollama Dev Service now connects the Spring AI OpenAI client to Ollama by providing `OpenAiConnectionDetails`, which Spring AI 2.1 introduces, instead of setting the `spring.ai.openai.base-url` and `spring.ai.openai.api-key` properties. The connection details still take precedence over those properties. If your application defines its own `OpenAiConnectionDetails` bean, that one is now used instead. Learn more about xref:dev-services:ollama.adoc#_spring_ai_openai_compatibility[Spring AI OpenAI Compatibility].

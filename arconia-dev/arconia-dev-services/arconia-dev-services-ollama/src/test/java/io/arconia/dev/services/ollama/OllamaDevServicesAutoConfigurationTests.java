@@ -52,7 +52,7 @@ class OllamaDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfigu
     }
 
     @Test
-    void withoutTheSpringAiOllamaModuleThenNoServiceConnection() {
+    void withoutTheSpringAiOllamaModuleThenContainerIsStillRegistered() {
         getContextRunner()
                 .withClassLoader(new FilteredClassLoader(OllamaConnectionDetails.class))
                 .withSystemProperties("arconia.bootstrap.mode=dev")
@@ -61,9 +61,11 @@ class OllamaDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfigu
                     String[] containerBeanNames = context.getBeanNamesForType(getContainerClass());
                     assertThat(containerBeanNames).hasSize(1);
                     var beanDefinition = (TestcontainerBeanDefinition) context.getBeanFactory().getBeanDefinition(containerBeanNames[0]);
-                    assertThat(beanDefinition.getAnnotations().isPresent(ServiceConnection.class)).isFalse();
-                    // The container is discoverable all the same: whether another application can
-                    // connect to it depends on the libraries that application has.
+                    // The service connection is always declared: the connection details are provided
+                    // for the libraries the application has, which may be none.
+                    assertThat(beanDefinition.getAnnotations().isPresent(ServiceConnection.class)).isTrue();
+                    // Whether another application can connect to the container depends on the libraries
+                    // that application has.
                     assertThat(context.getBean(getContainerClass()).getLabels()).containsEntry(DevServiceLabels.DISCOVERABLE, "true");
                 });
     }
