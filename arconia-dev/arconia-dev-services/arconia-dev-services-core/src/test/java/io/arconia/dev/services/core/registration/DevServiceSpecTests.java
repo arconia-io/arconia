@@ -71,6 +71,13 @@ class DevServiceSpecTests {
             assertThatIllegalArgumentException()
                     .isThrownBy(() -> completeSpec().documentation("docs.acme.io/fancydb").build())
                     .withMessage("Dev Service 'postgres': documentation must be an HTTP or HTTPS URL: docs.acme.io/fancydb");
+            // The same rule as the registration applies, so a URL it would reject fails here, naming the service.
+            assertThatIllegalArgumentException()
+                    .isThrownBy(() -> completeSpec().documentation("https://").build())
+                    .withMessage("Dev Service 'postgres': documentation must be an HTTP or HTTPS URL: https://");
+            assertThatIllegalArgumentException()
+                    .isThrownBy(() -> completeSpec().documentation("http://docs.acme.io/fancy db").build())
+                    .withMessage("Dev Service 'postgres': documentation must be an HTTP or HTTPS URL: http://docs.acme.io/fancy db");
         }
 
         @Test

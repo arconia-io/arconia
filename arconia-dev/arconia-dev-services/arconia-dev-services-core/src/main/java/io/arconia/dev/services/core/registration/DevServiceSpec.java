@@ -23,6 +23,7 @@ import org.testcontainers.containers.GenericContainer;
 import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.services.api.config.DevServicesProperties;
 import io.arconia.dev.services.api.config.SslDevServicesProperties;
+import io.arconia.dev.services.api.registration.HttpUrls;
 import io.arconia.dev.services.core.registration.DevServiceDefinition.Discovery;
 import io.arconia.dev.services.core.registration.DevServiceDefinition.LinkDefinition;
 import io.arconia.dev.services.core.registration.DevServiceDefinition.PortBinding;
@@ -327,7 +328,7 @@ public final class DevServiceSpec {
         Assert.isTrue(description == null || StringUtils.hasText(description), () -> prefix + "description cannot be empty");
         Assert.isTrue(icon == null || NAME_PATTERN.matcher(icon).matches(),
                 () -> prefix + "icon must contain only lowercase letters, digits, and single dashes between them: " + icon);
-        Assert.isTrue(documentation == null || documentation.startsWith("http://") || documentation.startsWith("https://"),
+        Assert.isTrue(documentation == null || HttpUrls.isHttpUrl(documentation),
                 () -> prefix + "documentation must be an HTTP or HTTPS URL: " + documentation);
         Assert.isTrue(category == null || StringUtils.hasText(category), () -> prefix + "category cannot be empty");
         Assert.notNull(properties, () -> prefix + "properties cannot be null");
