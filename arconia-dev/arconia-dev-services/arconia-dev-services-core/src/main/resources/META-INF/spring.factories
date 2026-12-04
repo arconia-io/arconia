@@ -1,2 +1,5 @@
 org.springframework.boot.diagnostics.FailureAnalyzer=\
   io.arconia.dev.services.core.autoconfigure.MultipleDevServicesFailureAnalyzer
+
+org.springframework.boot.autoconfigure.service.connection.ConnectionDetailsFactory=\
+  io.arconia.dev.services.core.registration.DevServiceContainerConnectionDetailsFactory

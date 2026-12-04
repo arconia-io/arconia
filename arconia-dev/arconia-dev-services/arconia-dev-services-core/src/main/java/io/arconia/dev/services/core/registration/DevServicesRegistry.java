@@ -356,6 +356,7 @@ public final class DevServicesRegistry {
         // The annotations Spring Boot reads from the container bean: the service connection, and
         // what makes the application connect over SSL when the dev service is secured with it.
         List<Annotation> annotations = new ArrayList<>();
+        annotations.add(AnnotationUtils.synthesizeAnnotation(DevServiceContainer.class));
         if (service.serviceConnection()) {
             Map<String, Object> annotationAttributes = new HashMap<>();
             if (StringUtils.hasText(service.serviceConnectionName())) {
