@@ -32,7 +32,7 @@ public final class PostgresqlDevServicesAutoConfiguration {
 
     static final String READY_REGEX = ".*database system is ready to accept connections.*\\s";
 
-    static final String SKIPPING_INITIALIZATION_REGEX = ".*PostgreSQL Database directory appears to contain a database; Skipping initialization:*\\s";
+    static final String SKIPPING_INITIALIZATION_REGEX = ".*PostgreSQL Database directory appears to contain a database; Skipping initialization.*\\s";
 
     static PostgreSQLContainer createContainer(PostgresqlDevServicesProperties properties) {
         var container = new PostgreSQLContainer(DockerImageName.parse(properties.getImageName()).asCompatibleSubstituteFor(COMPATIBLE_IMAGE_NAME));
