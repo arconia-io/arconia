@@ -3,12 +3,16 @@
 
 A service providing a https://www.rabbitmq.com[RabbitMQ] event broker for development and testing purposes.
 
-It works with Spring Boot libraries that support AMQP or RabbitMQ, including:
+It works with the Spring Boot libraries that connect to RabbitMQ, whichever your application uses:
 
-* https://spring.io/projects/spring-amqp[Spring AMQP]
+* https://spring.io/projects/spring-amqp[Spring AMQP] with the RabbitMQ client for AMQP 0.9.1 (`spring-boot-starter-rabbitmq`)
+* Spring AMQP with the RabbitMQ client for AMQP 1.0 (`spring-boot-starter-amqp-rabbitmq`)
+* Spring AMQP with a generic AMQP 1.0 client (`spring-boot-starter-amqp`)
 * https://spring.io/projects/spring-cloud-stream[Spring Cloud Stream]
 
-When the application connects to a RabbitMQ Dev Service started by another application, it gets the connection details of Spring AMQP only.
+The Dev Service connects each of the libraries your application has, both when the application starts the container and when it connects to a RabbitMQ Dev Service started by another application. The Dev Service doesn't bring any of them: add the one you use as a dependency of your application, as you would to run it in production.
+
+NOTE: Spring Boot has no SSL support for the generic AMQP 1.0 client yet. When SSL is enabled for the Dev Service, that client keeps connecting to the plain AMQP port.
 
 == Dependencies
 

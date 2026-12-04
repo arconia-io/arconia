@@ -1,0 +1,4 @@
+org.springframework.boot.autoconfigure.service.connection.ConnectionDetailsFactory=\
+  io.arconia.dev.services.rabbitmq.RabbitMqAmqpDiscoveredContainerConnectionDetailsFactory,\
+  io.arconia.dev.services.rabbitmq.RabbitMqAmqpRabbitDiscoveredContainerConnectionDetailsFactory,\
+  io.arconia.dev.services.rabbitmq.RabbitMqDiscoveredContainerConnectionDetailsFactory

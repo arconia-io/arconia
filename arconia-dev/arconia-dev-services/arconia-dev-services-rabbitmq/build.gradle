@@ -10,12 +10,17 @@ dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
 
     api project(":arconia-dev-services-core")
-    api "org.springframework.boot:spring-boot-rabbitmq"
     api "org.springframework.boot:spring-boot-autoconfigure"
     api "org.testcontainers:testcontainers-rabbitmq"
 
+    optional "org.springframework.boot:spring-boot-amqp"
+    optional "org.springframework.boot:spring-boot-amqp-rabbitmq"
+    optional "org.springframework.boot:spring-boot-rabbitmq"
+
     testImplementation testFixtures(project(":arconia-dev-services-core"))
     testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testImplementation "org.springframework.boot:spring-boot-amqp"
+    testImplementation "org.springframework.boot:spring-boot-amqp-rabbitmq"
     testImplementation "org.springframework.boot:spring-boot-starter-rabbitmq"
     testImplementation "org.testcontainers:testcontainers-junit-jupiter"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"

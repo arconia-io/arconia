@@ -11,6 +11,11 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 * When an application connects to a relational database Dev Service started by another application (the `framework` reuse strategy), Flyway and Liquibase now connect to that database as well. Before, they kept using the `spring.flyway.*` and `spring.liquibase.*` connection properties when those were set.
 
+=== RabbitMQ and Artemis
+
+* The RabbitMQ and Artemis Dev Services now connect AMQP 1.0 clients as well when the application uses a Dev Service started by another application: `spring-boot-starter-amqp-rabbitmq` and `spring-boot-starter-amqp` for RabbitMQ, `spring-boot-starter-amqp` for Artemis. Before, only the AMQP 0.9.1 client of RabbitMQ and the JMS client of Artemis were connected in that case.
+* The two Dev Services no longer bring `spring-boot-rabbitmq` and `spring-boot-artemis` into your application. An application using only an AMQP 1.0 client no longer gets the auto-configuration of the other client on its development and test classpaths. If your application relied on the Dev Service for that dependency, add the Spring Boot starter of the client you use.
+
 === Ollama
 
 * The Ollama Dev Service now connects the Spring AI OpenAI client to Ollama by providing `OpenAiConnectionDetails`, which Spring AI 2.1 introduces, instead of setting the `spring.ai.openai.base-url` and `spring.ai.openai.api-key` properties. The connection details still take precedence over those properties. If your application defines its own `OpenAiConnectionDetails` bean, that one is now used instead. Learn more about xref:dev-services:ollama.adoc#_spring_ai_openai_compatibility[Spring AI OpenAI Compatibility].

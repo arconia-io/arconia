@@ -4,7 +4,10 @@ import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.amqp.autoconfigure.AmqpConnectionDetails;
 import org.springframework.boot.artemis.autoconfigure.ArtemisConnectionDetails;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.boot.artemis.autoconfigure.ArtemisMode;
 import org.springframework.boot.test.context.assertj.AssertableApplicationContext;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -46,6 +49,24 @@ class ArtemisDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfig
         assertThat(connectionDetails.getBrokerUrl()).isEqualTo(container.getBrokerUrl());
         assertThat(connectionDetails.getUser()).isEqualTo(container.getUser());
         assertThat(connectionDetails.getPassword()).isEqualTo(container.getPassword());
+
+        // An AMQP 1.0 client connects to the AMQP listener of the discovered container.
+        AmqpConnectionDetails amqp = context.getBean(AmqpConnectionDetails.class);
+        assertThat(amqp.getAddress()).isEqualTo(new AmqpConnectionDetails.Address(container.getHost(),
+                container.getMappedPort(ArtemisDevServicesAutoConfiguration.AMQP_PORT)));
+        assertThat(amqp.getUsername()).isEqualTo(container.getUser());
+        assertThat(amqp.getPassword()).isEqualTo(container.getPassword());
+    }
+
+    @Test
+    void connectionDetailsAvailableForEveryClient() {
+        getContextRunner()
+                .withConfiguration(AutoConfigurations.of(ServiceConnectionAutoConfiguration.class))
+                .withSystemProperties("arconia.bootstrap.mode=test")
+                .run(context -> {
+                    assertThat(context).hasSingleBean(ArtemisConnectionDetails.class);
+                    assertThat(context).hasSingleBean(AmqpConnectionDetails.class);
+                });
     }
 
     @Test

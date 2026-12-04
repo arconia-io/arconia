@@ -1,10 +1,15 @@
 package io.arconia.dev.services.rabbitmq;
 
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.amqp.autoconfigure.AmqpConnectionDetails;
+import org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitConnectionDetails;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.rabbitmq.autoconfigure.RabbitConnectionDetails;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.boot.test.context.assertj.AssertableApplicationContext;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.rabbitmq.RabbitMQContainer;
@@ -46,6 +51,29 @@ class RabbitMqDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfi
                 .isEqualTo(container.getAmqpUrl());
         assertThat(connectionDetails.getUsername()).isEqualTo(container.getAdminUsername());
         assertThat(connectionDetails.getPassword()).isEqualTo(container.getAdminPassword());
+
+        // The AMQP 1.0 clients connect to the same listener of the discovered container.
+        URI amqpUri = URI.create(container.getAmqpUrl());
+        AmqpRabbitConnectionDetails amqpRabbit = context.getBean(AmqpRabbitConnectionDetails.class);
+        assertThat(amqpRabbit.getAddress()).isEqualTo(new AmqpRabbitConnectionDetails.Address(amqpUri.getHost(), amqpUri.getPort()));
+        assertThat(amqpRabbit.getUsername()).isEqualTo(container.getAdminUsername());
+        assertThat(amqpRabbit.getPassword()).isEqualTo(container.getAdminPassword());
+        AmqpConnectionDetails amqp = context.getBean(AmqpConnectionDetails.class);
+        assertThat(amqp.getAddress()).isEqualTo(new AmqpConnectionDetails.Address(amqpUri.getHost(), amqpUri.getPort()));
+        assertThat(amqp.getUsername()).isEqualTo(container.getAdminUsername());
+        assertThat(amqp.getPassword()).isEqualTo(container.getAdminPassword());
+    }
+
+    @Test
+    void connectionDetailsAvailableForEveryClient() {
+        getContextRunner()
+                .withConfiguration(AutoConfigurations.of(ServiceConnectionAutoConfiguration.class))
+                .withSystemProperties("arconia.bootstrap.mode=test")
+                .run(context -> {
+                    assertThat(context).hasSingleBean(RabbitConnectionDetails.class);
+                    assertThat(context).hasSingleBean(AmqpRabbitConnectionDetails.class);
+                    assertThat(context).hasSingleBean(AmqpConnectionDetails.class);
+                });
     }
 
     @Test

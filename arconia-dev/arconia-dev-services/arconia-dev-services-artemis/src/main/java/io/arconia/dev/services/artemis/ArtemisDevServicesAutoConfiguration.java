@@ -1,6 +1,5 @@
 package io.arconia.dev.services.artemis;
 
-import org.springframework.boot.artemis.autoconfigure.ArtemisConnectionDetails;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
@@ -23,10 +22,14 @@ import io.arconia.dev.services.core.registration.DevServicesRegistry;
 @Import(ArtemisDevServicesRegistrar.class)
 public final class ArtemisDevServicesAutoConfiguration {
 
+    static final String SERVICE_NAME = "artemis";
+
     static final String COMPATIBLE_IMAGE_NAME = "apache/activemq-artemis";
 
     // CORE, MQTT, AMQP, HORNETQ, STOMP, OPENWIRE
     static final int TCP_PORT = 61616;
+
+    static final int AMQP_PORT = 5672;
 
     static final int WEB_CONSOLE_PORT = 8161;
 
@@ -44,7 +47,7 @@ public final class ArtemisDevServicesAutoConfiguration {
             var properties = bindProperties(ArtemisDevServicesProperties.CONFIG_PREFIX, ArtemisDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("artemis")
+                    .name(SERVICE_NAME)
                     .title("Artemis")
                     .description("Multi-protocol message broker for high-performance asynchronous messaging.")
                     .icon("mails")
@@ -52,8 +55,6 @@ public final class ArtemisDevServicesAutoConfiguration {
                     .container(ArtemisContainer.class, () -> createContainer(properties))
                     .port(TCP_PORT)
                     .additionalPort(WEB_CONSOLE_PORT, properties.getManagementConsolePort())
-                    .discovery(ArtemisConnectionDetails.class,
-                            container -> new ArtemisDiscoveredConnectionDetails(container, properties))
                     .link("Artemis Management Console", WEB_CONSOLE_PORT, "/console"));
         }
 

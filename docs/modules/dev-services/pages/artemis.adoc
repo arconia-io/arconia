@@ -3,10 +3,12 @@
 
 A service providing an https://activemq.apache.org/components/artemis/[ActiveMQ Artemis] event broker for development and testing purposes.
 
-It works with Spring Boot libraries that support JMS and ActiveMQ Artemis, including:
+It works with the Spring Boot libraries that connect to ActiveMQ Artemis, whichever your application uses:
 
-* https://docs.spring.io/spring-framework/reference/integration/jms.html[Spring JMS]
-* https://docs.spring.io/spring-boot/reference/messaging/jms.html#messaging.jms.artemis[Spring Boot Artemis]
+* https://docs.spring.io/spring-framework/reference/integration/jms.html[Spring JMS] with the https://docs.spring.io/spring-boot/reference/messaging/jms.html#messaging.jms.artemis[Artemis client] (`spring-boot-starter-artemis`)
+* Spring AMQP with a generic AMQP 1.0 client (`spring-boot-starter-amqp`)
+
+The Dev Service connects each of the libraries your application has, both when the application starts the container and when it connects to an Artemis Dev Service started by another application. The Dev Service doesn't bring any of them: add the one you use as a dependency of your application, as you would to run it in production.
 
 == Dependencies
 

@@ -1,6 +1,5 @@
 package io.arconia.dev.services.rabbitmq;
 
-import org.springframework.boot.rabbitmq.autoconfigure.RabbitConnectionDetails;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.ssl.SslBundle;
@@ -25,6 +24,8 @@ import io.arconia.dev.services.rabbitmq.RabbitMqDevServicesAutoConfiguration.Rab
 @EnableConfigurationProperties(RabbitMqDevServicesProperties.class)
 @Import(RabbitMqDevServicesRegistrar.class)
 public final class RabbitMqDevServicesAutoConfiguration {
+
+    static final String SERVICE_NAME = "rabbitmq";
 
     static final String COMPATIBLE_IMAGE_NAME = "rabbitmq";
 
@@ -77,7 +78,7 @@ public final class RabbitMqDevServicesAutoConfiguration {
             var properties = bindProperties(RabbitMqDevServicesProperties.CONFIG_PREFIX, RabbitMqDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("rabbitmq")
+                    .name(SERVICE_NAME)
                     .title("RabbitMQ")
                     .description("Open-source message broker for asynchronous messaging and streaming.")
                     .icon("rabbit")
@@ -86,8 +87,6 @@ public final class RabbitMqDevServicesAutoConfiguration {
                     .port(properties.getSsl().isEnabled() ? AMQPS_PORT : AMQP_PORT)
                     .additionalPort(HTTP_PORT, properties.getManagementConsolePort())
                     .ssl(RabbitMqDevServicesAutoConfiguration::configureSsl)
-                    .discovery(RabbitConnectionDetails.class,
-                            container -> new RabbitMqDiscoveredConnectionDetails(container, properties))
                     .link("RabbitMQ Management Console", HTTP_PORT));
         }
 
