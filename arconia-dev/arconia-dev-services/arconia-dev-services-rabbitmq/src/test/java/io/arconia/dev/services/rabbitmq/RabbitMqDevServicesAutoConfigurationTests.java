@@ -1,5 +1,6 @@
 package io.arconia.dev.services.rabbitmq;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -8,8 +9,11 @@ import org.springframework.boot.test.context.assertj.AssertableApplicationContex
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.rabbitmq.RabbitMQContainer;
 
+import io.arconia.dev.services.api.registration.DevServiceLink;
+import io.arconia.dev.services.api.registration.DevServiceRegistration;
 import io.arconia.dev.services.tests.BaseDevServicesAutoConfigurationTests;
 import io.arconia.dev.services.tests.DevServiceContainers;
+import io.arconia.dev.services.tests.DisabledIfDockerUnavailable;
 import io.arconia.dev.services.tests.SslTestCertificates;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -80,6 +84,18 @@ class RabbitMqDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfi
                     var container = (RabbitMQContainer) context.getBean(getContainerClass());
                     assertThat(container.getPortBindings()).contains("1234:" + RabbitMqDevServicesAutoConfiguration.AMQPS_PORT + "/tcp");
                 });
+    }
+
+    @Test
+    @DisabledIfDockerUnavailable
+    void devServiceLinksExposeTheManagementConsole() {
+        contextRunnerWithContainerLifecycle().run(context -> {
+            var container = context.getBean(getContainerClass());
+            List<DevServiceLink> links = context.getBean(DevServiceRegistration.class).getLinks();
+            assertThat(links).extracting(DevServiceLink::label).containsExactly("RabbitMQ Management Console");
+            assertThat(links).extracting(DevServiceLink::url).containsExactly(
+                    "http://" + container.getHost() + ":" + container.getMappedPort(RabbitMqDevServicesAutoConfiguration.HTTP_PORT));
+        });
     }
 
 }

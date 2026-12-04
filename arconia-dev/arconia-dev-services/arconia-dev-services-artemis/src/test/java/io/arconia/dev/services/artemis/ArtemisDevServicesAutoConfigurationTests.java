@@ -1,5 +1,6 @@
 package io.arconia.dev.services.artemis;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -10,7 +11,10 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
 
+import io.arconia.dev.services.api.registration.DevServiceLink;
+import io.arconia.dev.services.api.registration.DevServiceRegistration;
 import io.arconia.dev.services.tests.BaseDevServicesAutoConfigurationTests;
+import io.arconia.dev.services.tests.DisabledIfDockerUnavailable;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -57,6 +61,18 @@ class ArtemisDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfig
                     assertThat(container.getUser()).isEqualTo("myusername");
                     assertThat(container.getPassword()).isEqualTo("mypassword");
                 });
+    }
+
+    @Test
+    @DisabledIfDockerUnavailable
+    void devServiceLinksExposeTheManagementConsole() {
+        contextRunnerWithContainerLifecycle().run(context -> {
+            var container = context.getBean(getContainerClass());
+            List<DevServiceLink> links = context.getBean(DevServiceRegistration.class).getLinks();
+            assertThat(links).extracting(DevServiceLink::label).containsExactly("Artemis Management Console");
+            assertThat(links).extracting(DevServiceLink::url).containsExactly(
+                    "http://" + container.getHost() + ":" + container.getMappedPort(ArtemisDevServicesAutoConfiguration.WEB_CONSOLE_PORT) + "/console");
+        });
     }
 
 }
