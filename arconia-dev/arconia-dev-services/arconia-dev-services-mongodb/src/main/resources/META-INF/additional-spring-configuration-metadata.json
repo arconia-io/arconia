@@ -38,16 +38,6 @@
       "defaultValue": "TLS"
     },
     {
-      "name": "arconia.dev.services.mongodb.ssl.pem.options.ciphers",
-      "type": "java.util.Set<java.lang.String>",
-      "description": "Supported SSL ciphers."
-    },
-    {
-      "name": "arconia.dev.services.mongodb.ssl.pem.options.enabled-protocols",
-      "type": "java.util.Set<java.lang.String>",
-      "description": "Enabled SSL protocols."
-    },
-    {
       "name": "arconia.dev.services.mongodb.ssl.jks.keystore.type",
       "type": "java.lang.String",
       "description": "Type of the store to create, e.g. JKS."
@@ -82,16 +72,22 @@
       "type": "java.lang.String",
       "description": "SSL Protocol to use.",
       "defaultValue": "TLS"
-    },
-    {
-      "name": "arconia.dev.services.mongodb.ssl.jks.options.ciphers",
-      "type": "java.util.Set<java.lang.String>",
-      "description": "Supported SSL ciphers."
-    },
-    {
-      "name": "arconia.dev.services.mongodb.ssl.jks.options.enabled-protocols",
-      "type": "java.util.Set<java.lang.String>",
-      "description": "Enabled SSL protocols."
     }
-  ]
+  ],
+  "ignored": {
+    "properties": [
+      {
+        "name": "arconia.dev.services.mongodb.ssl.pem.options.ciphers"
+      },
+      {
+        "name": "arconia.dev.services.mongodb.ssl.pem.options.enabled-protocols"
+      },
+      {
+        "name": "arconia.dev.services.mongodb.ssl.jks.options.ciphers"
+      },
+      {
+        "name": "arconia.dev.services.mongodb.ssl.jks.options.enabled-protocols"
+      }
+    ]
+  }
 }

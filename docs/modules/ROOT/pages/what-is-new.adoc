@@ -27,6 +27,10 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 * The connection details of these Dev Services are now provided for each OpenTelemetry signal separately. If your application defines its own connection details for one signal, for example `OtlpTracingConnectionDetails` to send traces elsewhere, metrics and logs keep going to the Dev Service. Before, defining the connection details of one signal disconnected all three from the Dev Service.
 
+=== MongoDB
+
+* The MongoDB Dev Service no longer offers the `ssl.pem.options.*` and `ssl.jks.options.*` properties in your IDE. Spring Boot's MongoDB support doesn't accept these SSL options and fails at startup when they are set. Learn more about xref:dev-services:mongodb.adoc#_using_ssl[Using SSL with MongoDB].
+
 === Ollama
 
 * Applications using only the Spring AI OpenAI module now share the Ollama Dev Service with other applications too: they connect to an Ollama Dev Service started by another application, and the one they start can be discovered in turn. Before, this required the Spring AI Ollama module.

@@ -26,6 +26,7 @@
 | `TLS`
 | SSL Protocol to use.
 
+ifndef::ssl-options-unsupported[]
 | `arconia.dev.services.{service-name}.ssl.pem.options.ciphers`
 | 
 | Supported SSL ciphers.
@@ -33,6 +34,8 @@
 | `arconia.dev.services.{service-name}.ssl.pem.options.enabled-protocols`
 | 
 | Enabled SSL protocols.
+
+endif::ssl-options-unsupported[]
 
 | `arconia.dev.services.{service-name}.ssl.jks.keystore.location`
 | 
@@ -62,6 +65,7 @@
 | `TLS`
 | SSL Protocol to use.
 
+ifndef::ssl-options-unsupported[]
 | `arconia.dev.services.{service-name}.ssl.jks.options.ciphers`
 | 
 | Supported SSL ciphers.
@@ -69,3 +73,4 @@
 | `arconia.dev.services.{service-name}.ssl.jks.options.enabled-protocols`
 | 
 | Enabled SSL protocols.
+endif::ssl-options-unsupported[]

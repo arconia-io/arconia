@@ -1,5 +1,6 @@
 = MongoDB Dev Service
 :service-name: mongodb
+:ssl-options-unsupported:
 
 A service providing a https://www.mongodb.com[MongoDB] database for development and testing purposes. The database runs as a single-node replica set, so transactions and change streams work as they do in production.
 
@@ -76,5 +77,7 @@ include::partial$ssl-properties.adoc[]
 include::partial$using-ssl.adoc[]
 
 MongoDB then serves SSL on its port and still accepts plain connections, since Testcontainers sets up the replica set over one. Clients are not asked for a certificate.
+
+The `options` keys of the SSL bundle (`ciphers` and `enabled-protocols`) are not available for MongoDB: the Spring Boot MongoDB support doesn't accept them and fails at startup when they are set.
 
 include::partial$disabling-dev-service.adoc[]
