@@ -26,6 +26,11 @@ Your `@SpringBootTest` integration tests use the Dev Service with no additional 
 
 By default, each application starts its own MongoDB Dev Service. To let multiple applications running simultaneously in dev mode use the same one, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `framework`: the application connects to a running MongoDB Dev Service started by another application if available, or else starts its own that other applications can discover in turn. Learn more about xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
 
+[NOTE]
+====
+Keeping the database data in a host directory or volume mounted at `/data/db` with the `volumes` property isn't supported: a new container can't start on data that already holds a replica set, because the replica set is initialized at every start. To keep the data across application restarts in dev mode, set the `reuse-strategy` property to `testcontainers` instead, which keeps using the same container.
+====
+
 == Configuring the Dev Service
 
 You can configure the Dev Service via configuration properties.
