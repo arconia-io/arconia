@@ -5,7 +5,6 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
-import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.mariadb.MariaDBContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -29,13 +28,7 @@ public final class MariaDbDevServicesAutoConfiguration {
     static final int MARIADB_PORT = 3306;
 
     static MariaDBContainer createContainer(MariaDbDevServicesProperties properties) {
-        var container = new MariaDBContainer(DockerImageName.parse(properties.getImageName()).asCompatibleSubstituteFor(COMPATIBLE_IMAGE_NAME));
-        // Testcontainers uses a shared wait strategy instance across all containers.
-        // MariaDBContainer doesn't set a wait strategy of its own, so when we customize
-        // the startup timeout, it will be applied to all containers. Hence, we must
-        // provide an explicit wait strategy.
-        container.waitingFor(Wait.defaultWaitStrategy());
-        return container;
+        return new ArconiaMariaDbContainer(DockerImageName.parse(properties.getImageName()).asCompatibleSubstituteFor(COMPATIBLE_IMAGE_NAME));
     }
 
     static class MariaDbDevServicesRegistrar extends DevServicesRegistrar {

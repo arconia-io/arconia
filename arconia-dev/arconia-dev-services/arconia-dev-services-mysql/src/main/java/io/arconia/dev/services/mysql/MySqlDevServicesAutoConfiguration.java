@@ -5,7 +5,6 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
-import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.mysql.MySQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -27,13 +26,7 @@ public final class MySqlDevServicesAutoConfiguration {
     static final String COMPATIBLE_IMAGE_NAME = "mysql";
 
     static MySQLContainer createContainer(MySqlDevServicesProperties properties) {
-        var container = new MySQLContainer(DockerImageName.parse(properties.getImageName()).asCompatibleSubstituteFor(COMPATIBLE_IMAGE_NAME));
-        // Testcontainers uses a shared wait strategy instance across all containers.
-        // MySQLContainer doesn't set a wait strategy of its own, so when we customize
-        // the startup timeout, it will be applied to all containers. Hence, we must
-        // provide an explicit wait strategy.
-        container.waitingFor(Wait.defaultWaitStrategy());
-        return container;
+        return new ArconiaMySqlContainer(DockerImageName.parse(properties.getImageName()).asCompatibleSubstituteFor(COMPATIBLE_IMAGE_NAME));
     }
 
     static class MySqlDevServicesRegistrar extends DevServicesRegistrar {
