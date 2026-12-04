@@ -4,6 +4,7 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -15,6 +16,7 @@ import io.arconia.dev.services.core.registration.DevServicesRegistrar;
 import io.arconia.dev.services.core.registration.DevServicesRegistry;
 import io.arconia.dev.services.core.ssl.SslBundleFiles;
 import io.arconia.dev.services.phoenix.PhoenixDevServicesAutoConfiguration.PhoenixDevServicesRegistrar;
+import io.arconia.dev.services.phoenix.PhoenixDevServicesAutoConfiguration.PhoenixExportersRegistrar;
 import io.arconia.opentelemetry.autoconfigure.exporter.OpenTelemetryExporterAutoConfiguration;
 import io.arconia.opentelemetry.autoconfigure.logs.exporter.OpenTelemetryLoggingExporterProperties;
 import io.arconia.opentelemetry.autoconfigure.metrics.exporter.OpenTelemetryMetricsExporterProperties;
@@ -27,9 +29,8 @@ import io.arconia.testcontainers.phoenix.PhoenixContainer;
  */
 @AutoConfiguration(before = { OpenTelemetryExporterAutoConfiguration.class, ServiceConnectionAutoConfiguration.class })
 @ConditionalOnDevServicesEnabled("phoenix")
-@ConditionalOnOpenTelemetryTracingExporter("otlp")
 @EnableConfigurationProperties(PhoenixDevServicesProperties.class)
-@Import(PhoenixDevServicesRegistrar.class)
+@Import(PhoenixExportersRegistrar.class)
 public final class PhoenixDevServicesAutoConfiguration {
 
     static final String COMPATIBLE_IMAGE_NAME = "arizephoenix/phoenix";
@@ -76,12 +77,31 @@ public final class PhoenixDevServicesAutoConfiguration {
                     .ssl(PhoenixDevServicesAutoConfiguration::configureSsl)
                     .discovery(OtlpTracingConnectionDetails.class, PhoenixDiscoveredConnectionDetails::new)
                     .link("Phoenix UI", PhoenixContainer.HTTP_PORT));
+        }
 
-            // Phoenix accepts traces only. Logs and metrics are not exported while the dev service is active.
+    }
+
+    /**
+     * Phoenix accepts traces only, so logs and metrics are not exported while the dev service
+     * is enabled, whether or not its container is started.
+     */
+    static class PhoenixExportersRegistrar extends DevServicesRegistrar {
+
+        @Override
+        protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
             addDynamicProperty(OpenTelemetryLoggingExporterProperties.CONFIG_PREFIX + ".type", () -> "none");
             addDynamicProperty(OpenTelemetryMetricsExporterProperties.CONFIG_PREFIX + ".type", () -> "none");
         }
 
     }
+
+    /**
+     * The dev service is only started when the application exports traces via OTLP, since it
+     * would receive nothing otherwise.
+     */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnOpenTelemetryTracingExporter("otlp")
+    @Import(PhoenixDevServicesRegistrar.class)
+    static class PhoenixDevServiceConfiguration {}
 
 }

@@ -3,6 +3,7 @@ package io.arconia.dev.services.langfuse;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
 import org.testcontainers.utility.DockerImageName;
@@ -12,6 +13,7 @@ import io.arconia.dev.services.core.registration.DevServiceCategories;
 import io.arconia.dev.services.core.registration.DevServicesRegistrar;
 import io.arconia.dev.services.core.registration.DevServicesRegistry;
 import io.arconia.dev.services.langfuse.LangfuseDevServicesAutoConfiguration.LangfuseDevServicesRegistrar;
+import io.arconia.dev.services.langfuse.LangfuseDevServicesAutoConfiguration.LangfuseExportersRegistrar;
 import io.arconia.opentelemetry.autoconfigure.exporter.OpenTelemetryExporterAutoConfiguration;
 import io.arconia.opentelemetry.autoconfigure.logs.exporter.OpenTelemetryLoggingExporterProperties;
 import io.arconia.opentelemetry.autoconfigure.metrics.exporter.OpenTelemetryMetricsExporterProperties;
@@ -24,9 +26,8 @@ import io.arconia.testcontainers.langfuse.LangfuseContainer;
  */
 @AutoConfiguration(before = { OpenTelemetryExporterAutoConfiguration.class, ServiceConnectionAutoConfiguration.class })
 @ConditionalOnDevServicesEnabled("langfuse")
-@ConditionalOnOpenTelemetryTracingExporter("otlp")
 @EnableConfigurationProperties(LangfuseDevServicesProperties.class)
-@Import(LangfuseDevServicesRegistrar.class)
+@Import(LangfuseExportersRegistrar.class)
 public final class LangfuseDevServicesAutoConfiguration {
 
     static final String COMPATIBLE_IMAGE_NAME = "langfuse/langfuse";
@@ -64,12 +65,31 @@ public final class LangfuseDevServicesAutoConfiguration {
                     .discovery(OtlpTracingConnectionDetails.class,
                             container -> new LangfuseDiscoveredConnectionDetails(container, properties))
                     .link("Langfuse UI", LangfuseContainer.HTTP_PORT));
+        }
 
-            // Langfuse accepts traces only. Logs and metrics are not exported while the dev service is active.
+    }
+
+    /**
+     * Langfuse accepts traces only, so logs and metrics are not exported while the dev service
+     * is enabled, whether or not its container is started.
+     */
+    static class LangfuseExportersRegistrar extends DevServicesRegistrar {
+
+        @Override
+        protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
             addDynamicProperty(OpenTelemetryLoggingExporterProperties.CONFIG_PREFIX + ".type", () -> "none");
             addDynamicProperty(OpenTelemetryMetricsExporterProperties.CONFIG_PREFIX + ".type", () -> "none");
         }
 
     }
+
+    /**
+     * The dev service is only started when the application exports traces via OTLP, since it
+     * would receive nothing otherwise.
+     */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnOpenTelemetryTracingExporter("otlp")
+    @Import(LangfuseDevServicesRegistrar.class)
+    static class LangfuseDevServiceConfiguration {}
 
 }

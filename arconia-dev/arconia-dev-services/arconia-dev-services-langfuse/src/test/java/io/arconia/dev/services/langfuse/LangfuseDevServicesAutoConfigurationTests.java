@@ -76,6 +76,32 @@ class LangfuseDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfi
     }
 
     @Test
+    void logsAndMetricsNotExportedWhenTracesAreNotExportedViaOtlp() {
+        contextRunnerWithOpenTelemetryExporters()
+                .withPropertyValues(
+                        "arconia.otel.traces.exporter.type=console",
+                        "arconia.otel.logs.exporter.type=otlp",
+                        "arconia.otel.metrics.exporter.type=otlp"
+                )
+                .run(context -> {
+                    assertThat(context).doesNotHaveBean(getContainerClass());
+                    assertThat(context).doesNotHaveBean(OtlpHttpLogRecordExporter.class);
+                    assertThat(context).doesNotHaveBean(OtlpHttpMetricExporter.class);
+                });
+    }
+
+    @Test
+    void logsAndMetricsNotExportedWhenTracesAreNotExported() {
+        contextRunnerWithOpenTelemetryExporters()
+                .withPropertyValues("management.tracing.export.enabled=false")
+                .run(context -> {
+                    assertThat(context).doesNotHaveBean(getContainerClass());
+                    assertThat(context).doesNotHaveBean(OtlpHttpLogRecordExporter.class);
+                    assertThat(context).doesNotHaveBean(OtlpHttpMetricExporter.class);
+                });
+    }
+
+    @Test
     void logsAndMetricsExportedWhenDisabled() {
         contextRunnerWithOpenTelemetryExporters()
                 .withPropertyValues("arconia.dev.services.langfuse.enabled=false")
