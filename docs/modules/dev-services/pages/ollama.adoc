@@ -26,7 +26,7 @@ By default, when running the application in dev mode, multiple applications runn
 
 == Pulling Models
 
-By default, the Ollama Dev Service starts without any model. You can have one or more models pulled automatically once the container is ready via the `models` property. They are pulled in the order they are declared.
+By default, the Ollama Dev Service starts without any model. You can have one or more models pulled automatically once the container is ready via the `models` property. They are pulled in the order they are declared. A model the container already has, as with a reused container or a mounted model store, is not pulled again, so the Dev Service then starts without reaching the model registry, even offline. Pulling models this way is mostly useful for the OpenAI-compatible integration, since the Spring AI Ollama module has a model initialization of its own (see below).
 
 [source,yaml]
 ----
@@ -38,6 +38,8 @@ arconia:
           - qwen3:0.6b
           - nomic-embed-text:v1.5
 ----
+
+If a pull takes longer than 5 minutes, the application fails to start. For larger models or slower connections, increase the `pull-timeout` property.
 
 [NOTE]
 ====
@@ -120,6 +122,10 @@ You can configure the Dev Service via configuration properties.
 | `arconia.dev.services.{service-name}.models`
 | `[]`
 | Names of the models to pull into the dev service once the container is ready, such as `qwen3:0.6b`. They are pulled in the order they are declared. When empty (default), no model is pulled.
+
+| `arconia.dev.services.{service-name}.pull-timeout`
+| `5m`
+| Maximum waiting time for each model to be pulled. A model the dev service already has is not pulled again.
 
 | `arconia.dev.services.{service-name}.openai-compatibility`
 | `true`

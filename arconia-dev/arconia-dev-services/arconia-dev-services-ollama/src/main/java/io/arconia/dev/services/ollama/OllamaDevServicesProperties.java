@@ -89,6 +89,11 @@ public class OllamaDevServicesProperties implements DevServicesProperties {
     private List<String> models = new ArrayList<>();
 
     /**
+     * Maximum waiting time for each model to be pulled. A model the dev service already has is not pulled again.
+     */
+    private Duration pullTimeout = Duration.ofMinutes(5);
+
+    /**
      * Whether to configure the Spring AI OpenAI client to use the OpenAI-compatible API exposed by the dev service,
      * when the Spring AI OpenAI module is on the classpath.
      */
@@ -189,6 +194,14 @@ public class OllamaDevServicesProperties implements DevServicesProperties {
 
     public void setModels(List<String> models) {
         this.models = models;
+    }
+
+    public Duration getPullTimeout() {
+        return pullTimeout;
+    }
+
+    public void setPullTimeout(Duration pullTimeout) {
+        this.pullTimeout = pullTimeout;
     }
 
     public boolean isOpenaiCompatibility() {

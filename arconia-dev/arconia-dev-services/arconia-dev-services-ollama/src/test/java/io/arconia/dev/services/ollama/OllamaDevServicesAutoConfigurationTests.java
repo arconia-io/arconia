@@ -1,5 +1,8 @@
 package io.arconia.dev.services.ollama;
 
+import java.time.Duration;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.model.ollama.autoconfigure.OllamaConnectionDetails;
 import org.springframework.boot.test.context.FilteredClassLoader;
@@ -15,6 +18,8 @@ import io.arconia.dev.services.tests.BaseDevServicesAutoConfigurationTests;
 import io.arconia.dev.services.tests.DisabledIfDockerUnavailable;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Tests for {@link OllamaDevServicesAutoConfiguration}.
@@ -81,6 +86,36 @@ class OllamaDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfigu
                         var result = container.execInContainer("ollama", "list");
                         assertThat(result.getExitCode()).isZero();
                         assertThat(result.getStdout()).contains(TEST_MODEL, OTHER_TEST_MODEL);
+                    }
+                    finally {
+                        container.stop();
+                    }
+                });
+    }
+
+    @Test
+    void modelsAlreadyAvailableNotPulledAgain() {
+        var properties = new OllamaDevServicesProperties();
+        properties.setModels(List.of(TEST_MODEL));
+        try (var container = new ArconiaOllamaContainer(properties)) {
+            container.start();
+            // A pull can't complete within this timeout, so the model must be skipped.
+            properties.setPullTimeout(Duration.ofMillis(1));
+            assertThatNoException().isThrownBy(container::pullMissingModels);
+        }
+    }
+
+    @Test
+    void pullTimeoutExceededThenStartupFails() {
+        getContextRunner()
+                .withPropertyValues("arconia.dev.services.ollama.models=" + TEST_MODEL,
+                        "arconia.dev.services.ollama.pull-timeout=1ms")
+                .run(context -> {
+                    var container = context.getBean(getContainerClass());
+                    try {
+                        assertThatThrownBy(container::start)
+                                .hasStackTraceContaining("Pulling Ollama model '%s' didn't complete within PT0.001S".formatted(TEST_MODEL))
+                                .hasStackTraceContaining("arconia.dev.services.ollama.pull-timeout");
                     }
                     finally {
                         container.stop();
