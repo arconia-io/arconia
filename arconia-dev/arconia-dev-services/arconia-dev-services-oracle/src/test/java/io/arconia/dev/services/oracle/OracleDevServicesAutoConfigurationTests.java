@@ -9,7 +9,7 @@ import io.arconia.dev.services.tests.BaseJdbcDevServicesAutoConfigurationTests;
  * <p>
  * The discovery test of the base class is not run (no discoverable container is created),
  * since the Oracle image is too heavy to start twice. The discovered connection details are
- * covered without Docker by {@code OracleDiscoveredConnectionDetailsTests}.
+ * covered without Docker by {@code OracleDiscoveredContainerConnectionDetailsFactoryTests}.
  */
 class OracleDevServicesAutoConfigurationTests extends BaseJdbcDevServicesAutoConfigurationTests {
 

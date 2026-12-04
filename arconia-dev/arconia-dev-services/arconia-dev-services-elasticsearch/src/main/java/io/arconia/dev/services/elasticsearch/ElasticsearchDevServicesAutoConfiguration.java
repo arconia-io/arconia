@@ -2,7 +2,6 @@ package io.arconia.dev.services.elasticsearch;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.elasticsearch.autoconfigure.ElasticsearchConnectionDetails;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.context.annotation.Import;
@@ -25,6 +24,8 @@ import io.arconia.dev.services.elasticsearch.ElasticsearchDevServicesAutoConfigu
 @EnableConfigurationProperties(ElasticsearchDevServicesProperties.class)
 @Import(ElasticsearchDevServicesRegistrar.class)
 public final class ElasticsearchDevServicesAutoConfiguration {
+
+    static final String SERVICE_NAME = "elasticsearch";
 
     static final String COMPATIBLE_IMAGE_NAME = "elasticsearch";
 
@@ -77,7 +78,7 @@ public final class ElasticsearchDevServicesAutoConfiguration {
             var properties = bindProperties(ElasticsearchDevServicesProperties.CONFIG_PREFIX, ElasticsearchDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("elasticsearch")
+                    .name(SERVICE_NAME)
                     .title("Elasticsearch")
                     .description("Distributed search and analytics engine for full-text, structured, and vector search.")
                     .icon("text-search")
@@ -86,9 +87,7 @@ public final class ElasticsearchDevServicesAutoConfiguration {
                     .port(ELASTICSEARCH_DEFAULT_PORT)
                     // With no key store configured, Elasticsearch generates its own certificate,
                     // which Spring Boot extracts from the container to trust it.
-                    .ssl(ElasticsearchDevServicesAutoConfiguration::configureSsl, SslKeyStoreRequirement.OPTIONAL)
-                    .discovery(ElasticsearchConnectionDetails.class,
-                            container -> new ElasticsearchDiscoveredConnectionDetails(container, properties)));
+                    .ssl(ElasticsearchDevServicesAutoConfiguration::configureSsl, SslKeyStoreRequirement.OPTIONAL));
         }
 
     }

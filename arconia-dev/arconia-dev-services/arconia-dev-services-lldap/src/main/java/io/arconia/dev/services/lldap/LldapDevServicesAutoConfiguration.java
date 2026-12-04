@@ -2,7 +2,6 @@ package io.arconia.dev.services.lldap;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.ldap.autoconfigure.LdapConnectionDetails;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
@@ -22,6 +21,8 @@ import io.arconia.dev.services.lldap.LldapDevServicesAutoConfiguration.LldapDevS
 @EnableConfigurationProperties(LldapDevServicesProperties.class)
 @Import(LldapDevServicesRegistrar.class)
 public final class LldapDevServicesAutoConfiguration {
+
+    static final String SERVICE_NAME = "lldap";
 
     static final String COMPATIBLE_IMAGE_NAME = "lldap/lldap";
 
@@ -51,7 +52,7 @@ public final class LldapDevServicesAutoConfiguration {
             var properties = bindProperties(LldapDevServicesProperties.CONFIG_PREFIX, LldapDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("lldap")
+                    .name(SERVICE_NAME)
                     .title("LLDAP")
                     .description("Lightweight authentication server with a simplified LDAP interface for managing users and groups.")
                     .icon("book-user")
@@ -59,8 +60,6 @@ public final class LldapDevServicesAutoConfiguration {
                     .container(LLdapContainer.class, () -> createContainer(properties))
                     .port(LDAP_PORT)
                     .additionalPort(UI_PORT, properties.getManagementConsolePort())
-                    .discovery(LdapConnectionDetails.class,
-                            container -> new LldapDiscoveredConnectionDetails(container, properties))
                     .link("LLDAP Console", UI_PORT));
         }
 

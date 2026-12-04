@@ -2,7 +2,6 @@ package io.arconia.dev.services.pulsar;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.pulsar.autoconfigure.PulsarConnectionDetails;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
@@ -23,6 +22,8 @@ import io.arconia.dev.services.pulsar.PulsarDevServicesAutoConfiguration.PulsarD
 @Import(PulsarDevServicesRegistrar.class)
 public final class PulsarDevServicesAutoConfiguration {
 
+    static final String SERVICE_NAME = "pulsar";
+
     static final String COMPATIBLE_IMAGE_NAME = "apachepulsar/pulsar";
 
     static PulsarContainer createContainer(PulsarDevServicesProperties properties) {
@@ -36,7 +37,7 @@ public final class PulsarDevServicesAutoConfiguration {
             var properties = bindProperties(PulsarDevServicesProperties.CONFIG_PREFIX, PulsarDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("pulsar")
+                    .name(SERVICE_NAME)
                     .title("Pulsar")
                     .description("Open-source distributed messaging and streaming platform built for the cloud.")
                     .icon("activity")
@@ -44,7 +45,6 @@ public final class PulsarDevServicesAutoConfiguration {
                     .container(PulsarContainer.class, () -> createContainer(properties))
                     .port(PulsarContainer.BROKER_PORT)
                     .additionalPort(PulsarContainer.BROKER_HTTP_PORT, properties.getAdminPort())
-                    .discovery(PulsarConnectionDetails.class, PulsarDiscoveredConnectionDetails::new)
                     .link("Pulsar Admin API", PulsarContainer.BROKER_HTTP_PORT));
         }
 

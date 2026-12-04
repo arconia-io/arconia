@@ -8,24 +8,27 @@ import org.junit.jupiter.api.Test;
 import io.floci.testcontainers.FlociContainer;
 
 import io.arconia.dev.services.api.registration.ContainerInfo;
+import io.arconia.dev.services.api.registration.DevServiceLabels;
 import io.arconia.dev.services.core.registration.DiscoveredContainer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Unit tests for the connection details of a Floci dev service running in a container
- * discovered from another application.
+ * Unit tests for {@link FlociDiscoveredContainerConnectionDetailsFactory}.
  */
-class FlociDiscoveredConnectionDetailsTests {
+class FlociDiscoveredContainerConnectionDetailsFactoryTests {
 
     private static final String HOST = "docker.host";
 
     private static final int MAPPED_PORT = 49152;
 
+    private final FlociDiscoveredContainerConnectionDetailsFactory factory = new FlociDiscoveredContainerConnectionDetailsFactory();
+
     @Test
     void connectionDetailsUseTheDefaultRegion() {
-        var connectionDetails = new FlociDiscoveredConnectionDetails(discoveredContainer(), new FlociDevServicesProperties());
+        var connectionDetails = factory.getConnectionDetails(discoveredContainer(new FlociDevServicesProperties()));
 
+        assertThat(connectionDetails).isNotNull();
         assertThat(connectionDetails.getEndpoint()).hasToString("http://docker.host:49152");
         assertThat(connectionDetails.getRegion()).isEqualTo("us-east-1");
     }
@@ -35,19 +38,21 @@ class FlociDiscoveredConnectionDetailsTests {
         var properties = new FlociDevServicesProperties();
         properties.setEnvironment(Map.of("FLOCI_DEFAULT_REGION", "eu-west-1"));
 
-        var connectionDetails = new FlociDiscoveredConnectionDetails(discoveredContainer(), properties);
+        var connectionDetails = factory.getConnectionDetails(discoveredContainer(properties));
 
+        assertThat(connectionDetails).isNotNull();
         assertThat(connectionDetails.getRegion()).isEqualTo("eu-west-1");
     }
 
-    private static DiscoveredContainer discoveredContainer() {
+    private static DiscoveredContainer discoveredContainer(FlociDevServicesProperties properties) {
         return DiscoveredContainer.builder().containerInfo(ContainerInfo.builder()
                 .id("abc123")
                 .imageName("floci/floci:latest")
                 .ports(List.of(new ContainerInfo.ContainerPort("0.0.0.0", FlociContainer.PORT, MAPPED_PORT, "tcp")))
+                .labels(Map.of(DevServiceLabels.NAME, FlociDevServicesAutoConfiguration.SERVICE_NAME))
                 .state("running")
                 .status("running")
-                .build()).host(HOST).build();
+                .build()).host(HOST).properties(properties).build();
     }
 
 }

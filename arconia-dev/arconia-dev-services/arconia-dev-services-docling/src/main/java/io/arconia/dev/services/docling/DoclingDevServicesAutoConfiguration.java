@@ -13,7 +13,6 @@ import io.arconia.dev.services.core.autoconfigure.ConditionalOnDevServicesEnable
 import io.arconia.dev.services.core.registration.DevServicesRegistrar;
 import io.arconia.dev.services.core.registration.DevServicesRegistry;
 import io.arconia.dev.services.docling.DoclingDevServicesAutoConfiguration.DoclingDevServicesRegistrar;
-import io.arconia.docling.autoconfigure.DoclingServeConnectionDetails;
 
 /**
  * Auto-configuration for Docling Dev Services.
@@ -23,6 +22,8 @@ import io.arconia.docling.autoconfigure.DoclingServeConnectionDetails;
 @EnableConfigurationProperties(DoclingDevServicesProperties.class)
 @Import(DoclingDevServicesRegistrar.class)
 public final class DoclingDevServicesAutoConfiguration {
+
+    static final String SERVICE_NAME = "docling";
 
     static DoclingServeContainer createContainer(DoclingDevServicesProperties properties) {
         return new DoclingServeContainer(DoclingServeContainerConfig.builder()
@@ -39,15 +40,13 @@ public final class DoclingDevServicesAutoConfiguration {
             var properties = bindProperties(DoclingDevServicesProperties.CONFIG_PREFIX, DoclingDevServicesProperties.class);
 
             registry.registerDevService(service -> {
-                service.name("docling")
+                service.name(SERVICE_NAME)
                         .title("Docling")
                         .description("Document processing service that parses PDFs, Office files, and other formats to get documents ready for generative AI.")
                         .icon("origami")
                         .properties(properties)
                         .container(DoclingServeContainer.class, () -> createContainer(properties))
-                        .port(DoclingServeContainer.DEFAULT_DOCLING_PORT)
-                        .discovery(DoclingServeConnectionDetails.class,
-                                container -> new DoclingDiscoveredConnectionDetails(container, properties));
+                        .port(DoclingServeContainer.DEFAULT_DOCLING_PORT);
                 if (properties.isUiEnabled()) {
                     service.link("Docling UI", DoclingServeContainer.DEFAULT_DOCLING_PORT, "/ui");
                 }

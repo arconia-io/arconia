@@ -2,7 +2,6 @@ package io.arconia.dev.services.mongodb.atlas;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.mongodb.autoconfigure.MongoConnectionDetails;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
@@ -24,6 +23,8 @@ import io.arconia.dev.services.mongodb.atlas.MongoDbAtlasDevServicesAutoConfigur
 @Import(MongoDbAtlasDevServicesRegistrar.class)
 public final class MongoDbAtlasDevServicesAutoConfiguration {
 
+    static final String SERVICE_NAME = "mongodb-atlas";
+
     static final String COMPATIBLE_IMAGE_NAME = "mongodb/mongodb-atlas-local";
 
     static final int MONGODB_PORT = 27017;
@@ -39,15 +40,14 @@ public final class MongoDbAtlasDevServicesAutoConfiguration {
             var properties = bindProperties(MongoDbAtlasDevServicesProperties.CONFIG_PREFIX, MongoDbAtlasDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("mongodb-atlas")
+                    .name(SERVICE_NAME)
                     .title("MongoDB Atlas")
                     .description("Document database with built-in full-text and vector search.")
                     .icon("file-json")
                     .category(DevServiceCategories.MONGODB)
                     .properties(properties)
                     .container(MongoDBAtlasLocalContainer.class, () -> createContainer(properties))
-                    .port(MONGODB_PORT)
-                    .discovery(MongoConnectionDetails.class, MongoDbAtlasDiscoveredConnectionDetails::new));
+                    .port(MONGODB_PORT));
         }
 
     }

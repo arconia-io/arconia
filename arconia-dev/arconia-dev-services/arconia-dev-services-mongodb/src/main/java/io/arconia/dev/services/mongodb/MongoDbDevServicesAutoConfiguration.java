@@ -5,7 +5,6 @@ import java.util.List;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.mongodb.autoconfigure.MongoConnectionDetails;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.context.annotation.Import;
@@ -28,6 +27,8 @@ import io.arconia.dev.services.mongodb.MongoDbDevServicesAutoConfiguration.Mongo
 @EnableConfigurationProperties(MongoDbDevServicesProperties.class)
 @Import(MongoDbDevServicesRegistrar.class)
 public final class MongoDbDevServicesAutoConfiguration {
+
+    static final String SERVICE_NAME = "mongodb";
 
     static final String COMPATIBLE_IMAGE_NAME = "mongo";
 
@@ -80,7 +81,7 @@ public final class MongoDbDevServicesAutoConfiguration {
             var properties = bindProperties(MongoDbDevServicesProperties.CONFIG_PREFIX, MongoDbDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("mongodb")
+                    .name(SERVICE_NAME)
                     .title("MongoDB")
                     .description("Document database for storing and querying JSON-like data.")
                     .icon("file-json")
@@ -88,8 +89,7 @@ public final class MongoDbDevServicesAutoConfiguration {
                     .properties(properties)
                     .container(MongoDBContainer.class, () -> createContainer(properties))
                     .port(MONGODB_PORT)
-                    .ssl(MongoDbDevServicesAutoConfiguration::configureSsl)
-                    .discovery(MongoConnectionDetails.class, MongoDbDiscoveredConnectionDetails::new));
+                    .ssl(MongoDbDevServicesAutoConfiguration::configureSsl));
         }
 
     }

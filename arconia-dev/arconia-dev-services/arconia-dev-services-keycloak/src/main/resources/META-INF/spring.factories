@@ -1,2 +1,3 @@
 org.springframework.boot.autoconfigure.service.connection.ConnectionDetailsFactory=\
-  io.arconia.dev.services.keycloak.KeycloakContainerConnectionDetailsFactory
+  io.arconia.dev.services.keycloak.KeycloakContainerConnectionDetailsFactory,\
+  io.arconia.dev.services.keycloak.KeycloakDiscoveredContainerConnectionDetailsFactory

@@ -2,7 +2,6 @@ package io.arconia.dev.services.kafka;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.kafka.autoconfigure.KafkaConnectionDetails;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.context.annotation.Import;
@@ -25,6 +24,8 @@ import io.arconia.dev.services.kafka.KafkaDevServicesAutoConfiguration.KafkaDevS
 @EnableConfigurationProperties(KafkaDevServicesProperties.class)
 @Import(KafkaDevServicesRegistrar.class)
 public final class KafkaDevServicesAutoConfiguration {
+
+    static final String SERVICE_NAME = "kafka";
 
     static final String COMPATIBLE_IMAGE_NAME = "apache/kafka-native";
 
@@ -72,15 +73,14 @@ public final class KafkaDevServicesAutoConfiguration {
             var properties = bindProperties(KafkaDevServicesProperties.CONFIG_PREFIX, KafkaDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("kafka")
+                    .name(SERVICE_NAME)
                     .title("Kafka")
                     .description("Open-source distributed event streaming platform for publishing, storing, and processing streams of events.")
                     .icon("share-2")
                     .properties(properties)
                     .container(KafkaContainer.class, () -> createContainer(properties))
                     .port(KAFKA_PORT)
-                    .ssl(KafkaDevServicesAutoConfiguration::configureSsl)
-                    .discovery(KafkaConnectionDetails.class, KafkaDiscoveredConnectionDetails::new));
+                    .ssl(KafkaDevServicesAutoConfiguration::configureSsl));
         }
 
     }

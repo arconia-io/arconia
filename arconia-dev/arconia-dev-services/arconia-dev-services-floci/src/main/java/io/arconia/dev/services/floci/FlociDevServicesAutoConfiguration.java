@@ -7,7 +7,6 @@ import java.util.List;
 import com.github.dockerjava.api.command.CreateContainerCmd;
 import com.github.dockerjava.api.model.HostConfig;
 
-import io.awspring.cloud.autoconfigure.core.AwsConnectionDetails;
 import io.awspring.cloud.autoconfigure.s3.S3ClientCustomizer;
 import io.floci.testcontainers.FlociContainer;
 
@@ -38,6 +37,8 @@ import io.arconia.dev.services.floci.FlociDevServicesAutoConfiguration.S3Configu
 @EnableConfigurationProperties(FlociDevServicesProperties.class)
 @Import({FlociDevServicesRegistrar.class, S3Configuration.class})
 public final class FlociDevServicesAutoConfiguration {
+
+    static final String SERVICE_NAME = "floci";
 
     static final String COMPATIBLE_IMAGE_NAME = "floci/floci";
 
@@ -89,7 +90,7 @@ public final class FlociDevServicesAutoConfiguration {
             var properties = bindProperties(FlociDevServicesProperties.CONFIG_PREFIX, FlociDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("floci")
+                    .name(SERVICE_NAME)
                     .title("Floci")
                     .description("Free and open-source local AWS emulator for developing and testing cloud applications.")
                     .icon("cloud-cog")
@@ -97,8 +98,6 @@ public final class FlociDevServicesAutoConfiguration {
                     .properties(properties)
                     .container(FlociContainer.class, () -> createContainer(properties))
                     .port(FlociContainer.PORT)
-                    .discovery(AwsConnectionDetails.class,
-                            container -> new FlociDiscoveredConnectionDetails(container, properties))
                     // Floci starts its web console in a container of its own on the first request to this path.
                     .link("Floci UI", FlociContainer.PORT, UI_PATH));
         }

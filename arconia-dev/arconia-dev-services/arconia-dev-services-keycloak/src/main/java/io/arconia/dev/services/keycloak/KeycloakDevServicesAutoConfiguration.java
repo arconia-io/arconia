@@ -23,6 +23,8 @@ import io.arconia.dev.services.keycloak.KeycloakDevServicesAutoConfiguration.Key
 @Import(KeycloakDevServicesRegistrar.class)
 public final class KeycloakDevServicesAutoConfiguration {
 
+    static final String SERVICE_NAME = "keycloak";
+
     static class KeycloakDevServicesRegistrar extends DevServicesRegistrar {
 
         @Override
@@ -31,7 +33,7 @@ public final class KeycloakDevServicesAutoConfiguration {
 
             registry.registerDevService(service -> {
                 service
-                    .name("keycloak")
+                    .name(SERVICE_NAME)
                     .title("Keycloak")
                     .description("Open-source identity and access management server for single sign-on with OAuth2 and OpenID Connect.")
                     .icon("key-round")
@@ -39,7 +41,6 @@ public final class KeycloakDevServicesAutoConfiguration {
                     .properties(properties)
                     .container(ArconiaKeycloakContainer.class, () -> new ArconiaKeycloakContainer(properties))
                     .port(ArconiaKeycloakContainer.HTTP_PORT)
-                    .discovery(KeycloakConnectionDetails.class, container -> new KeycloakDiscoveredConnectionDetails(container, properties))
                     .link("Keycloak Admin Console", ArconiaKeycloakContainer.HTTP_PORT, "/admin");
                 // With several realms, each link says which realm it is for, to tell them apart.
                 List<String> realms = KeycloakRealmMetadata.resolveRealmNames(properties);

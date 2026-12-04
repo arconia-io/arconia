@@ -5,7 +5,6 @@ import java.util.List;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.data.redis.autoconfigure.DataRedisConnectionDetails;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.context.annotation.Import;
@@ -28,6 +27,8 @@ import io.arconia.testcontainers.redis.RedisContainer;
 @EnableConfigurationProperties(RedisDevServicesProperties.class)
 @Import(RedisDevServicesRegistrar.class)
 public final class RedisDevServicesAutoConfiguration {
+
+    static final String SERVICE_NAME = "redis";
 
     static final String COMPATIBLE_IMAGE_NAME = "redis";
 
@@ -68,7 +69,7 @@ public final class RedisDevServicesAutoConfiguration {
             var properties = bindProperties(RedisDevServicesProperties.CONFIG_PREFIX, RedisDevServicesProperties.class);
 
             registry.registerDevService(service -> service
-                    .name("redis")
+                    .name(SERVICE_NAME)
                     .title("Redis")
                     .description("In-memory data store for caching, messaging, and fast access to data structures.")
                     .icon("database-zap")
@@ -77,8 +78,7 @@ public final class RedisDevServicesAutoConfiguration {
                     .container(RedisContainer.class, () -> createContainer(properties))
                     .port(RedisContainer.REDIS_PORT)
                     .serviceConnectionName(COMPATIBLE_IMAGE_NAME)
-                    .ssl(RedisDevServicesAutoConfiguration::configureSsl)
-                    .discovery(DataRedisConnectionDetails.class, RedisDiscoveredConnectionDetails::new));
+                    .ssl(RedisDevServicesAutoConfiguration::configureSsl));
         }
 
     }
