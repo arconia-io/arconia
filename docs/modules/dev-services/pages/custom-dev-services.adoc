@@ -231,7 +231,7 @@ The container is registered with Spring Boot's https://docs.spring.io/spring-boo
 
 * By container type (the default): if a `ContainerConnectionDetailsFactory` exists for your container's type (as is the case in Spring Boot for many containers shipped with Testcontainers modules, like `PostgreSQLContainer`), no further configuration is needed. When several libraries can connect to the same service, each one has its own factory, and the application gets the connection details of the ones it has.
 * By connection name: if the factory for your service matches by name rather than type, set it explicitly with `serviceConnectionName("<name>")` when registering the service. The name must match the one the factory requires, which is typically the container image name without registry and tag.
-* By dynamic properties: if no `ConnectionDetails` abstraction exists for your service, contribute configuration properties lazily from the registrar instead, as the FancyDB example does with `addDynamicProperty(...)`.
+* By dynamic properties: if no `ConnectionDetails` abstraction exists for your service, contribute configuration properties lazily from the registrar instead, as the FancyDB example does with `addDynamicProperty(...)`. The application is then considered connected to the Dev Services of that registrar, so the startup message never reports them as not connected.
 
 The property value is resolved lazily, every time the property is read, mirroring the semantics of Spring Boot's `@DynamicPropertySource`. Looking up the container bean from the supplier starts the container on demand if it isn't running yet, so the value is always the one of the running container.
 

@@ -1132,6 +1132,18 @@ class DevServicesRegistryTests {
         }
 
         @Test
+        void whenConnectedThroughDynamicPropertiesThenNothingIsReported(CapturedOutput output) {
+            contextRunner
+                    .withUserConfiguration(DynamicPropertyDevServiceConfiguration.class)
+                    .run(context -> {
+                        assertThat(context).hasNotFailed();
+                        assertThat(context.getEnvironment().getProperty("acme.linky.url")).isEqualTo("http://linky");
+                        assertThat(output).contains("Dev Service 'linky' is ready");
+                        assertThat(output).doesNotContain("the application doesn't connect to it");
+                    });
+        }
+
+        @Test
         void whenServiceConnectionsAreNotInUseThenNothingIsReported(CapturedOutput output) {
             new ApplicationContextRunner()
                     .withUserConfiguration(UnsupportedDevServicesConfiguration.class)
@@ -1148,6 +1160,28 @@ class DevServicesRegistryTests {
         @Configuration(proxyBeanMethods = false)
         @Import(SupportedDevServiceRegistrar.class)
         static class SupportedDevServiceConfiguration {}
+
+        @Configuration(proxyBeanMethods = false)
+        @Import(DynamicPropertyDevServiceRegistrar.class)
+        static class DynamicPropertyDevServiceConfiguration {}
+
+        /**
+         * Connects the application to a dev service without connection details, through a
+         * dynamic property added after the dev service is registered.
+         */
+        static class DynamicPropertyDevServiceRegistrar extends DevServicesRegistrar {
+
+            @Override
+            protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
+                registry.registerDevService(service -> service
+                        .name("linky")
+                        .title("Test Dev Service")
+                        .properties(TestDevServicesProperties.DEFAULT)
+                        .container(TestLinkContainer.class, TestLinkContainer::new));
+                addDynamicProperty("acme.linky.url", () -> "http://linky");
+            }
+
+        }
 
         static class UnsupportedDevServicesRegistrar extends DevServicesRegistrar {
 

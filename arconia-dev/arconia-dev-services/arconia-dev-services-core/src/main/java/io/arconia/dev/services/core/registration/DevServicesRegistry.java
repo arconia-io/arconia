@@ -88,6 +88,12 @@ public final class DevServicesRegistry {
      */
     private final Supplier<ConnectionDetailsFactories> connectionDetailsFactories;
 
+    /**
+     * Whether the registrar contributes dynamic properties, which is a way for the application
+     * to connect to its dev services without connection details.
+     */
+    private boolean dynamicPropertiesContributed;
+
     DevServicesRegistry(BeanDefinitionRegistry beanDefinitionRegistry, Environment environment, ResourceLoader resourceLoader) {
         this(beanDefinitionRegistry, environment, resourceLoader, (Class<?>) null);
     }
@@ -118,6 +124,16 @@ public final class DevServicesRegistry {
         this.restartSupport = new DevServiceRestartSupport(beanDefinitionRegistry, environment, testcontainersReuseSupport);
         this.networkSupport = new DevServiceNetworkSupport(environment);
         this.connectionDetailsFactories = SingletonSupplier.of(() -> new ConnectionDetailsFactories(resourceLoader.getClassLoader()));
+    }
+
+    /**
+     * Record that the registrar contributes dynamic properties. Its dev services are then
+     * considered connected to the application, as the properties may be what connects it,
+     * so they are never reported as not connected. It may be called after the dev services
+     * are registered, since the report is made when the application context is refreshed.
+     */
+    void markDynamicPropertiesContributed() {
+        this.dynamicPropertiesContributed = true;
     }
 
     /**
@@ -453,7 +469,9 @@ public final class DevServicesRegistry {
             boolean reuseWorthReporting = reuse.effective() != ReuseStrategy.NONE || reuse.reason() != null;
             DevServiceStartupLogger.ready(registration, container.getContainerId(), imageNameOf(container), address, containerKept,
                     reuseWorthReporting ? reuse : null, service.isSslEnabled());
-            reportIfNotConnected(service, containerBeanName, registeredBean.getBeanFactory());
+            if (!dynamicPropertiesContributed) {
+                reportIfNotConnected(service, containerBeanName, registeredBean.getBeanFactory());
+            }
             return registration;
         });
 

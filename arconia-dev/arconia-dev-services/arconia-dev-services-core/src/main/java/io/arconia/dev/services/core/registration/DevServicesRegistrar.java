@@ -3,6 +3,7 @@ package io.arconia.dev.services.core.registration;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.BeanFactoryAware;
@@ -48,9 +49,16 @@ public abstract class DevServicesRegistrar implements ImportBeanDefinitionRegist
     @SuppressWarnings("NullAway.Init")
     private ResourceLoader resourceLoader;
 
+    /**
+     * The registry the dev services are registered with, once this registrar runs.
+     */
+    @Nullable
+    private DevServicesRegistry devServicesRegistry;
+
     @Override
     public final void registerBeanDefinitions(AnnotationMetadata importingClassMetadata, BeanDefinitionRegistry registry) {
-        registerDevServices(new DevServicesRegistry(registry, environment, resourceLoader, getClass()), environment);
+        devServicesRegistry = new DevServicesRegistry(registry, environment, resourceLoader, getClass());
+        registerDevServices(devServicesRegistry, environment);
     }
 
     @Override
@@ -104,11 +112,17 @@ public abstract class DevServicesRegistrar implements ImportBeanDefinitionRegist
      * The supplier may be called at that point, before the context is refreshed, so any bean it relies on
      * must already be defined; container connection details start their container on demand
      * and are safe to look up from the supplier.
+     * <p>
+     * The dev services of a registrar that adds dynamic properties are considered connected to
+     * the application, so the startup message never reports them as not connected.
      */
     protected void addDynamicProperty(String name, Supplier<Object> valueSupplier) {
         Assert.state(environment instanceof ConfigurableEnvironment, "environment must be a ConfigurableEnvironment");
         DevServicesDynamicPropertySource.getOrCreate((ConfigurableEnvironment) environment)
                 .add(name, valueSupplier);
+        if (devServicesRegistry != null) {
+            devServicesRegistry.markDynamicPropertiesContributed();
+        }
     }
 
     /**
