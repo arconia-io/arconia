@@ -48,7 +48,7 @@ class DevServicesBeanRegistrationExcludeFilterTests {
         enableDevMode();
         registerSharedDevService(registryDiscovering(beanFactory, discoveredContainer()));
 
-        assertThat(isExcluded(BeanName.CONNECTION_DETAILS.of("postgres"))).isTrue();
+        assertThat(isExcluded(BeanName.CONNECTION_DETAILS.of("postgres", DevServicesTestSupport.TestConnectionDetails.class))).isTrue();
         assertThat(isExcluded(BeanName.REGISTRATION.of("postgres"))).isTrue();
     }
 

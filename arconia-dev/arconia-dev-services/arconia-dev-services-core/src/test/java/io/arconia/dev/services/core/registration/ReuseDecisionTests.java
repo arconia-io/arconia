@@ -62,13 +62,14 @@ class ReuseDecisionTests {
     }
 
     @Test
-    void whenFrameworkStrategyWithoutDiscoveryThenReuseStrategyIsNotApplied() {
+    void whenFrameworkStrategyWithoutDiscoveryInSpecificationThenReuseStrategyIsInEffect() {
         enableDevMode();
 
         var decision = ReuseDecision.decide(serviceSpec(TestDevServicesProperties.FRAMEWORK, false), () -> false, false);
 
-        assertThat(decision.effective()).isEqualTo(ReuseStrategy.NONE);
-        assertThat(decision.reason()).contains("not supported");
+        // How to connect to a discovered container is declared by connection details factories.
+        assertThat(decision.effective()).isEqualTo(ReuseStrategy.FRAMEWORK);
+        assertThat(decision.reason()).isNull();
     }
 
     @Test

@@ -47,7 +47,10 @@ import io.arconia.dev.services.core.ssl.DevServiceSslConfigurer;
 import io.arconia.dev.services.core.ssl.SslKeyStoreRequirement;
 import io.arconia.dev.services.core.registration.DevServicesRegistry.BeanAttribute;
 import io.arconia.dev.services.core.registration.DevServicesRegistry.BeanName;
+import io.arconia.dev.services.core.registration.DevServicesTestSupport.AdaptedConnectionDetails;
 import io.arconia.dev.services.core.registration.DevServicesTestSupport.OtherConnectionDetails;
+import io.arconia.dev.services.core.registration.DevServicesTestSupport.SecondConnectionDetails;
+import io.arconia.dev.services.core.registration.DevServicesTestSupport.SharedConnectionDetails;
 import io.arconia.dev.services.core.registration.DevServicesTestSupport.RestartingContainer;
 import io.arconia.dev.services.core.registration.DevServicesTestSupport.TestConnectionDetails;
 import io.arconia.dev.services.core.registration.DevServicesTestSupport.TestLinkContainer;
@@ -58,6 +61,7 @@ import io.arconia.dev.services.core.registration.DevServicesTestSupport.TestPost
 import static io.arconia.dev.services.core.registration.DevServicesTestSupport.discoveredContainer;
 import static io.arconia.dev.services.core.registration.DevServicesTestSupport.enableDevMode;
 import static io.arconia.dev.services.core.registration.DevServicesTestSupport.enableTestMode;
+import static io.arconia.dev.services.core.registration.DevServicesTestSupport.registerFactoryDevService;
 import static io.arconia.dev.services.core.registration.DevServicesTestSupport.registerNetworkBean;
 import static io.arconia.dev.services.core.registration.DevServicesTestSupport.registerPostgresDevService;
 import static io.arconia.dev.services.core.registration.DevServicesTestSupport.registerSharedDevService;
@@ -399,7 +403,7 @@ class DevServicesRegistryTests {
         }
 
         @Test
-        void whenFrameworkStrategyWithoutDiscoveryThenContainerIsNotDiscoverable() {
+        void whenFrameworkStrategyWithoutDiscoveryInSpecificationThenContainerIsDiscoverable() {
             enableDevMode();
 
             registry.registerDevService(service -> service
@@ -410,7 +414,8 @@ class DevServicesRegistryTests {
 
             var container = beanFactory.getBean(BeanName.CONTAINER.of("postgres"), GenericContainer.class);
 
-            assertThat(container.getLabels()).doesNotContainKey(DevServiceLabels.DISCOVERABLE);
+            // Whether another application can connect to it is up to its connection details factories.
+            assertThat(container.getLabels()).containsEntry(DevServiceLabels.DISCOVERABLE, "true");
         }
 
         @Test
@@ -606,15 +611,15 @@ class DevServicesRegistryTests {
             registerSharedDevService(registry);
 
             assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isFalse();
-            assertThat(beanFactory.containsBeanDefinition("devService.connectionDetails.postgres")).isTrue();
+            assertThat(beanFactory.containsBeanDefinition("devService.connectionDetails.postgres.testConnectionDetails")).isTrue();
 
-            BeanDefinition connectionDetailsDefinition = beanFactory.getBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres"));
+            BeanDefinition connectionDetailsDefinition = beanFactory.getBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class));
             assertThat(connectionDetailsDefinition.getRole()).isEqualTo(BeanDefinition.ROLE_INFRASTRUCTURE);
             assertThat(BeanAttribute.AOT_EXCLUDED.isPresent(connectionDetailsDefinition)).isTrue();
             assertThat(ContainerImageMetadata.isPresent(connectionDetailsDefinition)).isTrue();
             assertThat(ContainerImageMetadata.getFrom(connectionDetailsDefinition).imageName()).isEqualTo("postgres:latest");
 
-            var connectionDetails = beanFactory.getBean(BeanName.CONNECTION_DETAILS.of("postgres"), TestConnectionDetails.class);
+            var connectionDetails = beanFactory.getBean(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class), TestConnectionDetails.class);
             assertThat(connectionDetails.host()).isEqualTo("localhost");
 
             BeanDefinition registrationDefinition = beanFactory.getBeanDefinition(BeanName.REGISTRATION.of("postgres"));
@@ -650,7 +655,7 @@ class DevServicesRegistryTests {
             registerSharedDevService(registry);
 
             assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isTrue();
-            assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres"))).isFalse();
+            assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class))).isFalse();
         }
 
         @Test
@@ -668,7 +673,7 @@ class DevServicesRegistryTests {
                             container -> new TestConnectionDetails(container.host())));
 
             assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isTrue();
-            assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres"))).isFalse();
+            assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class))).isFalse();
         }
 
         @Test
@@ -686,7 +691,7 @@ class DevServicesRegistryTests {
                             }));
 
             assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isTrue();
-            assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres"))).isFalse();
+            assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class))).isFalse();
         }
 
         @Test
@@ -711,8 +716,67 @@ class DevServicesRegistryTests {
                             container -> new TestConnectionDetails(container.host() + ":" + container.mappedPort(5432))));
 
             assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isFalse();
-            assertThat(beanFactory.getBean(BeanName.CONNECTION_DETAILS.of("postgres"), TestConnectionDetails.class).host())
+            assertThat(beanFactory.getBean(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class), TestConnectionDetails.class).host())
                     .isEqualTo("localhost:54321");
+        }
+
+        @Test
+        void whenFactoriesProvideConnectionDetailsThenEachTypeIsRegistered() {
+            DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer("shared"));
+
+            registerFactoryDevService(registry, "shared");
+
+            // One bean for each library the dev service can be connected to with, and one for the
+            // connection details derived from them.
+            assertThat(beanFactory.getBeanDefinitionNames()).containsExactlyInAnyOrder(
+                    "devService.connectionDetails.shared.sharedConnectionDetails",
+                    "devService.connectionDetails.shared.secondConnectionDetails",
+                    "devService.connectionDetails.shared.adaptedConnectionDetails",
+                    BeanName.REGISTRATION.of("shared"));
+            assertThat(beanFactory.getBean(SharedConnectionDetails.class).address()).isEqualTo("localhost:54321");
+            assertThat(beanFactory.getBean(SecondConnectionDetails.class).image()).isEqualTo(TestDevServicesProperties.FRAMEWORK.getImageName());
+            assertThat(beanFactory.getBean(AdaptedConnectionDetails.class).address()).isEqualTo("adapted:localhost:54321");
+
+            BeanDefinition adapted = beanFactory.getBeanDefinition(BeanName.CONNECTION_DETAILS.of("shared", AdaptedConnectionDetails.class));
+            assertThat(BeanAttribute.AOT_EXCLUDED.isPresent(adapted)).isTrue();
+            assertThat(ContainerImageMetadata.getFrom(adapted).imageName()).isEqualTo("postgres:latest");
+        }
+
+        @Test
+        void whenApplicationDefinesConnectionDetailsOfOneTypeThenOnlyThatTypeIsSkipped() {
+            beanFactory.registerBeanDefinition("applicationConnectionDetails",
+                    new RootBeanDefinition(SecondConnectionDetails.class, () -> new SecondConnectionDetails("application-defined")));
+            DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer("shared"));
+
+            registerFactoryDevService(registry, "shared");
+
+            assertThat(beanFactory.getBeanDefinitionNames()).containsExactlyInAnyOrder(
+                    "applicationConnectionDetails",
+                    "devService.connectionDetails.shared.sharedConnectionDetails",
+                    "devService.connectionDetails.shared.adaptedConnectionDetails",
+                    BeanName.REGISTRATION.of("shared"));
+            assertThat(beanFactory.getBean(SecondConnectionDetails.class).image()).isEqualTo("application-defined");
+        }
+
+        @Test
+        void whenFactoryFailsThenManagedContainerIsRegistered() {
+            DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer("failing"));
+
+            registerFactoryDevService(registry, "failing");
+
+            assertThat(beanFactory.getBeanDefinitionNames())
+                    .containsExactlyInAnyOrder(BeanName.CONTAINER.of("failing"), BeanName.REGISTRATION.of("failing"));
+        }
+
+        @Test
+        void whenNoConnectionDetailsAreProvidedThenManagedContainerIsRegistered() {
+            DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer("unknown"));
+
+            // No factory knows the dev service, so there is no way to connect to the discovered container.
+            registerFactoryDevService(registry, "unknown");
+
+            assertThat(beanFactory.getBeanDefinitionNames())
+                    .containsExactlyInAnyOrder(BeanName.CONTAINER.of("unknown"), BeanName.REGISTRATION.of("unknown"));
         }
 
         @Test
@@ -728,7 +792,7 @@ class DevServicesRegistryTests {
                             container -> new TestConnectionDetails(container.host())));
 
             assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isTrue();
-            assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres"))).isFalse();
+            assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class))).isFalse();
         }
 
         @Test
@@ -746,7 +810,7 @@ class DevServicesRegistryTests {
 
             // A container started by another application is not discovered: reuse is left to Testcontainers.
             assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isTrue();
-            assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres"))).isFalse();
+            assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class))).isFalse();
         }
 
         @Test
@@ -757,7 +821,7 @@ class DevServicesRegistryTests {
             registerSharedDevService(registry);
 
             assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isTrue();
-            assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres"))).isFalse();
+            assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class))).isFalse();
         }
 
     }
@@ -827,7 +891,7 @@ class DevServicesRegistryTests {
                     TestDevServicesProperties.FRAMEWORK, List.of(discoveredContainer()));
 
             assertThat(restarted.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isFalse();
-            assertThat(restarted.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres"))).isTrue();
+            assertThat(restarted.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class))).isTrue();
         }
 
         @Test

@@ -8,7 +8,9 @@ import org.springframework.boot.ssl.SslBundle;
 import org.springframework.util.Assert;
 
 import io.arconia.core.annotations.Incubating;
+import io.arconia.dev.services.api.config.DevServicesProperties;
 import io.arconia.dev.services.api.registration.ContainerInfo;
+import io.arconia.dev.services.api.registration.DevServiceLabels;
 
 /**
  * A running dev service container started by another application and discovered,
@@ -22,6 +24,9 @@ public final class DiscoveredContainer {
     private final String host;
 
     @Nullable
+    private final DevServicesProperties properties;
+
+    @Nullable
     private final SslBundle sslBundle;
 
     private DiscoveredContainer(Builder builder) {
@@ -29,7 +34,17 @@ public final class DiscoveredContainer {
         Assert.hasText(builder.host, "host cannot be null or empty");
         this.containerInfo = builder.containerInfo;
         this.host = builder.host;
+        this.properties = builder.properties;
         this.sslBundle = builder.sslBundle;
+    }
+
+    /**
+     * The name of the dev service the container runs, as the application that started it
+     * labelled it.
+     */
+    @Nullable
+    public String serviceName() {
+        return containerInfo.getLabels().get(DevServiceLabels.NAME);
     }
 
     /**
@@ -44,6 +59,19 @@ public final class DiscoveredContainer {
      */
     public String host() {
         return host;
+    }
+
+    /**
+     * The configuration properties of the dev service in this application. The container is
+     * used as it runs, so they are assumed to match the ones of the application that started it.
+     *
+     * @throws IllegalStateException if the properties are not of the given type
+     */
+    public <P extends DevServicesProperties> P properties(Class<P> type) {
+        Assert.notNull(type, "type cannot be null");
+        Assert.state(type.isInstance(properties),
+                () -> "The properties of the dev service are not of type %s".formatted(type.getName()));
+        return type.cast(properties);
     }
 
     /**
@@ -87,6 +115,11 @@ public final class DiscoveredContainer {
         return ContainerRuntimeInfo.copyFileFromContainer(containerInfo.getId(), containerPath);
     }
 
+    @Override
+    public String toString() {
+        return "discovered container %s of dev service '%s'".formatted(ContainerRuntimeInfo.shortId(containerInfo.getId()), serviceName());
+    }
+
     public static Builder builder() {
         return new Builder();
     }
@@ -97,6 +130,8 @@ public final class DiscoveredContainer {
         private ContainerInfo containerInfo;
         @Nullable
         private String host;
+        @Nullable
+        private DevServicesProperties properties;
         @Nullable
         private SslBundle sslBundle;
 
@@ -115,6 +150,14 @@ public final class DiscoveredContainer {
          */
         public Builder host(String host) {
             this.host = host;
+            return this;
+        }
+
+        /**
+         * The configuration properties of the dev service in this application, if known.
+         */
+        public Builder properties(@Nullable DevServicesProperties properties) {
+            this.properties = properties;
             return this;
         }
 

@@ -9,6 +9,7 @@ import org.springframework.boot.autoconfigure.ssl.PropertiesSslBundle;
 import org.springframework.boot.ssl.SslBundle;
 
 import io.arconia.dev.services.api.registration.ContainerInfo;
+import io.arconia.dev.services.core.TestDevServicesProperties;
 import io.arconia.dev.services.core.TestSslDevServicesProperties;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -32,6 +33,44 @@ class DiscoveredContainerTests {
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> DiscoveredContainer.builder().containerInfo(containerInfo()).host("").build())
                 .withMessageContaining("host cannot be null or empty");
+    }
+
+    @Test
+    void whenContainerIsLabelledWithDevServiceNameThenReturnIt() {
+        var container = DevServicesTestSupport.discoveredContainer("shared");
+
+        assertThat(container.serviceName()).isEqualTo("shared");
+        assertThat(container).hasToString("discovered container abc123 of dev service 'shared'");
+    }
+
+    @Test
+    void whenContainerHasNoDevServiceNameLabelThenReturnNull() {
+        assertThat(discovered(containerInfo()).serviceName()).isNull();
+    }
+
+    @Test
+    void whenPropertiesAreOfTheGivenTypeThenReturnThem() {
+        var container = DiscoveredContainer.builder().containerInfo(containerInfo()).host("localhost")
+                .properties(TestDevServicesProperties.FRAMEWORK).build();
+
+        assertThat(container.properties(TestDevServicesProperties.class)).isSameAs(TestDevServicesProperties.FRAMEWORK);
+    }
+
+    @Test
+    void whenPropertiesAreNotOfTheGivenTypeThenThrow() {
+        var container = DiscoveredContainer.builder().containerInfo(containerInfo()).host("localhost")
+                .properties(TestDevServicesProperties.FRAMEWORK).build();
+
+        assertThatIllegalStateException()
+                .isThrownBy(() -> container.properties(OtherProperties.class))
+                .withMessageContaining("The properties of the dev service are not of type");
+    }
+
+    @Test
+    void whenPropertiesAreNotSetThenThrow() {
+        assertThatIllegalStateException()
+                .isThrownBy(() -> discovered(containerInfo()).properties(TestDevServicesProperties.class))
+                .withMessageContaining("The properties of the dev service are not of type");
     }
 
     @Test
@@ -124,5 +163,7 @@ class DiscoveredContainerTests {
                 .status("running")
                 .build();
     }
+
+    static class OtherProperties extends TestDevServicesProperties {}
 
 }

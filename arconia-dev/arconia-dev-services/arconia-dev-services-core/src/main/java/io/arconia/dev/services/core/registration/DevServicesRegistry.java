@@ -4,6 +4,7 @@ import java.lang.annotation.Annotation;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
@@ -26,6 +27,7 @@ import org.springframework.beans.factory.support.InstanceSupplier;
 import org.springframework.beans.factory.support.RootBeanDefinition;
 import org.springframework.boot.autoconfigure.container.ContainerImageMetadata;
 import org.springframework.boot.autoconfigure.service.connection.ConnectionDetails;
+import org.springframework.boot.autoconfigure.service.connection.ConnectionDetailsFactories;
 import org.springframework.boot.autoconfigure.ssl.SslBundleRegistrar;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -35,7 +37,9 @@ import org.springframework.core.annotation.MergedAnnotations;
 import org.springframework.core.env.Environment;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.util.Assert;
+import org.springframework.util.ClassUtils;
 import org.springframework.util.StringUtils;
+import org.springframework.util.function.SingletonSupplier;
 import org.testcontainers.containers.Container;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.TestcontainersConfiguration;
@@ -78,6 +82,12 @@ public final class DevServicesRegistry {
 
     private final DevServiceNetworkSupport networkSupport;
 
+    /**
+     * The connection details factories of the application, loaded when a container is
+     * discovered, as they are only needed then.
+     */
+    private final Supplier<ConnectionDetailsFactories> connectionDetailsFactories;
+
     DevServicesRegistry(BeanDefinitionRegistry beanDefinitionRegistry, Environment environment, ResourceLoader resourceLoader) {
         this(beanDefinitionRegistry, environment, resourceLoader, (Class<?>) null);
     }
@@ -107,6 +117,7 @@ public final class DevServicesRegistry {
         this.registrarType = registrarType;
         this.restartSupport = new DevServiceRestartSupport(beanDefinitionRegistry, environment, testcontainersReuseSupport);
         this.networkSupport = new DevServiceNetworkSupport(environment);
+        this.connectionDetailsFactories = SingletonSupplier.of(() -> new ConnectionDetailsFactories(resourceLoader.getClassLoader()));
     }
 
     /**
@@ -258,10 +269,8 @@ public final class DevServicesRegistry {
      */
     private boolean registerDiscoveredBeanDefinitions(DevServiceDefinition service, ReuseDecision reuse, String registrationBeanName,
             @Nullable SslBundle trustBundle) {
-        // 1. Containers are only discovered under the framework reuse strategy, which is only
-        // in effect when the dev service declares its discovery.
-        Discovery discovery = service.discovery();
-        if (reuse.effective() != ReuseStrategy.FRAMEWORK || discovery == null) {
+        // 1. Containers are only discovered under the framework reuse strategy.
+        if (reuse.effective() != ReuseStrategy.FRAMEWORK) {
             return false;
         }
 
@@ -271,21 +280,26 @@ public final class DevServicesRegistry {
             return false;
         }
 
-        // 3. Register a ConnectionDetails bean for each discovered container and a bean describing the dev service.
-        // Candidates are processed from oldest to newest. If a container cannot be connected to, the candidate is skipped.
+        // 3. Register the ConnectionDetails beans for the first discovered container the application
+        // can connect to, and a bean describing the dev service. Candidates are processed from oldest
+        // to newest. A container no connection details can be provided for is skipped.
         // A discovered container of a dev service with SSL enabled is connected to with the bundle
         // trusting the certificate the dev service is configured to present, as a managed one would be.
         for (DiscoveredContainer discovered : candidates) {
             DiscoveredContainer candidate = DiscoveredContainer.builder()
                     .containerInfo(discovered.containerInfo())
                     .host(discovered.host())
+                    .properties(service.properties())
                     .sslBundle(trustBundle)
                     .build();
             try {
-                ConnectionDetails connectionDetails = discovery.factory().apply(candidate);
-                Assert.state(discovery.type().isInstance(connectionDetails), "connectionDetails must be an instance of " + discovery.type().getName());
-                beanDefinitionRegistry.registerBeanDefinition(BeanName.CONNECTION_DETAILS.of(service.name()),
-                        createDiscoveredConnectionDetailsBeanDefinition(connectionDetails, candidate.containerInfo()));
+                Map<Class<?>, ConnectionDetails> connectionDetails = createDiscoveredConnectionDetails(service, candidate);
+                if (connectionDetails.isEmpty()) {
+                    logger.debug("Dev Service '{}': no connection details are provided for the discovered container {}",
+                            service.name(), ContainerRuntimeInfo.shortId(candidate.containerInfo().getId()));
+                    continue;
+                }
+                connectionDetails.forEach((type, details) -> registerDiscoveredConnectionDetails(service, type, details, candidate.containerInfo()));
                 beanDefinitionRegistry.registerBeanDefinition(registrationBeanName,
                         createDiscoveredRegistrationBeanDefinition(service, reuse, candidate, trustBundle != null));
                 return true;
@@ -298,6 +312,50 @@ public final class DevServicesRegistry {
 
         logger.info("Dev Service '{}': no discovered container can be used. Starting its own container instead.", service.name());
         return false;
+    }
+
+    /**
+     * Create the connection details for a dev service running in a discovered container, by
+     * the type they are provided as: the ones the {@link DiscoveredContainerConnectionDetailsFactory
+     * factories} of the dev service provide for the libraries the application has, and the
+     * ones other factories derive from those, such as the connection details of a database
+     * migration tool derived from the JDBC ones.
+     */
+    private Map<Class<?>, ConnectionDetails> createDiscoveredConnectionDetails(DevServiceDefinition service, DiscoveredContainer candidate) {
+        ConnectionDetailsFactories factories = connectionDetailsFactories.get();
+        Map<Class<?>, ConnectionDetails> connectionDetails = new LinkedHashMap<>(factories.getConnectionDetails(candidate, false));
+
+        // A dev service that still declares its discovery in its specification.
+        Discovery discovery = service.discovery();
+        if (connectionDetails.isEmpty() && discovery != null) {
+            ConnectionDetails declared = discovery.factory().apply(candidate);
+            Assert.state(discovery.type().isInstance(declared), "connectionDetails must be an instance of " + discovery.type().getName());
+            connectionDetails.put(discovery.type(), declared);
+        }
+
+        for (ConnectionDetails details : List.copyOf(connectionDetails.values())) {
+            factories.getConnectionDetails(details, false).forEach(connectionDetails::putIfAbsent);
+        }
+        return connectionDetails;
+    }
+
+    /**
+     * Register the bean for connection details of a dev service running in a discovered
+     * container, unless the application already has a bean of that type, which is kept, the
+     * same way Spring Boot keeps it over the connection details of a service connection.
+     */
+    private void registerDiscoveredConnectionDetails(DevServiceDefinition service, Class<?> type, ConnectionDetails connectionDetails,
+            ContainerInfo containerInfo) {
+        if (beanDefinitionRegistry instanceof ListableBeanFactory listableBeanFactory) {
+            String[] existingBeanNames = listableBeanFactory.getBeanNamesForType(type, true, false);
+            if (existingBeanNames.length > 0) {
+                logger.debug("Dev Service '{}': skipping the {} for the discovered container, a bean already exists in the application ({})",
+                        service.name(), type.getSimpleName(), String.join(", ", existingBeanNames));
+                return;
+            }
+        }
+        beanDefinitionRegistry.registerBeanDefinition(BeanName.CONNECTION_DETAILS.of(service.name(), type),
+                createDiscoveredConnectionDetailsBeanDefinition(connectionDetails, containerInfo));
     }
 
     /**
@@ -568,6 +626,14 @@ public final class DevServicesRegistry {
          */
         String of(String serviceName) {
             return prefix + serviceName;
+        }
+
+        /**
+         * The name of this bean for the dev service with the given name,
+         * when the dev service has one for each of several types.
+         */
+        String of(String serviceName, Class<?> type) {
+            return of(serviceName) + "." + ClassUtils.getShortNameAsProperty(type);
         }
 
         /**

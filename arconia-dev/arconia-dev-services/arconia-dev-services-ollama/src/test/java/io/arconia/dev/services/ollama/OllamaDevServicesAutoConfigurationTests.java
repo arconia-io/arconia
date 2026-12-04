@@ -52,7 +52,7 @@ class OllamaDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfigu
     }
 
     @Test
-    void withoutTheSpringAiOllamaModuleThenNoServiceConnectionNorDiscovery() {
+    void withoutTheSpringAiOllamaModuleThenNoServiceConnection() {
         getContextRunner()
                 .withClassLoader(new FilteredClassLoader(OllamaConnectionDetails.class))
                 .withSystemProperties("arconia.bootstrap.mode=dev")
@@ -62,8 +62,9 @@ class OllamaDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfigu
                     assertThat(containerBeanNames).hasSize(1);
                     var beanDefinition = (TestcontainerBeanDefinition) context.getBeanFactory().getBeanDefinition(containerBeanNames[0]);
                     assertThat(beanDefinition.getAnnotations().isPresent(ServiceConnection.class)).isFalse();
-                    // The framework reuse strategy, the default, needs the connection details of the module.
-                    assertThat(context.getBean(getContainerClass()).getLabels()).doesNotContainKey(DevServiceLabels.DISCOVERABLE);
+                    // The container is discoverable all the same: whether another application can
+                    // connect to it depends on the libraries that application has.
+                    assertThat(context.getBean(getContainerClass()).getLabels()).containsEntry(DevServiceLabels.DISCOVERABLE, "true");
                 });
     }
 

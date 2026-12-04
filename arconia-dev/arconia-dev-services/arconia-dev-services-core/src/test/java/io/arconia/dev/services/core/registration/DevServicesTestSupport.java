@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.beans.factory.support.RootBeanDefinition;
 import org.springframework.boot.autoconfigure.service.connection.ConnectionDetails;
+import org.springframework.boot.autoconfigure.service.connection.ConnectionDetailsFactory;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -124,6 +125,18 @@ final class DevServicesTestSupport {
         });
     }
 
+    /**
+     * Register a dev service with the {@code framework} reuse strategy and no discovery in its
+     * specification, as one that relies on its connection details factories.
+     */
+    static void registerFactoryDevService(DevServicesRegistry registry, String name) {
+        registry.registerDevService(service -> service
+                .name(name)
+                .title("Test Dev Service")
+                .properties(TestDevServicesProperties.FRAMEWORK)
+                .container(TestPostgresContainer.class, TestPostgresContainer::new));
+    }
+
     // DISCOVERED CONTAINERS
 
     /**
@@ -131,6 +144,13 @@ final class DevServicesTestSupport {
      */
     static DiscoveredContainer discoveredContainer() {
         return discoveredContainer(Map.of());
+    }
+
+    /**
+     * A running container of the dev service with the given name, started by another application.
+     */
+    static DiscoveredContainer discoveredContainer(String serviceName) {
+        return discoveredContainer(Map.of(DevServiceLabels.NAME, serviceName));
     }
 
     static DiscoveredContainer discoveredContainer(Map<String, String> additionalLabels) {
@@ -154,6 +174,76 @@ final class DevServicesTestSupport {
     @FunctionalInterface
     interface OtherConnectionDetails extends ConnectionDetails {
         void connect();
+    }
+
+    // CONNECTION DETAILS FACTORIES, registered in META-INF/spring.factories
+
+    record SharedConnectionDetails(String address) implements ConnectionDetails {}
+
+    record SecondConnectionDetails(String image) implements ConnectionDetails {}
+
+    record AdaptedConnectionDetails(String address) implements ConnectionDetails {}
+
+    /**
+     * Provides the connection details of the {@code shared} dev service for a first library.
+     */
+    static class SharedConnectionDetailsFactory extends DiscoveredContainerConnectionDetailsFactory<SharedConnectionDetails> {
+
+        SharedConnectionDetailsFactory() {
+            super("shared");
+        }
+
+        @Override
+        protected SharedConnectionDetails getDiscoveredContainerConnectionDetails(DiscoveredContainer container) {
+            return new SharedConnectionDetails(container.host() + ":" + container.mappedPort(5432));
+        }
+
+    }
+
+    /**
+     * Provides the connection details of the {@code shared} dev service for a second library,
+     * from the properties of the dev service.
+     */
+    static class SecondConnectionDetailsFactory extends DiscoveredContainerConnectionDetailsFactory<SecondConnectionDetails> {
+
+        SecondConnectionDetailsFactory() {
+            super("shared");
+        }
+
+        @Override
+        protected SecondConnectionDetails getDiscoveredContainerConnectionDetails(DiscoveredContainer container) {
+            return new SecondConnectionDetails(container.properties(TestDevServicesProperties.class).getImageName());
+        }
+
+    }
+
+    /**
+     * Derives connection details from the ones of the first library, as Spring Boot derives the
+     * ones of a database migration tool from the JDBC ones.
+     */
+    static class AdaptedConnectionDetailsFactory implements ConnectionDetailsFactory<SharedConnectionDetails, AdaptedConnectionDetails> {
+
+        @Override
+        public AdaptedConnectionDetails getConnectionDetails(SharedConnectionDetails source) {
+            return new AdaptedConnectionDetails("adapted:" + source.address());
+        }
+
+    }
+
+    /**
+     * Fails to provide the connection details of the {@code failing} dev service.
+     */
+    static class FailingConnectionDetailsFactory extends DiscoveredContainerConnectionDetailsFactory<SharedConnectionDetails> {
+
+        FailingConnectionDetailsFactory() {
+            super("failing");
+        }
+
+        @Override
+        protected SharedConnectionDetails getDiscoveredContainerConnectionDetails(DiscoveredContainer container) {
+            throw new IllegalStateException("boom");
+        }
+
     }
 
     record TestNetwork(String id) implements Network {
