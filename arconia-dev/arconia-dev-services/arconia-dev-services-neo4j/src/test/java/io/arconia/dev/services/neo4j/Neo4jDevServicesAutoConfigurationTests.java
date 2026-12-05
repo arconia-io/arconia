@@ -10,8 +10,12 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.driver.AuthTokens;
+import org.neo4j.driver.Driver;
+import org.neo4j.driver.GraphDatabase;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.neo4j.autoconfigure.Neo4jConnectionDetails;
 import org.springframework.boot.test.context.assertj.AssertableApplicationContext;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.WaitAllStrategy;
@@ -50,32 +54,15 @@ class Neo4jDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfigur
         Neo4jContainer container = (Neo4jContainer) discoveredContainer;
         Neo4jConnectionDetails connectionDetails = context.getBean(Neo4jConnectionDetails.class);
         assertThat(connectionDetails.getUri()).isEqualTo(URI.create(container.getBoltUrl()));
-        assertThat(connectionDetails.getAuthToken()).isEqualTo(AuthTokens.basic("neo4j", container.getAdminPassword()));
+        assertThat(connectionDetails.getAuthToken()).isEqualTo(AuthTokens.none());
     }
 
     @Test
-    void passwordApplied() {
+    void containerRunsWithoutAuthentication() {
+        // Testcontainers starts Neo4j without authentication when the container has no password,
+        // and Spring Boot then connects without credentials.
         getContextRunner()
-                .withPropertyValues("arconia.dev.services.neo4j.password=secret-password")
-                .run(context -> assertThat(context.getBean(Neo4jContainer.class).getAdminPassword()).isEqualTo("secret-password"));
-    }
-
-    @Test
-    void passwordTooShortFails() {
-        getContextRunner()
-                .withPropertyValues("arconia.dev.services.neo4j.password=secret")
-                .run(context -> {
-                    assertThat(context).hasFailed();
-                    assertThat(context).getFailure().hasMessageContaining("must be at least 8 characters long");
-                });
-    }
-
-    @Test
-    void passwordTooShortAppliedWhenMinimumLengthLowered() {
-        getContextRunner()
-                .withPropertyValues("arconia.dev.services.neo4j.password=secret",
-                        "arconia.dev.services.neo4j.environment.NEO4J_dbms_security_auth__minimum__password__length=4")
-                .run(context -> assertThat(context.getBean(Neo4jContainer.class).getAdminPassword()).isEqualTo("secret"));
+                .run(context -> assertThat(context.getBean(Neo4jContainer.class).getAdminPassword()).isNull());
     }
 
     @Test
@@ -98,10 +85,17 @@ class Neo4jDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfigur
     }
 
     @Test
-    void emptyPasswordTurnsOffAuthentication() {
-        getContextRunner()
-                .withPropertyValues("arconia.dev.services.neo4j.password=")
-                .run(context -> assertThat(context.getBean(Neo4jContainer.class).getAdminPassword()).isNull());
+    @DisabledIfDockerUnavailable
+    void applicationConnectsWithoutCredentials() {
+        contextRunnerWithContainerLifecycle()
+                .withConfiguration(AutoConfigurations.of(ServiceConnectionAutoConfiguration.class))
+                .run(context -> {
+            Neo4jConnectionDetails connectionDetails = context.getBean(Neo4jConnectionDetails.class);
+            assertThat(connectionDetails.getAuthToken()).isEqualTo(AuthTokens.none());
+            try (Driver driver = GraphDatabase.driver(connectionDetails.getUri(), connectionDetails.getAuthToken())) {
+                driver.verifyConnectivity();
+            }
+        });
     }
 
     @Test

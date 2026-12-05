@@ -18,7 +18,7 @@ include::partial$running-application.adoc[]
 
 Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration, and so do `@DataNeo4jTest` test slices.
 
-By default, each application starts its own Neo4j Dev Service. To let multiple applications running simultaneously in dev mode use the same one, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `framework`: the application connects to a running Neo4j Dev Service started by another application if available, or else starts its own that other applications can discover in turn. The applications using the same Dev Service must use the same password. Learn more about xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
+By default, each application starts its own Neo4j Dev Service. To let multiple applications running simultaneously in dev mode use the same one, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `framework`: the application connects to a running Neo4j Dev Service started by another application if available, or else starts its own that other applications can discover in turn. Learn more about xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
 
 == Accessing Neo4j Browser
 
@@ -30,11 +30,11 @@ Neo4j Browser lets you run Cypher queries and explore your graph. The applicatio
 ...i.a.d.s.startup  : Dev Service 'neo4j' links: Neo4j Browser: http://localhost:<port>/browser/
 ----
 
-Neo4j Browser fills in the address of the database for you. Log in with the `neo4j` user and the password from the `arconia.dev.services.{service-name}.password` property (`password` by default).
+Neo4j Browser fills in the address of the database for you. The database runs without authentication, so leave the password empty and select *Connect*.
 
 == Configuring the Dev Service
 
-You can configure the Dev Service via configuration properties. The password is set with the `password` property: don't set the `NEO4J_AUTH` environment variable of the image through the `environment` property, since the application connects with the `password` property. Other Neo4j settings go through the `environment` property, using the convention of the Neo4j image: for example, `NEO4J_db_transaction_timeout: 30s` sets `db.transaction.timeout` in the Neo4j configuration.
+You can configure the Dev Service via configuration properties. The database runs without authentication, and the application connects to it without credentials, whatever `spring.neo4j.authentication.*` properties it has for production. Neo4j settings go through the `environment` property, using the convention of the Neo4j image: for example, `NEO4J_db_transaction_timeout: 30s` sets `db.transaction.timeout` in the Neo4j configuration.
 
 |===
 |Property |Default |Description
@@ -74,10 +74,6 @@ You can configure the Dev Service via configuration properties. The password is 
 | `arconia.dev.services.{service-name}.volumes`
 | `[]`
 | Files or directories to mount from the host filesystem into the container. They are mounted at the specified destination path inside the container at startup and are mutable (read-write). Changes in either the host or the container will be immediately reflected in the other.
-
-| `arconia.dev.services.{service-name}.password`
-| `password`
-| Password of the `neo4j` user. Neo4j requires at least 8 characters. When it's empty, the database runs without authentication.
 
 | `arconia.dev.services.{service-name}.browser-port`
 | `0`

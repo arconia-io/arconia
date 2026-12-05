@@ -77,12 +77,6 @@ public class Neo4jDevServicesProperties implements DevServicesProperties {
     private List<VolumeMapping> volumes = new ArrayList<>();
 
     /**
-     * Password of the "neo4j" user. Neo4j requires at least 8 characters.
-     * When it's empty, the database runs without authentication.
-     */
-    private String password = "password";
-
-    /**
      * Fixed port for exposing the Neo4j HTTP port, which serves Neo4j Browser, to the host.
      * When it's 0 (default), a random available port is assigned dynamically.
      */
@@ -167,14 +161,6 @@ public class Neo4jDevServicesProperties implements DevServicesProperties {
 
     public void setVolumes(List<VolumeMapping> volumes) {
         this.volumes = volumes;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
     }
 
     public int getBrowserPort() {

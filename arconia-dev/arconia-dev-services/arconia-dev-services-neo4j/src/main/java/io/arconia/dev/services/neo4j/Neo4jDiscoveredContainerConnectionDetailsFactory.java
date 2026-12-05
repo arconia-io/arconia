@@ -5,7 +5,6 @@ import java.net.URI;
 import org.neo4j.driver.AuthToken;
 import org.neo4j.driver.AuthTokens;
 import org.springframework.boot.neo4j.autoconfigure.Neo4jConnectionDetails;
-import org.springframework.util.StringUtils;
 
 import io.arconia.dev.services.core.registration.DiscoveredContainer;
 import io.arconia.dev.services.core.registration.DiscoveredContainerConnectionDetailsFactory;
@@ -29,15 +28,9 @@ class Neo4jDiscoveredContainerConnectionDetailsFactory extends DiscoveredContain
 
         private final URI uri;
 
-        private final AuthToken authToken;
-
         private Neo4jDiscoveredConnectionDetails(DiscoveredContainer container) {
             this.uri = URI.create("bolt://%s:%d".formatted(container.host(),
                     container.mappedPort(ArconiaNeo4jContainer.BOLT_PORT)));
-            // With an empty password, the container runs without authentication.
-            String password = container.properties(Neo4jDevServicesProperties.class).getPassword();
-            this.authToken = StringUtils.hasLength(password) ? AuthTokens.basic(ArconiaNeo4jContainer.USERNAME, password)
-                    : AuthTokens.none();
         }
 
         @Override
@@ -45,9 +38,12 @@ class Neo4jDiscoveredContainerConnectionDetailsFactory extends DiscoveredContain
             return uri;
         }
 
+        /**
+         * The container runs without authentication.
+         */
         @Override
         public AuthToken getAuthToken() {
-            return authToken;
+            return AuthTokens.none();
         }
 
     }

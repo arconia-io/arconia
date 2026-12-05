@@ -20,7 +20,7 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 === Neo4j
 
-* A new Neo4j Dev Service runs a Neo4j graph database for Spring Data Neo4j and the Neo4j vector store of Spring AI, with `@DataNeo4jTest` test slices supported too. It links to Neo4j Browser, which connects to the database with no setup beyond logging in. Learn more about the xref:dev-services:neo4j.adoc[Neo4j Dev Service].
+* A new Neo4j Dev Service runs a Neo4j graph database for Spring Data Neo4j and the Neo4j vector store of Spring AI, with `@DataNeo4jTest` test slices supported too. The database runs without authentication, and the Dev Service links to Neo4j Browser, which connects to it with no setup. Learn more about the xref:dev-services:neo4j.adoc[Neo4j Dev Service].
 
 === Connecting to Dev Services
 

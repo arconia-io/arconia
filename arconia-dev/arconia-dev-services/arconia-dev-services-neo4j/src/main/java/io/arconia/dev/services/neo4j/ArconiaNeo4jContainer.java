@@ -4,7 +4,6 @@ import java.net.HttpURLConnection;
 
 import com.github.dockerjava.api.command.InspectContainerResponse;
 
-import org.springframework.util.StringUtils;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.containers.wait.strategy.WaitAllStrategy;
 import org.testcontainers.images.builder.Transferable;
@@ -22,8 +21,6 @@ import org.testcontainers.utility.DockerImageName;
 final class ArconiaNeo4jContainer extends Neo4jContainer {
 
     static final String COMPATIBLE_IMAGE_NAME = "neo4j";
-
-    static final String USERNAME = "neo4j";
 
     static final int BOLT_PORT = 7687;
 
@@ -48,9 +45,8 @@ final class ArconiaNeo4jContainer extends Neo4jContainer {
 
     ArconiaNeo4jContainer(Neo4jDevServicesProperties properties) {
         super(DockerImageName.parse(properties.getImageName()).asCompatibleSubstituteFor(COMPATIBLE_IMAGE_NAME));
-        // Testcontainers turns authentication off for a null password. Passing null rather than
-        // an empty one avoids its warning about a password too short for Neo4j.
-        this.withAdminPassword(StringUtils.hasLength(properties.getPassword()) ? properties.getPassword() : null);
+        // A database for development needs no credentials, as none are needed for Neo4j Browser.
+        this.withoutAuthentication();
         this.withCopyToContainer(Transferable.of(EXTENSION_SCRIPT), EXTENSION_SCRIPT_PATH);
         this.withEnv("EXTENSION_SCRIPT", EXTENSION_SCRIPT_PATH);
         // Neo4jContainer waits on wait strategy instances shared across all Neo4j containers,
