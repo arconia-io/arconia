@@ -4,6 +4,8 @@ https://docs.spring.io/spring-ai/reference[Spring AI] provides a https://docs.sp
 
 Arconia offers an implementation of the `DocumentReader` API (`DoclingDocumentReader`) that uses Docling as the engine for processing documents and making them ready to be stored in a vector database. It's built on top of xref:integrations:docling.adoc[Arconia Docling], which provides seamless integration with https://www.docling.ai[Docling], a powerful AI-powered document conversion service that transforms documents into structured formats.
 
+include::ROOT:partial$incubating.adoc[]
+
 == Quick Start
 
 Let's see how you can get started with the Docling Document Reader in your Spring AI application.

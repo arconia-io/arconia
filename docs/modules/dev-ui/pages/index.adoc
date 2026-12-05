@@ -4,10 +4,7 @@ The Arconia Dev UI is a web interface for the application you are developing: it
 
 image::overview.png[The Overview page of the Arconia Dev UI]
 
-[WARNING]
-====
-The Dev UI is incubating. Its features and its configuration may change in any release.
-====
+include::ROOT:partial$incubating.adoc[]
 
 [NOTE]
 ====

@@ -2,6 +2,8 @@
 
 Arconia provides https://testcontainers.com[Testcontainers] modules for services that have no actively maintained Testcontainers module. They work in any Java project using Testcontainers.
 
+include::ROOT:partial$incubating.adoc[]
+
 [cols="1,2"]
 |===
 |Module |Container

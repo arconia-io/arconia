@@ -5,6 +5,8 @@ The Spring portfolio provides built-in instrumentation based on the Micrometer A
 
 OpenTelemetry Semantic Conventions are the standard for cloud-native observability and are supported by a wide range of backends, from on-premises to cloud solutions. Arconia provides Dev Services for OpenTelemetry backends you can use during development and testing. Check out the xref:dev-services:index.adoc[Dev Services] documentation for more details.
 
+include::ROOT:partial$incubating.adoc[]
+
 == Getting Started
 
 The conventions are provided by different modules, depending on the instrumentation they apply to:

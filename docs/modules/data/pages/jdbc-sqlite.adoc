@@ -2,6 +2,8 @@
 
 Arconia Data JDBC SQLite adds https://www.sqlite.org[SQLite] support to https://spring.io/projects/spring-data-jdbc[Spring Data JDBC]. It contributes an SQLite dialect, the translation of SQLite errors into Spring data access exceptions, and the https://github.com/xerial/sqlite-jdbc[SQLite JDBC driver], so you can use SQLite as the database backing your Spring Data JDBC repositories.
 
+include::ROOT:partial$incubating.adoc[]
+
 == Quick Start
 
 Get started with SQLite and Spring Data JDBC in five steps:

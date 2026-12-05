@@ -1,0 +1,4 @@
+[WARNING]
+====
+This module is incubating. Its features, configuration, and APIs may change in any release, without a deprecation period (see xref:ROOT:stability.adoc[Stability and Versioning]).
+====

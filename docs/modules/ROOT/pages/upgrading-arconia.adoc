@@ -1,8 +1,6 @@
 = Upgrading Arconia
 
-Arconia is currently in active development. We're working hard to improve it and appreciate your patience as we continue to refine the tool.
-
-We're moving fast, and the APIs may change frequently, but we're committed to keeping the documentation up to date and making it easy to upgrade to the latest version.
+Which changes a release can bring depends on the status of each module and on the type of release, as described in xref:stability.adoc[Stability and Versioning].
 
 We maintain an https://docs.openrewrite.org[OpenRewrite] recipe to help you upgrade your projects to the latest version of Arconia automatically. You can run it with the Arconia CLI, Gradle, or Maven as documented in the xref:_automated_upgrade[Automated Upgrade] section below.
 

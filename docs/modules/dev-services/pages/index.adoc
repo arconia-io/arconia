@@ -11,6 +11,8 @@ Built on https://testcontainers.com[Testcontainers] and https://docs.spring.io/s
 Dev Services are designed exclusively for development and testing workflows. Declared as development/test-only dependencies, they are excluded from production builds and have zero impact on your production deployments.
 ====
 
+include::ROOT:partial$incubating.adoc[]
+
 == How It Works
 
 When Arconia Dev Services are detected while the application is running in xref:ROOT:core-features/bootstrap-mode.adoc[dev or test mode], the framework:

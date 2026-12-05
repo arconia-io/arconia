@@ -9,6 +9,8 @@ The xref:semantic-conventions/openinference.adoc[OpenInference Semantic Conventi
 
 Only one set of conventions for generative AI can be active in an application, since two would describe the same observations differently. Arconia fails at startup if more than one module is active.
 
+include::ROOT:partial$incubating.adoc[]
+
 == Choosing the Conventions
 
 Choose the conventions that your backend understands:

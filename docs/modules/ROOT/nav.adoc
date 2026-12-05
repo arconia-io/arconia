@@ -3,6 +3,7 @@
 * xref:what-is-new.adoc[What's New]
 * xref:system-requirements.adoc[System Requirements]
 * xref:upgrading-arconia.adoc[Upgrading Arconia]
+* xref:stability.adoc[Stability and Versioning]
 * xref:core-features/index.adoc[Core Features]
 ** xref:core-features/bootstrap-mode.adoc[Bootstrap Mode]
 ** xref:core-features/profiles.adoc[Profiles]
