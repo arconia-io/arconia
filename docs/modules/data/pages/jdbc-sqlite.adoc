@@ -2,10 +2,12 @@
 
 Arconia Data JDBC SQLite adds https://www.sqlite.org[SQLite] support to https://spring.io/projects/spring-data-jdbc[Spring Data JDBC]. It contributes an SQLite dialect, the translation of SQLite errors into Spring data access exceptions, and the https://github.com/xerial/sqlite-jdbc[SQLite JDBC driver], so you can use SQLite as the database backing your Spring Data JDBC repositories.
 
-== Dependencies
+== Quick Start
 
-Add the Arconia Data JDBC SQLite Spring Boot Starter dependency to your project.
+Get started with SQLite and Spring Data JDBC in five steps:
 
+1. Add the Arconia Data JDBC SQLite Spring Boot Starter dependency to your project. It includes the https://docs.spring.io/spring-boot/reference/data/sql.html#data.sql.jdbc[Spring Boot Starter for Spring Data JDBC] and the `org.xerial:sqlite-jdbc` driver, so no other dependency is needed:
++
 [tabs]
 ======
 Gradle::
@@ -27,10 +29,49 @@ Maven::
 </dependency>
 ----
 ======
-
-The starter includes the https://docs.spring.io/spring-boot/reference/data/sql.html#data.sql.jdbc[Spring Boot Starter for Spring Data JDBC] and the `org.xerial:sqlite-jdbc` driver, so no additional dependency is required.
-
++
 include::ROOT:partial$bom.adoc[]
+
+2. Point the data source to a database file, and have Spring Boot run the schema script at startup, which it doesn't do by default for SQLite:
++
+[source,yaml]
+----
+spring:
+  datasource:
+    url: "jdbc:sqlite:books.db"
+  sql:
+    init:
+      mode: always
+----
++
+SQLite creates the `books.db` file in the working directory at the first connection. A file in another directory, such as `./data/books.db`, needs that directory to exist (see <<_configuration>>).
+
+3. Define the schema in `src/main/resources/schema.sql`. The script runs at every startup, so it only creates the table when it's missing:
++
+[source,sql]
+----
+CREATE TABLE IF NOT EXISTS book (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL
+);
+----
+
+4. Define an entity and a Spring Data JDBC repository for it:
++
+[source,java]
+----
+record Book(@Id Long id, String title) {}
+
+interface BookRepository extends ListCrudRepository<Book, Long> {}
+----
++
+SQLite generates the identifier of a new row in an `INTEGER PRIMARY KEY` column, so save a `Book` with a `null` identifier.
+
+5. Run your application as usual:
++
+include::ROOT:partial$app-run.adoc[]
+
+The data is stored in the `books.db` file and kept across application runs. Before using SQLite for an application serving concurrent requests, configure the connection as described in <<_configuration>>.
 
 == Configuration
 
@@ -101,18 +142,18 @@ Point tests at a database file in a temporary directory, which gives each test c
 @DataJdbcTest(properties = "spring.sql.init.mode=always")
 class BookRepositoryTests {
 
-    @TempDir
-    static Path databaseDirectory;
-
     @DynamicPropertySource
-    static void sqliteProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", () -> "jdbc:sqlite:" + databaseDirectory.resolve("test.db"));
+    static void sqliteProperties(DynamicPropertyRegistry registry) throws IOException {
+        Path databaseFile = Files.createTempDirectory("books").resolve("test.db");
+        registry.add("spring.datasource.url", () -> "jdbc:sqlite:" + databaseFile);
     }
 
     // ...
 
 }
 ----
+
+The temporary directory is created in the `@DynamicPropertySource` method rather than in a JUnit `@TempDir` field, so that the tests also work with <<_ahead_of_time_processing,ahead-of-time processing>>, which prepares the test contexts without running JUnit. The GraalVM Native Build Tools plugin, for example, does that when building the application.
 
 === Deployment
 
