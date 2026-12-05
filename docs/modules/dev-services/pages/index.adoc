@@ -419,6 +419,8 @@ Some Dev Services may expose multiple ports (e.g., management console ports). In
 
 A common use case for fixed ports is when other tools or services in your development environment need to connect to the Dev Service container using a known port, or for exposing UI consoles through well-known ports. For example, `arconia.dev.services.lgtm.port=3000` exposes Grafana on port 3000.
 
+Fixed ports apply to the container the application starts. When the application connects to a Dev Service started by another application (see xref:index.adoc#_reusing_dev_services[Reusing Dev Services]), the ports are the ones that application configured. To always get the same ports while sharing a Dev Service, give every application sharing it the same fixed port properties.
+
 [WARNING]
 ====
 Using fixed ports may cause conflicts if another service is already using the port. Consider using fixed ports only when necessary, and set them in a configuration that only applies in dev mode, such as an `application-dev.yml` file: in tests, every cached application context starts its own container, and a second container can't bind the same port.
