@@ -69,3 +69,15 @@ publishing {
         }
     }
 }
+
+// The published POMs don't import any BOM, so each dependency needs its version.
+tasks.withType(GenerateMavenPom).configureEach {
+    doLast { task ->
+        def pom = new groovy.xml.XmlSlurper().parse(task.destination)
+        def unversioned = pom.dependencies.dependency.findAll { it.version.text().isEmpty() }
+                .collect { "${it.groupId.text()}:${it.artifactId.text()}" }
+        if (!unversioned.isEmpty()) {
+            throw new GradleException("The POM ${task.destination} has dependencies without a version: ${unversioned.join(', ')}")
+        }
+    }
+}

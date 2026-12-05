@@ -18,6 +18,11 @@ dependencyManagement {
     imports {
         mavenBom org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES
     }
+    // The published POMs list the resolved version of each dependency,
+    // so they don't import the Spring Boot BOM.
+    generatedPomCustomization {
+        enabled = false
+    }
 }
 
 // Every module declares its packages @NullMarked, so JSpecify is part of its API.
