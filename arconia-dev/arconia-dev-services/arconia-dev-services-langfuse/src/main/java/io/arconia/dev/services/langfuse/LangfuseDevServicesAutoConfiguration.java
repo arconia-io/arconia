@@ -45,6 +45,11 @@ public final class LangfuseDevServicesAutoConfiguration {
         if (StringUtils.hasText(workerImageName)) {
             container.withWorkerImage(workerImageName);
         }
+        // Langfuse redirects to this URL, such as after signing out, so it must use the port on the host,
+        // which is only known in advance when it's fixed. A value set via the environment takes precedence.
+        if (properties.getPort() != 0) {
+            container.withEnv("NEXTAUTH_URL", "http://localhost:" + properties.getPort());
+        }
         return container
                 .withPostgresImage(properties.getPostgresImageName())
                 .withClickHouseImage(properties.getClickhouseImageName())

@@ -45,6 +45,8 @@ The application logs will show you the URL where you can access the Langfuse UI.
 
 Sign in with the user created when Langfuse starts: `arconia@example.com` (email) and `password` (password). The traces of the application are in the `Arconia` project.
 
+Langfuse redirects to the URL in its `NEXTAUTH_URL` environment variable, such as after you sign out. With a fixed port, set via the `port` property, the Dev Service sets that URL to match. With a random port (the default), Langfuse redirects to `http://localhost:3000` instead, so open the Langfuse UI again from the link in the logs, or set a fixed port.
+
 The application sends its traces to Langfuse authenticated with the API keys of the project, `pk-lf-arconia` (public key) and `sk-lf-arconia` (secret key). Use the `public-key` and `secret-key` properties to change them.
 
 NOTE: The Langfuse server closes plaintext HTTP connections that request an upgrade to HTTP/2. The OTLP exporters of Arconia OpenTelemetry send the traces over HTTP/1.1, so no configuration is needed on your side. If you replace the Arconia sender, use one that doesn't request the upgrade, such as the one based on OkHttp. Learn more about xref:opentelemetry:index.adoc#_http[HTTP].

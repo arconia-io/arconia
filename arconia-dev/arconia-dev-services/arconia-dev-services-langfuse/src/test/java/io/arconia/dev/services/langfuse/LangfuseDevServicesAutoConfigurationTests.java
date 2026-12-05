@@ -146,4 +146,19 @@ class LangfuseDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfi
                 .run(context -> assertThat(context).doesNotHaveBean(getContainerClass()));
     }
 
+    @Test
+    void redirectsToFixedPort() {
+        var properties = new LangfuseDevServicesProperties();
+        properties.setPort(3100);
+        assertThat(LangfuseDevServicesAutoConfiguration.createContainer(properties).getEnvMap())
+                .containsEntry("NEXTAUTH_URL", "http://localhost:3100");
+    }
+
+    @Test
+    void keepsDefaultRedirectWithRandomPort() {
+        var properties = new LangfuseDevServicesProperties();
+        assertThat(LangfuseDevServicesAutoConfiguration.createContainer(properties).getEnvMap())
+                .doesNotContainKey("NEXTAUTH_URL");
+    }
+
 }
