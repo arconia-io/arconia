@@ -9,7 +9,6 @@ repositories {
 }
 
 ext {
-    set("cycloneDxVersion", '3.6.1')
     set("springBootVersion", '4.2.0')
     set("dependencyManagementVersion", '1.1.7')
     set("errorPronePluginVersion", '5.2.0')
@@ -17,17 +16,12 @@ ext {
 }
 
 dependencies {
-    implementation "org.cyclonedx:cyclonedx-gradle-plugin:${cycloneDxVersion}"
     implementation "io.spring.gradle:dependency-management-plugin:${dependencyManagementVersion}"
     implementation "org.springframework.boot:spring-boot-gradle-plugin:${springBootVersion}"
     implementation "net.ltgt.errorprone:net.ltgt.errorprone.gradle.plugin:${errorPronePluginVersion}"
     implementation "net.ltgt.nullaway:net.ltgt.nullaway.gradle.plugin:${nullAwayPluginVersion}"
 
     constraints {
-        // TEMPORARY: CVE fix in guava, pulled in by the CycloneDX plugin via maven-core. Remove once the plugin upgrades it.
-        implementation("com.google.guava:guava:33.8.0-jre") {
-            because "GHSA-xxph-c9ww-hj94 (fixed in 33.7.2)"
-        }
         // TEMPORARY: CVE fix in commons-lang3, pulled in by the Spring Boot plugin via commons-compress. Remove once the plugin upgrades it.
         implementation("org.apache.commons:commons-lang3:3.22.0") {
             because "GHSA-j288-q9x7-2f5v (fixed in 3.18.0)"

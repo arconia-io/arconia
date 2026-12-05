@@ -2,7 +2,6 @@ plugins {
     id "java-conventions"
     id "java-test-fixtures"
     id "nullability-conventions"
-    id "sbom-conventions"
     id "release-conventions"
 }
 
