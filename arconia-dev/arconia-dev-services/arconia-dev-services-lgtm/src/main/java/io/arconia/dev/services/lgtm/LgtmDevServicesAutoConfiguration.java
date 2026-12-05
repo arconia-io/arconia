@@ -78,8 +78,6 @@ public final class LgtmDevServicesAutoConfiguration {
         container.withEnv("GF_USERS_DEFAULT_THEME", "system");
         container.withEnv("GF_SECURITY_ADMIN_USER", GRAFANA_ADMIN_USER);
         container.withEnv("GF_SECURITY_ADMIN_PASSWORD", GRAFANA_ADMIN_PASSWORD);
-        container.withEnv(TEMPO_EXTRA_ARGS_ENV, TEMPO_MCP_SERVER_ARG);
-        container.withEnv(PROMETHEUS_EXTRA_ARGS_ENV, PROMETHEUS_START_TIME_ARG);
         dashboards.applyTo(container);
         return container;
     }

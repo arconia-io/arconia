@@ -106,21 +106,14 @@ class LgtmDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfigura
     }
 
     @Test
-    void tempoMcpServerEnabledInContainer() {
-        var properties = new LgtmDevServicesProperties();
-        var dashboards = LgtmDashboards.collect(new MockEnvironment(), new DefaultResourceLoader(), properties.getDashboards());
-        var container = LgtmDevServicesAutoConfiguration.createContainer(properties, dashboards);
-        assertThat(container.getEnvMap())
-                .containsEntry(LgtmDevServicesAutoConfiguration.TEMPO_EXTRA_ARGS_ENV, LgtmDevServicesAutoConfiguration.TEMPO_MCP_SERVER_ARG);
-    }
-
-    @Test
-    void prometheusStartTimeIngestionEnabledInContainer() {
-        var properties = new LgtmDevServicesProperties();
-        var dashboards = LgtmDashboards.collect(new MockEnvironment(), new DefaultResourceLoader(), properties.getDashboards());
-        var container = LgtmDevServicesAutoConfiguration.createContainer(properties, dashboards);
-        assertThat(container.getEnvMap())
-                .containsEntry(LgtmDevServicesAutoConfiguration.PROMETHEUS_EXTRA_ARGS_ENV, LgtmDevServicesAutoConfiguration.PROMETHEUS_START_TIME_ARG);
+    void tempoMcpServerAndPrometheusStartTimeIngestionEnabledInContainer() {
+        getContextRunner().run(context -> {
+            var container = (ArconiaLgtmContainer) context.getBean(LgtmStackContainer.class);
+            container.configure();
+            assertThat(container.getEnvMap())
+                    .containsEntry(LgtmDevServicesAutoConfiguration.TEMPO_EXTRA_ARGS_ENV, LgtmDevServicesAutoConfiguration.TEMPO_MCP_SERVER_ARG)
+                    .containsEntry(LgtmDevServicesAutoConfiguration.PROMETHEUS_EXTRA_ARGS_ENV, LgtmDevServicesAutoConfiguration.PROMETHEUS_START_TIME_ARG);
+        });
     }
 
     @Test
