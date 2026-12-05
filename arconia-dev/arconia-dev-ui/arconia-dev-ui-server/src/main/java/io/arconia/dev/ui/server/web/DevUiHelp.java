@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
 
+import io.arconia.core.ArconiaVersion;
 import io.arconia.core.ArconiaDocumentation;
 
 /**
@@ -31,7 +32,7 @@ final class DevUiHelp {
      * The version of Arconia the application runs on.
      */
     static @Nullable String arconiaVersion() {
-        return DevUiHelp.class.getPackage().getImplementationVersion();
+        return ArconiaVersion.getVersion();
     }
 
     /**

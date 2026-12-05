@@ -6,6 +6,7 @@ import io.opentelemetry.semconv.TelemetryAttributes;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.StringUtils;
 
+import io.arconia.core.ArconiaVersion;
 import io.arconia.core.annotations.Incubating;
 
 /**
@@ -27,7 +28,7 @@ public final class DistroResourceContributor implements ResourceContributor {
     private final @Nullable String distroVersion;
 
     public DistroResourceContributor() {
-        this(DistroResourceContributor.class.getPackage().getImplementationVersion());
+        this(ArconiaVersion.getVersion());
     }
 
     DistroResourceContributor(@Nullable String distroVersion) {

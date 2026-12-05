@@ -19,6 +19,7 @@ import org.springframework.context.support.GenericApplicationContext;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockServletContext;
 
+import io.arconia.core.ArconiaVersion;
 import io.arconia.dev.ui.api.Card;
 import io.arconia.dev.ui.api.InfoItem;
 import io.arconia.dev.ui.server.web.DevUiApplication.Fact;
@@ -108,6 +109,7 @@ class DevUiApplicationTests {
         assertThat(overview.startedAt()).matches("\\d{2}:\\d{2}");
         assertThat(overview.facts()).containsExactly(
                 new Fact("Spring Boot", SpringBootVersion.getVersion()),
+                new Fact("Arconia", ArconiaVersion.getVersion()),
                 new Fact("Java", System.getProperty("java.version")),
                 new Fact("Port", "8080"),
                 new Fact("Profiles", "dev, local"));
@@ -123,6 +125,7 @@ class DevUiApplicationTests {
                 InfoItem.of("Main class", CatalogApplication.class.getName()));
         assertThat(overview.cards().get(1).getItems()).containsExactly(
                 InfoItem.of("Spring Boot", SpringBootVersion.getVersion()),
+                InfoItem.of("Arconia", ArconiaVersion.getVersion()),
                 InfoItem.of("Profiles", "None"),
                 InfoItem.of("Port", "8080"),
                 InfoItem.of("Virtual threads", "Disabled"),

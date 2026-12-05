@@ -192,8 +192,11 @@ class OpenTelemetryChatModelEventObservationHandlerTests {
         @Test
         void shouldOmitInstrumentationScopeVersionWhenUnknown() {
             properties.setCaptureContent(Set.of(GenAiContentDestination.LOG_EVENTS));
+            var unversionedHandler = new OpenTelemetryChatModelEventObservationHandler(properties, openTelemetry, null);
+            ObservationRegistry registry = ObservationRegistry.create();
+            registry.observationConfig().observationHandler(unversionedHandler);
 
-            observe(createContext());
+            Observation.createNotStarted(convention, () -> createContext(), registry).start().stop();
 
             assertThat(singleLogRecord().getInstrumentationScopeInfo().getVersion()).isNull();
         }

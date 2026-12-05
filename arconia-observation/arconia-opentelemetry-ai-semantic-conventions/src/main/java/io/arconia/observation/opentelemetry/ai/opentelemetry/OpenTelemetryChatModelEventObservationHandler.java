@@ -34,6 +34,7 @@ import org.springframework.util.StringUtils;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import io.arconia.core.ArconiaVersion;
 import io.arconia.core.annotations.Internal;
 import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
@@ -61,7 +62,7 @@ public final class OpenTelemetryChatModelEventObservationHandler implements Obse
     private final Logger logger;
 
     public OpenTelemetryChatModelEventObservationHandler(OpenTelemetryAiConventionsProperties properties, OpenTelemetry openTelemetry) {
-        this(properties, openTelemetry, OpenTelemetryChatModelEventObservationHandler.class.getPackage().getImplementationVersion());
+        this(properties, openTelemetry, ArconiaVersion.getVersion());
     }
 
     /**
