@@ -157,10 +157,9 @@ public final class DevServicesRegistry {
 
         // 2. A disabled dev service is not started nor registered. The auto-configuration
         // condition normally backs off earlier; this honors the properties contract for a dev
-        // service whose condition doesn't read the property. A container kept across a DevTools
-        // restart is no longer needed. A disabled dev service takes no part in the mutual exclusion below.
+        // service whose condition doesn't read the property. A disabled dev service takes no part
+        // in the mutual exclusion below.
         if (isDisabled(service)) {
-            restartSupport.discardKeptContainer(service.name(), containerBeanName);
             return;
         }
 

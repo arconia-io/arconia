@@ -161,46 +161,12 @@ class DevServiceRestartSupportTests {
         // A customizer can ask for reuse without the Testcontainers reuse feature being enabled,
         // in which case Testcontainers doesn't reuse the container and it must be stopped.
         RestartingContainer kept = keep(new RestartingContainer().withReuse(true));
+        kept.running = false;
         var support = new DevServiceRestartSupport(beanFactory, new StandardEnvironment(), () -> false);
 
-        support.discardKeptContainer("postgres", CONTAINER_BEAN_NAME);
+        support.retainKeptContainer("postgres", CONTAINER_BEAN_NAME, RestartingContainer.class);
 
         assertThat(kept.stopped).isTrue();
-    }
-
-    @Test
-    void whenKeptContainerIsDiscardedThenItIsStoppedAndRemoved(CapturedOutput output) {
-        enableDevMode();
-        beanFactory.registerScope(DevServiceRestartSupport.SCOPE_NAME, restartScope);
-        RestartingContainer kept = keep(new RestartingContainer());
-
-        support.discardKeptContainer("postgres", CONTAINER_BEAN_NAME);
-
-        assertThat(kept.stopped).isTrue();
-        assertThat(restartScope.remove(CONTAINER_BEAN_NAME)).isNull();
-        assertThat(output).contains("Dev Service 'postgres': container").contains("is no longer needed");
-    }
-
-    @Test
-    void whenKeptReusableContainerIsDiscardedThenItIsRemovedButNotStopped() {
-        enableDevMode();
-        beanFactory.registerScope(DevServiceRestartSupport.SCOPE_NAME, restartScope);
-        RestartingContainer kept = keep(new RestartingContainer().withReuse(true));
-
-        support.discardKeptContainer("postgres", CONTAINER_BEAN_NAME);
-
-        assertThat(kept.stopped).isFalse();
-        assertThat(restartScope.remove(CONTAINER_BEAN_NAME)).isNull();
-    }
-
-    @Test
-    void whenNoContainerIsKeptThenDiscardingDoesNothing(CapturedOutput output) {
-        enableDevMode();
-        beanFactory.registerScope(DevServiceRestartSupport.SCOPE_NAME, restartScope);
-
-        support.discardKeptContainer("postgres", CONTAINER_BEAN_NAME);
-
-        assertThat(output).doesNotContain("no longer needed");
     }
 
     @Test
@@ -250,8 +216,9 @@ class DevServiceRestartSupportTests {
         beanFactory.registerScope(DevServiceRestartSupport.SCOPE_NAME, restartScope);
         RestartingContainer kept = keep(new RestartingContainer());
         support.keepAcrossRestarts("postgres", kept);
+        kept.running = false;
 
-        support.discardKeptContainer("postgres", CONTAINER_BEAN_NAME);
+        support.retainKeptContainer("postgres", CONTAINER_BEAN_NAME, RestartingContainer.class);
         assertThat(kept.stopped).isTrue();
         kept.stopped = false;
 

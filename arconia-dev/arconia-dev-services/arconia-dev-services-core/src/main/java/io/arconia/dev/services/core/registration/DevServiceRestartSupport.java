@@ -154,24 +154,6 @@ final class DevServiceRestartSupport {
     }
 
     /**
-     * Discard the container the {@code restart} scope holds for the dev service, if any, when
-     * the dev service is not registered after a restart (for example, because it's now disabled
-     * with its {@code enabled} property): the container is removed from the scope and released,
-     * so that whatever it holds, such as a fixed port, is available again.
-     */
-    void discardKeptContainer(String serviceName, String containerBeanName) {
-        Assert.hasText(serviceName, "serviceName cannot be null or empty");
-        Assert.hasText(containerBeanName, "containerBeanName cannot be null or empty");
-
-        GenericContainer<?> keptContainer = takeKeptContainer(containerBeanName);
-        if (keptContainer == null) {
-            return;
-        }
-        logger.info("Dev Service '{}': container {} is no longer needed", serviceName, ContainerRuntimeInfo.shortId(keptContainer.getContainerId()));
-        release(keptContainer, isReused(keptContainer));
-    }
-
-    /**
      * Take the container the {@code restart} scope holds under the given bean name out of the
      * scope, or {@code null} when the scope is not active or holds none.
      */

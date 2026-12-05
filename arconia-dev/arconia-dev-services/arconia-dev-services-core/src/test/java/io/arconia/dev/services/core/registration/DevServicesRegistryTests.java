@@ -885,7 +885,7 @@ class DevServicesRegistryTests {
         }
 
         @Test
-        void whenDevServiceIsDisabledAfterRestartThenKeptContainerIsStopped() {
+        void whenDevServiceIsDisabledAfterRestartThenKeptContainerRunsUntilTheApplicationExits() {
             RestartingContainer first = restart(Map.of(), TestDevServicesProperties.DEFAULT, List.of());
             // The dev service is now disabled, so it is not registered.
             var restarted = new DefaultListableBeanFactory();
@@ -898,10 +898,11 @@ class DevServicesRegistryTests {
                             .properties(TestDevServicesProperties.DEFAULT.withEnabled(false))
                             .container(RestartingContainer.class, RestartingContainer::new));
 
-            // The kept container would otherwise run until the JVM exits, holding e.g. its fixed port.
+            // As ADR 0005 states, disabling takes effect on the next start: the kept container
+            // runs until the application exits, when it's stopped with the other kept containers.
             assertThat(restarted.getBeanDefinitionNames()).noneMatch(name -> name.startsWith(BeanName.PREFIX));
-            assertThat(first.stopped).isTrue();
-            assertThat(restartScope.remove(BeanName.CONTAINER.of("postgres"))).isNull();
+            assertThat(first.stopped).isFalse();
+            assertThat(restartScope.remove(BeanName.CONTAINER.of("postgres"))).isSameAs(first);
         }
 
         @Test
