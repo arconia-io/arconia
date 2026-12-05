@@ -10,7 +10,7 @@ The most common way to get started is with the Web starter, which provides HTTP-
 
 === Dependencies
 
-Add the Arconia Multitenancy Web Spring Boot Starter dependency to your project.
+Add the Arconia Multitenancy Web Spring Boot Starter dependency to your project, together with the Spring Boot starter for Spring MVC, which runs your servlet application.
 
 [tabs]
 ======
@@ -20,6 +20,7 @@ Gradle::
 ----
 dependencies {
     implementation 'io.arconia:arconia-multitenancy-web-spring-boot-starter'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 }
 ----
 
@@ -31,41 +32,14 @@ Maven::
     <groupId>io.arconia</groupId>
     <artifactId>arconia-multitenancy-web-spring-boot-starter</artifactId>
 </dependency>
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-webmvc</artifactId>
+</dependency>
 ----
 ======
 
 include::ROOT:partial$bom.adoc[]
-
-=== Running the Application
-
-You can run your Spring Boot application using your preferred method.
-
-include::ROOT:partial$app-run.adoc[]
-
-=== Sending a Request
-
-By default, Arconia Multitenancy resolves the current tenant from the `X-TenantId` HTTP header. Include this header in your requests to identify the tenant.
-
-[tabs]
-======
-HTTPie::
-+
-[source,bash]
-----
-http :8080/api/resource X-TenantId:acme
-----
-
-curl::
-+
-[source,bash]
-----
-curl -H "X-TenantId: acme" http://localhost:8080/api/resource
-----
-======
-
-If the header is missing, the server responds with HTTP `400 Bad Request`.
-
-Out of the box, any identifier that passes the xref:tenant-details.adoc#_tenant_identifier_validation[identifier validation] is accepted, so the client can name any tenant, and the application logs at startup that tenants are not verified. To accept only the tenants you know, configure xref:tenant-details.adoc[tenant details], for example, as a list in the application configuration or in a database.
 
 === Accessing the Current Tenant
 
@@ -98,6 +72,44 @@ String tenantId = TenantContext.getRequiredTenantIdentifier();
 ----
 
 The xref:architecture.adoc[Architecture] page explains how the tenant goes from the request to the `TenantContext`, and what happens when it cannot.
+
+=== Running the Application
+
+You can run your Spring Boot application using your preferred method.
+
+include::ROOT:partial$app-run.adoc[]
+
+=== Sending a Request
+
+By default, Arconia Multitenancy resolves the current tenant from the `X-TenantId` HTTP header. Include this header in your requests to identify the tenant, for example, when calling the `/greeting` endpoint defined above.
+
+[tabs]
+======
+HTTPie::
++
+[source,bash]
+----
+http :8080/greeting X-TenantId:acme
+----
+
+curl::
++
+[source,bash]
+----
+curl -H "X-TenantId: acme" http://localhost:8080/greeting
+----
+======
+
+The response names the tenant resolved from the header:
+
+[source,json]
+----
+{"message": "Hello", "tenant": "acme"}
+----
+
+If the header is missing, the server responds with HTTP `400 Bad Request`.
+
+Out of the box, any identifier that passes the xref:tenant-details.adoc#_tenant_identifier_validation[identifier validation] is accepted, so the client can name any tenant, and the application logs at startup that tenants are not verified. To accept only the tenants you know, configure xref:tenant-details.adoc[tenant details], for example, as a list in the application configuration or in a database.
 
 == Modules
 
