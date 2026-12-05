@@ -4,13 +4,13 @@ plugins {
     id "release-conventions"
 }
 
-description = "Annotations for marking the stability of Arconia APIs."
+description = "Core library for Arconia modules, with the annotations that mark the stability of their APIs."
 
 publishing {
     publications {
         mavenJava(MavenPublication) {
             pom {
-                name = "Arconia Core Annotations"
+                name = "Arconia Core"
             }
         }
     }

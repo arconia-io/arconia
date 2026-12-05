@@ -17,7 +17,7 @@ dependencies {
     constraints {
         api project(":arconia-ai-docling-document-reader")
 
-        api project(":arconia-core-annotations")
+        api project(":arconia-core")
         api project(":arconia-core-bootstrap")
         api project(":arconia-core-bootstrap-profiles")
 

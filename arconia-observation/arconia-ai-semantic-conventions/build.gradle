@@ -9,7 +9,7 @@ description = "Shared support for the semantic conventions of Spring AI observat
 dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
 
-    api project(":arconia-core-annotations")
+    api project(":arconia-core")
 
     optional "org.springframework.boot:spring-boot-autoconfigure"
     optional "org.springframework.ai:spring-ai-model"

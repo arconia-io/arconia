@@ -11,7 +11,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 dependencies {
-    api project(":arconia-core-annotations")
+    api project(":arconia-core")
     api project(":arconia-multitenancy-core")
     api "org.springframework.boot:spring-boot-jdbc"
 

@@ -7,7 +7,7 @@ plugins {
 description = "Testcontainers module for OpenLIT, an AI engineering platform based on OpenTelemetry."
 
 dependencies {
-    api project(":arconia-core-annotations")
+    api project(":arconia-core")
     api "org.testcontainers:testcontainers"
 
     implementation "org.testcontainers:testcontainers-clickhouse"

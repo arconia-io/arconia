@@ -7,7 +7,7 @@ plugins {
 description = "Testcontainers module for Redis, an in-memory data store."
 
 dependencies {
-    api project(":arconia-core-annotations")
+    api project(":arconia-core")
     api "org.testcontainers:testcontainers"
 
     testImplementation "org.springframework.boot:spring-boot-starter-test"

@@ -77,5 +77,7 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 == Artifacts
 
+* The `arconia-core-annotations` module is now `arconia-core`, the base module every other Arconia module builds on. The `@Incubating` and `@Internal` annotations keep their package. The automated upgrade changes the dependency in your build.
+
 * Every Arconia JAR declares its name for the Java module path, built from its artifact ID in reverse-DNS form, such as `io.arconia.testcontainers.redis` for `arconia-testcontainers-redis`. Before, the JDK derived the name from the file name, such as `arconia.testcontainers.redis`. If you use Arconia on the module path, update the `requires` directives in your `module-info.java`.
 * The published POMs describe what each module does, and they no longer import the Spring Boot BOM, which they didn't need, since each dependency has an explicit version.

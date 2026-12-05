@@ -7,7 +7,7 @@ plugins {
 description = "Bootstrap mode for Spring Boot applications, which tells dev mode, test mode, and production apart."
 
 dependencies {
-    api project(":arconia-core-annotations")
+    api project(":arconia-core")
     api "org.springframework.boot:spring-boot"
 
     optional "org.springframework.boot:spring-boot-autoconfigure"

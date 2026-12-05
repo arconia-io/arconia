@@ -22,7 +22,7 @@ module 'arconia-bom'
 module 'arconia-ai/arconia-ai-docling-document-reader'
 
 // Core
-module 'arconia-core/arconia-core-annotations'
+module 'arconia-core/arconia-core'
 module 'arconia-core/arconia-core-bootstrap'
 module 'arconia-core/arconia-core-bootstrap-profiles'
 

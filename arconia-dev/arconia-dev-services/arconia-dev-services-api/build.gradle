@@ -7,7 +7,7 @@ plugins {
 description = "API for defining Dev Services, which run the services a Spring Boot application needs during development and testing."
 
 dependencies {
-    api project(":arconia-core-annotations")
+    api project(":arconia-core")
 
     implementation "org.springframework:spring-core"
 

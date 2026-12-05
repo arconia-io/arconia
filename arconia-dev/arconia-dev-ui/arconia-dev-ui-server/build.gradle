@@ -10,7 +10,7 @@ dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
 
-    api project(":arconia-core-annotations")
+    api project(":arconia-core")
     api project(":arconia-core-bootstrap")
     api project(":arconia-dev-ui-api")
     api "org.springframework:spring-web"
