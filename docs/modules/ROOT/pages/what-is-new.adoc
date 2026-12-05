@@ -82,6 +82,7 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 * `LangfuseContainer` now derives the image of the worker from the image of Langfuse, with `-worker` appended to its name and the same version, such as `langfuse/langfuse-worker:4.92` for `langfuse/langfuse:4.92`. Before, the worker used the `latest` image unless set via `withWorkerImage()`. Set it explicitly when the image of Langfuse is pinned by digest. Learn more about the xref:testcontainers:langfuse.adoc[Langfuse module].
 * `LangfuseContainer` provides the `x-langfuse-ingestion-version` header that Langfuse requires from OpenTelemetry exporters as the `OTLP_INGESTION_VERSION_HEADER` and `OTLP_INGESTION_VERSION` constants, so that you don't need to copy its name and value from the docs.
+* The default credentials of `LangfuseContainer` are no longer public constants: `DEFAULT_PUBLIC_KEY`, `DEFAULT_SECRET_KEY`, `DEFAULT_USER_EMAIL`, and `DEFAULT_USER_PASSWORD` are removed from its API. Use `getPublicKey()` and `getSecretKey()` for the API keys, which also reflect the keys you set through the environment, and the user credentials listed in the documentation to sign in. The automated upgrade replaces the constants with their values in your code. Learn more about the xref:testcontainers:langfuse.adoc[Langfuse Testcontainers module].
 
 == Artifacts
 

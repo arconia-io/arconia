@@ -116,22 +116,22 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
     /**
      * Public API key of the Langfuse project, unless set via the {@code LANGFUSE_INIT_PROJECT_PUBLIC_KEY} environment variable.
      */
-    public static final String DEFAULT_PUBLIC_KEY = "pk-lf-arconia";
+    static final String DEFAULT_PUBLIC_KEY = "pk-lf-arconia";
 
     /**
      * Secret API key of the Langfuse project, unless set via the {@code LANGFUSE_INIT_PROJECT_SECRET_KEY} environment variable.
      */
-    public static final String DEFAULT_SECRET_KEY = "sk-lf-arconia";
+    static final String DEFAULT_SECRET_KEY = "sk-lf-arconia";
 
     /**
      * Email of the Langfuse user, unless set via the {@code LANGFUSE_INIT_USER_EMAIL} environment variable.
      */
-    public static final String DEFAULT_USER_EMAIL = "arconia@example.com";
+    static final String DEFAULT_USER_EMAIL = "arconia@example.com";
 
     /**
      * Password of the Langfuse user, unless set via the {@code LANGFUSE_INIT_USER_PASSWORD} environment variable.
      */
-    public static final String DEFAULT_USER_PASSWORD = "password";
+    static final String DEFAULT_USER_PASSWORD = "password";
 
     private final DockerImageName langfuseImageName;
 
