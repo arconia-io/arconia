@@ -3,6 +3,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Spring Boot starter for OpenTelemetry, with logs, metrics, and traces exported via the OpenTelemetry SDK."
+
 dependencies {
     api project(":arconia-core-bootstrap")
     api project(":arconia-core-bootstrap-profiles")
@@ -34,7 +36,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia OpenTelemetry Spring Boot Starter"
-                description = "Arconia OpenTelemetry Spring Boot Starter."
             }
         }
     }

@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Support for OpenID Connect Dev Services, which connects OAuth2 resource servers to the provider."
+
 dependencies {
     api project(":arconia-core-annotations")
     api project(":arconia-dev-services-core")
@@ -19,7 +21,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Dev Services OIDC"
-                description = "Arconia Dev Services OIDC."
             }
         }
     }

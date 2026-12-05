@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "OpenTelemetry semantic conventions for the observations of Spring Boot applications, such as HTTP, gRPC, and JVM."
+
 dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
@@ -53,7 +55,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia OpenTelemetry Semantic Conventions"
-                description = "Arconia OpenTelemetry Semantic Conventions."
             }
         }
     }

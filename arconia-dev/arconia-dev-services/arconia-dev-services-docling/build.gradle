@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Dev Service for Docling Serve, a document processing service for generative AI."
+
 dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
@@ -31,7 +33,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Dev Services Docling"
-                description = "Arconia Dev Services Docling."
             }
         }
     }

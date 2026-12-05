@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Bootstrap mode for Spring Boot applications, which tells dev mode, test mode, and production apart."
+
 dependencies {
     api project(":arconia-core-annotations")
     api "org.springframework.boot:spring-boot"
@@ -20,7 +22,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Core Bootstrap"
-                description = "Arconia Core Bootstrap."
             }
         }
     }

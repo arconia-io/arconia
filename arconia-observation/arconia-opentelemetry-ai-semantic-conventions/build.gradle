@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "OpenTelemetry GenAI semantic conventions for Spring AI observations, with flavors for platforms such as Langfuse and LangSmith."
+
 dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
@@ -55,7 +57,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia OpenTelemetry AI Semantic Conventions"
-                description = "Arconia OpenTelemetry AI Semantic Conventions."
             }
         }
     }

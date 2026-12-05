@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Test support for Arconia OpenTelemetry, which turns off the export of logs in tests."
+
 dependencies {
     implementation "org.springframework:spring-context"
     implementation "org.springframework:spring-test"
@@ -30,7 +32,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia OpenTelemetry Test"
-                description = "Arconia OpenTelemetry Test."
             }
         }
     }

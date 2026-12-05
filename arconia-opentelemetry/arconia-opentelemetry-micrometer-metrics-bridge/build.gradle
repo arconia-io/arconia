@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Bridge from Micrometer to OpenTelemetry, which exports Micrometer metrics via the OpenTelemetry SDK."
+
 dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
@@ -33,7 +35,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia OpenTelemetry Micrometer Metrics Bridge"
-                description = "Arconia OpenTelemetry Micrometer Metrics Bridge."
             }
         }
     }

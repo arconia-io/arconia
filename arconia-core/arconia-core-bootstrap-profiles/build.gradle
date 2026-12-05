@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Spring profiles for Spring Boot applications, activated by the bootstrap mode."
+
 dependencies {
     api project(":arconia-core-bootstrap")
     api "org.springframework.boot:spring-boot"
@@ -22,7 +24,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Core Bootstrap Profiles"
-                description = "Arconia Core Bootstrap Profiles."
             }
         }
     }

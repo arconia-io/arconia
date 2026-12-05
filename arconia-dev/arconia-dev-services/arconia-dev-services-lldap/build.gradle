@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Dev Service for LLDAP, a lightweight authentication server with an LDAP interface."
+
 dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
@@ -25,7 +27,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Dev Services LLDAP"
-                description = "Arconia Dev Services LLDAP."
             }
         }
     }

@@ -5,6 +5,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Core of the Arconia Dev Services, which run the services a Spring Boot application needs during development and testing."
+
 dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
@@ -44,7 +46,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Dev Services Core"
-                description = "Arconia Dev Services Core."
             }
         }
     }

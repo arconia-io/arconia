@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Dev Service for Floci, a local AWS emulator."
+
 dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
@@ -36,7 +38,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Dev Services Floci"
-                description = "Arconia Dev Services Floci."
             }
         }
     }

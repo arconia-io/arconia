@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Multitenancy for Spring Boot applications, with the tenant context and its events."
+
 tasks.withType(JavaCompile).configureEach {
     options.release = 25
 }
@@ -33,7 +35,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Multitenancy Core"
-                description = "Arconia Multitenancy Core."
             }
         }
     }

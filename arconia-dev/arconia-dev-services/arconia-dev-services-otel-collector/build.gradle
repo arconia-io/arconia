@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Dev Service for the OpenTelemetry Collector, a service for receiving, processing, and exporting telemetry."
+
 dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
@@ -38,7 +40,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Dev Services OpenTelemetry Collector"
-                description = "Arconia Dev Services OpenTelemetry Collector."
             }
         }
     }

@@ -3,6 +3,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Spring Boot starter for testing applications that use Arconia OpenTelemetry."
+
 dependencies {
     api project(":arconia-opentelemetry-spring-boot-starter")
     api project(":arconia-opentelemetry-test")
@@ -22,7 +24,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia OpenTelemetry Spring Boot Starter Test"
-                description = "Arconia OpenTelemetry Spring Boot Starter Test."
             }
         }
     }

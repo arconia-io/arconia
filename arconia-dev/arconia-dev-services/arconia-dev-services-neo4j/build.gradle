@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Dev Service for Neo4j, a graph database."
+
 dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
@@ -25,7 +27,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Dev Services Neo4j"
-                description = "Arconia Dev Services Neo4j."
             }
         }
     }

@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Server of the Arconia Dev UI, a web interface for the application you're developing."
+
 dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
@@ -59,7 +61,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Dev UI Server"
-                description = "Arconia Dev UI Server."
             }
         }
     }

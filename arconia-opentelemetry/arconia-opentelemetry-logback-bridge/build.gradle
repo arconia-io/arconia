@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Bridge from Logback to OpenTelemetry, which exports the application logs via the OpenTelemetry SDK."
+
 dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
@@ -36,7 +38,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia OpenTelemetry Logback Bridge"
-                description = "Arconia OpenTelemetry Logback Bridge."
             }
         }
     }

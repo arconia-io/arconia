@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Shared support for the semantic conventions of Spring AI observations."
+
 dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
 
@@ -40,7 +42,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia AI Semantic Conventions"
-                description = "Arconia AI Semantic Conventions, the support shared by the semantic conventions modules for generative AI."
             }
         }
     }

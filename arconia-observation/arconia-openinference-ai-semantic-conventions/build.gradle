@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "OpenInference semantic conventions for Spring AI observations, as used by Arize Phoenix."
+
 dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
@@ -48,7 +50,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia OpenInference AI Semantic Conventions"
-                description = "Arconia OpenInference AI Semantic Conventions."
             }
         }
     }

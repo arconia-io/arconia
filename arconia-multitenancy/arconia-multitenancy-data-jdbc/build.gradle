@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Multitenancy for JDBC data access, which routes each connection to the data source of the current tenant."
+
 tasks.withType(JavaCompile).configureEach {
     options.release = 25
 }
@@ -25,7 +27,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Multitenancy Data JDBC"
-                description = "Arconia Multitenancy Data JDBC."
             }
         }
     }

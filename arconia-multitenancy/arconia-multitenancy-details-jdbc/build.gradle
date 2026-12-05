@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Tenant details for multitenant Spring Boot applications, stored in a database via JDBC."
+
 tasks.withType(JavaCompile).configureEach {
     options.release = 25
 }
@@ -31,7 +33,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Multitenancy TenantDetails JDBC"
-                description = "Arconia Multitenancy TenantDetails JDBC"
             }
         }
     }

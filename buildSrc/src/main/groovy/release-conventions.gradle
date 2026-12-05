@@ -70,10 +70,15 @@ publishing {
     }
 }
 
-// The published POMs don't import any BOM, so each dependency needs its version.
+// Each module describes what it does. The published POMs don't import any BOM,
+// so each dependency needs its version.
 tasks.withType(GenerateMavenPom).configureEach {
     doLast { task ->
         def pom = new groovy.xml.XmlSlurper().parse(task.destination)
+        def description = pom.description.text().trim()
+        if (description.isEmpty() || description.replaceAll(/\.$/, '') == pom.name.text().trim()) {
+            throw new GradleException("The POM ${task.destination} needs a description of what the module does. Set it via the Gradle 'description' property of the module.")
+        }
         def unversioned = pom.dependencies.dependency.findAll { it.version.text().isEmpty() }
                 .collect { "${it.groupId.text()}:${it.artifactId.text()}" }
         if (!unversioned.isEmpty()) {

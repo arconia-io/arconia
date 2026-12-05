@@ -3,6 +3,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Spring Boot starter for Docling Serve, a document processing service for generative AI."
+
 dependencies {
     api project(":arconia-core-bootstrap")
     api project(":arconia-core-bootstrap-profiles")
@@ -21,7 +23,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Docling Spring Boot Starter"
-                description = "Arconia Docling Spring Boot Starter."
             }
         }
     }

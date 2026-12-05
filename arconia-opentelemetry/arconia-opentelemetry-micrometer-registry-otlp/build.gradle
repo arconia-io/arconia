@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Micrometer registry for OTLP, which exports Micrometer metrics to an OpenTelemetry backend."
+
 dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
@@ -29,7 +31,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia OpenTelemetry Micrometer Registry OTLP"
-                description = "Arconia OpenTelemetry Micrometer Registry OTLP."
             }
         }
     }

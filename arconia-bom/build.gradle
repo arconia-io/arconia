@@ -3,6 +3,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Bill of materials for the Arconia modules."
+
 javaPlatform {
     allowDependencies()
 }
@@ -103,7 +105,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia BOM"
-                description = "Arconia Bill of Materials."
                 packaging = "pom"
             } 
         }

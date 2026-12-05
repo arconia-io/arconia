@@ -3,6 +3,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Spring Boot starter for Arconia, with the bootstrap mode and its profiles."
+
 dependencies {
     api project(":arconia-core-bootstrap")
     api project(":arconia-core-bootstrap-profiles")
@@ -15,7 +17,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Spring Boot Starter"
-                description = "Arconia Spring Boot Starter."
             }
         }
     }

@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "OpenTelemetry for Spring Boot applications, with logs, metrics, and traces exported via the OpenTelemetry SDK."
+
 dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
@@ -70,7 +72,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia OpenTelemetry"
-                description = "Arconia OpenTelemetry."
             }
         }
     }

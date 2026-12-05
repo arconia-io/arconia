@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "API for contributing components to the Arconia Dev UI, a web interface for the application you're developing."
+
 dependencies {
     api project(":arconia-core-annotations")
 
@@ -18,7 +20,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Dev UI API"
-                description = "Arconia Dev UI API."
             }
         }
     }

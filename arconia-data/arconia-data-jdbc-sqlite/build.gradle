@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Spring Data JDBC support for SQLite, an embedded SQL database engine."
+
 dependencies {
     annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
 
@@ -28,7 +30,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Data JDBC SQLite"
-                description = "Arconia Data JDBC SQLite."
             }
         }
     }

@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Multitenancy for Spring Boot web applications, which resolves the tenant of each HTTP request."
+
 tasks.withType(JavaCompile).configureEach {
     options.release = 25
 }
@@ -37,7 +39,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia Multitenancy Web"
-                description = "Arconia Multitenancy Web"
             }
         }
     }

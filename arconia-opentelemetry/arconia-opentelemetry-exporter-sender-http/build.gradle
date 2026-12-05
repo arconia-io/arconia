@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "HTTP sender for the OpenTelemetry OTLP exporters, based on the JDK HTTP client."
+
 dependencies {
     api "io.opentelemetry:opentelemetry-sdk-common"
 
@@ -30,7 +32,6 @@ publishing {
         mavenJava(MavenPublication) {
             pom {
                 name = "Arconia OpenTelemetry Exporter Sender HTTP"
-                description = "Arconia OpenTelemetry Exporter Sender HTTP."
             }
         }
     }
