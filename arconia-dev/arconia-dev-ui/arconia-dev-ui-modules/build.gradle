@@ -28,6 +28,7 @@ dependencies {
     optional "org.springframework.boot:spring-boot-hibernate"
     optional "org.springframework.boot:spring-boot-jdbc"
     optional "org.springframework.boot:spring-boot-jpa"
+    optional "org.springframework.boot:spring-boot-neo4j"
     optional "org.springframework.boot:spring-boot-session"
     optional "org.springframework.boot:spring-boot-session-data-redis"
     optional "org.springframework.boot:spring-boot-session-jdbc"

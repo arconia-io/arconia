@@ -26,7 +26,7 @@ Neo4j Browser lets you run Cypher queries and explore your graph. The applicatio
 
 [source,logs]
 ----
-...i.a.d.s.startup  : Dev Service 'neo4j' is ready in container <container-id> (neo4j, localhost:<port>, reuse-strategy: none)
+...i.a.d.s.startup  : Dev Service 'neo4j' is ready in container <container-id> (neo4j, localhost:<port>)
 ...i.a.d.s.startup  : Dev Service 'neo4j' links: Neo4j Browser: http://localhost:<port>/browser/
 ----
 

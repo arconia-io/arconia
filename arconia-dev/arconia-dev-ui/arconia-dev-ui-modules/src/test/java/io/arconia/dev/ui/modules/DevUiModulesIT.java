@@ -87,7 +87,7 @@ class DevUiModulesIT {
     void modulesAreListedAfterTheOverview() throws Exception {
         assertThat(json.from(get("/api/pages").body())).extractingJsonPathStringValue("$.navigation[1].page.id").isEqualTo("modules");
         assertThat(json.from(get("/api/pages/modules").body())).extractingJsonPathArrayValue("$.modules[*].title")
-                .containsExactly("Spring Boot", "Actuator", "Cache", "Flyway", "Health", "JDBC", "JPA", "Spring Data JDBC", "Spring Data JPA", "Spring Data Redis",
+                .containsExactly("Spring Boot", "Actuator", "Cache", "Flyway", "Health", "JDBC", "JPA", "Neo4j", "Spring Data JDBC", "Spring Data JPA", "Spring Data Redis",
                         "Spring Session", "Spring Web MVC", "Web Server");
         List<String> errors = JsonPath.read(get("/api/pages/modules").body(), "$.modules[*].error");
         assertThat(errors).isEmpty();

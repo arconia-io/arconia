@@ -13,6 +13,11 @@ final class LibraryVersion {
 
     private static final String JAR_SUFFIX = ".jar";
 
+    /**
+     * The length of a full Git commit hash.
+     */
+    private static final int GIT_COMMIT_LENGTH = 40;
+
     private LibraryVersion() {}
 
     /**
@@ -37,16 +42,33 @@ final class LibraryVersion {
 
     /**
      * Returns the release version from a jar's {@code Implementation-Version},
-     * dropping any build suffix that follows a {@code '/'}.
+     * dropping the build it comes from when the version names it.
      * <p>
      * Some builds add build metadata such as a VCS revision or CI build
-     * number after a slash, e.g. {@code "1.2.3/a1b2c3d"}. This method returns
-     * only the part before the first slash, with whitespace trimmed.
+     * number after a slash, e.g. {@code "1.2.3/a1b2c3d"}, and others add the
+     * full Git commit after a dash, e.g. {@code "6.3.0-76f6a1e8...c84c66824b"}.
+     * This method returns the part before the first slash, without a trailing
+     * dash and 40 hexadecimal characters, with whitespace trimmed. A shorter
+     * run of hexadecimal characters is kept, since it can be a genuine part of
+     * the version, such as a date.
      */
     static String releaseVersion(String implementationVersion) {
         int slash = implementationVersion.indexOf('/');
-        String releaseVersion = (slash > 0) ? implementationVersion.substring(0, slash) : implementationVersion;
-        return releaseVersion.trim();
+        String releaseVersion = ((slash > 0) ? implementationVersion.substring(0, slash) : implementationVersion).trim();
+        int dash = releaseVersion.length() - GIT_COMMIT_LENGTH - 1;
+        if (dash > 0 && releaseVersion.charAt(dash) == '-' && isHexadecimal(releaseVersion.substring(dash + 1))) {
+            return releaseVersion.substring(0, dash);
+        }
+        return releaseVersion;
+    }
+
+    private static boolean isHexadecimal(String text) {
+        for (int i = 0; i < text.length(); i++) {
+            if (Character.digit(text.charAt(i), 16) < 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

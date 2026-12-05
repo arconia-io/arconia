@@ -47,9 +47,22 @@ class LibraryVersionTests {
     }
 
     @ParameterizedTest
-    @CsvSource({ "7.5.2.RELEASE/5728917, 7.5.2.RELEASE", "4.1.3, 4.1.3", "' 7.4.15.Final ', 7.4.15.Final", "1.0 / abc, 1.0" })
+    @CsvSource({ "7.5.2.RELEASE/5728917, 7.5.2.RELEASE", "4.1.3, 4.1.3", "' 7.4.15.Final ', 7.4.15.Final", "1.0 / abc, 1.0",
+            "6.3.0-76f6a1e888163f7aa7c82e671bda1c284c66824b, 6.3.0",
+            "' 6.3.0-76F6A1E888163F7AA7C82E671BDA1C284C66824B ', 6.3.0" })
     void versionIsShownWithoutTheBuildItComesFrom(String declared, String version) {
         assertThat(LibraryVersion.releaseVersion(declared)).isEqualTo(version);
+    }
+
+    /**
+     * Only a full Git commit is dropped: a shorter run of hexadecimal characters after a dash
+     * can be a genuine part of the version.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = { "1.0.0-20260923", "2.1.0-abc1234", "-76f6a1e888163f7aa7c82e671bda1c284c66824b",
+            "1.0.0-76f6a1e888163f7aa7c82e671bda1c284c66824g", "1.0.0-76f6a1e888163f7aa7c82e671bda1c284c66824b0" })
+    void versionWithoutAFullGitCommitIsKept(String declared) {
+        assertThat(LibraryVersion.releaseVersion(declared)).isEqualTo(declared);
     }
 
     @ParameterizedTest

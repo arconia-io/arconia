@@ -90,6 +90,10 @@ image::jpa-card.png[The card of the JPA module, width=380]
 
 Generating the statements changes nothing in the database. They cover the schema only: a script that loads data, such as `import.sql`, is left out. The Update statements are written by Hibernate each time the page is loaded, which adds a few lines to the log of your application, and they are not available with another JPA provider.
 
+== Neo4j
+
+Available when your application connects to Neo4j with the Neo4j Java Driver, whatever it uses the driver for, such as Spring Data Neo4j or the Neo4j vector store of Spring AI. The card shows the URI of the server as Spring Boot resolved it, which is where to check that your application talks to the database you expect, such as the one a Dev Service started, and whether the connection is encrypted. A user name and password written into the URI are hidden. The version of the driver is behind the information icon.
+
 == OpenTelemetry
 
 Available when your application uses xref:opentelemetry:index.adoc[Arconia OpenTelemetry]. The card shows whether OpenTelemetry is enabled, the service name your application reports, and where its traces, metrics, and logs go: the exporter of each signal and the host and port it sends to. That is where to check that your telemetry reaches the platform you expect, such as the one a Dev Service started. A signal that is turned off shows Off, and the card stays there when OpenTelemetry is disabled, so that you can see why no telemetry arrives.
