@@ -55,7 +55,7 @@ var langfuse = new LangfuseContainer("langfuse/langfuse:latest")
 
 The worker runs the same version as Langfuse, since they must match. Its image is the Langfuse image name with `-worker` appended and the same tag, such as `langfuse/langfuse-worker:latest` here. Set it via `withWorkerImage()` when that image doesn't exist, such as in a registry mirror with other names, or when the Langfuse image is pinned by digest.
 
-Langfuse and the containers it needs join the network set via `withNetwork()`. Otherwise, the container creates a network for them and removes it when it stops. The containers Langfuse needs have fixed network aliases, such as `langfuse-postgres`, so run one Langfuse container per network.
+Langfuse and the containers it needs join the network set via `withNetwork()`. Otherwise, the container creates a network for them and removes it when it stops. The containers Langfuse needs have fixed network aliases, such as `langfuse-postgres`, so run one Langfuse container per network. On that network, Langfuse itself is reachable as `langfuse`, for example from an OpenTelemetry Collector container forwarding traces to it.
 
 With `withReuse(true)`, and reuse enabled in the Testcontainers configuration (`testcontainers.reuse.enable=true` in `~/.testcontainers.properties`), the containers Langfuse needs are reused too. Unless a network is set, they join the `arconia-langfuse` network, which stays after the containers stop so that they find it again on the next run. Remove it once you no longer need the containers.
 

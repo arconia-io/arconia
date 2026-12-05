@@ -499,28 +499,26 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
      */
     private static void createBucket(FlociContainer floci) {
         URI bucketUri = URI.create("http://%s:%d/%s".formatted(floci.getHost(), floci.getMappedPort(FlociContainer.PORT), BUCKET_NAME));
-        HttpResponse<String> response = send(HttpRequest.newBuilder(bucketUri)
-                        .PUT(HttpRequest.BodyPublishers.noBody())
-                        .timeout(BUCKET_CREATION_TIMEOUT)
-                        .build(),
-                "create the Langfuse bucket in Floci");
-        if (response.statusCode() >= 300 && response.statusCode() != 409) {
-            throw new IllegalStateException("Failed to create the Langfuse bucket in Floci (HTTP %d): %s"
-                    .formatted(response.statusCode(), response.body()));
-        }
-    }
-
-    private static HttpResponse<String> send(HttpRequest request, String action) {
+        HttpRequest request = HttpRequest.newBuilder(bucketUri)
+                .PUT(HttpRequest.BodyPublishers.noBody())
+                .timeout(BUCKET_CREATION_TIMEOUT)
+                .build();
+        HttpResponse<String> response;
         try (HttpClient httpClient = HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(CONNECT_TIMEOUT)
                 .build()) {
-            return httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Interrupted while trying to " + action, ex);
+            throw new IllegalStateException("Interrupted while creating the Langfuse bucket in Floci", ex);
         } catch (IOException ex) {
-            throw new IllegalStateException("Failed to " + action, ex);
+            throw new IllegalStateException("Failed to create the Langfuse bucket in Floci", ex);
+        }
+        // A bucket kept from an earlier run, as with a reused Floci container, is answered with 409.
+        if (response.statusCode() >= 300 && response.statusCode() != 409) {
+            throw new IllegalStateException("Failed to create the Langfuse bucket in Floci (HTTP %d): %s"
+                    .formatted(response.statusCode(), response.body()));
         }
     }
 
