@@ -63,6 +63,18 @@ Before submitting, search existing issues to avoid duplicates and ensure bugs ar
 * Use explicit imports (no wildcards).
 * Follow existing alphabetical sorting conventions.
 
+### Adding a Dev Service
+
+Start with a **"Request: Dev Service"** issue. A Dev Service is a module under `arconia-dev/arconia-dev-services`, and an existing module, such as the Redis one, is a good starting point. The [custom Dev Services guide](docs/modules/dev-services/pages/custom-dev-services.adoc) explains the building blocks, and [ADR 3](adr/0003-dev-services.md) explains the main design choices. A new module needs:
+
+* An entry in `settings.gradle` and in `arconia-bom/build.gradle`.
+* The client libraries it supports as `optional` dependencies, since the application brings its own.
+* A properties class under `arconia.dev.services.<service-name>` that declares all its properties, the common ones included.
+* Its auto-configuration listed in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`, and in the imports file of each Spring Boot test slice the service fits, such as `@DataRedisTest`.
+* A connection details factory for each supported client library in `META-INF/spring.factories`, so that applications can connect to a container started by another application.
+* Tests extending the shared base test classes in the test fixtures of `arconia-dev-services-core`.
+* A documentation page in `docs/modules/dev-services/pages`, linked from `nav.adoc` and from the list of supported services in `index.adoc`.
+
 ### Commit Messages
 
 We follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for both commit messages and PR titles.
