@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Testcontainers module for Arize Phoenix, an AI observability and evaluation platform."
+
 dependencies {
     api project(":arconia-core-annotations")
     api "org.testcontainers:testcontainers"
@@ -17,8 +19,7 @@ publishing {
     publications {
         mavenJava(MavenPublication) {
             pom {
-                name = "Testcontainers Phoenix"
-                description = "Testcontainers Phoenix."
+                name = "Arconia Testcontainers Phoenix"
             }
         }
     }

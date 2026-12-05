@@ -4,6 +4,8 @@ plugins {
     id "release-conventions"
 }
 
+description = "Testcontainers module for Redis, an in-memory data store."
+
 dependencies {
     api project(":arconia-core-annotations")
     api "org.testcontainers:testcontainers"
@@ -17,8 +19,7 @@ publishing {
     publications {
         mavenJava(MavenPublication) {
             pom {
-                name = "Testcontainers Redis"
-                description = "Testcontainers Redis."
+                name = "Arconia Testcontainers Redis"
             }
         }
     }

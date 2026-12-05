@@ -33,6 +33,8 @@ publishing {
             }
 
             pom {
+                // Each module describes what it does via the Gradle description.
+                description = project.provider { project.description }
                 url = "https://github.com/arconia-io/arconia"
                 inceptionYear = '2024'
                 packaging = 'jar'
