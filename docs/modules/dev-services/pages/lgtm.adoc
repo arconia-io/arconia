@@ -208,7 +208,7 @@ arconia:
 
 Each component accepts additional command line arguments from an environment variable: `PROMETHEUS_EXTRA_ARGS`, `LOKI_EXTRA_ARGS`, `TEMPO_EXTRA_ARGS`, and `OTELCOL_EXTRA_ARGS`. For deeper changes, replace the configuration file of a component with your own, copied into the container from the classpath or the host filesystem.
 
-The Dev Service already sets `PROMETHEUS_EXTRA_ARGS` to `--enable-feature=created-timestamp-zero-ingestion` and `TEMPO_EXTRA_ARGS` to `--query-frontend.mcp-server.enabled=true`. Setting either variable replaces its value, so include the default argument to keep its behavior.
+The Dev Service already sets `PROMETHEUS_EXTRA_ARGS` to `--enable-feature=created-timestamp-zero-ingestion` and `TEMPO_EXTRA_ARGS` to `--query-frontend.mcp-server.enabled=true`. The arguments you set in either variable are added after these, so a later argument of yours, such as `--query-frontend.mcp-server.enabled=false`, still takes precedence.
 
 [source,yaml]
 ----
@@ -217,7 +217,7 @@ arconia:
     services:
       lgtm:
         environment:
-          PROMETHEUS_EXTRA_ARGS: "--enable-feature=created-timestamp-zero-ingestion --storage.tsdb.retention.time=7d"
+          PROMETHEUS_EXTRA_ARGS: "--storage.tsdb.retention.time=7d"
         resources:
           - source-path: otelcol-config.yaml
             container-path: /otel-lgtm/otelcol-config.yaml

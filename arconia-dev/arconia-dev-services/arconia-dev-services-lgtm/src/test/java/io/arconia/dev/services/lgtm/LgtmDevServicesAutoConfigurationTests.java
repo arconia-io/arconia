@@ -126,6 +126,36 @@ class LgtmDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfigura
     }
 
     @Test
+    void configuredTempoAndPrometheusArgumentsAddedToTheOnesOfTheDevService() {
+        getContextRunner()
+                .withPropertyValues(
+                        "arconia.dev.services.lgtm.environment[TEMPO_EXTRA_ARGS]=--log.level=debug",
+                        "arconia.dev.services.lgtm.environment[PROMETHEUS_EXTRA_ARGS]=--enable-feature=exemplar-storage")
+                .run(context -> {
+                    var container = (ArconiaLgtmContainer) context.getBean(LgtmStackContainer.class);
+                    container.configure();
+                    assertThat(container.getEnvMap())
+                            .containsEntry(LgtmDevServicesAutoConfiguration.TEMPO_EXTRA_ARGS_ENV,
+                                    LgtmDevServicesAutoConfiguration.TEMPO_MCP_SERVER_ARG + " --log.level=debug")
+                            .containsEntry(LgtmDevServicesAutoConfiguration.PROMETHEUS_EXTRA_ARGS_ENV,
+                                    LgtmDevServicesAutoConfiguration.PROMETHEUS_START_TIME_ARG + " --enable-feature=exemplar-storage");
+                });
+    }
+
+    @Test
+    void configuredArgumentOfTheDevServiceNotRepeated() {
+        getContextRunner()
+                .withPropertyValues("arconia.dev.services.lgtm.environment[TEMPO_EXTRA_ARGS]="
+                        + LgtmDevServicesAutoConfiguration.TEMPO_MCP_SERVER_ARG + " --log.level=debug")
+                .run(context -> {
+                    var container = (ArconiaLgtmContainer) context.getBean(LgtmStackContainer.class);
+                    container.configure();
+                    assertThat(container.getEnvMap()).containsEntry(LgtmDevServicesAutoConfiguration.TEMPO_EXTRA_ARGS_ENV,
+                            LgtmDevServicesAutoConfiguration.TEMPO_MCP_SERVER_ARG + " --log.level=debug");
+                });
+    }
+
+    @Test
     void grafanaAdminCredentialsConfiguredInContainer() {
         var properties = new LgtmDevServicesProperties();
         var dashboards = LgtmDashboards.collect(new MockEnvironment(), new DefaultResourceLoader(), properties.getDashboards());

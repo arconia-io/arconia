@@ -91,7 +91,7 @@ public final class LgtmDevServicesAutoConfiguration {
     static final String GRAFANA_ADMIN_PASSWORD = "arconia";
 
     static LgtmStackContainer createContainer(LgtmDevServicesProperties properties, LgtmDashboards dashboards) {
-        var container = new LgtmStackContainer(DockerImageName.parse(properties.getImageName()).asCompatibleSubstituteFor(COMPATIBLE_IMAGE_NAME));
+        var container = new ArconiaLgtmContainer(DockerImageName.parse(properties.getImageName()).asCompatibleSubstituteFor(COMPATIBLE_IMAGE_NAME));
         container.withEnv("GF_USERS_DEFAULT_THEME", "system");
         container.withEnv("GF_SECURITY_ADMIN_USER", GRAFANA_ADMIN_USER);
         container.withEnv("GF_SECURITY_ADMIN_PASSWORD", GRAFANA_ADMIN_PASSWORD);
