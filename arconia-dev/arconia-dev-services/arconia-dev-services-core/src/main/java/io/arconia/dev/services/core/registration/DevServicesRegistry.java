@@ -443,6 +443,10 @@ public final class DevServicesRegistry {
             return container;
         });
 
+        // Spring would otherwise call close() on the container when the application stops.
+        // Without a destroy method, Spring Boot closes it instead, unless it's reused through Testcontainers.
+        beanDefinition.setDestroyMethodName("");
+
         // With Spring Boot DevTools, the container is kept across application restarts.
         beanDefinition.setScope(restartSupport.isRestartScopeActive() ? DevServiceRestartSupport.SCOPE_NAME : BeanDefinition.SCOPE_SINGLETON);
 

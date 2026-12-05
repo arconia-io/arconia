@@ -463,6 +463,25 @@ class DevServicesRegistryTests {
         }
 
         @Test
+        void whenApplicationStopsThenContainerIsNotClosedBySpring() {
+            enableDevMode();
+            DevServicesRegistry registry = registryWithReuseSupport(beanFactory, true);
+
+            registry.registerDevService(service -> service
+                    .name("postgres")
+                    .title("Test Dev Service")
+                    .properties(TestDevServicesProperties.TESTCONTAINERS)
+                    .container(RestartingContainer.class, RestartingContainer::new));
+
+            var container = beanFactory.getBean(BeanName.CONTAINER.of("postgres"), RestartingContainer.class);
+            beanFactory.destroySingletons();
+
+            // Spring Boot closes the container, unless it's reused through Testcontainers.
+            assertThat(beanFactory.getBeanDefinition(BeanName.CONTAINER.of("postgres")).getDestroyMethodName()).isEmpty();
+            assertThat(container.stopped).isFalse();
+        }
+
+        @Test
         @SuppressWarnings({"unchecked"})
         void whenCustomizerWithoutBeanDefinitionIsTypedForOtherContainerThenItIsSkipped() {
             // A lambda registered as a singleton has no bean definition to resolve its type from.
