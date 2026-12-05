@@ -4,7 +4,7 @@ project:
   longDescription: |
     Arconia is a framework designed to build modern enterprise applications using Java and Spring Boot, emphasizing developer experience and cloud native architectures.
   links:
-    homepage: https://{{repoHost}}/{{repoOwner}}/{{repoName}}
+    homepage: https://arconia.io
     faq: https://{{repoHost}}/{{repoOwner}}/{{repoName}}/discussions
   authors:
     - Thomas Vitale

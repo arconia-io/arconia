@@ -12,6 +12,26 @@ if (!project.plugins.hasPlugin('java-platform')) {
         options.addBooleanOption("-no-fonts", true)
         options.addStringOption("Xdoclint:none", "-quiet")
     }
+
+    // The main, sources, and javadoc jars describe themselves the same way, and carry the license.
+    tasks.withType(Jar).configureEach {
+        def pomName = project.provider { publishing.publications.mavenJava.pom.name.getOrElse(project.name) }
+        def version = project.version.toString()
+        // A stable name on the module path, in reverse-DNS form, such as io.arconia.core.annotations.
+        def moduleName = "io." + project.name.replace('-', '.')
+        manifest {
+            attributes(
+                'Implementation-Title': pomName,
+                'Implementation-Version': version,
+                'Implementation-Vendor': 'Arconia',
+                'Automatic-Module-Name': moduleName,
+                'Bundle-License': 'Apache-2.0'
+            )
+        }
+        metaInf {
+            from(rootProject.file('LICENSE'))
+        }
+    }
 }
 
 publishing {
@@ -35,14 +55,18 @@ publishing {
             pom {
                 // Each module describes what it does via the Gradle description.
                 description = project.provider { project.description }
-                url = "https://github.com/arconia-io/arconia"
+                url = "https://arconia.io"
                 inceptionYear = '2024'
-                packaging = 'jar'
+
+                organization {
+                    name = "Arconia"
+                    url = "https://arconia.io"
+                }
 
                 licenses {
                     license {
-                        name = 'The Apache License, Version 2.0'
-                        url = 'http://www.apache.org/licenses/LICENSE-2.0.txt'
+                        name = 'Apache License, Version 2.0'
+                        url = 'https://www.apache.org/licenses/LICENSE-2.0'
                     }
                 }
 
@@ -56,8 +80,13 @@ publishing {
 
                 scm {
                     connection = "scm:git:https://github.com/arconia-io/arconia.git"
-                    developerConnection = "scm:git:ssh://github.com/arconia-io/arconia.git"
+                    developerConnection = "scm:git:ssh://git@github.com/arconia-io/arconia.git"
                     url = "https://github.com/arconia-io/arconia"
+                }
+
+                issueManagement {
+                    system = "GitHub"
+                    url = "https://github.com/arconia-io/arconia/issues"
                 }
             }
         }

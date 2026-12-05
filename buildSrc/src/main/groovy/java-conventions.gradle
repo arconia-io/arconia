@@ -42,20 +42,6 @@ tasks.named('compileJava') {
     inputs.files(tasks.named('processResources'))
 }
 
-tasks.named('jar') {
-    def title = project.name
-    def version = project.version.toString()
-    // A stable name on the module path, derived from the artifact ID as Spring does, such as arconia.core.annotations.
-    def moduleName = project.name.replace('-', '.')
-    manifest {
-        attributes(
-            'Implementation-Title': title,
-            'Implementation-Version': version,
-            'Automatic-Module-Name': moduleName
-        )
-    }
-}
-
 tasks.named('test') {
     useJUnitPlatform()
     testLogging {
