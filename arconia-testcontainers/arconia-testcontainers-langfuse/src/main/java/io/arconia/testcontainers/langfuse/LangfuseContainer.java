@@ -74,6 +74,10 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
 
     private static final Duration DEFAULT_STARTUP_TIMEOUT = Duration.ofMinutes(5);
 
+    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
+
+    private static final Duration BUCKET_CREATION_TIMEOUT = Duration.ofSeconds(30);
+
     // Named network used in reuse mode so the Docker network UUID is stable across JVM restarts,
     // keeping the container hash deterministic and allowing Testcontainers to find the existing container.
     private static final String REUSE_NETWORK_NAME = "arconia-langfuse";
@@ -425,7 +429,10 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
      */
     private static void createBucket(FlociContainer floci) {
         URI bucketUri = URI.create("http://%s:%d/%s".formatted(floci.getHost(), floci.getMappedPort(FlociContainer.PORT), BUCKET_NAME));
-        HttpResponse<String> response = send(HttpRequest.newBuilder(bucketUri).PUT(HttpRequest.BodyPublishers.noBody()).build(),
+        HttpResponse<String> response = send(HttpRequest.newBuilder(bucketUri)
+                        .PUT(HttpRequest.BodyPublishers.noBody())
+                        .timeout(BUCKET_CREATION_TIMEOUT)
+                        .build(),
                 "create the Langfuse bucket in Floci");
         if (response.statusCode() >= 300 && response.statusCode() != 409) {
             throw new IllegalStateException("Failed to create the Langfuse bucket in Floci (HTTP %d): %s"
@@ -434,7 +441,10 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
     }
 
     private static HttpResponse<String> send(HttpRequest request, String action) {
-        try (HttpClient httpClient = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()) {
+        try (HttpClient httpClient = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(CONNECT_TIMEOUT)
+                .build()) {
             return httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
