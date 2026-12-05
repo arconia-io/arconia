@@ -7,6 +7,10 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 == Dev Services
 
+=== Neo4j
+
+* A new Neo4j Dev Service runs a Neo4j graph database for Spring Data Neo4j and the Neo4j vector store of Spring AI, with `@DataNeo4jTest` test slices supported too. It links to Neo4j Browser, which connects to the database with no setup beyond logging in. Learn more about the xref:dev-services:neo4j.adoc[Neo4j Dev Service].
+
 === Connecting to Dev Services
 
 * Dev Services no longer bring the library your application connects to them with, such as `spring-boot-jdbc` for the database Dev Services, `spring-boot-rabbitmq` for RabbitMQ, or `arconia-docling` for Docling. Your application declares it as a regular dependency, since it needs it in production too, and a missing one now shows up in development already. If your application relied on a Dev Service for that dependency, add the Spring Boot starter of the library you use. The OpenTelemetry Dev Services keep bringing Arconia OpenTelemetry. Learn more about xref:dev-services:index.adoc#_service_connections[Service Connections].

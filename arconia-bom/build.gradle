@@ -37,6 +37,7 @@ dependencies {
         api project(":arconia-dev-services-mongodb")
         api project(":arconia-dev-services-mongodb-atlas")
         api project(":arconia-dev-services-mysql")
+        api project(":arconia-dev-services-neo4j")
         api project(":arconia-dev-services-oidc")
         api project(":arconia-dev-services-ollama")
         api project(":arconia-dev-services-openlit")

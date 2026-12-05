@@ -1,0 +1,33 @@
+plugins {
+    id "java-conventions"
+    id "nullability-conventions"
+    id "sbom-conventions"
+    id "release-conventions"
+}
+
+dependencies {
+    annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
+    annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
+
+    api project(":arconia-dev-services-core")
+    api "org.springframework.boot:spring-boot-autoconfigure"
+    api "org.testcontainers:testcontainers-neo4j"
+
+    optional "org.springframework.boot:spring-boot-neo4j"
+
+    testImplementation testFixtures(project(":arconia-dev-services-core"))
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testImplementation "org.testcontainers:testcontainers-junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            pom {
+                name = "Arconia Dev Services Neo4j"
+                description = "Arconia Dev Services Neo4j."
+            }
+        }
+    }
+}

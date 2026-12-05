@@ -1,0 +1,87 @@
+= Neo4j Dev Service
+:service-name: neo4j
+
+A service providing a https://neo4j.com[Neo4j] graph database for development and testing purposes. It runs the Community edition of Neo4j.
+
+It works with Spring Boot libraries that support Neo4j, including:
+
+* https://spring.io/projects/spring-ai[Spring AI] (Vector Store)
+* https://spring.io/projects/spring-data-neo4j[Spring Data Neo4j]
+
+== Dependencies
+
+include::partial$dependencies.adoc[]
+
+== Running the Application
+
+include::partial$running-application.adoc[]
+
+Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration, and so do `@DataNeo4jTest` test slices.
+
+By default, each application starts its own Neo4j Dev Service. To let multiple applications running simultaneously in dev mode use the same one, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `framework`: the application connects to a running Neo4j Dev Service started by another application if available, or else starts its own that other applications can discover in turn. The applications using the same Dev Service must use the same password. Learn more about xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
+
+== Accessing Neo4j Browser
+
+Neo4j Browser lets you run Cypher queries and explore your graph. The application logs will show you its URL.
+
+[source,logs]
+----
+...i.a.d.s.startup  : Dev Service 'neo4j' is ready in container <container-id> (neo4j, localhost:<port>, reuse-strategy: none)
+...i.a.d.s.startup  : Dev Service 'neo4j' links: Neo4j Browser: http://localhost:<port>/browser/
+----
+
+Neo4j Browser fills in the address of the database for you. Log in with the `neo4j` user and the password from the `arconia.dev.services.{service-name}.password` property (`password` by default).
+
+== Configuring the Dev Service
+
+You can configure the Dev Service via configuration properties. The password is set with the `password` property: don't set the `NEO4J_AUTH` environment variable of the image through the `environment` property, since the application connects with the `password` property. Other Neo4j settings go through the `environment` property, using the convention of the Neo4j image: for example, `NEO4J_db_transaction_timeout: 30s` sets `db.transaction.timeout` in the Neo4j configuration.
+
+|===
+|Property |Default |Description
+
+| `arconia.dev.services.{service-name}.enabled`
+| `true`
+| Whether the dev service is enabled.
+
+| `arconia.dev.services.{service-name}.image-name`
+| `neo4j`
+| Full name of the container image used in the dev service.
+
+| `arconia.dev.services.{service-name}.environment`
+| `{}`
+| Environment variables to set in the service.
+
+| `arconia.dev.services.{service-name}.network-aliases`
+| `[]`
+| Additional hostnames the dev service container is reachable by on the shared network, next to the name of the dev service. Only applicable when the shared network is enabled.
+
+| `arconia.dev.services.{service-name}.port`
+| `0`
+| Fixed port for exposing the Neo4j Bolt port to the host. When it's 0 (default), a random available port is assigned dynamically.
+
+| `arconia.dev.services.{service-name}.resources`
+| `[]`
+| Resources from the classpath or host filesystem to copy into the container. They can be files or directories that will be copied to the specified destination path inside the container at startup and are immutable (read-only).
+
+| `arconia.dev.services.{service-name}.reuse-strategy`
+| `none`
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
+
+| `arconia.dev.services.{service-name}.startup-timeout`
+| `120s`
+| Maximum waiting time for the service to start, counted from the container start.
+
+| `arconia.dev.services.{service-name}.volumes`
+| `[]`
+| Files or directories to mount from the host filesystem into the container. They are mounted at the specified destination path inside the container at startup and are mutable (read-write). Changes in either the host or the container will be immediately reflected in the other.
+
+| `arconia.dev.services.{service-name}.password`
+| `password`
+| Password of the `neo4j` user. Neo4j requires at least 8 characters. When it's empty, the database runs without authentication.
+
+| `arconia.dev.services.{service-name}.browser-port`
+| `0`
+| Fixed port for exposing the Neo4j HTTP port, which serves Neo4j Browser, to the host. When it's 0 (default), a random available port is assigned dynamically.
+|===
+
+include::partial$disabling-dev-service.adoc[]

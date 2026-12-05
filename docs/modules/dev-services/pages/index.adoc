@@ -587,6 +587,7 @@ In AOT-processed tests (`spring.aot.enabled=true`), Dev Services are excluded fr
 ** xref:elasticsearch.adoc[Elasticsearch]
 ** xref:mongodb.adoc[MongoDB]
 ** xref:mongodb-atlas.adoc[MongoDB Atlas]
+** xref:neo4j.adoc[Neo4j]
 ** xref:redis.adoc[Redis]
 * Event Brokers
 ** xref:artemis.adoc[Artemis]
