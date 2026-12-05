@@ -18,7 +18,7 @@ langfuse.start();
 Langfuse accepts traces via OTLP with the HTTP/Protobuf protocol, at `getOtlpTracesUrl()`. Send two headers with each request:
 
 * `Authorization`, with the value returned by `getBasicAuthHeader()`, which is built from the API keys of the Langfuse project.
-* `x-langfuse-ingestion-version`, with the value `4`, which Langfuse requires from OpenTelemetry exporters.
+* `x-langfuse-ingestion-version`, with the value `4`, which Langfuse requires from OpenTelemetry exporters. Both are available as constants: `OTLP_INGESTION_VERSION_HEADER` and `OTLP_INGESTION_VERSION`.
 
 [NOTE]
 ====

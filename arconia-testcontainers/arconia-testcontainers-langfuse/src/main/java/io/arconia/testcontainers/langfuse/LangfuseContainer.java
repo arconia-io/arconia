@@ -103,6 +103,17 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
     public static final String OTLP_TRACES_PATH = "/api/public/otel/v1/traces";
 
     /**
+     * Name of the header that Langfuse requires from OpenTelemetry exporters, with the value
+     * {@link #OTLP_INGESTION_VERSION}.
+     */
+    public static final String OTLP_INGESTION_VERSION_HEADER = "x-langfuse-ingestion-version";
+
+    /**
+     * Value of the {@link #OTLP_INGESTION_VERSION_HEADER} header.
+     */
+    public static final String OTLP_INGESTION_VERSION = "4";
+
+    /**
      * Public API key of the Langfuse project, unless set via the {@code LANGFUSE_INIT_PROJECT_PUBLIC_KEY} environment variable.
      */
     public static final String DEFAULT_PUBLIC_KEY = "pk-lf-arconia";

@@ -49,7 +49,7 @@ class LangfuseOtlpTracingContainerConnectionDetailsFactory
         public Map<String, String> getHeaders() {
             return Map.of(
                     "Authorization", getContainer().getBasicAuthHeader(),
-                    "x-langfuse-ingestion-version", "4");
+                    LangfuseContainer.OTLP_INGESTION_VERSION_HEADER, LangfuseContainer.OTLP_INGESTION_VERSION);
         }
 
         @Override

@@ -80,7 +80,7 @@ class LangfuseContainerIT {
             var exportRequest = HttpRequest.newBuilder(URI.create(container.getOtlpTracesUrl()))
                     .header("Content-Type", "application/json")
                     .header("Authorization", container.getBasicAuthHeader())
-                    .header("x-langfuse-ingestion-version", "4")
+                    .header(LangfuseContainer.OTLP_INGESTION_VERSION_HEADER, LangfuseContainer.OTLP_INGESTION_VERSION)
                     .POST(HttpRequest.BodyPublishers.ofString(TRACES_PAYLOAD.formatted(TRACE_ID, now, now + 1_000_000_000L)))
                     .build();
             var exportResponse = httpClient.send(exportRequest, HttpResponse.BodyHandlers.ofString());

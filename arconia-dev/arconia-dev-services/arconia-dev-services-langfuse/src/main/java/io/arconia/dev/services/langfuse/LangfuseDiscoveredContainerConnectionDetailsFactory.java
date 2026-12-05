@@ -48,7 +48,7 @@ class LangfuseDiscoveredContainerConnectionDetailsFactory extends DiscoveredCont
             String credentials = publicKey + ":" + secretKey;
             this.headers = Map.of(
                     "Authorization", "Basic " + Base64.getEncoder().encodeToString(credentials.getBytes(StandardCharsets.UTF_8)),
-                    "x-langfuse-ingestion-version", "4");
+                    LangfuseContainer.OTLP_INGESTION_VERSION_HEADER, LangfuseContainer.OTLP_INGESTION_VERSION);
         }
 
         @Override
