@@ -184,13 +184,20 @@ final class DevServiceSslSupport {
 
     /**
      * Configure the given container to use SSL with the given bundle, through the configurer
-     * the dev service declares.
+     * the dev service declares. Nothing ties the type the configurer accepts to the type of the
+     * container, so a mismatch shows up here, reported with the name of the dev service.
      */
     @SuppressWarnings("unchecked")
     static void configure(GenericContainer<?> container, DevServiceDefinition service, SslBundle bundle) {
         DevServiceSslConfigurer<? extends Container<?>> sslConfigurer = service.sslConfigurer();
         Assert.notNull(sslConfigurer, "sslConfigurer cannot be null");
-        ((DevServiceSslConfigurer<Container<?>>) sslConfigurer).configure(container, bundle);
+        try {
+            ((DevServiceSslConfigurer<Container<?>>) sslConfigurer).configure(container, bundle);
+        } catch (ClassCastException ex) {
+            throw new IllegalStateException(("Dev Service '%s': the SSL configurer failed with a container of type %s: "
+                    + "check that the configurer declared with ssl(...) accepts the type declared with container(...)")
+                    .formatted(service.name(), container.getClass().getName()), ex);
+        }
     }
 
     /**

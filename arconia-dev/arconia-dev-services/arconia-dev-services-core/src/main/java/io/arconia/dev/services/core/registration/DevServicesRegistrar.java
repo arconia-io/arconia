@@ -115,6 +115,9 @@ public abstract class DevServicesRegistrar implements ImportBeanDefinitionRegist
      * <p>
      * The dev services of a registrar that adds dynamic properties are considered connected to
      * the application, so the startup message never reports them as not connected.
+     * <p>
+     * The signature mirrors {@code DynamicPropertyRegistry#add(String, Supplier)} of Spring's
+     * {@code @DynamicPropertySource}, which takes a {@code Supplier<Object>} as well.
      */
     protected void addDynamicProperty(String name, Supplier<Object> valueSupplier) {
         Assert.state(environment instanceof ConfigurableEnvironment, "environment must be a ConfigurableEnvironment");

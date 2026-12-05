@@ -25,7 +25,6 @@ import io.arconia.dev.services.tests.SslTestCertificates;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
@@ -246,12 +245,15 @@ class DevServiceSslSupportTests {
         }
 
         @Test
-        void whenContainerDoesNotMatchTheConfigurerThenTheCastFails() {
+        void whenContainerDoesNotMatchTheConfigurerThenTheDevServiceIsNamed() {
             DevServiceSslBundle sslBundle = DevServiceSslSupport.createBundle(definition(TestSslDevServicesProperties.pem(), CONFIGURER), RESOURCE_LOADER);
 
-            // A programming error of the dev service, reported by the JVM with both types named.
-            assertThatExceptionOfType(ClassCastException.class)
+            // A programming error of the dev service: the message names it, and the cause names both types.
+            assertThatIllegalStateException()
                     .isThrownBy(() -> DevServiceSslSupport.configure(new TestLinkContainer(), definition(TestSslDevServicesProperties.pem(), CONFIGURER), sslBundle.bundle()))
+                    .withMessageStartingWith(PREFIX + "the SSL configurer failed with a container of type " + TestLinkContainer.class.getName())
+                    .havingCause()
+                    .isInstanceOf(ClassCastException.class)
                     .withMessageContaining(TestLinkContainer.class.getName())
                     .withMessageContaining(TestPostgresContainer.class.getName());
         }
