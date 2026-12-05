@@ -37,7 +37,7 @@ dependencies {
     optional "org.testcontainers:testcontainers-grafana"
 
     // JUnit
-    optional("org.junit.platform:junit-platform-launcher")
+    compileOnly "org.junit.platform:junit-platform-launcher"
 
     testImplementation "org.springframework.boot:spring-boot-starter-test"
     testImplementation "jakarta.servlet:jakarta.servlet-api"

@@ -1,0 +1,49 @@
+name: Dependency Submission
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**/*.gradle'
+      - 'gradle.properties'
+      - 'gradle/**'
+      - 'buildSrc/**'
+      - '.github/workflows/dependency-submission.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-submission
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    name: Submit Dependencies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: 25
+          distribution: temurin
+
+      # Dependabot tells production dependencies (scope 'runtime') from the ones used only to build and test
+      # the project (scope 'development'). What applications get from a module is its runtimeClasspath, including
+      # the optional dependencies they may add. Test starters are added with test scope, so they're development.
+      # The filters match the whole project path or configuration name.
+      - name: Submit dependency graph
+        uses: gradle/actions/dependency-submission@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        env:
+          DEPENDENCY_GRAPH_RUNTIME_INCLUDE_CONFIGURATIONS: runtimeClasspath
+          DEPENDENCY_GRAPH_RUNTIME_EXCLUDE_PROJECTS: .*-starter-test
