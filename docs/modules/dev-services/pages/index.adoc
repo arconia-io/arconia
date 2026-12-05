@@ -294,7 +294,7 @@ An application can start its own container for a Dev Service and stop it on shut
 | None.
 |===
 
-The default depends on the Dev Service. It is `framework` for services that several applications typically use together, such as message brokers, identity providers, observability platforms, and resource-intensive services, and `none` for the others, such as databases. Each Dev Service page lists its default.
+The default depends on the Dev Service. It is `framework` for the services applications interact through, such as message brokers, Keycloak, and observability platforms, and for the ones that are heavy to run, such as Ollama and Docling. It is `none` for the services whose state belongs to one application, such as databases, the LLDAP directory, and the AWS services emulated by Floci. Each Dev Service page lists its default.
 
 The two reuse strategies are mutually exclusive. A container kept running by Testcontainers is never discovered through the `framework` strategy, and the other way around.
 
