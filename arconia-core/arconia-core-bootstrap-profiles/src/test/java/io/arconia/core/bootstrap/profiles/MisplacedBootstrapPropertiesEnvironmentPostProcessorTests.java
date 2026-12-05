@@ -32,11 +32,11 @@ class MisplacedBootstrapPropertiesEnvironmentPostProcessorTests {
 
     @Test
     void shouldWarnWhenProfilesPropertyInApplicationConfiguration(CapturedOutput output) {
-        var environment = environmentWithConfigFileProperties(Map.of("arconia.dev.profiles", "custom-dev"));
+        var environment = environmentWithConfigFileProperties(Map.of("arconia.bootstrap.profiles.dev", "custom-dev"));
 
         processor.postProcessEnvironment(environment, new SpringApplication());
 
-        assertThat(output).contains("The 'arconia.dev.profiles' property was found in");
+        assertThat(output).contains("The 'arconia.bootstrap.profiles.dev' property was found in");
     }
 
     @Test
@@ -50,20 +50,20 @@ class MisplacedBootstrapPropertiesEnvironmentPostProcessorTests {
 
     @Test
     void shouldWarnWhenIndexedProfilesPropertyInApplicationConfiguration(CapturedOutput output) {
-        var environment = environmentWithConfigFileProperties(Map.of("arconia.dev.profiles[0]", "custom-dev"));
+        var environment = environmentWithConfigFileProperties(Map.of("arconia.bootstrap.profiles.dev[0]", "custom-dev"));
 
         processor.postProcessEnvironment(environment, new SpringApplication());
 
-        assertThat(output).contains("The 'arconia.dev.profiles' property was found in");
+        assertThat(output).contains("The 'arconia.bootstrap.profiles.dev' property was found in");
     }
 
     @Test
     void shouldNotWarnWhenPropertyInOtherSources(CapturedOutput output) {
-        var environment = new MockEnvironment().withProperty("arconia.dev.profiles", "custom-dev");
+        var environment = new MockEnvironment().withProperty("arconia.bootstrap.profiles.dev", "custom-dev");
 
         processor.postProcessEnvironment(environment, new SpringApplication());
 
-        assertThat(output).doesNotContain("arconia.dev.profiles");
+        assertThat(output).doesNotContain("arconia.bootstrap.profiles.dev");
     }
 
     @Test
@@ -132,20 +132,20 @@ class MisplacedBootstrapPropertiesEnvironmentPostProcessorTests {
 
         application.run("--spring.config.name=misplaced-bootstrap").close();
 
-        assertThat(output).contains("The 'arconia.dev.profiles' property was found in "
+        assertThat(output).contains("The 'arconia.bootstrap.profiles.dev' property was found in "
                 + "Config resource 'class path resource [misplaced-bootstrap.properties]'");
     }
 
     @Test
     void shouldWarnWhenProfilesPropertyInConfigurationTreeLoadedBySpringBoot(@TempDir Path configTree, CapturedOutput output) throws IOException {
         // Guards the name Spring Boot gives to the property sources loaded from configuration trees.
-        Files.writeString(configTree.resolve("arconia.dev.profiles"), "custom");
+        Files.writeString(configTree.resolve("arconia.bootstrap.profiles.dev"), "custom");
         var application = new SpringApplication(TestConfig.class);
         application.setWebApplicationType(WebApplicationType.NONE);
 
         application.run("--spring.config.import=configtree:" + configTree.toUri().getPath()).close();
 
-        assertThat(output).contains("The 'arconia.dev.profiles' property was found in Config tree '");
+        assertThat(output).contains("The 'arconia.bootstrap.profiles.dev' property was found in Config tree '");
     }
 
     private static StandardEnvironment environmentWithConfigFileProperties(Map<String, Object> properties) {

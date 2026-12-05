@@ -28,12 +28,12 @@ final class BootstrapConfigurationFile {
     /**
      * Names of the profiles to activate in dev mode.
      */
-    static final String DEV_PROFILES_PROPERTY = "arconia.dev.profiles";
+    static final String DEV_PROFILES_PROPERTY = "arconia.bootstrap.profiles.dev";
 
     /**
      * Names of the profiles to activate in test mode.
      */
-    static final String TEST_PROFILES_PROPERTY = "arconia.test.profiles";
+    static final String TEST_PROFILES_PROPERTY = "arconia.bootstrap.profiles.test";
 
     /**
      * The properties supported in the bootstrap configuration file.

@@ -59,7 +59,7 @@ class BootstrapProfilesConfigurationMetadataTests {
     }
 
     @ParameterizedTest
-    @CsvSource({ "dev, arconia.dev.profiles", "test, arconia.test.profiles" })
+    @CsvSource({ "dev, arconia.bootstrap.profiles.dev", "test, arconia.bootstrap.profiles.test" })
     void shouldDescribeTheDefaultsApplied(String mode, String profilesProperty) {
         System.setProperty(BootstrapMode.SYSTEM_PROPERTY, mode);
         var environment = new MockEnvironment();

@@ -172,7 +172,7 @@ class BootstrapProfilesEnvironmentPostProcessorTests {
     @Test
     void shouldOnlyAddProfilesOfCurrentMode() {
         var environment = postProcess("dev", new MockEnvironment()
-                .withProperty("arconia.test.profiles", "custom"));
+                .withProperty("arconia.bootstrap.profiles.test", "custom"));
 
         assertThat(environment.getActiveProfiles()).containsExactly("dev");
     }
@@ -180,8 +180,8 @@ class BootstrapProfilesEnvironmentPostProcessorTests {
     @Test
     void shouldAddNoProfileWhenProductionMode() {
         var environment = postProcess("prod", new MockEnvironment()
-                .withProperty("arconia.dev.profiles", "custom-dev")
-                .withProperty("arconia.test.profiles", "custom-test"));
+                .withProperty("arconia.bootstrap.profiles.dev", "custom-dev")
+                .withProperty("arconia.bootstrap.profiles.test", "custom-test"));
 
         assertThat(environment.getActiveProfiles()).isEmpty();
     }
@@ -210,7 +210,7 @@ class BootstrapProfilesEnvironmentPostProcessorTests {
     void shouldNotAddAlreadyActiveIndexedProfile() {
         var environment = postProcess("dev", new MockEnvironment()
                 .withProperty("spring.profiles.active[0]", "custom")
-                .withProperty("arconia.dev.profiles", "custom"));
+                .withProperty("arconia.bootstrap.profiles.dev", "custom"));
 
         // The indexed declaration is only visible through the Binder. Since the profile
         // is recognized as already declared, the post-processor adds nothing on top.
@@ -221,8 +221,8 @@ class BootstrapProfilesEnvironmentPostProcessorTests {
 
     @Test
     void shouldPreferCommandLineArgumentsOverOtherSources() {
-        var environment = new MockEnvironment().withProperty("arconia.dev.profiles", "other-dev");
-        environment.getPropertySources().addFirst(new SimpleCommandLinePropertySource("--arconia.dev.profiles=cli-dev"));
+        var environment = new MockEnvironment().withProperty("arconia.bootstrap.profiles.dev", "other-dev");
+        environment.getPropertySources().addFirst(new SimpleCommandLinePropertySource("--arconia.bootstrap.profiles.dev=cli-dev"));
 
         postProcess("dev", environment);
 
@@ -231,7 +231,7 @@ class BootstrapProfilesEnvironmentPostProcessorTests {
 
     @Test
     void shouldActivateProfilesFromBootstrapConfigurationFile() {
-        var environment = postProcess("dev", new MockEnvironment(), applicationWithBootstrapFile("arconia.dev.profiles=file-dev"));
+        var environment = postProcess("dev", new MockEnvironment(), applicationWithBootstrapFile("arconia.bootstrap.profiles.dev=file-dev"));
 
         assertThat(environment.getActiveProfiles()).containsExactly("file-dev");
         assertThat(environment.getPropertySources().contains(BootstrapProfilesEnvironmentPostProcessor.PROPERTY_SOURCE_NAME)).isTrue();
@@ -239,8 +239,8 @@ class BootstrapProfilesEnvironmentPostProcessorTests {
 
     @Test
     void shouldPreferOtherSourcesOverBootstrapConfigurationFile() {
-        var environment = postProcess("dev", new MockEnvironment().withProperty("arconia.dev.profiles", "other-dev"),
-                applicationWithBootstrapFile("arconia.dev.profiles=file-dev"));
+        var environment = postProcess("dev", new MockEnvironment().withProperty("arconia.bootstrap.profiles.dev", "other-dev"),
+                applicationWithBootstrapFile("arconia.bootstrap.profiles.dev=file-dev"));
 
         assertThat(environment.getActiveProfiles()).containsExactly("other-dev");
     }
@@ -248,7 +248,7 @@ class BootstrapProfilesEnvironmentPostProcessorTests {
     @Test
     void shouldIgnoreUnsupportedPropertiesInBootstrapConfigurationFile(CapturedOutput output) {
         var environment = postProcess("dev", new MockEnvironment(), applicationWithBootstrapFile("""
-                arconia.dev.profiles[0]=file-dev
+                arconia.bootstrap.profiles.dev[0]=file-dev
                 arconia.bootstrap.mode=prod
                 server.port=9090
                 """));
@@ -259,13 +259,13 @@ class BootstrapProfilesEnvironmentPostProcessorTests {
         assertThat(output)
                 .contains("The 'server.port' property is not supported in the META-INF/arconia-bootstrap.properties file and is ignored.")
                 .contains("The 'arconia.bootstrap.mode' property is not supported in the META-INF/arconia-bootstrap.properties file and is ignored.")
-                .doesNotContain("The 'arconia.dev.profiles[0]' property is not supported");
+                .doesNotContain("The 'arconia.bootstrap.profiles.dev[0]' property is not supported");
     }
 
     @Test
     void shouldNotLoadBootstrapConfigurationFileWhenProductionMode(CapturedOutput output) {
         var environment = postProcess("prod", new MockEnvironment(), applicationWithBootstrapFile("""
-                arconia.dev.profiles=file-dev
+                arconia.bootstrap.profiles.dev=file-dev
                 server.port=9090
                 """));
 
@@ -346,7 +346,7 @@ class BootstrapProfilesEnvironmentPostProcessorTests {
     }
 
     private static String profilesProperty(String mode) {
-        return "arconia.%s.profiles".formatted(mode);
+        return "arconia.bootstrap.profiles.%s".formatted(mode);
     }
 
     private static SpringApplication applicationWithBootstrapFile(String content) {

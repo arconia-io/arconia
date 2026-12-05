@@ -32,7 +32,7 @@ The profiles are activated by the `arconia-core-bootstrap-profiles` module, whic
 
 Arconia activates the mode-specific profiles right before Spring Boot loads the application configuration. As a result, profile-specific configuration files (such as `application-dev.yml`) are loaded as part of the standard Spring Boot configuration flow, including when configuration is imported from external sources (such as Spring Cloud Config Server or HashiCorp Vault via `spring.config.import`).
 
-NOTE: The mode-specific profiles become active profiles, so, as in Spring Boot, the default profiles (`spring.profiles.default`) no longer apply. If you rely on them, add them to `arconia.dev.profiles` and `arconia.test.profiles`, or disable the automatic activation.
+NOTE: The mode-specific profiles become active profiles, so, as in Spring Boot, the default profiles (`spring.profiles.default`) no longer apply. If you rely on them, add them to `arconia.bootstrap.profiles.dev` and `arconia.bootstrap.profiles.test`, or disable the automatic activation.
 
 == Customizing the Profiles
 
@@ -40,9 +40,9 @@ You can choose which profiles each mode activates. For example, your team may us
 
 Since the profiles must be activated before the application configuration is loaded, the profile settings cannot be defined in regular application configuration files like `application.yml`. They are supported in the following locations, in decreasing order of precedence:
 
-* command line arguments (e.g. `--arconia.dev.profiles=local`);
-* JVM system properties (e.g. `-Darconia.dev.profiles=local`);
-* environment variables (e.g. `ARCONIA_DEV_PROFILES=local`);
+* command line arguments (e.g. `--arconia.bootstrap.profiles.dev=local`);
+* JVM system properties (e.g. `-Darconia.bootstrap.profiles.dev=local`);
+* environment variables (e.g. `ARCONIA_BOOTSTRAP_PROFILES_DEV=local`);
 * the `META-INF/arconia-bootstrap.properties` file.
 
 If any of these properties is found in the application configuration, Arconia logs a warning at startup, since the value would otherwise be silently ignored.
@@ -53,8 +53,8 @@ For team conventions that should be checked in with the application, you can cre
 
 [source,properties]
 ----
-arconia.dev.profiles=local
-arconia.test.profiles=integration
+arconia.bootstrap.profiles.dev=local
+arconia.bootstrap.profiles.test=integration
 ----
 
 The file uses the Java Properties format and supports only the profile settings listed on this page. Any other property in it is ignored, and Arconia logs a warning. It's read before the application configuration is loaded, so there are no profile-specific variants of it. When multiple files are present, the first one found on the classpath is used: for example, a file in `src/test/resources` takes precedence over the one in `src/main/resources` when running tests. The xref:core-features/bootstrap-mode.adoc[bootstrap mode] itself cannot be set in this file, since the file is checked in with the application, whereas the mode describes how the application is launched.
@@ -78,11 +78,11 @@ arconia.bootstrap.profiles.enabled=false
 |`true`
 |Whether to activate profiles based on the bootstrap mode.
 
-|`arconia.dev.profiles`
+|`arconia.bootstrap.profiles.dev`
 |`dev`
 |Names of the profiles to activate in dev mode.
 
-|`arconia.test.profiles`
+|`arconia.bootstrap.profiles.test`
 |`test`
 |Names of the profiles to activate in test mode.
 |===
@@ -91,12 +91,12 @@ Both profile properties accept a list of profiles. For example, you can define m
 
 [source,properties]
 ----
-arconia.dev.profiles=dev,local
+arconia.bootstrap.profiles.dev=dev,local
 ----
 
 To activate no profile in one of the modes while keeping the other, set its property to an empty value:
 
 [source,properties]
 ----
-arconia.test.profiles=
+arconia.bootstrap.profiles.test=
 ----

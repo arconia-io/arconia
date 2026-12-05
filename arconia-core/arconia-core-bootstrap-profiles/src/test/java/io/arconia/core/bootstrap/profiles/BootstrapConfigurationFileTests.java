@@ -19,8 +19,8 @@ class BootstrapConfigurationFileTests {
     @Test
     void shouldLoadPropertiesWhenFilePresent() throws IOException {
         var classLoader = classLoaderWithBootstrapFile("""
-                arconia.dev.profiles=local,debug
-                arconia.test.profiles=integration
+                arconia.bootstrap.profiles.dev=local,debug
+                arconia.bootstrap.profiles.test=integration
                 """);
         var properties = BootstrapConfigurationFile.load(classLoader);
         assertThat(properties.getProperty(BootstrapConfigurationFile.DEV_PROFILES_PROPERTY)).isEqualTo("local,debug");

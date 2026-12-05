@@ -8,7 +8,7 @@ import org.springframework.aot.hint.RuntimeHintsRegistrar;
 /**
  * Makes the bootstrap configuration file available in a GraalVM native image.
  */
-class BootstrapRuntimeHints implements RuntimeHintsRegistrar {
+class BootstrapProfilesRuntimeHints implements RuntimeHintsRegistrar {
 
     @Override
     public void registerHints(RuntimeHints hints, @Nullable ClassLoader classLoader) {

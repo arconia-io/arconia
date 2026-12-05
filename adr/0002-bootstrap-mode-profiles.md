@@ -20,7 +20,7 @@ Spring Boot applications often activate profiles of their own in production, for
 
 Arconia activates a profile in dev and test mode only: `dev` in dev mode and `test` in test mode, by default. No profile is activated in prod mode, so production keeps the profiles its deployment activates. 
 
-The profiles of each mode can be customized as a list, with the `arconia.dev.profiles` and `arconia.test.profiles` properties, which replace the default. The mode profiles can be turned off entirely with the `arconia.bootstrap.profiles.enabled` property.
+The profiles of each mode can be customized as a list, with the `arconia.bootstrap.profiles.dev` and `arconia.bootstrap.profiles.test` properties, which replace the default. The mode profiles can be turned off entirely with the `arconia.bootstrap.profiles.enabled` property.
 
 The mode profiles are activated before the profiles the user activates, so the profile-specific configuration of the user's profiles takes precedence over the one of the mode profiles. A mode profile that is already active is not activated again.
 

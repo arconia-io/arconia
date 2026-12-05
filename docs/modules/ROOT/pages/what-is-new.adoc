@@ -5,6 +5,12 @@ Arconia {page-component-version} provides a number of new features and enhanceme
 
 We provide an automated way to upgrade your project to the latest version of Arconia, which is described in the xref:upgrading-arconia.adoc[Upgrading Arconia] documentation.
 
+== Profiles
+
+=== Renamed Properties
+
+* The properties that choose the xref:core-features/profiles.adoc[profiles] of each bootstrap mode now share the `arconia.bootstrap.profiles` prefix of the switch that turns them off: `arconia.dev.profiles` is now `arconia.bootstrap.profiles.dev`, and `arconia.test.profiles` is now `arconia.bootstrap.profiles.test`. The automated upgrade renames them in your `META-INF/arconia-bootstrap.properties` file. If you set them as environment variables (`ARCONIA_DEV_PROFILES`, `ARCONIA_TEST_PROFILES`), JVM system properties, or command line arguments, rename them there too.
+
 == Dev Services
 
 === Neo4j

@@ -12,10 +12,10 @@ import org.springframework.aot.hint.RuntimeHints;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Unit tests for {@link BootstrapRuntimeHints}.
+ * Unit tests for {@link BootstrapProfilesRuntimeHints}.
  */
 @DisabledInNativeImage
-class BootstrapRuntimeHintsTests {
+class BootstrapProfilesRuntimeHintsTests {
 
     @Test
     void shouldRegisterResources() {
@@ -26,7 +26,7 @@ class BootstrapRuntimeHintsTests {
 
     private RuntimeHints register() {
         RuntimeHints hints = new RuntimeHints();
-        new BootstrapRuntimeHints().registerHints(hints, getClass().getClassLoader());
+        new BootstrapProfilesRuntimeHints().registerHints(hints, getClass().getClassLoader());
         return hints;
     }
 
