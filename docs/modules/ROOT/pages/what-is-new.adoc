@@ -46,9 +46,10 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 * Two switches now follow the `<feature>.enabled` form of the other Dev Service properties: `arconia.dev.services.docling.ui-enabled` is now `arconia.dev.services.docling.ui.enabled`, and `arconia.dev.services.ollama.openai-compatibility` is now `arconia.dev.services.ollama.openai-compatibility.enabled`. The automated upgrade renames them in your configuration.
 
-=== Elasticsearch
+=== SSL Support Removed
 
-* Enabling SSL for the Elasticsearch Dev Service now requires a certificate and private key, or a key store, as for the other Dev Services. Before, with only `ssl.enabled` set to `true`, Elasticsearch served HTTPS with a certificate it generated itself. For custom Dev Services, `SslKeyStoreRequirement` and `DiscoveredContainer.copyFileFromContainer(...)` are removed. Learn more about xref:dev-services:elasticsearch.adoc#_using_ssl[Using SSL with Elasticsearch].
+* The Dev Services no longer serve SSL, and their `ssl.*` properties are gone. This affects the Elasticsearch, Grafana LGTM, Kafka, MongoDB, OpenTelemetry Collector, Phoenix, RabbitMQ, and Redis Dev Services. Your application now always connects to them over plain connections. If you set these properties, remove them: they're no longer read. To test the SSL setup of your application against a container, declare the container in your tests with the `@Ssl`, `@PemKeyStore`, or `@PemTrustStore` annotations of Spring Boot, and configure the service in the container to serve SSL. Learn more about https://docs.spring.io/spring-boot/reference/testing/testcontainers.html#testing.testcontainers.service-connections.ssl[SSL with Service Connections] in the Spring Boot documentation.
+* For custom Dev Services, `ssl(...)` in `DevServiceSpec`, `SslDevServicesProperties`, `SslConfig`, `DevServiceSslConfigurer`, `SslBundleFiles`, `SslKeyStoreRequirement`, and `DiscoveredContainer.sslBundle()` and `copyFileFromContainer(...)` are removed. `DevServiceRegistration` no longer has `getSslBundleName()`, and the `devservices` actuator endpoint no longer reports an `ssl` field.
 
 === Keycloak
 
@@ -57,10 +58,6 @@ We provide an automated way to upgrade your project to the latest version of Arc
 === MySQL and MariaDB
 
 * The MySQL and MariaDB Dev Services now wait for the database to log that it's ready, instead of opening a JDBC connection. They now start when your application has no JDBC driver for them, and the startup message says that the application doesn't connect to them. Before, the application failed to start with a `NoDriverFoundException`.
-
-=== MongoDB
-
-* The MongoDB Dev Service no longer offers the `ssl.pem.options.*` and `ssl.jks.options.*` properties in your IDE. Spring Boot's MongoDB support doesn't accept these SSL options and fails at startup when they are set. Learn more about xref:dev-services:mongodb.adoc#_using_ssl[Using SSL with MongoDB].
 
 === Ollama
 

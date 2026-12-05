@@ -486,57 +486,6 @@ GenericContainer<?> daprContainer(Network devServicesNetwork) {
 
 A user-defined `Network` bean takes precedence over the one Arconia provides. Declare it with `@RestartScope`, as you do for container beans, so that it's kept across DevTools restarts: otherwise, the network is removed and created anew at every restart, and containers created after a restart can't reach the Dev Service containers kept from before.
 
-=== SSL with Dev Services
-
-Some Dev Services can serve SSL, so that the SSL support of your application is developed and tested against them, the way https://docs.spring.io/spring-boot/reference/testing/testcontainers.html#testing.testcontainers.service-connections.ssl[SSL with Service Connections] allows with plain Spring Boot and Testcontainers. This covers two situations:
-
-* The application connects to the real service over SSL, in production, and you want dev and test to exercise the same path. For example, an application whose Redis is only reachable over SSL in production connects to the Redis Dev Service over SSL as well, so that its SSL client setup is covered by its tests.
-* The service only accepts SSL connections, as Elasticsearch does in its default configuration, so the application has no other way to reach it.
-
-The support builds on Spring Boot's and goes one step further: Spring Boot configures the application side, and Arconia configures the container as well. The connection uses SSL in one direction: the Dev Service presents a certificate, and the application verifies it. The application presents no certificate of its own, and the Dev Service doesn't ask for one.
-
-SSL is configured through the `ssl` properties of the Dev Service, which describe its SSL bundle with the keys of a https://docs.spring.io/spring-boot/reference/features/ssl.html[Spring Boot SSL bundle], in PEM form (`ssl.pem`) or as a Java keystore (`ssl.jks`). The bundle has the meaning of the bundle a Spring Boot server is configured with: its key store holds the certificate and private key the Dev Service presents. There is nothing to configure on the application side: the application trusts the certificate chain the Dev Service presents through the Spring Boot service connection of the Dev Service. The `protocol` and `options` of the bundle apply to that application side, as for any Spring Boot SSL bundle: they configure the client the application connects with, not the Dev Service container.
-
-[source,yaml]
-----
-arconia:
-  dev:
-    services:
-      redis:
-        ssl:
-          enabled: true
-          pem:
-            keystore:
-              certificate: "classpath:certs/redis.crt"
-              private-key: "classpath:certs/redis.key"
-----
-
-Certificates and keys are read as for any Spring Boot SSL bundle: from a `classpath:` or `file:` location, as inline PEM content, or as `base64:` content. Whatever form they are configured in, each Dev Service gets them in the form its service expects. The `ssl.pem` and `ssl.jks` properties take the `keystore`, `key`, `options`, and `protocol` keys of a `spring.ssl.bundle` definition, with the same names and meaning. A trust store is not part of them, since the Dev Service never asks the application for a certificate. When `ssl.enabled` is `false`, the other `ssl` properties have no effect.
-
-==== Certificate Requirements
-
-The clients verify the host name of the Dev Service against its certificate, so the certificate must be valid for the host the application connects to: `localhost` and `127.0.0.1` with a local container runtime, the host of the container runtime otherwise, and the name of the Dev Service and its `network-aliases` when the application reaches it over the xref:index.adoc#_shared_network[shared network]. A certificate for local development can be generated with OpenSSL, for example:
-
-[source,shell]
-----
-openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
-  -keyout redis.key -out redis.crt -subj "/CN=localhost" \
-  -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:::1,DNS:redis"
-----
-
-The private key must be readable by Arconia, which copies it into the container unencrypted, where the service reads it. Certificates and keys for development are not secrets, but keep them out of the resources packaged for production anyway.
-
-The bundle the application connects to the Dev Service with, which trusts the certificate the Dev Service presents, is registered in the `SslBundles` of the application under the name `dev-services-<service-name>`, so Spring Boot tooling reports it as any other bundle: the SSL information of the `info` actuator endpoint, when enabled, lists the trusted certificate chain, and the `devservices` endpoint reports it for the Dev Service (see xref:index.adoc#_actuator[Actuator]). The `dev-services-` prefix is reserved for these bundles. The startup message of the Dev Service says SSL is enabled (see xref:index.adoc#_startup_feedback[Startup Feedback]).
-
-The container is configured for SSL right after the common properties are applied and before your xref:index.adoc#_programmatic_customization[`DevServiceContainerCustomizer`] beans run, so a customizer replacing the command or the configuration of the container must preserve the SSL part. A container kept across a Spring Boot DevTools restart keeps the SSL configuration it was started with, like the rest of its configuration: stop and start the application after changing the `ssl` properties (see xref:index.adoc#_lifecycle_management[Lifecycle Management]).
-
-The following Dev Services support SSL: xref:elasticsearch.adoc[Elasticsearch], xref:lgtm.adoc[Grafana LGTM], xref:kafka.adoc[Kafka], xref:mongodb.adoc[MongoDB], xref:otel-collector.adoc[OpenTelemetry Collector], xref:phoenix.adoc[Phoenix], xref:rabbitmq.adoc[RabbitMQ], and xref:redis.adoc[Redis].
-
-[NOTE]
-====
-When an application connects to a Dev Service started by another application (see xref:index.adoc#_reusing_dev_services[Reusing Dev Services]), it uses the bundle built from its own `ssl` properties. All the applications sharing the Dev Service must configure the same `ssl` properties, as they must use the same credentials. A mismatch, such as SSL enabled in one application only or different certificates, shows up as a connection or handshake failure when the application first uses the service.
-====
-
 === Startup Sequence
 
 Control how Dev Services start using the `spring.testcontainers.beans.startup` property of Spring Boot. It can be set to `parallel` or `sequential`. By default, containers are started sequentially, so the startup time is the sum of the startup times of all the containers. With `parallel`, it is the startup time of the slowest one, which pays off as soon as an application uses two or more Dev Services that take a while to start, such as Keycloak and Elasticsearch, and also when images are pulled for the first time. The property applies to every Testcontainers container of the application, not only Dev Services. Set it in `application.yml`, so that your tests benefit from it too:
@@ -564,8 +513,7 @@ The first line states:
 * the container image;
 * the address of the main port of the service on the host, which is what you need to connect a tool on your machine to it;
 * `started by another application` or `kept across restart`, when applicable (see xref:index.adoc#_reusing_dev_services[Reusing Dev Services]);
-* the reuse strategy in effect, when a container is reused;
-* `ssl`, when SSL is enabled for the Dev Service.
+* the reuse strategy in effect, when a container is reused.
 
 When the configured reuse strategy could not be applied, the line says so and gives the reason in parentheses, for example, because the Testcontainers reusable containers feature is not enabled on your machine:
 
@@ -573,7 +521,7 @@ When the configured reuse strategy could not be applied, the line says so and gi
 ----
 ...i.a.d.s.startup  : Dev Service 'lgtm' is ready in container 3f2a9c1d7b4e (grafana/otel-lgtm, localhost:<port>, started by another application, reuse-strategy: framework)
 ...i.a.d.s.startup  : Dev Service 'postgresql' is ready in container 9b1c4e7a2d60 (postgres, localhost:<port>, kept across restart)
-...i.a.d.s.startup  : Dev Service 'redis' is ready in container 5e8d2b7f0c13 (redis, localhost:<port>, reuse-strategy: none ('testcontainers' requires reuse to be enabled in the Testcontainers configuration (testcontainers.reuse.enable=true in ~/.testcontainers.properties or TESTCONTAINERS_REUSE_ENABLE=true)), ssl)
+...i.a.d.s.startup  : Dev Service 'redis' is ready in container 5e8d2b7f0c13 (redis, localhost:<port>, reuse-strategy: none ('testcontainers' requires reuse to be enabled in the Testcontainers configuration (testcontainers.reuse.enable=true in ~/.testcontainers.properties or TESTCONTAINERS_REUSE_ENABLE=true)))
 ----
 
 The links are declared by each Dev Service and resolved against the container it runs in, whether the application started it or discovered it. They point to the endpoints you use yourself, from a browser or a tool. The endpoints the application is connected to automatically, such as the ones receiving its telemetry, are not among them. The same information is available programmatically through the `devservices` actuator endpoint (see xref:index.adoc#_actuator[Actuator]), for each service under a `links` list of `label` and `url`, together with all the host ports the container publishes.
@@ -700,8 +648,7 @@ Response example:
       },
       "state": "running",
       "status": "Up About 67 minutes"
-    },
-    "ssl": null
+    }
   },
   "postgresql": {
     "name": "postgresql",
@@ -732,8 +679,7 @@ Response example:
       },
       "state": "running",
       "status": "Up About 67 minutes"
-    },
-    "ssl": null
+    }
   }
 }
 ----
@@ -782,8 +728,7 @@ Response example:
     },
     "state": "running",
     "status": "Up About 67 minutes"
-  },
-  "ssl": null
+  }
 }
 ----
 
@@ -794,36 +739,6 @@ The `state` field is the lifecycle state of the container as defined by the Dock
 The `links` field lists the links the Dev Service exposes, such as management consoles (see xref:index.adoc#_startup_feedback[Startup Feedback]). A Dev Service that other applications can discover also carries the `io.arconia.dev-service.discoverable` and `io.arconia.dev-service.owner` labels.
 
 The `origin` field indicates whether the Dev Service runs in a container managed by this application (`MANAGED`) or in a container started by another application and discovered by this one (`DISCOVERED`).
-
-The `ssl` field describes the bundle the application uses to trust a Dev Service with SSL enabled (see xref:index.adoc#_ssl_with_dev_services[SSL with Dev Services]), as Spring Boot reports bundles in the `info` endpoint: the name the bundle is registered under, and, as its trust store certificate chains, the certificate chain of the Dev Service with the subject, issuer, validity period, and validity status of each certificate. It is `null` for a Dev Service without SSL, and for one using the certificate its container generates, which has no bundle of its own.
-
-[source,json]
-----
-"ssl": {
-  "name": "dev-services-redis",
-  "certificateChains": [],
-  "trustStoreCertificateChains": [
-    {
-      "alias": "ssl",
-      "certificates": [
-        {
-          "subject": "CN=localhost,O=Acme",
-          "version": "V3",
-          "issuer": "CN=Acme Development CA,O=Acme",
-          "validityStarts": "2026-10-11T20:57:12Z",
-          "validityEnds": "2126-09-17T20:57:12Z",
-          "serialNumber": "4f8a1c2e9b7d6a5f3e2c1b0a9f8e7d6c5b4a3f2e",
-          "signatureAlgorithmName": "SHA256withRSA",
-          "validity": {
-            "status": "VALID",
-            "message": null
-          }
-        }
-      ]
-    }
-  ]
-}
-----
 
 == Troubleshooting
 
@@ -1050,12 +965,6 @@ With `framework`, running containers are discovered automatically across applica
 Example: `image-name`, `port`, `init-script-paths`. +
 Programmatic control via `DevServiceContainerCustomizer` beans for advanced scenarios.
 | Full programmatic control. Direct access to Testcontainers API in bean definitions.
-
-| SSL
-| Declarative via properties, with the keys of a Spring Boot SSL bundle: +
-`arconia.dev.services.<service-name>.ssl.enabled` and `ssl.pem` or `ssl.jks`. +
-Both sides are configured: the container serves SSL with the configured certificate, and the application trusts it through the service connection (see xref:index.adoc#_ssl_with_dev_services[SSL with Dev Services]).
-| Application side only, via the `@Ssl`, `@PemTrustStore`, `@PemKeyStore`, `@JksTrustStore`, and `@JksKeyStore` annotations on the container bean. The container must be configured to serve SSL by other means, with files and commands specific to each service.
 
 | Flexibility
 | Opinionated with sensible defaults. Configuration properties are available for common use cases.

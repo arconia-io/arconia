@@ -12,8 +12,6 @@ It works with the Spring Boot libraries that connect to RabbitMQ, whichever your
 
 The Dev Service connects each of the libraries your application has, both when the application starts the container and when it connects to a RabbitMQ Dev Service started by another application.
 
-NOTE: Spring Boot has no SSL support for the generic AMQP 1.0 client yet. When SSL is enabled for the Dev Service, that client keeps connecting to the plain AMQP port.
-
 == Dependencies
 
 include::partial$dependencies.adoc[]
@@ -63,7 +61,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.port`
 | `0`
-| Fixed port for exposing the RabbitMQ AMQP port to the host. When it's 0 (default), a random available port is assigned dynamically. With SSL enabled, the port exposed is the AMQPS one, which the application connects to.
+| Fixed port for exposing the RabbitMQ AMQP port to the host. When it's 0 (default), a random available port is assigned dynamically.
 
 | `arconia.dev.services.{service-name}.resources`
 | `[]`
@@ -92,14 +90,6 @@ You can configure the Dev Service via configuration properties.
 | `arconia.dev.services.{service-name}.password`
 | `arconia`
 | Password for the RabbitMQ administrator user.
-
-include::partial$ssl-properties.adoc[]
 |===
-
-== Using SSL
-
-include::partial$using-ssl.adoc[]
-
-RabbitMQ then serves AMQPS on port 5671 next to the AMQP listener, and the application connects to it through the AMQPS listener. Clients are not asked for a certificate.
 
 include::partial$disabling-dev-service.adoc[]

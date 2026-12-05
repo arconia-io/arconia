@@ -62,14 +62,10 @@ You can configure the Dev Service via configuration properties. The application 
 | `arconia.dev.services.{service-name}.volumes`
 | `[]`
 | Files or directories to mount from the host filesystem into the container. They are mounted at the specified destination path inside the container at startup and are mutable (read-write). Changes in either the host or the container will be immediately reflected in the other.
-
-include::partial$ssl-properties.adoc[]
 |===
 
-== Using SSL
+== Connecting over HTTP
 
-Elasticsearch only accepts HTTPS connections in its default configuration: it generates a certificate of its own at startup and serves HTTPS with it. Since the application has no way to trust that certificate, the Dev Service serves plain HTTP by default, and the application connects to it with the `elastic` user and the password Testcontainers sets. To connect over HTTPS instead, as an application configured for a real Elasticsearch cluster does, configure the certificate and private key the Dev Service presents.
-
-include::partial$using-ssl.adoc[]
+Elasticsearch serves HTTPS by default, with a certificate it generates at startup, which the application has no way to trust. The Dev Service turns that off, so the application connects over plain HTTP, with the `elastic` user and the password Testcontainers sets.
 
 include::partial$disabling-dev-service.adoc[]
