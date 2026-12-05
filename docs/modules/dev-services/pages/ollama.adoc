@@ -72,6 +72,28 @@ While the Ollama Dev Service is enabled, these connection details take precedenc
 If you want your application to use a real OpenAI endpoint in dev or test mode, opt out of the compatibility layer via `arconia.dev.services.ollama.openai-compatibility.enabled=false`. The Ollama Dev Service keeps running and your `+spring.ai.openai.*+` configuration is left untouched, which is useful when you use Ollama and OpenAI side by side. Disabling the Ollama Dev Service altogether via `arconia.dev.services.ollama.enabled=false` also works.
 ====
 
+== GPU Acceleration
+
+The Ollama container uses the GPUs of the host when Docker has the NVIDIA runtime, as on Linux with the https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/index.html[NVIDIA Container Toolkit]. On macOS, containers can't use the GPU: for faster inference, run the Ollama application on your laptop, which the Dev Service detects and uses instead of a container.
+
+On Windows, the container starts without GPU access. Docker Desktop declares the NVIDIA runtime even on machines without an NVIDIA GPU, and the container would then fail to start (see https://github.com/testcontainers/testcontainers-java/issues/9287[testcontainers-java#9287]). For GPU inference on Windows, run the Ollama application, or, if your machine has an NVIDIA GPU, give the container access to it with a customizer (see xref:index.adoc#_programmatic_customization[Programmatic Customization]):
+
+[source,java]
+----
+@Configuration(proxyBeanMethods = false)
+public class DevServicesConfiguration {
+
+    @Bean
+    DevServiceContainerCustomizer<OllamaContainer> ollamaGpu() {
+        return container -> container.withCreateContainerCmdModifier(cmd -> cmd.getHostConfig()
+                .withDeviceRequests(List.of(new DeviceRequest()
+                        .withCapabilities(List.of(List.of("gpu")))
+                        .withCount(-1))));
+    }
+
+}
+----
+
 == Configuring the Dev Service
 
 You can configure the Dev Service via configuration properties.
