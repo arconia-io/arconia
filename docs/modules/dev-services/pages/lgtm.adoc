@@ -239,8 +239,6 @@ arconia:
 | `/otel-lgtm/tempo-config.yaml`
 |===
 
-NOTE: The Dev Service sets `TEMPO_EXTRA_ARGS` itself to enable the Tempo MCP server. If you set the variable, include `--query-frontend.mcp-server.enabled=true` in its value to keep the MCP server on.
-
 === Forwarding Telemetry to Another Backend
 
 The OpenTelemetry Collector of the Dev Service can forward the telemetry it receives to another OTLP/HTTP endpoint, next to storing it locally, which lets you compare the local stack with a hosted observability platform. The per-signal variables `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT`, and `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` take precedence over the general one.

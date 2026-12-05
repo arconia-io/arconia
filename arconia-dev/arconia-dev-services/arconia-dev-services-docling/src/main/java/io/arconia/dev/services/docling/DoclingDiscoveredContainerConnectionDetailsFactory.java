@@ -2,6 +2,8 @@ package io.arconia.dev.services.docling;
 
 import java.net.URI;
 
+import ai.docling.testcontainers.serve.DoclingServeContainer;
+
 import org.jspecify.annotations.Nullable;
 
 import io.arconia.dev.services.core.registration.DiscoveredContainer;
@@ -35,12 +37,12 @@ class DoclingDiscoveredContainerConnectionDetailsFactory extends DiscoveredConta
         private DoclingDiscoveredConnectionDetails(DiscoveredContainer container) {
             DoclingDevServicesProperties properties = container.properties(DoclingDevServicesProperties.class);
             this.baseUrl = URI.create("http://%s:%d".formatted(container.host(), container.mappedPort(DEFAULT_PORT)));
-            // As for a container the application starts itself, an API key set through the
-            // environment variables takes precedence over the api-key property, and the
-            // api-key property is stripped of surrounding whitespace.
-            String propertyApiKey = properties.getApiKey();
-            this.apiKey = properties.getEnvironment().getOrDefault(API_KEY_ENVIRONMENT_VARIABLE,
-                    (propertyApiKey != null) ? propertyApiKey.strip() : null);
+            // The container is only asked how it would be configured, it is never started. The
+            // environment variables are applied as for a container the application starts itself,
+            // since the API key can be configured through them.
+            DoclingServeContainer configuration = DoclingDevServicesAutoConfiguration.createContainer(properties);
+            configuration.withEnv(properties.getEnvironment());
+            this.apiKey = configuration.getEnvMap().get(API_KEY_ENVIRONMENT_VARIABLE);
         }
 
         @Override
