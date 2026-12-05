@@ -4,7 +4,12 @@ plugins {
     id "release-conventions"
 }
 
-description = "Core library for Arconia modules, with the annotations that mark the stability of their APIs."
+description = "Core library for Arconia modules."
+
+dependencies {
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
 
 publishing {
     publications {

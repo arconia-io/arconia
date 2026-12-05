@@ -8,6 +8,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 
+import io.arconia.core.ArconiaDocumentation;
 import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.ui.api.DevUiModule;
 import io.arconia.docling.autoconfigure.DoclingAutoConfiguration;
@@ -30,7 +31,7 @@ public final class DoclingDevUiAutoConfiguration {
                 .title("Docling")
                 .description("Docling parses PDFs, Office files, and other formats to get documents ready for generative AI, through a Docling Serve server.")
                 .icon("origami")
-                .documentation("https://docs.arconia.io/arconia/latest/integrations/docling/")
+                .documentation(ArconiaDocumentation.url("integrations/docling/"))
                 .propertiesPrefix("arconia.docling")
                 .library("Docling Java", DoclingServeApi.class)
                 .items(docling::items)

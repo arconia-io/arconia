@@ -12,6 +12,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.ssl.SslBundle;
 
+import io.arconia.core.ArconiaDocumentation;
 import io.arconia.dev.services.api.config.ResourceMapping;
 import io.arconia.dev.services.api.config.ReuseStrategy;
 import io.arconia.dev.services.api.config.VolumeMapping;
@@ -51,7 +52,7 @@ class DevServiceSpecTests {
         @Test
         void devServiceOfArconiaWithoutDocumentationLinksToItsPageInTheDocumentationOfArconia() {
             assertThat(completeSpec().registeredBy(DevServiceSpecTests.class).build().documentation())
-                    .isEqualTo("https://docs.arconia.io/arconia/latest/dev-services/postgres/");
+                    .isEqualTo(ArconiaDocumentation.url("dev-services/postgres/"));
         }
 
         @Test

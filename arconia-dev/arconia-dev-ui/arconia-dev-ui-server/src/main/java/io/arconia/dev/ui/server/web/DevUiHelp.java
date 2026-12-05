@@ -8,12 +8,14 @@ import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
 
+import io.arconia.core.ArconiaDocumentation;
+
 /**
  * The places where the Dev UI sends the developer for help.
  */
 final class DevUiHelp {
 
-    static final String DOCUMENTATION = "https://docs.arconia.io/arconia/latest/dev-ui/";
+    static final String DOCUMENTATION = ArconiaDocumentation.url("dev-ui/");
 
     private static final String NEW_ISSUE = "https://github.com/arconia-io/arconia/issues/new";
 

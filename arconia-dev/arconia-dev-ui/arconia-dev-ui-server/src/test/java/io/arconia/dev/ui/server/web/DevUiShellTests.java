@@ -33,7 +33,7 @@ class DevUiShellTests {
                 .contains(" application-restart=\"false\"")
                 .containsPattern(" spring-boot-version=\"[^\"]+\"")
                 .containsPattern(" arconia-version=\"[^\"]*\"")
-                .contains(" documentation=\"https://docs.arconia.io/arconia/latest/dev-ui/\"")
+                .contains(" documentation=\"" + DevUiHelp.DOCUMENTATION + "\"")
                 .containsPattern(" bug-report=\"https://github.com/arconia-io/arconia/issues/new\\?template=00-bug-report.yml&amp;[^\"]+\"")
                 .containsPattern(" feature-request=\"https://github.com/arconia-io/arconia/issues/new\\?template=90-feature-request.yml&amp;[^\"]+\"")
                 .contains("<title>catalog-service · Arconia Dev UI</title>")

@@ -9,6 +9,7 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 
+import io.arconia.core.ArconiaDocumentation;
 import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.ui.api.DevUiModule;
 
@@ -28,7 +29,7 @@ public final class OpenTelemetryDevUiAutoConfiguration {
                 .title("OpenTelemetry")
                 .description("OpenTelemetry collects the traces, metrics, and logs of an application and exports them to an observability platform.")
                 .icon("telescope")
-                .documentation("https://docs.arconia.io/arconia/latest/opentelemetry/")
+                .documentation(ArconiaDocumentation.url("opentelemetry/"))
                 .propertiesPrefix("arconia.otel")
                 .library("OpenTelemetry SDK", OpenTelemetrySdk.class)
                 .library("Micrometer", MeterRegistry.class)

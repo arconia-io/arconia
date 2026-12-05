@@ -8,6 +8,7 @@ import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfigura
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
+import io.arconia.core.ArconiaDocumentation;
 import io.arconia.dev.ui.api.CardItem;
 import io.arconia.dev.ui.api.DevUiModule;
 import io.arconia.dev.ui.api.DevUiModule.Library;
@@ -34,7 +35,7 @@ class DoclingDevUiAutoConfigurationTests {
             assertThat(module.getTitle()).isEqualTo("Docling");
             assertThat(module.getIcon()).isEqualTo("origami");
             assertThat(module.getPropertiesPrefix()).isEqualTo("arconia.docling");
-            assertThat(module.getDocumentation()).isEqualTo("https://docs.arconia.io/arconia/latest/integrations/docling/");
+            assertThat(module.getDocumentation()).isEqualTo(ArconiaDocumentation.url("integrations/docling/"));
             assertThat(module.getLibraries()).extracting(Library::name).containsExactly("Docling Java");
             assertThat(module.getPages()).isEmpty();
             assertThat(module.getStatus().get()).isNull();

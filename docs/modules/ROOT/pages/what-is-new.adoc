@@ -11,6 +11,11 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 * The properties that choose the xref:core-features/profiles.adoc[profiles] of each bootstrap mode now share the `arconia.bootstrap.profiles` prefix of the switch that turns them off: `arconia.dev.profiles` is now `arconia.bootstrap.profiles.dev`, and `arconia.test.profiles` is now `arconia.bootstrap.profiles.test`. The automated upgrade renames them in your `META-INF/arconia-bootstrap.properties` file. If you set them as environment variables (`ARCONIA_DEV_PROFILES`, `ARCONIA_TEST_PROFILES`), JVM system properties, or command line arguments, rename them there too.
 
+== Documentation Links
+
+* The links to the Arconia documentation shown by your application, such as the ones for the Dev Services and in the Dev UI, open the documentation of the Arconia version the application runs on rather than the one of the latest release.
+* The new `ArconiaVersion` class tells which version of Arconia the application runs on.
+
 == Dev Services
 
 === Neo4j
