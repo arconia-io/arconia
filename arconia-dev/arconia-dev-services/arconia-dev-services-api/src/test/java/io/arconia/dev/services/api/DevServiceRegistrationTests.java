@@ -71,13 +71,12 @@ class DevServiceRegistrationTests {
         assertThat(registration.getTitle()).isEqualTo("Test Service");
         assertThat(registration.getOrigin()).isEqualTo(MANAGED);
         assertThat(registration.getContainerInfo()).isEqualTo(expectedContainerInfo);
-        // No description, no documentation, no icon, no category, no links, and no SSL bundle by default.
+        // No description, no documentation, no icon, no category, and no links by default.
         assertThat(registration.getDescription()).isNull();
         assertThat(registration.getDocumentation()).isNull();
         assertThat(registration.getIcon()).isNull();
         assertThat(registration.getCategory()).isNull();
         assertThat(registration.getLinks()).isEmpty();
-        assertThat(registration.getSslBundleName()).isNull();
     }
 
     @Test

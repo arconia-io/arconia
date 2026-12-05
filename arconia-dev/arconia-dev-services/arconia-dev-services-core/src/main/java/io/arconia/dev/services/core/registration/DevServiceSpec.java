@@ -15,16 +15,13 @@ import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.util.Assert;
 import org.springframework.util.ClassUtils;
 import org.springframework.util.StringUtils;
-import org.testcontainers.containers.Container;
 import org.testcontainers.containers.GenericContainer;
 
 import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.services.api.config.DevServicesProperties;
-import io.arconia.dev.services.api.config.SslDevServicesProperties;
 import io.arconia.dev.services.api.registration.HttpUrls;
 import io.arconia.dev.services.core.registration.DevServiceDefinition.LinkDefinition;
 import io.arconia.dev.services.core.registration.DevServiceDefinition.PortBinding;
-import io.arconia.dev.services.core.ssl.DevServiceSslConfigurer;
 
 /**
  * Specification of a single dev service.
@@ -81,9 +78,6 @@ public final class DevServiceSpec {
     private final List<PortBinding> additionalPorts = new ArrayList<>();
 
     private final List<LinkDefinition> links = new ArrayList<>();
-
-    @Nullable
-    private DevServiceSslConfigurer<? extends Container<?>> sslConfigurer;
 
     DevServiceSpec() {}
 
@@ -243,20 +237,6 @@ public final class DevServiceSpec {
     }
 
     /**
-     * How to configure the container to use SSL when the {@code ssl.enabled} property of the
-     * dev service is true. Declaring it is what opts the dev service into SSL: its properties
-     * must implement {@link SslDevServicesProperties}, and setting the property for a dev service
-     * declaring no SSL support fails at startup. The configurer receives the SSL bundle built
-     * from the {@code ssl} properties, which must configure a key store. Spring Boot connects
-     * the application over SSL through the service connection of the container.
-     */
-    public <C extends Container<?>> DevServiceSpec ssl(DevServiceSslConfigurer<C> configurer) {
-        Assert.notNull(configurer, "configurer cannot be null");
-        this.sslConfigurer = configurer;
-        return this;
-    }
-
-    /**
      * Check that the specification is complete and consistent, and build the definition of the
      * dev service from it. Every failure names the dev service, once its name is known.
      */
@@ -288,7 +268,6 @@ public final class DevServiceSpec {
         if (properties.isEnabled()) {
             validateProperties(prefix, properties);
             validateConfiguredPorts(prefix, properties);
-            DevServiceSslSupport.validate(prefix, properties, sslConfigurer);
         }
 
         return DevServiceDefinition.builder()
@@ -305,7 +284,6 @@ public final class DevServiceSpec {
                 .port(port)
                 .additionalPorts(additionalPorts)
                 .links(links)
-                .sslConfigurer(sslConfigurer)
                 .build();
     }
 

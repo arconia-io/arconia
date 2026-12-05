@@ -25,10 +25,10 @@ final class DevServiceStartupLogger {
     /**
      * Log that the registered dev service is ready in the given container, with the image it
      * runs, the address of its main port on the host, whether it was kept across a DevTools
-     * restart, the reuse strategy in effect when it applies, and whether it uses SSL.
+     * restart, and the reuse strategy in effect when it applies.
      */
     static void ready(DevServiceRegistration registration, @Nullable String containerId, @Nullable String imageName,
-            @Nullable String address, boolean kept, @Nullable ReuseDecision reuse, boolean ssl) {
+            @Nullable String address, boolean kept, @Nullable ReuseDecision reuse) {
         List<String> facts = new ArrayList<>();
         if (imageName != null) {
             facts.add(imageName);
@@ -44,9 +44,6 @@ final class DevServiceStartupLogger {
         }
         if (reuse != null) {
             facts.add(formatReuse(reuse));
-        }
-        if (ssl) {
-            facts.add("ssl");
         }
         String details = facts.isEmpty() ? "" : " (" + String.join(", ", facts) + ")";
         logger.info("Dev Service '{}' is ready in container {}{}", registration.getName(), ContainerRuntimeInfo.shortId(containerId), details);

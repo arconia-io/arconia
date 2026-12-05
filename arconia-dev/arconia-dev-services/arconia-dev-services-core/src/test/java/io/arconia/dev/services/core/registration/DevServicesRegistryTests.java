@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 import org.junit.jupiter.api.AfterEach;
@@ -16,16 +15,11 @@ import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.beans.factory.support.RootBeanDefinition;
 import org.springframework.boot.autoconfigure.container.ContainerImageMetadata;
-import org.springframework.boot.autoconfigure.ssl.SslBundleRegistrar;
-import org.springframework.boot.ssl.DefaultSslBundleRegistry;
-import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
-import org.springframework.boot.testcontainers.service.connection.PemTrustStore;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.support.SimpleThreadScope;
 import org.springframework.core.ResolvableType;
-import org.springframework.core.annotation.MergedAnnotations;
 import org.springframework.core.env.MapPropertySource;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.springframework.core.env.Environment;
@@ -37,10 +31,7 @@ import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.DefaultResourceLoader;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.wait.strategy.Wait;
-import org.testcontainers.containers.wait.strategy.WaitStrategy;
 
 import io.arconia.dev.services.api.config.DevServicesProperties;
 import io.arconia.dev.services.api.config.ReuseStrategy;
@@ -49,9 +40,7 @@ import io.arconia.dev.services.api.registration.DevServiceLabels;
 import io.arconia.dev.services.api.registration.DevServiceLink;
 import io.arconia.dev.services.api.registration.DevServiceRegistration;
 import io.arconia.dev.services.core.TestDevServicesProperties;
-import io.arconia.dev.services.core.TestSslDevServicesProperties;
 import io.arconia.dev.services.core.container.DevServiceContainerCustomizer;
-import io.arconia.dev.services.core.ssl.DevServiceSslConfigurer;
 import io.arconia.dev.services.core.registration.DevServicesRegistry.BeanAttribute;
 import io.arconia.dev.services.core.registration.DevServicesRegistry.BeanName;
 import io.arconia.dev.services.core.registration.DevServicesTestSupport.AdaptedConnectionDetails;
@@ -953,150 +942,6 @@ class DevServicesRegistryTests {
                             .properties(properties)
                             .container(containerType, containerSupplier));
             return restartedBeanFactory;
-        }
-
-    }
-
-    @Nested
-    class Ssl {
-
-        private final AtomicReference<SslBundle> configuredBundle = new AtomicReference<>();
-
-        private final DevServiceSslConfigurer<TestLinkContainer> configurer = (container, bundle) -> {
-            configuredBundle.set(bundle);
-            container.withEnv("SSL", "true");
-        };
-
-        @Test
-        void whenSslEnabledThenContainerHasTrustStoreAndSslAnnotationsNextToTheServiceConnection() {
-            registerSslDevService(TestSslDevServicesProperties.pem());
-
-            var beanDefinition = (DevServiceContainerBeanDefinition) beanFactory.getBeanDefinition(BeanName.CONTAINER.of("secure"));
-
-            MergedAnnotations annotations = beanDefinition.getAnnotations();
-            assertThat(annotations.isPresent(ServiceConnection.class)).isTrue();
-            assertThat(annotations.get(PemTrustStore.class).getString("certificate")).startsWith("-----BEGIN CERTIFICATE-----");
-            assertThat(annotations.isPresent(org.springframework.boot.testcontainers.service.connection.Ssl.class)).isTrue();
-        }
-
-        @Test
-        void whenSslEnabledThenContainerIsConfiguredWithTheBundleBeforeStart() {
-            registerSslDevService(TestSslDevServicesProperties.jks());
-
-            var container = beanFactory.getBean(BeanName.CONTAINER.of("secure"), GenericContainer.class);
-
-            assertThat(container.getEnvMap()).containsEntry("SSL", "true");
-            assertThat(configuredBundle.get()).isNotNull();
-            assertThat(configuredBundle.get().getStores().getKeyStore()).isNotNull();
-        }
-
-        @Test
-        void whenSslConfigurerReplacesTheWaitStrategyThenTheStartupTimeoutStillApplies() {
-            TestSslDevServicesProperties properties = TestSslDevServicesProperties.pem();
-            DevServiceSslConfigurer<TestLinkContainer> replacingConfigurer = (container, bundle) -> container.waitingFor(Wait.forListeningPort());
-            registry.registerDevService(service -> service
-                    .name("secure")
-                    .title("Test Dev Service")
-                    .properties(properties)
-                    .container(TestLinkContainer.class, TestLinkContainer::new)
-                    .ssl(replacingConfigurer));
-
-            var container = beanFactory.getBean(BeanName.CONTAINER.of("secure"), GenericContainer.class);
-
-            WaitStrategy waitStrategy = ReflectionTestUtils.invokeMethod(container, "getWaitStrategy");
-            assertThat(waitStrategy).isNotNull();
-            assertThat(ReflectionTestUtils.getField(waitStrategy, "startupTimeout")).isEqualTo(properties.getStartupTimeout());
-        }
-
-        @Test
-        void whenSslEnabledThenBundleIsRegisteredInTheApplicationBundles() {
-            registerSslDevService(TestSslDevServicesProperties.pem());
-
-            BeanDefinition beanDefinition = beanFactory.getBeanDefinition("devService.sslBundle.secure");
-            assertThat(beanDefinition.getRole()).isEqualTo(BeanDefinition.ROLE_INFRASTRUCTURE);
-            assertThat(BeanAttribute.AOT_EXCLUDED.isPresent(beanDefinition)).isTrue();
-
-            // Applied by Spring Boot's SslAutoConfiguration to the registry backing SslBundles.
-            var registrar = beanFactory.getBean("devService.sslBundle.secure", SslBundleRegistrar.class);
-            var sslBundles = new DefaultSslBundleRegistry();
-            registrar.registerBundles(sslBundles);
-            assertThat(sslBundles.getBundleNames()).containsExactly("dev-services-secure");
-            // The bundle the application connects with: it trusts the dev service and presents nothing.
-            SslBundle registered = sslBundles.getBundle("dev-services-secure");
-            assertThat(registered.getStores().getKeyStore()).isNull();
-            assertThat(registered.getStores().getTrustStore()).isNotNull();
-        }
-
-        @Test
-        void whenSslEnabledThenRegistrationReportsTheBundle(CapturedOutput output) {
-            registerSslDevService(TestSslDevServicesProperties.pem());
-
-            var registration = beanFactory.getBean(BeanName.REGISTRATION.of("secure"), DevServiceRegistration.class);
-
-            assertThat(registration.getSslBundleName()).isEqualTo("dev-services-secure");
-            assertThat(output).contains("Dev Service 'secure' is ready in container").contains("ssl");
-        }
-
-        @Test
-        void whenSslDisabledThenNothingIsConfigured() {
-            registerSslDevService(new TestSslDevServicesProperties());
-
-            var beanDefinition = (DevServiceContainerBeanDefinition) beanFactory.getBeanDefinition(BeanName.CONTAINER.of("secure"));
-            assertThat(beanDefinition.getAnnotations().isPresent(org.springframework.boot.testcontainers.service.connection.Ssl.class)).isFalse();
-            assertThat(beanFactory.containsBeanDefinition("devService.sslBundle.secure")).isFalse();
-
-            var container = beanFactory.getBean(BeanName.CONTAINER.of("secure"), GenericContainer.class);
-            assertThat(container.getEnvMap()).doesNotContainKey("SSL");
-
-            var registration = beanFactory.getBean(BeanName.REGISTRATION.of("secure"), DevServiceRegistration.class);
-            assertThat(registration.getSslBundleName()).isNull();
-        }
-
-        @Test
-        void whenSslEnabledAndContainerDiscoveredThenConnectionDetailsGetTheTrustBundle() {
-            enableDevMode();
-            PostgresConnectionDetailsFactory.lastContainer.set(null);
-            DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer());
-
-            registry.registerDevService(service -> service
-                    .name("postgres")
-                    .title("Test Dev Service")
-                    .properties(TestSslDevServicesProperties.pem().withReuseStrategy(ReuseStrategy.FRAMEWORK))
-                    .container(TestLinkContainer.class, TestLinkContainer::new)
-                    .ssl(configurer));
-
-            assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isFalse();
-            assertThat(beanFactory.containsBeanDefinition("devService.sslBundle.postgres")).isTrue();
-            // The application trusts the certificate the dev service is configured to present, and presents none.
-            DiscoveredContainer discovered = PostgresConnectionDetailsFactory.lastContainer.get();
-            assertThat(discovered).isNotNull();
-            assertThat(discovered.sslBundle()).isNotNull();
-            assertThat(discovered.sslBundle().getStores().getTrustStore()).isNotNull();
-            assertThat(discovered.sslBundle().getStores().getKeyStore()).isNull();
-
-            var registration = beanFactory.getBean(BeanName.REGISTRATION.of("postgres"), DevServiceRegistration.class);
-            assertThat(registration.getSslBundleName()).isEqualTo("dev-services-postgres");
-        }
-
-        @Test
-        void whenSslEnabledAndDevServiceDisabledThenNoBundleIsRegistered() {
-            registry.registerDevService(service -> service
-                    .name("secure")
-                    .title("Test Dev Service")
-                    .properties(TestSslDevServicesProperties.pem().withEnabled(false))
-                    .container(TestLinkContainer.class, TestLinkContainer::new)
-                    .ssl(configurer));
-
-            assertThat(beanFactory.containsBeanDefinition("devService.sslBundle.secure")).isFalse();
-        }
-
-        private void registerSslDevService(TestSslDevServicesProperties properties) {
-            registry.registerDevService(service -> service
-                    .name("secure")
-                    .title("Test Dev Service")
-                    .properties(properties)
-                    .container(TestLinkContainer.class, TestLinkContainer::new)
-                    .ssl(configurer));
         }
 
     }

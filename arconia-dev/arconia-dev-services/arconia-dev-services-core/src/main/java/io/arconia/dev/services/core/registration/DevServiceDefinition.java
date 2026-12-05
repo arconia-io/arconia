@@ -5,13 +5,10 @@ import java.util.function.Supplier;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
-import org.testcontainers.containers.Container;
 import org.testcontainers.containers.GenericContainer;
 
 import io.arconia.dev.services.api.config.DevServicesProperties;
-import io.arconia.dev.services.api.config.SslDevServicesProperties;
 import io.arconia.dev.services.api.registration.DevServiceLink;
-import io.arconia.dev.services.core.ssl.DevServiceSslConfigurer;
 
 /**
  * The complete and validated definition of a dev service, as built from a {@link DevServiceSpec}.
@@ -30,7 +27,6 @@ import io.arconia.dev.services.core.ssl.DevServiceSslConfigurer;
  * @param port the container port the common {@code port} property binds to the host, if declared
  * @param additionalPorts the other container ports bound to fixed host ports
  * @param links the links the dev service exposes
- * @param sslConfigurer how the container is configured to use SSL, if the dev service supports it
  */
 record DevServiceDefinition(
         String name,
@@ -46,22 +42,12 @@ record DevServiceDefinition(
         @Nullable String serviceConnectionName,
         @Nullable Integer port,
         List<PortBinding> additionalPorts,
-        List<LinkDefinition> links,
-        @Nullable DevServiceSslConfigurer<? extends Container<?>> sslConfigurer
+        List<LinkDefinition> links
 ) {
 
     DevServiceDefinition {
         additionalPorts = List.copyOf(additionalPorts);
         links = List.copyOf(links);
-    }
-
-    /**
-     * Whether SSL is enabled for the dev service: it supports SSL, and its properties enable it.
-     */
-    boolean isSslEnabled() {
-        return sslConfigurer != null
-                && properties instanceof SslDevServicesProperties sslProperties
-                && sslProperties.getSsl().isEnabled();
     }
 
     static Builder builder() {
@@ -96,8 +82,6 @@ record DevServiceDefinition(
         private Integer port;
         private List<PortBinding> additionalPorts = List.of();
         private List<LinkDefinition> links = List.of();
-        @Nullable
-        private DevServiceSslConfigurer<? extends Container<?>> sslConfigurer;
 
         private Builder() {}
 
@@ -167,11 +151,6 @@ record DevServiceDefinition(
             return this;
         }
 
-        Builder sslConfigurer(@Nullable DevServiceSslConfigurer<? extends Container<?>> sslConfigurer) {
-            this.sslConfigurer = sslConfigurer;
-            return this;
-        }
-
         DevServiceDefinition build() {
             Assert.hasText(name, "name cannot be null or empty");
             Assert.hasText(title, "title cannot be null or empty");
@@ -181,7 +160,7 @@ record DevServiceDefinition(
             Assert.notNull(additionalPorts, "additionalPorts cannot be null");
             Assert.notNull(links, "links cannot be null");
             return new DevServiceDefinition(name, title, description, documentation, propertiesPrefix, icon, category, properties, containerType, containerSupplier,
-                    serviceConnectionName, port, additionalPorts, links, sslConfigurer);
+                    serviceConnectionName, port, additionalPorts, links);
         }
 
     }

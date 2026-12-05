@@ -5,10 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.awaitility.Awaitility;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.images.builder.Transferable;
 
 import io.arconia.dev.services.api.config.DevServicesProperties;
 import io.arconia.dev.services.api.registration.DevServiceLabels;
@@ -51,16 +49,6 @@ public final class DevServiceContainers {
                         .withStatusFilter(List.of("running"))
                         .exec()
                         .isEmpty());
-    }
-
-    /**
-     * The files the given container copies into itself at startup, by target path. Testcontainers
-     * keeps the copies declared as {@link Transferable} in a field without a public accessor.
-     */
-    @SuppressWarnings("unchecked")
-    public static Map<Transferable, String> copiedFiles(GenericContainer<?> container) {
-        Map<Transferable, String> files = (Map<Transferable, String>) ReflectionTestUtils.getField(container, "copyToTransferableContainerPathMap");
-        return (files != null) ? files : Map.of();
     }
 
 }

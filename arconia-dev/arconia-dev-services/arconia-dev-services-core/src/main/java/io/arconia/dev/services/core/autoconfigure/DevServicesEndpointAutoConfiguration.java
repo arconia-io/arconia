@@ -10,7 +10,6 @@ import org.springframework.boot.actuate.endpoint.annotation.Endpoint;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.ssl.SslBundles;
 import org.springframework.context.annotation.Bean;
 
 import io.arconia.core.bootstrap.autoconfigure.ConditionalOnDevMode;
@@ -29,10 +28,9 @@ public final class DevServicesEndpointAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnAvailableEndpoint
-    DevServicesEndpoint devServicesEndpoint(ObjectProvider<DevServiceRegistration> registrations, ObjectProvider<SslBundles> sslBundles) {
+    DevServicesEndpoint devServicesEndpoint(ObjectProvider<DevServiceRegistration> registrations) {
         return new DevServicesEndpoint(registrations.orderedStream()
-                .collect(Collectors.toMap(DevServiceRegistration::getName, Function.identity(), (first, second) -> first, LinkedHashMap::new)),
-                sslBundles.getIfUnique());
+                .collect(Collectors.toMap(DevServiceRegistration::getName, Function.identity(), (first, second) -> first, LinkedHashMap::new)));
     }
 
 }

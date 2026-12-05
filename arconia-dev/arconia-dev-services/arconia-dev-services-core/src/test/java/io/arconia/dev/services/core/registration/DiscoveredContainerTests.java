@@ -4,13 +4,9 @@ import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.autoconfigure.ssl.PemSslBundleProperties;
-import org.springframework.boot.autoconfigure.ssl.PropertiesSslBundle;
-import org.springframework.boot.ssl.SslBundle;
 
 import io.arconia.dev.services.api.registration.ContainerInfo;
 import io.arconia.dev.services.core.TestDevServicesProperties;
-import io.arconia.dev.services.core.TestSslDevServicesProperties;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
@@ -115,22 +111,6 @@ class DiscoveredContainerTests {
         assertThatIllegalStateException()
                 .isThrownBy(() -> container.mappedPort(5432))
                 .withMessageContaining("No host port mapped to container port 5432");
-    }
-
-    @Test
-    void whenNoBundleIsGivenThenContainerIsConnectedToWithoutSsl() {
-        assertThat(discovered(containerInfo()).sslBundle()).isNull();
-    }
-
-    @Test
-    void whenBundleIsGivenThenContainerCarriesIt() {
-        PemSslBundleProperties properties = new PemSslBundleProperties();
-        properties.getTruststore().setCertificate(TestSslDevServicesProperties.CA_CERTIFICATE);
-        SslBundle sslBundle = PropertiesSslBundle.get(properties);
-
-        var container = DiscoveredContainer.builder().containerInfo(containerInfo()).host("localhost").sslBundle(sslBundle).build();
-
-        assertThat(container.sslBundle()).isSameAs(sslBundle);
     }
 
     private static DiscoveredContainer discovered(ContainerInfo containerInfo) {

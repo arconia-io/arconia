@@ -1,6 +1,5 @@
 package io.arconia.dev.services.core.registration;
 
-import java.lang.annotation.Annotation;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -29,8 +28,6 @@ import org.springframework.beans.factory.support.RootBeanDefinition;
 import org.springframework.boot.autoconfigure.container.ContainerImageMetadata;
 import org.springframework.boot.autoconfigure.service.connection.ConnectionDetails;
 import org.springframework.boot.autoconfigure.service.connection.ConnectionDetailsFactories;
-import org.springframework.boot.autoconfigure.ssl.SslBundleRegistrar;
-import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.util.LambdaSafe;
 import org.springframework.core.annotation.AnnotationUtils;
@@ -54,7 +51,6 @@ import io.arconia.dev.services.api.registration.DevServiceRegistration;
 import io.arconia.dev.services.core.container.ContainerConfigurer;
 import io.arconia.dev.services.core.container.DevServiceContainerCustomizer;
 import io.arconia.dev.services.core.registration.DevServiceDefinition.PortBinding;
-import io.arconia.dev.services.core.registration.DevServiceSslSupport.DevServiceSslBundle;
 
 /**
  * Registry for managing the definition and lifecycle of dev services.
@@ -65,8 +61,6 @@ public final class DevServicesRegistry {
     private static final Logger logger = LoggerFactory.getLogger(DevServicesRegistry.class);
 
     private final BeanDefinitionRegistry beanDefinitionRegistry;
-
-    private final ResourceLoader resourceLoader;
 
     private final ContainerDiscovery containerDiscovery;
 
@@ -117,7 +111,6 @@ public final class DevServicesRegistry {
         Assert.notNull(containerDiscovery, "containerDiscovery cannot be null");
         Assert.notNull(testcontainersReuseSupport, "testcontainersReuseSupport cannot be null");
         this.beanDefinitionRegistry = beanDefinitionRegistry;
-        this.resourceLoader = resourceLoader;
         this.containerDiscovery = containerDiscovery;
         this.testcontainersReuseSupport = testcontainersReuseSupport;
         this.registrarType = registrarType;
@@ -179,48 +172,22 @@ public final class DevServicesRegistry {
         // DevTools restart. If it has, the application keeps using it.
         boolean containerKept = restartSupport.retainKeptContainer(service.name(), containerBeanName, service.containerType());
 
-        // 5. A dev service with SSL enabled gets its SSL bundle built from its properties, whether
-        // it starts a container or connects to a discovered one. The bundle the application
-        // connects with, which trusts the certificate the dev service presents, is registered in
-        // the SslBundles of the application, for its tooling to report it and for it to be
-        // referenced by name.
-        DevServiceSslBundle sslBundle = DevServiceSslSupport.createBundle(service, resourceLoader);
-        SslBundle trustBundle = (sslBundle != null) ? sslBundle.trustBundle() : null;
-        if (trustBundle != null) {
-            beanDefinitionRegistry.registerBeanDefinition(BeanName.SSL_BUNDLE.of(service.name()), createSslBundleBeanDefinition(service, trustBundle));
-        }
-
-        // 6. If no container was kept, look for a container started by another application, when
+        // 5. If no container was kept, look for a container started by another application, when
         // the framework reuse strategy applies. If one is discovered, the beans for it are
         // registered instead, and the application does not start a container of its own.
-        if (!containerKept && registerDiscoveredBeanDefinitions(service, reuse, registrationBeanName, trustBundle)) {
+        if (!containerKept && registerDiscoveredBeanDefinitions(service, reuse, registrationBeanName)) {
             return;
         }
 
-        // 7. Register the container bean definition. If a container was kept across a DevTools
+        // 6. Register the container bean definition. If a container was kept across a DevTools
         // restart, the bean resolves to it. Otherwise, a new container is created and started,
         // meaning that the application manages its lifecycle.
-        beanDefinitionRegistry.registerBeanDefinition(containerBeanName, createContainerBeanDefinition(service, reuse, sslBundle));
+        beanDefinitionRegistry.registerBeanDefinition(containerBeanName, createContainerBeanDefinition(service, reuse));
 
-        // 8. Register the registration bean definition describing the dev service. It depends on
+        // 7. Register the registration bean definition describing the dev service. It depends on
         // the container bean, so that the container is started before the dev service is reported
         // as ready.
-        beanDefinitionRegistry.registerBeanDefinition(registrationBeanName, createRegistrationBeanDefinition(service, reuse, containerBeanName, containerKept, sslBundle != null));
-    }
-
-    /**
-     * Create the bean definition registering the SSL bundle the application connects to a dev
-     * service with in the {@link org.springframework.boot.ssl.SslBundles} of the application,
-     * under the name the dev service reports it by.
-     */
-    private static RootBeanDefinition createSslBundleBeanDefinition(DevServiceDefinition service, SslBundle trustBundle) {
-        String bundleName = DevServiceSslSupport.bundleName(service.name());
-        RootBeanDefinition beanDefinition = new RootBeanDefinition();
-        BeanAttribute.AOT_EXCLUDED.set(beanDefinition, true);
-        beanDefinition.setBeanClass(SslBundleRegistrar.class);
-        beanDefinition.setInstanceSupplier(() -> (SslBundleRegistrar) registry -> registry.registerBundle(bundleName, trustBundle));
-        beanDefinition.setRole(BeanDefinition.ROLE_INFRASTRUCTURE);
-        return beanDefinition;
+        beanDefinitionRegistry.registerBeanDefinition(registrationBeanName, createRegistrationBeanDefinition(service, reuse, containerBeanName, containerKept));
     }
 
     /**
@@ -258,8 +225,7 @@ public final class DevServicesRegistry {
      * Register the beans associated with a dev service running in a container started by another
      * application, if one is discovered, and returns whether that happened.
      */
-    private boolean registerDiscoveredBeanDefinitions(DevServiceDefinition service, ReuseDecision reuse, String registrationBeanName,
-            @Nullable SslBundle trustBundle) {
+    private boolean registerDiscoveredBeanDefinitions(DevServiceDefinition service, ReuseDecision reuse, String registrationBeanName) {
         // 1. Containers are only discovered under the framework reuse strategy.
         if (reuse.effective() != ReuseStrategy.FRAMEWORK) {
             return false;
@@ -274,14 +240,11 @@ public final class DevServicesRegistry {
         // 3. Register the ConnectionDetails beans for the first discovered container the application
         // can connect to, and a bean describing the dev service. Candidates are processed from oldest
         // to newest. A container no connection details can be provided for is skipped.
-        // A discovered container of a dev service with SSL enabled is connected to with the bundle
-        // trusting the certificate the dev service is configured to present, as a managed one would be.
         for (DiscoveredContainer discovered : candidates) {
             DiscoveredContainer candidate = DiscoveredContainer.builder()
                     .containerInfo(discovered.containerInfo())
                     .host(discovered.host())
                     .properties(service.properties())
-                    .sslBundle(trustBundle)
                     .build();
             try {
                 Map<Class<?>, ConnectionDetails> connectionDetails = createDiscoveredConnectionDetails(candidate);
@@ -295,7 +258,7 @@ public final class DevServicesRegistry {
                         beanDefinitionRegistry.registerBeanDefinition(BeanName.CONNECTION_DETAILS.of(service.name(), type, registered.keySet()),
                                 createDiscoveredConnectionDetailsBeanDefinition(details, candidate.containerInfo())));
                 beanDefinitionRegistry.registerBeanDefinition(registrationBeanName,
-                        createDiscoveredRegistrationBeanDefinition(service, reuse, candidate, trustBundle != null));
+                        createDiscoveredRegistrationBeanDefinition(service, reuse, candidate));
                 return true;
             } catch (Exception ex) {
                 logger.info("Dev Service '{}': skipping the discovered container {}, its connection details could not be built ({})",
@@ -381,7 +344,7 @@ public final class DevServicesRegistry {
      * so the bean doesn't depend on any container bean.
      */
     private static RootBeanDefinition createDiscoveredRegistrationBeanDefinition(DevServiceDefinition service, ReuseDecision reuse,
-            DiscoveredContainer discoveredContainer, boolean sslBundleRegistered) {
+            DiscoveredContainer discoveredContainer) {
         RootBeanDefinition beanDefinition = newRegistrationBeanDefinition(service);
 
         ContainerInfo containerInfo = discoveredContainer.containerInfo();
@@ -389,9 +352,9 @@ public final class DevServicesRegistry {
             // The links are resolved against the ports the discovered container publishes.
             List<DevServiceLink> links = DevServiceLinks.resolve(service, discoveredContainer.host(), discoveredContainer::mappedPort,
                     DevServiceRegistration.Origin.DISCOVERED);
-            DevServiceRegistration registration = createRegistration(service, DevServiceRegistration.Origin.DISCOVERED, containerInfo.getId(), links, sslBundleRegistered);
+            DevServiceRegistration registration = createRegistration(service, DevServiceRegistration.Origin.DISCOVERED, containerInfo.getId(), links);
             DevServiceStartupLogger.ready(registration, containerInfo.getId(), containerInfo.getImageName(),
-                    resolveAddress(service, discoveredContainer.host(), discoveredContainer::mappedPort), false, reuse, service.isSslEnabled());
+                    resolveAddress(service, discoveredContainer.host(), discoveredContainer::mappedPort), false, reuse);
             return registration;
         });
 
@@ -400,7 +363,7 @@ public final class DevServicesRegistry {
 
     // MANAGED
 
-    private GenericBeanDefinition createContainerBeanDefinition(DevServiceDefinition service, ReuseDecision reuse, @Nullable DevServiceSslBundle sslBundle) {
+    private GenericBeanDefinition createContainerBeanDefinition(DevServiceDefinition service, ReuseDecision reuse) {
         Supplier<? extends GenericContainer<?>> containerSupplier = service.containerSupplier();
 
         // Create container bean definition.
@@ -409,32 +372,22 @@ public final class DevServicesRegistry {
         beanDefinition.setBeanClass(service.containerType());
         beanDefinition.setDescription(service.title());
 
-        // The annotations Spring Boot reads from the container bean: the service connection, and
-        // what makes the application connect over SSL when the dev service is secured with it.
-        List<Annotation> annotations = new ArrayList<>();
-        annotations.add(AnnotationUtils.synthesizeAnnotation(DevServiceContainer.class));
+        // The annotations Spring Boot reads from the container bean: the marker of a dev service
+        // container, and the service connection.
         Map<String, Object> annotationAttributes = new HashMap<>();
         if (StringUtils.hasText(service.serviceConnectionName())) {
             // Sets the "value" attribute for the @ServiceConnection annotation
             annotationAttributes.put("value", service.serviceConnectionName());
         }
-        annotations.add(AnnotationUtils.synthesizeAnnotation(annotationAttributes, ServiceConnection.class, null));
-        if (sslBundle != null) {
-            annotations.addAll(DevServiceSslSupport.createAnnotations(sslBundle));
-        }
-        beanDefinition.setAnnotations(MergedAnnotations.from(annotations.toArray(new Annotation[0])));
+        beanDefinition.setAnnotations(MergedAnnotations.from(
+                AnnotationUtils.synthesizeAnnotation(DevServiceContainer.class),
+                AnnotationUtils.synthesizeAnnotation(annotationAttributes, ServiceConnection.class, null)));
 
         // Provide a supplier for creating a Container instance.
         beanDefinition.setInstanceSupplier((InstanceSupplier<GenericContainer<?>>) registeredBean -> {
             GenericContainer<?> container = containerSupplier.get();
             ContainerConfigurer.apply(container, service.properties());
             bindFixedPorts(container, service);
-            if (sslBundle != null) {
-                DevServiceSslSupport.configure(container, service, sslBundle.bundle());
-                // The configurer may replace the wait strategy, as when the readiness check
-                // moves to SSL, so the startup timeout is applied to the one in place now.
-                container.withStartupTimeout(service.properties().getStartupTimeout());
-            }
             container.withReuse(reuse.effective() == ReuseStrategy.TESTCONTAINERS);
             applyCustomizers(container, registeredBean.getBeanFactory());
             applyLabels(container, service, reuse);
@@ -457,7 +410,7 @@ public final class DevServicesRegistry {
     }
 
     private RootBeanDefinition createRegistrationBeanDefinition(DevServiceDefinition service, ReuseDecision reuse, String containerBeanName,
-            boolean containerKept, boolean sslBundleRegistered) {
+            boolean containerKept) {
         RootBeanDefinition beanDefinition = newRegistrationBeanDefinition(service);
         beanDefinition.setDependsOn(containerBeanName);
 
@@ -468,11 +421,11 @@ public final class DevServicesRegistry {
             GenericContainer<?> container = registeredBean.getBeanFactory().getBean(containerBeanName, GenericContainer.class);
             List<DevServiceLink> links = container.getContainerId() == null ? List.of()
                     : DevServiceLinks.resolve(service, container.getHost(), container::getMappedPort, DevServiceRegistration.Origin.MANAGED);
-            DevServiceRegistration registration = createRegistration(service, DevServiceRegistration.Origin.MANAGED, container.getContainerId(), links, sslBundleRegistered);
+            DevServiceRegistration registration = createRegistration(service, DevServiceRegistration.Origin.MANAGED, container.getContainerId(), links);
             String address = container.getContainerId() == null ? null : resolveAddress(service, container.getHost(), container::getMappedPort);
             boolean reuseWorthReporting = reuse.effective() != ReuseStrategy.NONE || reuse.reason() != null;
             DevServiceStartupLogger.ready(registration, container.getContainerId(), imageNameOf(container), address, containerKept,
-                    reuseWorthReporting ? reuse : null, service.isSslEnabled());
+                    reuseWorthReporting ? reuse : null);
             if (!dynamicPropertiesContributed) {
                 reportIfNotConnected(service, containerBeanName, registeredBean.getBeanFactory());
             }
@@ -620,7 +573,7 @@ public final class DevServicesRegistry {
      * runtime on demand, so that the current state of the container is reported.
      */
     private static DevServiceRegistration createRegistration(DevServiceDefinition service, DevServiceRegistration.Origin origin,
-            @Nullable String containerId, List<DevServiceLink> links, boolean sslBundleRegistered) {
+            @Nullable String containerId, List<DevServiceLink> links) {
         return DevServiceRegistration.builder()
                 .name(service.name())
                 .title(service.title())
@@ -632,7 +585,6 @@ public final class DevServicesRegistry {
                 .origin(origin)
                 .containerInfo(() -> inspectContainer(service.name(), containerId))
                 .links(links)
-                .sslBundleName(sslBundleRegistered ? DevServiceSslSupport.bundleName(service.name()) : null)
                 .build();
     }
 
@@ -661,9 +613,7 @@ public final class DevServicesRegistry {
 
         CONNECTION_DETAILS("connectionDetails"),
 
-        REGISTRATION("registration"),
-
-        SSL_BUNDLE("sslBundle");
+        REGISTRATION("registration");
 
         /**
          * The prefix shared by the names of all dev service beans.

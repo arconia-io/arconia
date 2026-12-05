@@ -6,8 +6,6 @@ import java.util.function.Supplier;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
-import org.springframework.boot.ssl.DefaultSslBundleRegistry;
-import org.springframework.boot.ssl.SslBundles;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -83,33 +81,10 @@ class DevServicesEndpointAutoConfigurationTests {
                 });
     }
 
-    @Test
-    void endpointBeanIsCreatedWithSeveralSslBundlesBeans() {
-        contextRunner
-                .withSystemProperties("arconia.bootstrap.mode=dev")
-                .withUserConfiguration(SslBundlesConfiguration.class)
-                .run(context -> assertThat(context).hasSingleBean(DevServicesEndpoint.class));
-    }
-
-    @Configuration(proxyBeanMethods = false)
-    static class SslBundlesConfiguration {
-
-        @Bean
-        SslBundles firstSslBundles() {
-            return new DefaultSslBundleRegistry();
-        }
-
-        @Bean
-        SslBundles secondSslBundles() {
-            return new DefaultSslBundleRegistry();
-        }
-
-    }
-
     @Configuration(proxyBeanMethods = false)
     static class CustomEndpointConfiguration {
 
-        static final DevServicesEndpoint customEndpoint = new DevServicesEndpoint(Map.of(), null);
+        static final DevServicesEndpoint customEndpoint = new DevServicesEndpoint(Map.of());
 
         @Bean
         DevServicesEndpoint devServicesEndpoint() {

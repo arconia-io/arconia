@@ -43,9 +43,6 @@ public final class DevServiceRegistration {
 
     private final List<DevServiceLink> links;
 
-    @Nullable
-    private final String sslBundleName;
-
     private DevServiceRegistration(Builder builder) {
         Assert.hasText(builder.name, "name cannot be null or empty");
         Assert.isTrue(NAME_PATTERN.matcher(builder.name).matches(),
@@ -70,7 +67,6 @@ public final class DevServiceRegistration {
         this.origin = builder.origin;
         this.containerInfo = builder.containerInfo;
         this.links = List.copyOf(builder.links);
-        this.sslBundleName = builder.sslBundleName;
     }
 
     /**
@@ -153,16 +149,6 @@ public final class DevServiceRegistration {
     }
 
     /**
-     * The name of the SSL bundle the application connects to the dev service with, registered
-     * in the {@code SslBundles} of the application, when SSL is enabled with a configured
-     * certificate.
-     */
-    @Nullable
-    public String getSslBundleName() {
-        return sslBundleName;
-    }
-
-    /**
      * How the dev service container was made available to the application.
      */
     public enum Origin {
@@ -213,8 +199,6 @@ public final class DevServiceRegistration {
         @Nullable
         private Supplier<@Nullable ContainerInfo> containerInfo;
         private List<DevServiceLink> links = List.of();
-        @Nullable
-        private String sslBundleName;
 
         private Builder() {}
 
@@ -301,14 +285,6 @@ public final class DevServiceRegistration {
          */
         public Builder links(List<DevServiceLink> links) {
             this.links = links;
-            return this;
-        }
-
-        /**
-         * The name of the SSL bundle the application connects to the dev service with, if any.
-         */
-        public Builder sslBundleName(@Nullable String sslBundleName) {
-            this.sslBundleName = sslBundleName;
             return this;
         }
 

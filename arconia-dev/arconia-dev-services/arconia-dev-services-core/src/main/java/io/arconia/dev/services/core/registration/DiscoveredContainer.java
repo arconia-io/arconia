@@ -4,7 +4,6 @@ import java.util.Comparator;
 import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.boot.ssl.SslBundle;
 import org.springframework.util.Assert;
 
 import io.arconia.core.annotations.Incubating;
@@ -27,16 +26,12 @@ public final class DiscoveredContainer {
     @Nullable
     private final DevServicesProperties properties;
 
-    @Nullable
-    private final SslBundle sslBundle;
-
     private DiscoveredContainer(Builder builder) {
         Assert.notNull(builder.containerInfo, "containerInfo cannot be null");
         Assert.hasText(builder.host, "host cannot be null or empty");
         this.containerInfo = builder.containerInfo;
         this.host = builder.host;
         this.properties = builder.properties;
-        this.sslBundle = builder.sslBundle;
     }
 
     /**
@@ -73,15 +68,6 @@ public final class DiscoveredContainer {
         Assert.state(type.isInstance(properties),
                 () -> "The properties of the dev service are not of type %s".formatted(type.getName()));
         return type.cast(properties);
-    }
-
-    /**
-     * The bundle to connect to the discovered container over SSL with, when SSL is enabled for
-     * the dev service. It trusts the certificate the dev service is configured to present.
-     */
-    @Nullable
-    public SslBundle sslBundle() {
-        return sslBundle;
     }
 
     /**
@@ -123,8 +109,6 @@ public final class DiscoveredContainer {
         private String host;
         @Nullable
         private DevServicesProperties properties;
-        @Nullable
-        private SslBundle sslBundle;
 
         private Builder() {}
 
@@ -149,14 +133,6 @@ public final class DiscoveredContainer {
          */
         public Builder properties(@Nullable DevServicesProperties properties) {
             this.properties = properties;
-            return this;
-        }
-
-        /**
-         * The bundle to connect to the discovered container over SSL with, if any.
-         */
-        public Builder sslBundle(@Nullable SslBundle sslBundle) {
-            this.sslBundle = sslBundle;
             return this;
         }
 
