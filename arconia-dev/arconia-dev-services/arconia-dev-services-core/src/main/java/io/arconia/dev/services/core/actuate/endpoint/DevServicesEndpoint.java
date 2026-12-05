@@ -62,18 +62,7 @@ public class DevServicesEndpoint {
     private ServiceInfo toServiceInfo(DevServiceRegistration registration) {
         return new ServiceInfo(registration.getName(), registration.getTitle(), registration.getDescription(),
                 registration.getDocumentation(), registration.getCategory(), registration.getOrigin(),
-                registration.getLinks(), resolveContainerInfo(registration), resolveSslInfo(registration));
-    }
-
-    @Nullable
-    private static ContainerInfo resolveContainerInfo(DevServiceRegistration registration) {
-        try {
-            return registration.getContainerInfo().get();
-        } catch (Exception ex) {
-            // For example, the container may have been removed manually.
-            logger.debug("Dev Service '{}': failed to resolve container information", registration.getName(), ex);
-            return null;
-        }
+                registration.getLinks(), registration.getContainerInfo(), resolveSslInfo(registration));
     }
 
     @Nullable

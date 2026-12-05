@@ -630,13 +630,26 @@ public final class DevServicesRegistry {
                 .icon(service.icon())
                 .category(service.category())
                 .origin(origin)
-                .containerInfo(() -> {
-                    Assert.notNull(containerId, "containerId cannot be null");
-                    return ContainerRuntimeInfo.extractContainerInfoById(containerId);
-                })
+                .containerInfo(() -> inspectContainer(service.name(), containerId))
                 .links(links)
                 .sslBundleName(sslBundleRegistered ? DevServiceSslSupport.bundleName(service.name()) : null)
                 .build();
+    }
+
+    /**
+     * The information about the container with the given ID, or {@code null} when it can't be
+     * inspected, for example because it has been removed manually.
+     */
+    static @Nullable ContainerInfo inspectContainer(String serviceName, @Nullable String containerId) {
+        if (containerId == null) {
+            return null;
+        }
+        try {
+            return ContainerRuntimeInfo.extractContainerInfoById(containerId);
+        } catch (RuntimeException ex) {
+            logger.debug("Dev Service '{}': failed to resolve container information", serviceName, ex);
+            return null;
+        }
     }
 
     /**

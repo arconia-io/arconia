@@ -130,9 +130,7 @@ class DevServicesDevUiPageTests {
     @Test
     void cardIsShownWhenTheContainerInformationIsNotAvailable() {
         DevServiceRegistration registration = registration("redis", Origin.MANAGED)
-                .containerInfo(() -> {
-                    throw new IllegalStateException("container not found");
-                })
+                .containerInfo(() -> null)
                 .links(List.of(new DevServiceLink("Console", "http://localhost:8001")))
                 .build();
 

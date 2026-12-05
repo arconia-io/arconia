@@ -85,9 +85,7 @@ class DevServicesEndpointTests {
 
     @Test
     void containerInfoIsNullWhenContainerCannotBeInspected() {
-        registrations.put("postgres", registration("postgres", "PostgreSQL Database", () -> {
-            throw new IllegalStateException("Container not found");
-        }));
+        registrations.put("postgres", registration("postgres", "PostgreSQL Database", () -> null));
 
         assertThat(endpoint().devServices().get("postgres").containerInfo()).isNull();
         assertThat(endpoint().devService("postgres").containerInfo()).isNull();

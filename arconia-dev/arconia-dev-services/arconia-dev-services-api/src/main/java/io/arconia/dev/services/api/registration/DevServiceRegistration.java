@@ -39,7 +39,7 @@ public final class DevServiceRegistration {
 
     private final Origin origin;
 
-    private final Supplier<ContainerInfo> containerInfo;
+    private final Supplier<@Nullable ContainerInfo> containerInfo;
 
     private final List<DevServiceLink> links;
 
@@ -138,10 +138,11 @@ public final class DevServiceRegistration {
     }
 
     /**
-     * Supplies the information about the container, inspected on each call.
+     * The information about the container, inspected on each call, or {@code null} when the
+     * container can't be inspected, for example after it has been removed manually.
      */
-    public Supplier<ContainerInfo> getContainerInfo() {
-        return containerInfo;
+    public @Nullable ContainerInfo getContainerInfo() {
+        return containerInfo.get();
     }
 
     /**
@@ -210,7 +211,7 @@ public final class DevServiceRegistration {
         @Nullable
         private Origin origin;
         @Nullable
-        private Supplier<ContainerInfo> containerInfo;
+        private Supplier<@Nullable ContainerInfo> containerInfo;
         private List<DevServiceLink> links = List.of();
         @Nullable
         private String sslBundleName;
@@ -287,9 +288,10 @@ public final class DevServiceRegistration {
         }
 
         /**
-         * The supplier of the information about the container, inspected on each call.
+         * The supplier of the information about the container, inspected on each call. It returns
+         * {@code null} when the container can't be inspected.
          */
-        public Builder containerInfo(Supplier<ContainerInfo> containerInfo) {
+        public Builder containerInfo(Supplier<@Nullable ContainerInfo> containerInfo) {
             this.containerInfo = containerInfo;
             return this;
         }

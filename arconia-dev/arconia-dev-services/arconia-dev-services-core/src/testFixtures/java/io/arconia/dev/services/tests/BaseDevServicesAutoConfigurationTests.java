@@ -20,6 +20,7 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.TestcontainersConfiguration;
 
 import io.arconia.dev.services.api.config.DevServicesProperties;
+import io.arconia.dev.services.api.registration.ContainerInfo;
 import io.arconia.dev.services.api.registration.DevServiceLabels;
 import io.arconia.dev.services.api.registration.DevServiceRegistration;
 
@@ -237,7 +238,8 @@ public abstract class BaseDevServicesAutoConfigurationTests {
                         assertThat(context).hasSingleBean(DevServiceRegistration.class);
                         DevServiceRegistration registration = context.getBean(DevServiceRegistration.class);
                         assertThat(registration.getOrigin()).isEqualTo(DevServiceRegistration.Origin.DISCOVERED);
-                        assertThat(registration.getContainerInfo().get().getId()).isEqualTo(discoveredContainer.getContainerId());
+                        assertThat(registration.getContainerInfo()).isNotNull()
+                                .extracting(ContainerInfo::getId).isEqualTo(discoveredContainer.getContainerId());
 
                         // The links the dev service declares are resolved against the host and the
                         // ports the discovered container publishes.

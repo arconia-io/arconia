@@ -9,8 +9,6 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import org.jspecify.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.util.StringUtils;
 
 import io.arconia.core.annotations.Internal;
@@ -45,7 +43,6 @@ public final class DevServicesDevUiPage {
 
     private static final Tag SHARED = new Tag("Shared", "This application started this container, and other applications can connect to it.");
 
-    private static final Logger logger = LoggerFactory.getLogger(DevServicesDevUiPage.class);
 
     private DevServicesDevUiPage() {}
 
@@ -151,12 +148,7 @@ public final class DevServicesDevUiPage {
      * when the container is gone, for example after it has been removed manually.
      */
     private static @Nullable ContainerInfo containerInfo(DevServiceRegistration registration) {
-        try {
-            return registration.getContainerInfo().get();
-        } catch (RuntimeException ex) {
-            logger.debug("Dev Service '{}': failed to resolve container information", registration.getName(), ex);
-            return null;
-        }
+        return registration.getContainerInfo();
     }
 
     /**

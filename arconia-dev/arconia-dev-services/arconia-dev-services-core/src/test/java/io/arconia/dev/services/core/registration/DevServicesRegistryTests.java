@@ -463,6 +463,13 @@ class DevServicesRegistryTests {
         }
 
         @Test
+        void whenContainerCannotBeInspectedThenContainerInfoIsNull() {
+            // Not started yet, and removed or unknown to the container runtime.
+            assertThat(DevServicesRegistry.inspectContainer("postgres", null)).isNull();
+            assertThat(DevServicesRegistry.inspectContainer("postgres", "does-not-exist")).isNull();
+        }
+
+        @Test
         void whenApplicationStopsThenContainerIsNotClosedBySpring() {
             enableDevMode();
             DevServicesRegistry registry = registryWithReuseSupport(beanFactory, true);
