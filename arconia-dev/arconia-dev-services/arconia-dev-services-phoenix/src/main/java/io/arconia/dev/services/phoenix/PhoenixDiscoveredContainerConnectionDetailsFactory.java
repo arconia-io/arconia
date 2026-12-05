@@ -1,8 +1,5 @@
 package io.arconia.dev.services.phoenix;
 
-import org.jspecify.annotations.Nullable;
-import org.springframework.boot.ssl.SslBundle;
-
 import io.arconia.dev.services.core.registration.DiscoveredContainer;
 import io.arconia.dev.services.core.registration.DiscoveredContainerConnectionDetailsFactory;
 import io.arconia.opentelemetry.autoconfigure.exporter.otlp.Protocol;
@@ -30,14 +27,9 @@ class PhoenixDiscoveredContainerConnectionDetailsFactory extends DiscoveredConta
 
         private final String grpcUrl;
 
-        @Nullable
-        private final SslBundle sslBundle;
-
         private PhoenixDiscoveredConnectionDetails(DiscoveredContainer container) {
-            this.sslBundle = container.sslBundle();
-            String scheme = (sslBundle != null) ? "https" : "http";
-            this.httpUrl = "%s://%s:%d".formatted(scheme, container.host(), container.mappedPort(PhoenixContainer.HTTP_PORT));
-            this.grpcUrl = "%s://%s:%d".formatted(scheme, container.host(), container.mappedPort(PhoenixContainer.OTLP_GRPC_PORT));
+            this.httpUrl = "http://%s:%d".formatted(container.host(), container.mappedPort(PhoenixContainer.HTTP_PORT));
+            this.grpcUrl = "http://%s:%d".formatted(container.host(), container.mappedPort(PhoenixContainer.OTLP_GRPC_PORT));
         }
 
         @Override
@@ -46,12 +38,6 @@ class PhoenixDiscoveredContainerConnectionDetailsFactory extends DiscoveredConta
                 case HTTP_PROTOBUF -> httpUrl + TRACES_PATH;
                 case GRPC -> grpcUrl;
             };
-        }
-
-        @Override
-        @Nullable
-        public SslBundle getSslBundle() {
-            return sslBundle;
         }
 
     }

@@ -85,8 +85,7 @@ abstract class OpenLitDiscoveredContainerConnectionDetailsFactory<D extends Otlp
     }
 
     /**
-     * Where the discovered container receives OTLP data. The OpenLIT dev service doesn't
-     * support SSL, so it's always plain HTTP.
+     * Where the discovered container receives OTLP data.
      */
     private record OtlpEndpoints(String httpUrl, String grpcUrl) {
 

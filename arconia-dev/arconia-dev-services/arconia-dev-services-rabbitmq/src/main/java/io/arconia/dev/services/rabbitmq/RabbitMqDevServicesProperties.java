@@ -7,14 +7,11 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.boot.context.properties.NestedConfigurationProperty;
 
 import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.services.api.config.DevServicesProperties;
 import io.arconia.dev.services.api.config.ResourceMapping;
 import io.arconia.dev.services.api.config.ReuseStrategy;
-import io.arconia.dev.services.api.config.SslConfig;
-import io.arconia.dev.services.api.config.SslDevServicesProperties;
 import io.arconia.dev.services.api.config.VolumeMapping;
 
 /**
@@ -22,7 +19,7 @@ import io.arconia.dev.services.api.config.VolumeMapping;
  */
 @Incubating
 @ConfigurationProperties(prefix = RabbitMqDevServicesProperties.CONFIG_PREFIX)
-public class RabbitMqDevServicesProperties implements DevServicesProperties, SslDevServicesProperties {
+public class RabbitMqDevServicesProperties implements DevServicesProperties {
 
     public static final String CONFIG_PREFIX = "arconia.dev.services.rabbitmq";
 
@@ -50,7 +47,6 @@ public class RabbitMqDevServicesProperties implements DevServicesProperties, Ssl
     /**
      * Fixed port for exposing the RabbitMQ AMQP port to the host.
      * When it's 0 (default), a random available port is assigned dynamically.
-     * With SSL enabled, the port exposed is the AMQPS one, which the application connects to.
      */
     private int port = 0;
 
@@ -79,12 +75,6 @@ public class RabbitMqDevServicesProperties implements DevServicesProperties, Ssl
      * or the container will be immediately reflected in the other.
      */
     private List<VolumeMapping> volumes = new ArrayList<>();
-
-    /**
-     * SSL configuration of the dev service.
-     */
-    @NestedConfigurationProperty
-    private final SslConfig ssl = new SslConfig();
 
     /**
      * Fixed port for exposing the RabbitMQ Management Console port to the host.
@@ -205,11 +195,6 @@ public class RabbitMqDevServicesProperties implements DevServicesProperties, Ssl
 
     public void setPassword(String password) {
         this.password = password;
-    }
-
-    @Override
-    public SslConfig getSsl() {
-        return ssl;
     }
 
 }

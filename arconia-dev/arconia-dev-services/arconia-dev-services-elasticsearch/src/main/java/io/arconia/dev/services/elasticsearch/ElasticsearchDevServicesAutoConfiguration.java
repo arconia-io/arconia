@@ -2,7 +2,6 @@ package io.arconia.dev.services.elasticsearch;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
@@ -12,7 +11,6 @@ import org.testcontainers.utility.DockerImageName;
 import io.arconia.dev.services.core.autoconfigure.ConditionalOnDevServicesEnabled;
 import io.arconia.dev.services.core.registration.DevServicesRegistrar;
 import io.arconia.dev.services.core.registration.DevServicesRegistry;
-import io.arconia.dev.services.core.ssl.SslBundleFiles;
 import io.arconia.dev.services.elasticsearch.ElasticsearchDevServicesAutoConfiguration.ElasticsearchDevServicesRegistrar;
 
 /**
@@ -36,11 +34,6 @@ public final class ElasticsearchDevServicesAutoConfiguration {
      */
     static final String HTTP_SSL_ENABLED = "xpack.security.http.ssl.enabled";
 
-    /**
-     * Where the SSL files are copied in the container.
-     */
-    static final String SSL_DIRECTORY = "/usr/share/elasticsearch/config/arconia-ssl/";
-
     static final String JAVA_OPTS = "ES_JAVA_OPTS";
 
     static final String DEFAULT_JAVA_OPTS = "-Xms512m -Xmx1g";
@@ -50,21 +43,10 @@ public final class ElasticsearchDevServicesAutoConfiguration {
         // A heap sized for development, instead of the fixed 2 GB Testcontainers configures.
         // The environment property of the dev service can override it.
         container.withEnv(JAVA_OPTS, DEFAULT_JAVA_OPTS);
-        // Plain HTTP, unless SSL is configured: see configureSsl.
+        // Plain HTTP, which the application connects over. Without this setting, Elasticsearch
+        // serves HTTPS with a certificate it generates, which the application doesn't trust.
         container.withEnv(HTTP_SSL_ENABLED, "false");
         return container;
-    }
-
-    /**
-     * Configure Elasticsearch to serve HTTPS with the certificate and key of the bundle.
-     */
-    static void configureSsl(ElasticsearchContainer container, SslBundle bundle) {
-        container.withCopyToContainer(SslBundleFiles.certificateChain(bundle), SSL_DIRECTORY + "server.crt");
-        container.withCopyToContainer(SslBundleFiles.privateKey(bundle), SSL_DIRECTORY + "server.key");
-        container
-                .withEnv(HTTP_SSL_ENABLED, "true")
-                .withEnv("xpack.security.http.ssl.certificate", SSL_DIRECTORY + "server.crt")
-                .withEnv("xpack.security.http.ssl.key", SSL_DIRECTORY + "server.key");
     }
 
     static class ElasticsearchDevServicesRegistrar extends DevServicesRegistrar {
@@ -80,8 +62,7 @@ public final class ElasticsearchDevServicesAutoConfiguration {
                     .icon("text-search")
                     .properties(properties)
                     .container(ElasticsearchContainer.class, () -> createContainer(properties))
-                    .port(ELASTICSEARCH_DEFAULT_PORT)
-                    .ssl(ElasticsearchDevServicesAutoConfiguration::configureSsl));
+                    .port(ELASTICSEARCH_DEFAULT_PORT));
         }
 
     }

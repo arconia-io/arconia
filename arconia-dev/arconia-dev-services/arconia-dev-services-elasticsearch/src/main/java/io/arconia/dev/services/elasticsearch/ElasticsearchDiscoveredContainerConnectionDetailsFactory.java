@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.boot.elasticsearch.autoconfigure.ElasticsearchConnectionDetails;
-import org.springframework.boot.ssl.SslBundle;
 import org.testcontainers.elasticsearch.ElasticsearchContainer;
 
 import io.arconia.dev.services.core.registration.DiscoveredContainer;
@@ -36,14 +35,10 @@ class ElasticsearchDiscoveredContainerConnectionDetailsFactory extends Discovere
 
         private final Node node;
 
-        @Nullable
-        private final SslBundle sslBundle;
-
         private ElasticsearchDiscoveredConnectionDetails(DiscoveredContainer container) {
             ElasticsearchDevServicesProperties properties = container.properties(ElasticsearchDevServicesProperties.class);
-            this.sslBundle = container.sslBundle();
             this.node = new Node(container.host(), container.mappedPort(ElasticsearchDevServicesAutoConfiguration.ELASTICSEARCH_DEFAULT_PORT),
-                    (sslBundle != null) ? Node.Protocol.HTTPS : Node.Protocol.HTTP, USERNAME, password(properties));
+                    Node.Protocol.HTTP, USERNAME, password(properties));
         }
 
         private static String password(ElasticsearchDevServicesProperties properties) {
@@ -65,12 +60,6 @@ class ElasticsearchDiscoveredContainerConnectionDetailsFactory extends Discovere
         @Nullable
         public String getPassword() {
             return node.password();
-        }
-
-        @Override
-        @Nullable
-        public SslBundle getSslBundle() {
-            return sslBundle;
         }
 
     }

@@ -3,9 +3,7 @@ package io.arconia.dev.services.phoenix;
 import java.util.List;
 import java.util.Map;
 
-import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.ssl.SslBundle;
 
 import io.arconia.dev.services.api.registration.ContainerInfo;
 import io.arconia.dev.services.api.registration.DevServiceLabels;
@@ -28,8 +26,8 @@ class PhoenixDiscoveredContainerConnectionDetailsFactoryTests {
     private static final int GRPC_MAPPED_PORT = 49153;
 
     @Test
-    void connectionDetailsUseHttpWithoutSsl() {
-        OtlpTracingConnectionDetails connectionDetails = new PhoenixDiscoveredContainerConnectionDetailsFactory().getConnectionDetails(discoveredContainer(null));
+    void connectionDetailsUseHttp() {
+        OtlpTracingConnectionDetails connectionDetails = new PhoenixDiscoveredContainerConnectionDetailsFactory().getConnectionDetails(discoveredContainer());
 
         assertThat(connectionDetails).isNotNull();
 
@@ -38,19 +36,7 @@ class PhoenixDiscoveredContainerConnectionDetailsFactoryTests {
         assertThat(connectionDetails.getSslBundle()).isNull();
     }
 
-    @Test
-    void connectionDetailsUseHttpsWithSsl() {
-        SslBundle sslBundle = SslBundle.of(null);
-        OtlpTracingConnectionDetails connectionDetails = new PhoenixDiscoveredContainerConnectionDetailsFactory().getConnectionDetails(discoveredContainer(sslBundle));
-
-        assertThat(connectionDetails).isNotNull();
-
-        assertThat(connectionDetails.getTracesUrl(Protocol.HTTP_PROTOBUF)).isEqualTo("https://docker.host:49152/v1/traces");
-        assertThat(connectionDetails.getTracesUrl(Protocol.GRPC)).isEqualTo("https://docker.host:49153");
-        assertThat(connectionDetails.getSslBundle()).isSameAs(sslBundle);
-    }
-
-    private static DiscoveredContainer discoveredContainer(@Nullable SslBundle sslBundle) {
+    private static DiscoveredContainer discoveredContainer() {
         return DiscoveredContainer.builder().containerInfo(ContainerInfo.builder()
                 .id("abc123")
                 .imageName("arizephoenix/phoenix:latest")
@@ -60,7 +46,7 @@ class PhoenixDiscoveredContainerConnectionDetailsFactoryTests {
                 .labels(Map.of(DevServiceLabels.NAME, PhoenixDevServicesAutoConfiguration.SERVICE_NAME))
                 .state("running")
                 .status("running")
-                .build()).host(HOST).sslBundle(sslBundle).build();
+                .build()).host(HOST).build();
     }
 
 }

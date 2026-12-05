@@ -1,8 +1,5 @@
 package io.arconia.dev.services.opentelemetry.collector;
 
-import org.jspecify.annotations.Nullable;
-import org.springframework.boot.ssl.SslBundle;
-
 import io.arconia.dev.services.core.registration.DiscoveredContainer;
 import io.arconia.dev.services.core.registration.DiscoveredContainerConnectionDetailsFactory;
 import io.arconia.opentelemetry.autoconfigure.exporter.otlp.OtlpConnectionDetails;
@@ -41,11 +38,6 @@ abstract class OtelCollectorDiscoveredContainerConnectionDetailsFactory<D extend
                     return url(endpoints, protocol, OtlpTracingConnectionDetails.TRACES_PATH);
                 }
 
-                @Override
-                public @Nullable SslBundle getSslBundle() {
-                    return endpoints.sslBundle();
-                }
-
             };
         }
 
@@ -66,11 +58,6 @@ abstract class OtelCollectorDiscoveredContainerConnectionDetailsFactory<D extend
                     return url(endpoints, protocol, OtlpMetricsConnectionDetails.METRICS_PATH);
                 }
 
-                @Override
-                public @Nullable SslBundle getSslBundle() {
-                    return endpoints.sslBundle();
-                }
-
             };
         }
 
@@ -89,11 +76,6 @@ abstract class OtelCollectorDiscoveredContainerConnectionDetailsFactory<D extend
                 @Override
                 public String getLogsUrl(Protocol protocol) {
                     return url(endpoints, protocol, OtlpLoggingConnectionDetails.LOGS_PATH);
-                }
-
-                @Override
-                public @Nullable SslBundle getSslBundle() {
-                    return endpoints.sslBundle();
                 }
 
             };

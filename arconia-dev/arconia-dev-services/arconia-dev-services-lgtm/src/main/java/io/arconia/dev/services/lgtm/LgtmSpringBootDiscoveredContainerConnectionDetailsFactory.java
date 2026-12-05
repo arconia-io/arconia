@@ -1,11 +1,9 @@
 package io.arconia.dev.services.lgtm;
 
-import org.jspecify.annotations.Nullable;
 import org.springframework.boot.autoconfigure.service.connection.ConnectionDetails;
 import org.springframework.boot.micrometer.metrics.autoconfigure.export.otlp.OtlpMetricsConnectionDetails;
 import org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.otlp.OtlpTracingConnectionDetails;
 import org.springframework.boot.opentelemetry.autoconfigure.logging.otlp.OtlpLoggingConnectionDetails;
-import org.springframework.boot.ssl.SslBundle;
 
 import io.arconia.dev.services.core.registration.DiscoveredContainer;
 import io.arconia.dev.services.core.registration.DiscoveredContainerConnectionDetailsFactory;
@@ -45,11 +43,6 @@ abstract class LgtmSpringBootDiscoveredContainerConnectionDetailsFactory<D exten
                     return url + "/v1/traces";
                 }
 
-                @Override
-                public @Nullable SslBundle getSslBundle() {
-                    return endpoints.sslBundle();
-                }
-
             };
         }
 
@@ -68,11 +61,6 @@ abstract class LgtmSpringBootDiscoveredContainerConnectionDetailsFactory<D exten
                 @Override
                 public String getUrl() {
                     return endpoints.httpUrl() + "/v1/metrics";
-                }
-
-                @Override
-                public @Nullable SslBundle getSslBundle() {
-                    return endpoints.sslBundle();
                 }
 
             };
@@ -97,11 +85,6 @@ abstract class LgtmSpringBootDiscoveredContainerConnectionDetailsFactory<D exten
                         case GRPC -> endpoints.grpcUrl();
                     };
                     return url + "/v1/logs";
-                }
-
-                @Override
-                public @Nullable SslBundle getSslBundle() {
-                    return endpoints.sslBundle();
                 }
 
             };

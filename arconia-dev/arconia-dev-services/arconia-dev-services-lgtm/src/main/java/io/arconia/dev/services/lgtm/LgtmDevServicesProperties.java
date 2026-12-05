@@ -8,14 +8,11 @@ import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.boot.context.properties.NestedConfigurationProperty;
 
 import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.services.api.config.DevServicesProperties;
 import io.arconia.dev.services.api.config.ResourceMapping;
 import io.arconia.dev.services.api.config.ReuseStrategy;
-import io.arconia.dev.services.api.config.SslConfig;
-import io.arconia.dev.services.api.config.SslDevServicesProperties;
 import io.arconia.dev.services.api.config.VolumeMapping;
 
 /**
@@ -23,7 +20,7 @@ import io.arconia.dev.services.api.config.VolumeMapping;
  */
 @Incubating
 @ConfigurationProperties(prefix = LgtmDevServicesProperties.CONFIG_PREFIX)
-public class LgtmDevServicesProperties implements DevServicesProperties, SslDevServicesProperties {
+public class LgtmDevServicesProperties implements DevServicesProperties {
 
     public static final String CONFIG_PREFIX = "arconia.dev.services.lgtm";
 
@@ -114,12 +111,6 @@ public class LgtmDevServicesProperties implements DevServicesProperties, SslDevS
      * Grafana dashboards provisioned in the dev service.
      */
     private Dashboards dashboards = new Dashboards();
-
-    /**
-     * SSL configuration of the dev service.
-     */
-    @NestedConfigurationProperty
-    private final SslConfig ssl = new SslConfig();
 
     @Override
     public boolean isEnabled() {
@@ -247,11 +238,6 @@ public class LgtmDevServicesProperties implements DevServicesProperties, SslDevS
 
     public void setDashboards(Dashboards dashboards) {
         this.dashboards = dashboards;
-    }
-
-    @Override
-    public SslConfig getSsl() {
-        return ssl;
     }
 
     /**

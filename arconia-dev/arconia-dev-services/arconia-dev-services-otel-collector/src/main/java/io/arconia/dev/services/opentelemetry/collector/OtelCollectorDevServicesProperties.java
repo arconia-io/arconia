@@ -7,14 +7,11 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.boot.context.properties.NestedConfigurationProperty;
 
 import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.services.api.config.DevServicesProperties;
 import io.arconia.dev.services.api.config.ResourceMapping;
 import io.arconia.dev.services.api.config.ReuseStrategy;
-import io.arconia.dev.services.api.config.SslConfig;
-import io.arconia.dev.services.api.config.SslDevServicesProperties;
 import io.arconia.dev.services.api.config.VolumeMapping;
 
 /**
@@ -22,7 +19,7 @@ import io.arconia.dev.services.api.config.VolumeMapping;
  */
 @Incubating
 @ConfigurationProperties(prefix = OtelCollectorDevServicesProperties.CONFIG_PREFIX)
-public class OtelCollectorDevServicesProperties implements DevServicesProperties, SslDevServicesProperties {
+public class OtelCollectorDevServicesProperties implements DevServicesProperties {
 
     public static final String CONFIG_PREFIX = "arconia.dev.services.otel-collector";
 
@@ -84,12 +81,6 @@ public class OtelCollectorDevServicesProperties implements DevServicesProperties
      * When it's 0 (default), a random available port is assigned dynamically.
      */
     private int otlpGrpcPort = 0;
-
-    /**
-     * SSL configuration of the dev service.
-     */
-    @NestedConfigurationProperty
-    private final SslConfig ssl = new SslConfig();
 
     @Override
     public boolean isEnabled() {
@@ -177,11 +168,6 @@ public class OtelCollectorDevServicesProperties implements DevServicesProperties
 
     public void setOtlpGrpcPort(int otlpGrpcPort) {
         this.otlpGrpcPort = otlpGrpcPort;
-    }
-
-    @Override
-    public SslConfig getSsl() {
-        return ssl;
     }
 
 }

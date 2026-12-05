@@ -3,9 +3,7 @@ package io.arconia.dev.services.kafka;
 import java.util.List;
 import java.util.Map;
 
-import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.ssl.SslBundle;
 
 import io.arconia.dev.services.api.registration.ContainerInfo;
 import io.arconia.dev.services.api.registration.DevServiceLabels;
@@ -25,8 +23,8 @@ class KafkaDiscoveredContainerConnectionDetailsFactoryTests {
     private final KafkaDiscoveredContainerConnectionDetailsFactory factory = new KafkaDiscoveredContainerConnectionDetailsFactory();
 
     @Test
-    void connectionDetailsUsePlaintextWithoutSsl() {
-        var connectionDetails = factory.getConnectionDetails(discoveredContainer(null));
+    void connectionDetailsUsePlaintext() {
+        var connectionDetails = factory.getConnectionDetails(discoveredContainer());
 
         assertThat(connectionDetails).isNotNull();
         assertThat(connectionDetails.getBootstrapServers()).containsExactly("docker.host:49152");
@@ -34,18 +32,7 @@ class KafkaDiscoveredContainerConnectionDetailsFactoryTests {
         assertThat(connectionDetails.getSslBundle()).isNull();
     }
 
-    @Test
-    void connectionDetailsUseSslWithSsl() {
-        SslBundle sslBundle = SslBundle.of(null);
-        var connectionDetails = factory.getConnectionDetails(discoveredContainer(sslBundle));
-
-        assertThat(connectionDetails).isNotNull();
-        assertThat(connectionDetails.getBootstrapServers()).containsExactly("docker.host:49152");
-        assertThat(connectionDetails.getSecurityProtocol()).isEqualTo("SSL");
-        assertThat(connectionDetails.getSslBundle()).isSameAs(sslBundle);
-    }
-
-    private static DiscoveredContainer discoveredContainer(@Nullable SslBundle sslBundle) {
+    private static DiscoveredContainer discoveredContainer() {
         return DiscoveredContainer.builder().containerInfo(ContainerInfo.builder()
                 .id("abc123")
                 .imageName("apache/kafka-native:latest")
@@ -53,7 +40,7 @@ class KafkaDiscoveredContainerConnectionDetailsFactoryTests {
                 .labels(Map.of(DevServiceLabels.NAME, KafkaDevServicesAutoConfiguration.SERVICE_NAME))
                 .state("running")
                 .status("running")
-                .build()).host(HOST).sslBundle(sslBundle).build();
+                .build()).host(HOST).build();
     }
 
 }

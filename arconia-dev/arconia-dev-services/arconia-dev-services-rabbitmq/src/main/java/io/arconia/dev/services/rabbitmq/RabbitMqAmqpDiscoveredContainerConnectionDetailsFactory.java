@@ -9,9 +9,6 @@ import io.arconia.dev.services.core.registration.DiscoveredContainerConnectionDe
  * Provides the {@link AmqpConnectionDetails} for a RabbitMQ dev service running in a
  * container discovered from another application, to connect to it over AMQP 1.0 with a
  * generic client.
- * <p>
- * These connection details have no SSL support in Spring Boot, so they always use the plain
- * AMQP port, which RabbitMQ keeps serving when the dev service is secured with SSL.
  */
 class RabbitMqAmqpDiscoveredContainerConnectionDetailsFactory extends DiscoveredContainerConnectionDetailsFactory<AmqpConnectionDetails> {
 
