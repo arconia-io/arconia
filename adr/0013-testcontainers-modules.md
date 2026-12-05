@@ -18,7 +18,7 @@ Configuring a generic container inside each Dev Service would avoid a separate m
 
 Arconia provides a Testcontainers module for a service only when no actively maintained module exists for it, from the Testcontainers project or from the community. A module is actively maintained when its releases keep up with the releases of Testcontainers and of the service. Otherwise, Arconia uses the existing module, as the Dev Services do for most services.
 
-A module that resumes its releases after a long silence doesn't replace the Arconia one right away. Arconia keeps its own module until the other has shown sustained maintenance again, which is the case of Redis at the time of writing.
+A module that resumes its releases after a long silence doesn't replace the Arconia one right away. Arconia keeps its own module until the other has shown sustained maintenance again, as is the case for Redis at the time of writing.
 
 Each Arconia module covers one service and works in any Java project using Testcontainers, with no dependency on Spring. The Spring Boot service connections for its container live in the Arconia module of the technology using the service, such as Arconia OpenTelemetry for the observability platforms. The container sets the defaults that suit development and testing, such as turning off authentication and telemetry or creating an initial account, and the user overrides them with environment variables.
 

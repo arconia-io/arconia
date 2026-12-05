@@ -15,14 +15,14 @@ var phoenix = new PhoenixContainer("arizephoenix/phoenix:latest");
 phoenix.start();
 ----
 
-Phoenix accepts traces via OTLP, with the HTTP/Protobuf protocol at `getOtlpHttpUrl()` and the gRPC protocol at `getOtlpGrpcUrl()`. The UI is available at `getPhoenixUrl()`.
+Phoenix accepts traces via OTLP, with the HTTP/Protobuf protocol at `getOtlpHttpUrl()` and the gRPC protocol at `getOtlpGrpcUrl()`. The UI is available at `getPhoenixUrl()`. The container is ready once Phoenix has started and can reach its database.
 
-Phoenix starts without authentication and with the telemetry of its UI turned off. Override them and any other https://arize.com/docs/phoenix/self-hosting/configuration[Phoenix configuration] via environment variables.
+Phoenix starts without authentication and with the telemetry of its UI turned off. Override them and any other https://arize.com/docs/phoenix/self-hosting/configuration[Phoenix configuration] via environment variables. For example, keep the traces for 7 days.
 
 [source,java]
 ----
 var phoenix = new PhoenixContainer("arizephoenix/phoenix:latest")
-        .withEnv("PHOENIX_ENABLE_AUTH", "true");
+        .withEnv("PHOENIX_DEFAULT_RETENTION_POLICY_DAYS", "7");
 ----
 
 == Spring Boot Service Connections
@@ -43,5 +43,7 @@ public class TestcontainersConfiguration {
 ----
 
 Phoenix accepts traces only, so turn off the export of logs and metrics by setting the `arconia.otel.logs.exporter.type` and `arconia.otel.metrics.exporter.type` properties to `none`.
+
+The service connection sends no API key, so keep the authentication of Phoenix turned off when you use it.
 
 TIP: In Spring Boot applications, the xref:dev-services:phoenix.adoc[Phoenix Dev Service] runs this container with no code and sends the traces of the application to it.

@@ -130,6 +130,7 @@ class OpenLitContainerIT {
 
     private static List<String> containersOnNetwork(String networkId) {
         return DockerClientFactory.instance().client().listContainersCmd()
+                .withShowAll(true)
                 .withNetworkFilter(List.of(networkId))
                 .exec()
                 .stream()

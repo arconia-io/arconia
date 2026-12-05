@@ -36,9 +36,9 @@ public class RedisContainer extends GenericContainer<RedisContainer> {
     /**
      * Creates a container for the given Redis image, compatible with {@code redis}.
      */
-    public RedisContainer(DockerImageName dockerImageName) {
-        super(dockerImageName);
-        dockerImageName.assertCompatibleWith(DEFAULT_IMAGE_NAME);
+    public RedisContainer(DockerImageName imageName) {
+        super(imageName);
+        imageName.assertCompatibleWith(DEFAULT_IMAGE_NAME);
         addExposedPorts(REDIS_PORT);
         // The log message signals that Redis is ready inside the container, and the mapped port check
         // that clients can reach it from the host.
@@ -51,8 +51,8 @@ public class RedisContainer extends GenericContainer<RedisContainer> {
     /**
      * Creates a container for the given Redis image, compatible with {@code redis}.
      */
-    public RedisContainer(String dockerImageName) {
-        this(DockerImageName.parse(dockerImageName));
+    public RedisContainer(String imageName) {
+        this(DockerImageName.parse(imageName));
     }
 
     /**

@@ -30,9 +30,9 @@ public class PhoenixContainer extends GenericContainer<PhoenixContainer> {
     /**
      * Creates a container for the given Phoenix image, compatible with {@code arizephoenix/phoenix}.
      */
-    public PhoenixContainer(DockerImageName dockerImageName) {
-        super(dockerImageName);
-        dockerImageName.assertCompatibleWith(DEFAULT_IMAGE_NAME);
+    public PhoenixContainer(DockerImageName imageName) {
+        super(imageName);
+        imageName.assertCompatibleWith(DEFAULT_IMAGE_NAME);
         addExposedPorts(OTLP_GRPC_PORT, HTTP_PORT);
         // Phoenix serves HTTP requests once its startup has completed, including the OTLP gRPC server,
         // and the readiness endpoint also checks the database.
@@ -42,8 +42,8 @@ public class PhoenixContainer extends GenericContainer<PhoenixContainer> {
     /**
      * Creates a container for the given Phoenix image, compatible with {@code arizephoenix/phoenix}.
      */
-    public PhoenixContainer(String dockerImageName) {
-        this(DockerImageName.parse(dockerImageName));
+    public PhoenixContainer(String imageName) {
+        this(DockerImageName.parse(imageName));
     }
 
     @Override

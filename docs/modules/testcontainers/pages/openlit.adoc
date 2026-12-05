@@ -25,7 +25,9 @@ var openLit = new OpenLitContainer("ghcr.io/openlit/openlit:latest")
         .withEnv("DEMO_ACCOUNT_EMAIL", "");
 ----
 
-The ClickHouse container starts before OpenLIT and stops together with it. Set its image via `withClickHouseImage()`.
+The ClickHouse container starts before OpenLIT and stops together with it. Since OpenLIT initializes its database at startup, the container waits up to 2 minutes for it to be ready. Change it via `withStartupTimeout()`.
+
+Set the image of ClickHouse via `withClickHouseImage()`.
 
 [source,java]
 ----
@@ -35,7 +37,9 @@ var openLit = new OpenLitContainer("ghcr.io/openlit/openlit:latest")
 
 OpenLIT and ClickHouse join the network set via `withNetwork()`. Otherwise, the container creates a network for them and removes it when it stops. The ClickHouse container has the fixed network alias `openlit-clickhouse`, so run one OpenLIT container per network.
 
-With `withReuse(true)`, the ClickHouse container is reused too. Unless a network is set, both join the `arconia-openlit` network, which stays after the containers stop so that they find it again on the next run. Remove it once you no longer need the containers.
+With `withReuse(true)`, and reuse enabled in the Testcontainers configuration (`testcontainers.reuse.enable=true` in `~/.testcontainers.properties`), the ClickHouse container is reused too. Unless a network is set, both join the `arconia-openlit` network, which stays after the containers stop so that they find it again on the next run. Remove it once you no longer need the containers.
+
+Reused containers keep running after your tests end. When you change the OpenLIT image, the next run starts a new OpenLIT container, but keeps using the same ClickHouse container, and the previous OpenLIT container keeps running next to it. Remove the containers of the previous version yourself.
 
 == Spring Boot Service Connections
 

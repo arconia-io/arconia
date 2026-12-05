@@ -19,7 +19,7 @@ Redis accepts connections at `getRedisUrl()`, or on the port returned by `getRed
 
 == Spring Boot Service Connections
 
-With the Spring Boot Testcontainers support (`org.springframework.boot:spring-boot-testcontainers`), the application connects to a `RedisContainer` bean annotated with `@ServiceConnection`, since Spring Boot names the service connection after the image, `redis`. For an image with another name, set the name explicitly with `@ServiceConnection(name = "redis")`.
+With Spring Data Redis (`org.springframework.boot:spring-boot-starter-data-redis`) and the Spring Boot Testcontainers support (`org.springframework.boot:spring-boot-testcontainers`), the application connects to a `RedisContainer` bean annotated with `@ServiceConnection`, since Spring Boot names the service connection after the image, `redis`.
 
 [source,java]
 ----
@@ -31,6 +31,17 @@ public class TestcontainersConfiguration {
     RedisContainer redisContainer() {
         return new RedisContainer("redis:latest");
     }
+}
+----
+
+For an image with another name, such as https://valkey.io[Valkey], declare it as a compatible substitute and set the name of the service connection explicitly.
+
+[source,java]
+----
+@Bean
+@ServiceConnection(name = "redis")
+RedisContainer redisContainer() {
+    return new RedisContainer(DockerImageName.parse("valkey/valkey:latest").asCompatibleSubstituteFor("redis"));
 }
 ----
 

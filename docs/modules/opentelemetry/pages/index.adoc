@@ -626,7 +626,7 @@ Since version 4.2, Spring Boot can also apply the OpenTelemetry Semantic Convent
 
 In tests, the Spring Boot test support turns off the export of metrics and traces, but not the export of logs. The `arconia-opentelemetry-spring-boot-starter-test` starter includes that support and does the same for logs (see <<_testing>>).
 
-At development and test time, Spring Boot connects the application to the Grafana LGTM and OpenTelemetry Collector containers you define with Testcontainers or Docker Compose. Arconia provides xref:dev-services:index.adoc[Dev Services] that start Grafana LGTM, the OpenTelemetry Collector, Phoenix, OpenLIT, or Langfuse with no configuration, and Testcontainers service connections for the same backends. Docker Compose service connections for observability backends are not supported yet.
+At development and test time, Spring Boot connects the application to the Grafana LGTM and OpenTelemetry Collector containers you define with Testcontainers or Docker Compose. Arconia provides xref:dev-services:index.adoc[Dev Services] that start Grafana LGTM, the OpenTelemetry Collector, Phoenix, OpenLIT, or Langfuse with no configuration, and xref:testcontainers:index.adoc[Testcontainers] service connections for the same backends. Docker Compose service connections for observability backends are not supported yet.
 
 In dev mode, the xref:dev-ui:index.adoc[Arconia Dev UI] shows whether OpenTelemetry is enabled and where the logs, metrics, and traces of the application go, with pages for the resource attributes and the settings of each exporter (see xref:dev-ui:modules.adoc#_opentelemetry[Dev UI Modules]). Spring Boot exposes its observability configuration through the Actuator endpoints only.
 

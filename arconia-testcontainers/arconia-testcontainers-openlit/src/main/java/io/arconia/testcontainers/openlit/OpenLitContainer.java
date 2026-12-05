@@ -26,8 +26,11 @@ import io.arconia.core.annotations.Incubating;
  * Manages an internal ClickHouse container, which OpenLIT uses as its backend database.
  * The ClickHouse container is started before OpenLIT and stopped together with it.
  * <p>
+ * OpenLIT starts with its telemetry turned off and signs in automatically with its demo account, unless the
+ * {@code TELEMETRY_ENABLED} and {@code DEMO_ACCOUNT_EMAIL} environment variables are set.
+ * <p>
  * If a network is set on this container via {@link #withNetwork(Network)} before starting,
- * both OpenLIT and its ClickHouse instance will join that network. Otherwise, a private
+ * both OpenLIT and its ClickHouse instance join that network. Otherwise, a private
  * network is created automatically, and it's removed when the container is stopped.
  * When they're reused via {@link #withReuse(boolean)}, which also needs reuse enabled in the Testcontainers
  * configuration, they join the {@code arconia-openlit} network instead, which stays after the containers stop

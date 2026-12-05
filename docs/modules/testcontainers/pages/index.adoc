@@ -23,4 +23,36 @@ The versions of the modules are managed by the Arconia BOM (`io.arconia:arconia-
 
 The modules are annotated with https://jspecify.dev[JSpecify] nullness annotations, so that tools such as https://github.com/uber/NullAway[NullAway] and IntelliJ IDEA can check how your code uses them.
 
+== JUnit Tests
+
+With the Testcontainers JUnit integration (`org.testcontainers:testcontainers-junit-jupiter`), JUnit starts the containers before your tests and stops them afterwards.
+
+[source,java]
+----
+@Testcontainers
+class RedisTests {
+
+    @Container
+    static RedisContainer redis = new RedisContainer("redis:latest");
+
+    @Test
+    void connectsToRedis() {
+        String url = redis.getRedisUrl();
+        // ...
+    }
+}
+----
+
+== Images with Other Names
+
+Each container checks that its image is the one it supports, such as `redis` for `RedisContainer`. To use an image with another name, such as a copy in a private registry, declare it as a compatible substitute.
+
+[source,java]
+----
+var redis = new RedisContainer(DockerImageName.parse("registry.example.com/redis:latest")
+        .asCompatibleSubstituteFor("redis"));
+----
+
+The images of the containers that Langfuse and OpenLIT need, set via methods such as `withPostgresImage()`, can have any name.
+
 TIP: In Spring Boot applications, the xref:dev-services:index.adoc[Arconia Dev Services] run the same containers with no code, both in dev mode and in tests, and connect the application to them.

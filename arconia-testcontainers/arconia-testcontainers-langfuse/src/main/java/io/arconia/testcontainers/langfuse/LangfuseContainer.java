@@ -160,19 +160,19 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
     }
 
     /**
+     * Creates a container for the given Langfuse image, compatible with {@code langfuse/langfuse}.
+     */
+    public LangfuseContainer(String imageName) {
+        this(DockerImageName.parse(imageName));
+    }
+
+    /**
      * Sets how long to wait for Langfuse to start, and then for its worker.
      */
     @Override
     public LangfuseContainer withStartupTimeout(Duration startupTimeout) {
         this.startupTimeout = startupTimeout;
         return super.withStartupTimeout(startupTimeout);
-    }
-
-    /**
-     * Creates a container for the given Langfuse image, compatible with {@code langfuse/langfuse}.
-     */
-    public LangfuseContainer(String imageName) {
-        this(DockerImageName.parse(imageName));
     }
 
     /**
