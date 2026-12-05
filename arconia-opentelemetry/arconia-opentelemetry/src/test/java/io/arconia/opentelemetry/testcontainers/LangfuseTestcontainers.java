@@ -13,7 +13,6 @@ public class LangfuseTestcontainers {
     @Container
     @ServiceConnection
     public static final LangfuseContainer langfuseContainer = new LangfuseContainer(DockerImageName.parse(Images.LANGFUSE))
-            .withWorkerImage(Images.LANGFUSE_WORKER)
             .withPostgresImage(Images.POSTGRES)
             .withClickHouseImage(Images.CLICKHOUSE)
             .withRedisImage(Images.REDIS)

@@ -11,8 +11,6 @@ public final class Images {
 
     public static final String LANGFUSE = "langfuse/langfuse:4.92";
 
-    public static final String LANGFUSE_WORKER = "langfuse/langfuse-worker:4.92";
-
     public static final String LGTM = "grafana/otel-lgtm:0.41.2";
 
     public static final String OTEL_COLLECTOR = "otel/opentelemetry-collector-contrib:0.166.0";

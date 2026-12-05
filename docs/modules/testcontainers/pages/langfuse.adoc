@@ -38,12 +38,13 @@ PostgreSQL, ClickHouse, Redis, and https://floci.io[Floci] as the S3-compatible 
 [source,java]
 ----
 var langfuse = new LangfuseContainer("langfuse/langfuse:latest")
-        .withWorkerImage("langfuse/langfuse-worker:latest")
         .withPostgresImage("postgres:latest")
         .withClickHouseImage("clickhouse/clickhouse-server:latest")
         .withRedisImage("redis:latest")
         .withFlociImage("floci/floci:latest");
 ----
+
+The worker runs the same version as Langfuse, since they must match: its image is the one of Langfuse with `-worker` appended to its name, such as `langfuse/langfuse-worker:latest` here. Set it via `withWorkerImage()` when that name doesn't exist, such as in a registry mirror with other names, or when the image of Langfuse is pinned by digest.
 
 Langfuse and the containers it needs join the network set via `withNetwork()`. Otherwise, the container creates a network for them and removes it when it stops. The containers Langfuse needs have fixed network aliases, such as `langfuse-postgres`, so run one Langfuse container per network.
 

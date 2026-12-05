@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import io.arconia.core.annotations.Incubating;
@@ -34,9 +35,10 @@ public class LangfuseDevServicesProperties implements DevServicesProperties {
     private String imageName = "langfuse/langfuse:4.92";
 
     /**
-     * Full name of the container image used for the Langfuse worker.
+     * Full name of the container image used for the Langfuse worker. By default, the image used in the dev service
+     * with "-worker" appended to its name and the same version, since Langfuse and its worker must run the same version.
      */
-    private String workerImageName = "langfuse/langfuse-worker:4.92";
+    private @Nullable String workerImageName;
 
     /**
      * Full name of the container image used for the internal PostgreSQL instance.
@@ -131,11 +133,11 @@ public class LangfuseDevServicesProperties implements DevServicesProperties {
         this.imageName = imageName;
     }
 
-    public String getWorkerImageName() {
+    public @Nullable String getWorkerImageName() {
         return workerImageName;
     }
 
-    public void setWorkerImageName(String workerImageName) {
+    public void setWorkerImageName(@Nullable String workerImageName) {
         this.workerImageName = workerImageName;
     }
 

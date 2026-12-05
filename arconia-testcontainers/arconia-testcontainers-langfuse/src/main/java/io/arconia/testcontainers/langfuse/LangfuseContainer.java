@@ -112,7 +112,9 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
      */
     public static final String DEFAULT_USER_PASSWORD = "password";
 
-    private DockerImageName workerImageName = DEFAULT_WORKER_IMAGE_NAME;
+    private final DockerImageName langfuseImageName;
+
+    private @Nullable DockerImageName workerImageName;
 
     private DockerImageName postgresImageName = DEFAULT_POSTGRES_IMAGE_NAME;
 
@@ -140,6 +142,7 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
     public LangfuseContainer(DockerImageName imageName) {
         super(imageName);
         imageName.assertCompatibleWith(DEFAULT_IMAGE_NAME);
+        this.langfuseImageName = imageName;
         addExposedPorts(HTTP_PORT);
         // Langfuse runs its database migrations at startup, which makes it slow to come up.
         this.waitingFor(Wait.forHttp("/api/public/health").forPort(HTTP_PORT).forStatusCode(200)
@@ -164,6 +167,11 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
 
     /**
      * Sets the image of the Langfuse worker, compatible with {@code langfuse/langfuse-worker}.
+     * <p>
+     * By default, the worker uses the image of Langfuse with {@code -worker} appended to its name and the same version,
+     * such as {@code langfuse/langfuse-worker:4.92} for {@code langfuse/langfuse:4.92}, since Langfuse and its worker
+     * must run the same version. Set it explicitly when that name doesn't exist, such as in a registry mirror with
+     * other names, or when the image of Langfuse is pinned by digest.
      */
     public LangfuseContainer withWorkerImage(DockerImageName imageName) {
         this.workerImageName = imageName.asCompatibleSubstituteFor(DEFAULT_WORKER_IMAGE_NAME);
@@ -172,6 +180,7 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
 
     /**
      * Sets the image of the Langfuse worker, compatible with {@code langfuse/langfuse-worker}.
+     * See {@link #withWorkerImage(DockerImageName)} for the default.
      */
     public LangfuseContainer withWorkerImage(String imageName) {
         return withWorkerImage(DockerImageName.parse(imageName));
@@ -247,6 +256,8 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
             return;
         }
 
+        DockerImageName workerImage = resolveWorkerImageName();
+
         // A network set before starting, such as the one shared by the Arconia Dev Services,
         // is used as it is and never closed here, since other containers may be attached to it.
         Network network = getNetwork();
@@ -283,7 +294,7 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
                 .withReuse(reuse);
         // The worker processes the ingested data, while the web application serves the UI and the APIs.
         // Its health check verifies that it reaches PostgreSQL and Redis, so that it doesn't fail unnoticed.
-        GenericContainer<?> worker = new GenericContainer<>(workerImageName)
+        GenericContainer<?> worker = new GenericContainer<>(workerImage)
                 .withNetwork(network)
                 .withExposedPorts(WORKER_HTTP_PORT)
                 .waitingFor(Wait.forHttp("/api/health").forPort(WORKER_HTTP_PORT).forStatusCode(200)
@@ -369,6 +380,22 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
     public String getBasicAuthHeader() {
         String credentials = getPublicKey() + ":" + getSecretKey();
         return "Basic " + Base64.getEncoder().encodeToString(credentials.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * Returns the image of the worker: the one set explicitly, otherwise the image of Langfuse
+     * with {@code -worker} appended to its name and the same version.
+     */
+    private DockerImageName resolveWorkerImageName() {
+        if (workerImageName != null) {
+            return workerImageName;
+        }
+        String version = langfuseImageName.getVersionPart();
+        if (version.startsWith("sha256:")) {
+            throw new IllegalStateException("The Langfuse image %s is pinned by digest, so the image of the worker can't be derived from it. Set it via withWorkerImage()."
+                    .formatted(langfuseImageName));
+        }
+        return DockerImageName.parse(langfuseImageName.getUnversionedPart() + "-worker").withTag(version);
     }
 
     /**

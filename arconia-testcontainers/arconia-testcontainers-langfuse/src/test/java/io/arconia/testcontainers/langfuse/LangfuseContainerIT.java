@@ -34,7 +34,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class LangfuseContainerIT {
 
     private static final DockerImageName IMAGE = DockerImageName.parse("langfuse/langfuse:4.92");
-    private static final String WORKER_IMAGE = "langfuse/langfuse-worker:4.92";
     private static final String POSTGRES_IMAGE = "postgres:19.0-alpine";
     private static final String CLICKHOUSE_IMAGE = "clickhouse/clickhouse-server:26.11-distroless";
     private static final String REDIS_IMAGE = "redis:8.12-alpine";
@@ -65,7 +64,6 @@ class LangfuseContainerIT {
     @Test
     void containerStartsAndIngestsOtlpTraces() throws Exception {
         try (var container = new LangfuseContainer(IMAGE)
-                .withWorkerImage(WORKER_IMAGE)
                 .withPostgresImage(POSTGRES_IMAGE)
                 .withClickHouseImage(CLICKHOUSE_IMAGE)
                 .withRedisImage(REDIS_IMAGE)
@@ -152,6 +150,10 @@ class LangfuseContainerIT {
             String networkId = container.getNetwork().getId();
             List<String> containerIds = containersOnNetwork(networkId);
             assertThat(containerIds).hasSize(6);
+            // The worker runs the same version as Langfuse, unless its image is set explicitly.
+            // Podman reports the fully qualified name, such as docker.io/langfuse/langfuse-worker:4.92.
+            assertThat(existingContainers(containerIds)).extracting(Container::getImage)
+                    .anySatisfy(image -> assertThat(image).endsWith("langfuse/langfuse-worker:4.92"));
 
             container.stop();
             assertThat(existingContainers(containerIds)).isEmpty();
@@ -179,6 +181,16 @@ class LangfuseContainerIT {
             assertThat(containersOnNetwork(network.getId())).isEmpty();
             // The network is provided by the caller, which may attach other containers to it.
             assertThat(networkExists(network.getId())).isTrue();
+        }
+    }
+
+    @Test
+    void containerRequiresWorkerImageWhenImageIsPinnedByDigest() {
+        try (var container = new LangfuseContainer("langfuse/langfuse@sha256:" + "a".repeat(64))) {
+            assertThatThrownBy(container::start)
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("withWorkerImage()");
+            assertThat(container.getNetwork()).isNull();
         }
     }
 

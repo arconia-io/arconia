@@ -6,6 +6,7 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
+import org.springframework.util.StringUtils;
 import org.testcontainers.utility.DockerImageName;
 
 import io.arconia.dev.services.core.autoconfigure.ConditionalOnDevServicesEnabled;
@@ -38,8 +39,13 @@ public final class LangfuseDevServicesAutoConfiguration {
     static final String SECRET_KEY_ENVIRONMENT_VARIABLE = "LANGFUSE_INIT_PROJECT_SECRET_KEY";
 
     static LangfuseContainer createContainer(LangfuseDevServicesProperties properties) {
-        return new LangfuseContainer(DockerImageName.parse(properties.getImageName()).asCompatibleSubstituteFor(COMPATIBLE_IMAGE_NAME))
-                .withWorkerImage(properties.getWorkerImageName())
+        LangfuseContainer container = new LangfuseContainer(DockerImageName.parse(properties.getImageName()).asCompatibleSubstituteFor(COMPATIBLE_IMAGE_NAME));
+        // Unless set, the worker image follows the Langfuse image, so that both run the same version.
+        String workerImageName = properties.getWorkerImageName();
+        if (StringUtils.hasText(workerImageName)) {
+            container.withWorkerImage(workerImageName);
+        }
+        return container
                 .withPostgresImage(properties.getPostgresImageName())
                 .withClickHouseImage(properties.getClickhouseImageName())
                 .withRedisImage(properties.getRedisImageName())
