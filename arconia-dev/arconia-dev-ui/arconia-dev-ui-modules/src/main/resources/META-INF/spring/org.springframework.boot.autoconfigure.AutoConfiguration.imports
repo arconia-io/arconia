@@ -3,6 +3,7 @@ io.arconia.dev.ui.modules.boot.SpringBootDevUiModuleAutoConfiguration
 io.arconia.dev.ui.modules.cache.CacheDevUiModuleAutoConfiguration
 io.arconia.dev.ui.modules.data.jdbc.DataJdbcDevUiModuleAutoConfiguration
 io.arconia.dev.ui.modules.data.jpa.DataJpaDevUiModuleAutoConfiguration
+io.arconia.dev.ui.modules.data.neo4j.DataNeo4jDevUiModuleAutoConfiguration
 io.arconia.dev.ui.modules.data.redis.DataRedisDevUiModuleAutoConfiguration
 io.arconia.dev.ui.modules.flyway.FlywayDevUiModuleAutoConfiguration
 io.arconia.dev.ui.modules.health.HealthDevUiModuleAutoConfiguration

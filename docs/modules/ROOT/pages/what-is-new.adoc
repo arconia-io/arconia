@@ -62,3 +62,4 @@ We provide an automated way to upgrade your project to the latest version of Arc
 === Neo4j
 
 * A new Neo4j module shows the server your application connects to with the Neo4j Java Driver, as Spring Boot resolved it, and whether the connection is encrypted. Learn more about the xref:dev-ui:modules.adoc#_neo4j[Neo4j module].
+* A new Spring Data Neo4j module lists the nodes your application maps, with their labels, properties, and relationships, and your Neo4j repositories with their query methods. Learn more about the xref:dev-ui:modules.adoc#_spring_data_neo4j[Spring Data Neo4j module].

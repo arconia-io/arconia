@@ -22,6 +22,7 @@ dependencies {
     optional "org.springframework.boot:spring-boot-actuator"
     optional "org.springframework.boot:spring-boot-data-jdbc"
     optional "org.springframework.boot:spring-boot-data-jpa"
+    optional "org.springframework.boot:spring-boot-data-neo4j"
     optional "org.springframework.boot:spring-boot-data-redis"
     optional "org.springframework.boot:spring-boot-flyway"
     optional "org.springframework.boot:spring-boot-health"

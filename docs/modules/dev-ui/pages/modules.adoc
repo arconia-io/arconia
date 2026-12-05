@@ -122,6 +122,13 @@ image::entities.png[The Entities page of the Spring Data JPA module]
 
 image::repositories.png[The Repositories page of the Spring Data JPA module, with the queries of a repository]
 
+== Spring Data Neo4j
+
+Available when your application uses Spring Data Neo4j. The card shows the database Spring Data Neo4j works with: the one set with `spring.data.neo4j.database`, or the default database of the server when your application sets none. The server it connects to is on the card of the Neo4j module.
+
+* The Entities page lists the classes mapped to nodes, with their labels, their identifier, and the repository that manages each. Open a row to see its properties, with the name each one has in the graph when it differs, and its relationships, with their type, their direction, and the node at the other end. A class that holds the properties of a relationship shows within that relationship.
+* The Repositories page works like the one for Spring Data JDBC.
+
 == Spring Data Redis
 
 Available when your application connects to Redis with Spring Data Redis, whatever it uses Redis for: repositories, a template, a cache, or its sessions. The card shows the server as Spring Boot resolved it: whether it is a standalone server, a cluster, a master with replicas, or sentinels, with its hosts and ports, the database index, the user, whether the connection uses SSL, and the client, Lettuce or Jedis. The password is never shown.
