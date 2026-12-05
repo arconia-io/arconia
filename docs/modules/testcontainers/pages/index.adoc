@@ -19,7 +19,7 @@ Arconia provides https://testcontainers.com[Testcontainers] modules for services
 | `RedisContainer`, for https://redis.io[Redis].
 |===
 
-The versions of the modules are managed by the Arconia BOM (`io.arconia:arconia-bom`).
+The versions of the modules are managed by the Arconia BOM, as described in xref:ROOT:getting-started.adoc#_dependency_management[Getting Started].
 
 The modules are annotated with https://jspecify.dev[JSpecify] nullness annotations, so that tools such as https://github.com/uber/NullAway[NullAway] and IntelliJ IDEA can check how your code uses them.
 

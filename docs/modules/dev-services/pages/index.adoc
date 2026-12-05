@@ -24,7 +24,7 @@ This happens transparently without requiring any code or configuration.
 
 == Quick Start
 
-You need a container runtime, such as https://podman-desktop.io[Podman] or https://www.docker.com[Docker], installed and running, and the Arconia BOM in your project to manage the versions of the Arconia dependencies (see xref:ROOT:getting-started.adoc#_dependency_management[Getting Started]). Then get started with Arconia Dev Services in three simple steps, here with PostgreSQL:
+You need a container runtime, such as https://podman-desktop.io[Podman] or https://www.docker.com[Docker], installed and running. Then get started with Arconia Dev Services in three simple steps, here with PostgreSQL:
 
 1. Add the Dev Service, next to the libraries your application uses to connect to the service. The Dev Service runs PostgreSQL, while the JDBC starter and the PostgreSQL driver connect your application to it, in production too:
 +
@@ -62,6 +62,8 @@ Maven::
 </dependency>
 ----
 ======
++
+include::ROOT:partial$bom.adoc[]
 
 2. Run your application as usual:
 +

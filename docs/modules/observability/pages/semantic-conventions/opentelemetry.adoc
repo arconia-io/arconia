@@ -52,6 +52,8 @@ Maven::
 ----
 ======
 
+include::ROOT:partial$bom.adoc[]
+
 With one of the xref:dev-services:index.adoc[OpenTelemetry Dev Services] during development or testing, Arconia sets up the export of logs, metrics, and traces to it automatically.
 
 === Spring Boot Conventions

@@ -22,3 +22,5 @@ Maven::
 </dependency>
 ----
 ======
+
+include::ROOT:partial$bom.adoc[]

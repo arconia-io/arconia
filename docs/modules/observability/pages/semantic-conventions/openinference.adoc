@@ -36,6 +36,8 @@ Maven::
 ----
 ======
 
+include::ROOT:partial$bom.adoc[]
+
 include::partial$ai-conventions-activation.adoc[]
 
 include::partial$opentelemetry-setup.adoc[]

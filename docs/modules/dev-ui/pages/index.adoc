@@ -41,6 +41,8 @@ Maven::
 </dependency>
 ----
 ======
++
+include::ROOT:partial$bom.adoc[]
 
 2. Run your application as usual:
 +

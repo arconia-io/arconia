@@ -31,4 +31,4 @@ Maven::
 ----
 ======
 
-Manage its version with the Arconia BOM, as described in xref:getting-started.adoc#_dependency_management[Getting Started].
+include::ROOT:partial$bom.adoc[]

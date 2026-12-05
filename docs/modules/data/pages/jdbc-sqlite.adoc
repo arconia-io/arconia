@@ -30,38 +30,7 @@ Maven::
 
 The starter includes the https://docs.spring.io/spring-boot/reference/data/sql.html#data.sql.jdbc[Spring Boot Starter for Spring Data JDBC] and the `org.xerial:sqlite-jdbc` driver, so no additional dependency is required.
 
-Arconia publishes a BOM (Bill of Materials) that you can use to manage the version of the Arconia libraries. It is recommended to use the BOM to ensure that all dependencies are compatible.
-
-[tabs]
-======
-Gradle::
-+
-[source,groovy,subs="attributes"]
-----
-dependencyManagement {
-    imports {
-        mavenBom "io.arconia:arconia-bom:{page-component-version}"
-    }
-}
-----
-
-Maven::
-+
-[source,xml,subs="attributes,verbatim"]
-----
-<dependencyManagement>
-    <dependencies>
-        <dependency>
-            <groupId>io.arconia</groupId>
-            <artifactId>arconia-bom</artifactId>
-            <version>{page-component-version}</version>
-            <type>pom</type>
-            <scope>import</scope>
-        </dependency>
-    </dependencies>
-</dependencyManagement>
-----
-======
+include::ROOT:partial$bom.adoc[]
 
 == Configuration
 
