@@ -3,6 +3,7 @@ package io.arconia.dev.services.api.registration;
 import java.util.UUID;
 
 import io.arconia.core.annotations.Incubating;
+import io.arconia.core.annotations.Internal;
 
 /**
  * Labels applied to every container started by Arconia Dev Services,
@@ -40,6 +41,7 @@ public final class DevServiceLabels {
      * The identifier of this application instance, used as the value of the {@link #OWNER} label.
      * The identifier is unique per JVM and stable across Spring Boot DevTools restarts.
      */
+    @Internal
     public static String ownerId() {
         return OWNER_ID;
     }

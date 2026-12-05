@@ -8,6 +8,7 @@ import org.springframework.boot.ssl.SslBundle;
 import org.springframework.util.Assert;
 
 import io.arconia.core.annotations.Incubating;
+import io.arconia.core.annotations.Internal;
 import io.arconia.dev.services.api.config.DevServicesProperties;
 import io.arconia.dev.services.api.registration.ContainerInfo;
 import io.arconia.dev.services.api.registration.DevServiceLabels;
@@ -108,10 +109,12 @@ public final class DiscoveredContainer {
         return "discovered container %s of dev service '%s'".formatted(ContainerRuntimeInfo.shortId(containerInfo.getId()), serviceName());
     }
 
+    @Internal
     public static Builder builder() {
         return new Builder();
     }
 
+    @Internal
     public static final class Builder {
 
         @Nullable

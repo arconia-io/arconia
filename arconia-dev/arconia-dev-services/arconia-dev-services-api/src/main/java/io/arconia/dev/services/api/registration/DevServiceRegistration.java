@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
 import io.arconia.core.annotations.Incubating;
+import io.arconia.core.annotations.Internal;
 
 /**
  * Describes a registered dev service.
@@ -179,6 +180,7 @@ public final class DevServiceRegistration {
 
     }
 
+    @Internal
     public static Builder builder() {
         return new Builder();
     }
@@ -188,6 +190,7 @@ public final class DevServiceRegistration {
      * prefix, no icon,
      * and no links by default.
      */
+    @Internal
     public static final class Builder {
 
         @Nullable

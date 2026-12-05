@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
 import io.arconia.core.annotations.Incubating;
+import io.arconia.core.annotations.Internal;
 
 /**
  * Holds information about a container.
@@ -117,10 +118,12 @@ public final class ContainerInfo {
             @Nullable String type
     ) {}
 
+    @Internal
     public static Builder builder() {
         return new Builder();
     }
 
+    @Internal
     public static final class Builder {
 
         @Nullable
