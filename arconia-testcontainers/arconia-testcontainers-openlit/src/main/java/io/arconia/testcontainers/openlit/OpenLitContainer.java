@@ -24,6 +24,8 @@ import io.arconia.core.annotations.Incubating;
  * If a network is set on this container via {@link #withNetwork(Network)} before starting,
  * both OpenLIT and its ClickHouse instance will join that network. Otherwise, a private
  * network is created automatically, and it's removed when the container is stopped.
+ * With {@link #withReuse(boolean)}, they join the {@code arconia-openlit} network instead, which stays after the
+ * containers stop so that they find it again on the next run.
  */
 @Incubating
 public class OpenLitContainer extends GenericContainer<OpenLitContainer> {

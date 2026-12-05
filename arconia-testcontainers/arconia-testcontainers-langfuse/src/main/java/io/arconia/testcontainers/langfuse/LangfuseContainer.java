@@ -46,6 +46,8 @@ import io.arconia.testcontainers.redis.RedisContainer;
  * If a network is set on this container via {@link #withNetwork(Network)} before starting,
  * Langfuse and the containers it needs join that network. Otherwise, a private network is
  * created automatically, and it's removed when the container is stopped.
+ * With {@link #withReuse(boolean)}, they join the {@code arconia-langfuse} network instead, which stays after the
+ * containers stop so that they find it again on the next run.
  */
 @Incubating
 public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
