@@ -16,6 +16,10 @@ The Dev Services infrastructure is split into two modules:
 
 First, add the `arconia-dev-services-core` dependency to your Dev Service module, together with the Testcontainers module for your service (or the plain `org.testcontainers:testcontainers` dependency if none exists):
 
+[tabs]
+======
+Gradle::
++
 [source,groovy]
 ----
 dependencies {
@@ -26,6 +30,46 @@ dependencies {
     api 'org.testcontainers:testcontainers'
 }
 ----
+
+Maven::
++
+[source,xml]
+----
+<dependencies>
+    <dependency>
+        <groupId>io.arconia</groupId>
+        <artifactId>arconia-dev-services-core</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.testcontainers</groupId>
+        <artifactId>testcontainers</artifactId>
+    </dependency>
+</dependencies>
+
+<build>
+    <plugins>
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <configuration>
+                <annotationProcessorPaths>
+                    <path>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-autoconfigure-processor</artifactId>
+                    </path>
+                    <path>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-configuration-processor</artifactId>
+                    </path>
+                </annotationProcessorPaths>
+            </configuration>
+        </plugin>
+    </plugins>
+</build>
+----
+======
+
+include::ROOT:partial$bom.adoc[]
 
 The configuration processor generates the metadata that gives your users completion and documentation for your properties in their IDE.
 
@@ -190,7 +234,7 @@ FancyDB has no Spring Boot integration, so the example connects the application 
 
 [IMPORTANT]
 ====
-A few constraints apply to the registration, enforced at startup:
+A few rules apply to the registration. Where they can be checked, the application fails at startup when one is broken, and the checks of the configuration apply to an enabled Dev Service only:
 
 * The name of the Dev Service must contain only lowercase letters, digits, and single dashes between them (`++[a-z0-9]+(-[a-z0-9]+)*++`), since it becomes part of bean names, container labels, and the network alias of the container. It must be unique in the application: registering a second Dev Service with the same name fails.
 * The title is required: it's the name of the product the dev service runs, shown in developer tooling, such as the xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI] and the `devservices` actuator endpoint. Add a `description` when there is more to say than the title, in a sentence.

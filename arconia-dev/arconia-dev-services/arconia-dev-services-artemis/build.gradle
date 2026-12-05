@@ -29,7 +29,7 @@ publishing {
     publications {
         mavenJava(MavenPublication) {
             pom {
-                name = "Arconia Dev Services ActiveMQ Artemis"
+                name = "Arconia Dev Services Artemis"
             }
         }
     }

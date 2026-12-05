@@ -4,7 +4,7 @@ plugins {
     id "release-conventions"
 }
 
-description = "Support for OpenID Connect Dev Services, which connects OAuth2 resource servers to the provider."
+description = "Support for OpenID Connect Dev Services, which connect OAuth2 resource servers to the provider."
 
 dependencies {
     api project(":arconia-core")

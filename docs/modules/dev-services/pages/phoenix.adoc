@@ -1,4 +1,4 @@
-= Arize Phoenix Dev Service
+= Phoenix Dev Service
 :service-name: phoenix
 
 A service providing https://arize.com/docs/phoenix[Arize Phoenix], an AI Observability and Evaluation platform based on OpenTelemetry and OpenInference, for development and testing purposes.

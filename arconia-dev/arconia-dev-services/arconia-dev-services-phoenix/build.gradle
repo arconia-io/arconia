@@ -35,7 +35,7 @@ publishing {
     publications {
         mavenJava(MavenPublication) {
             pom {
-                name = "Arconia Dev Services Arize Phoenix"
+                name = "Arconia Dev Services Phoenix"
             }
         }
     }
