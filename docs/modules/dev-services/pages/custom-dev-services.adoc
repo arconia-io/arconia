@@ -182,6 +182,8 @@ public final class FancyDbDevServicesAutoConfiguration {
 }
 ----
 
+Declare `before = ServiceConnectionAutoConfiguration.class` on the auto-configuration, as in the example. Spring Boot provides the connection details of the containers registered by the time its `ServiceConnectionAutoConfiguration` runs, so the container bean definition must exist by then. Without it, the container starts, but the application is not connected to it, and nothing reports the problem at startup.
+
 The `container(...)` call declares the container type and how to create an instance, which the framework then configures and starts. The `port(...)` call declares the container port of the main service, which the common `port` property binds to a fixed port on the host when a user sets it. Each `additionalPort(...)` call declares another container port together with the host port a property of your own binds it to; a value of `0`, the default of such a property, binds nothing and the port is published on a random available port.
 
 FancyDB has no Spring Boot integration, so the example connects the application through a property of the FancyDB client, `acme.fancydb.url` (see xref:custom-dev-services.adoc#_wiring_the_application_to_the_service[Wiring the Application to the Service]). For a service Spring Boot supports, such as one running in a `PostgreSQLContainer`, leave the property out: Spring Boot connects the application through its service connection.
@@ -195,7 +197,6 @@ A few constraints apply to the registration, enforced at startup:
 * The documentation and the icon are optional. Set `documentation` to the URL of the documentation of your dev service, and `icon` to the name of an icon of the https://lucide.dev/icons[Lucide] icon set, such as `database`. Developer tooling such as the Arconia Dev UI links to the first and shows the second. The Arconia Dev UI also links to the configuration properties of your dev service, which it finds from the prefix of your properties class.
 * The `port` property can only be set for a Dev Service declaring its container port with `port(...)`. Otherwise, the property would be silently ignored, so the application fails to start instead.
 * The common properties must return a value: a properties class returning `null` for one of them is reported by property name at startup.
-* The auto-configuration must declare `before = ServiceConnectionAutoConfiguration.class`, as in the example above: the container bean definition must exist by the time Spring Boot looks for the `@ServiceConnection` beans to provide the connection details for. Without it, the container starts, but the application is not connected to it.
 * Links (see xref:custom-dev-services.adoc#_exposing_links[Exposing Links]) are resolved as `http://` URLs.
 * SSL support (see xref:custom-dev-services.adoc#_supporting_ssl[Supporting SSL]) can only be declared by a Dev Service whose properties implement `SslDevServicesProperties`, and properties implementing it require the SSL support to be declared: `ssl.enabled` fails at startup otherwise.
 ====
