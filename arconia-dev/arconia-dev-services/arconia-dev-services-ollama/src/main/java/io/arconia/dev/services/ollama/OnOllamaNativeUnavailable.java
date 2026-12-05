@@ -5,8 +5,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,13 +25,6 @@ class OnOllamaNativeUnavailable extends SpringBootCondition {
 
     private static final Logger logger = LoggerFactory.getLogger(OnOllamaNativeUnavailable.class);
 
-    /**
-     * Probe results cached per base URL: the condition can be evaluated multiple times
-     * in the same JVM (context refreshes, cached test contexts), and the availability
-     * of a native Ollama service is not expected to change mid-run.
-     */
-    private static final Map<String, Boolean> nativeConnectionCache = new ConcurrentHashMap<>();
-
     @Override
     public ConditionOutcome getMatchOutcome(ConditionContext context, AnnotatedTypeMetadata metadata) {
         Environment environment = context.getEnvironment();
@@ -49,8 +40,7 @@ class OnOllamaNativeUnavailable extends SpringBootCondition {
 
             String ollamaBaseUrl = resolveBaseUrl(environment);
 
-            boolean isNativeConnection = nativeConnectionCache.computeIfAbsent(ollamaBaseUrl, this::isOllamaNativeConnection);
-            if (!isNativeConnection) {
+            if (!isOllamaNativeConnection(ollamaBaseUrl)) {
                 logger.debug("No Ollama native service detected at {}. The dev service will provide a container.", ollamaBaseUrl);
                 return ConditionOutcome.match("Ollama native connection is not available");
             }
@@ -60,13 +50,6 @@ class OnOllamaNativeUnavailable extends SpringBootCondition {
         } catch (Exception e) {
             return ConditionOutcome.match("Failed to evaluate Ollama condition: " + e.getMessage());
         }
-    }
-
-    /**
-     * Clears the cached probe results. For testing purposes only.
-     */
-    static void clearCache() {
-        nativeConnectionCache.clear();
     }
 
     /**

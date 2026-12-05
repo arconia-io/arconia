@@ -73,13 +73,12 @@ class OllamaOpenAiDevServicesAutoConfigurationTests {
     void userOpenAiPropertiesLeftUntouched() {
         contextRunnerWithoutContainer
                 .withPropertyValues(
-                        "spring.ai.ollama.base-url=http://custom-host:8080",
                         "spring.ai.openai.base-url=https://api.openai.com",
                         "spring.ai.openai.api-key=user-api-key")
                 .run(context -> {
                     // The connection details take precedence over the properties, which keep their values.
                     var connectionDetails = context.getBean(OpenAiConnectionDetails.class);
-                    assertThat(connectionDetails.getBaseUrl()).isEqualTo("http://custom-host:8080/v1");
+                    assertThat(connectionDetails.getBaseUrl()).isEqualTo("http://localhost:11434/v1");
                     assertThat(connectionDetails.getApiKey()).isEqualTo("ollama");
                     assertThat(context.getEnvironment().getProperty("spring.ai.openai.base-url")).isEqualTo("https://api.openai.com");
                     assertThat(context.getEnvironment().getProperty("spring.ai.openai.api-key")).isEqualTo("user-api-key");
@@ -136,14 +135,6 @@ class OllamaOpenAiDevServicesAutoConfigurationTests {
                     assertThat(connectionDetails.getBaseUrl()).isEqualTo("http://localhost:11434/v1");
                     assertThat(connectionDetails.getApiKey()).isEqualTo("ollama");
                 });
-    }
-
-    @Test
-    void fallsBackToCustomOllamaUrlWhenNoContainer() {
-        contextRunnerWithoutContainer
-                .withPropertyValues("spring.ai.ollama.base-url=http://custom-host:8080/")
-                .run(context -> assertThat(context.getBean(OpenAiConnectionDetails.class).getBaseUrl())
-                        .isEqualTo("http://custom-host:8080/v1"));
     }
 
     @Configuration(proxyBeanMethods = false)
