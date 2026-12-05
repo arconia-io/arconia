@@ -58,7 +58,7 @@ class OllamaOpenAiDevServicesAutoConfigurationTests {
     @Test
     void connectionDetailsNotProvidedWhenOpenAiCompatibilityDisabled() {
         contextRunner
-                .withPropertyValues("arconia.dev.services.ollama.openai-compatibility=false")
+                .withPropertyValues("arconia.dev.services.ollama.openai-compatibility.enabled=false")
                 .run(context -> assertThat(context).doesNotHaveBean(OpenAiConnectionDetails.class));
     }
 

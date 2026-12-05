@@ -27,6 +27,10 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 * The connection details of these Dev Services are now provided for each OpenTelemetry signal separately. If your application defines its own connection details for one signal, for example `OtlpTracingConnectionDetails` to send traces elsewhere, metrics and logs keep going to the Dev Service. Before, defining the connection details of one signal disconnected all three from the Dev Service.
 
+=== Renamed Properties
+
+* Two switches now follow the `<feature>.enabled` form of the other Dev Service properties: `arconia.dev.services.docling.ui-enabled` is now `arconia.dev.services.docling.ui.enabled`, and `arconia.dev.services.ollama.openai-compatibility` is now `arconia.dev.services.ollama.openai-compatibility.enabled`. The automated upgrade renames them in your configuration.
+
 === Elasticsearch
 
 * Enabling SSL for the Elasticsearch Dev Service now requires a certificate and private key, or a key store, as for the other Dev Services. Before, with only `ssl.enabled` set to `true`, Elasticsearch served HTTPS with a certificate it generated itself. For custom Dev Services, `SslKeyStoreRequirement` and `DiscoveredContainer.copyFileFromContainer(...)` are removed. Learn more about xref:dev-services:elasticsearch.adoc#_using_ssl[Using SSL with Elasticsearch].

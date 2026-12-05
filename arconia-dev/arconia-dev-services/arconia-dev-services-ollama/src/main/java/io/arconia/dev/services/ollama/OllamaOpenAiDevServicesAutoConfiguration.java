@@ -35,13 +35,13 @@ import io.arconia.dev.services.core.autoconfigure.ConditionalOnDevServicesEnable
  * services do. The properties of a single model, such as {@code spring.ai.openai.chat.base-url},
  * still take precedence over them, as Spring AI reads them first.
  * An application defining its own {@code OpenAiConnectionDetails} bean keeps it.
- * Set {@code arconia.dev.services.ollama.openai-compatibility=false} to opt out and keep your
+ * Set {@code arconia.dev.services.ollama.openai-compatibility.enabled=false} to opt out and keep your
  * own OpenAI configuration, without having to disable the Ollama dev service altogether.
  */
 @AutoConfiguration(after = OllamaDevServicesAutoConfiguration.class, before = ServiceConnectionAutoConfiguration.class)
 @ConditionalOnDevServicesEnabled("ollama")
 @ConditionalOnClass(name = "org.springframework.ai.model.openai.autoconfigure.OpenAiConnectionDetails")
-@ConditionalOnProperty(prefix = OllamaDevServicesProperties.CONFIG_PREFIX, name = "openai-compatibility",
+@ConditionalOnProperty(prefix = OllamaDevServicesProperties.CONFIG_PREFIX + ".openai-compatibility", name = "enabled",
         havingValue = "true", matchIfMissing = true)
 public final class OllamaOpenAiDevServicesAutoConfiguration {
 

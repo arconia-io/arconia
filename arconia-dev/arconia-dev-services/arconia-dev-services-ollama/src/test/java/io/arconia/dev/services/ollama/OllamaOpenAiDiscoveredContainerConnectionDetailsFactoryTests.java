@@ -25,7 +25,7 @@ class OllamaOpenAiDiscoveredContainerConnectionDetailsFactoryTests {
     @Test
     void connectionDetailsNotProvidedWhenOpenAiCompatibilityIsDisabled() {
         var properties = new OllamaDevServicesProperties();
-        properties.setOpenaiCompatibility(false);
+        properties.getOpenaiCompatibility().setEnabled(false);
 
         assertThat(factory.getConnectionDetails(discoveredContainer(properties))).isNull();
     }

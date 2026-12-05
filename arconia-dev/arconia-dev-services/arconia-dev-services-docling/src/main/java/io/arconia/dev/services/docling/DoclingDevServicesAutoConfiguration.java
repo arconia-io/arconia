@@ -28,7 +28,7 @@ public final class DoclingDevServicesAutoConfiguration {
     static DoclingServeContainer createContainer(DoclingDevServicesProperties properties) {
         return new DoclingServeContainer(DoclingServeContainerConfig.builder()
                 .image(properties.getImageName())
-                .enableUi(properties.isUiEnabled())
+                .enableUi(properties.getUi().isEnabled())
                 .apiKey(properties.getApiKey())
                 .build());
     }
@@ -47,7 +47,7 @@ public final class DoclingDevServicesAutoConfiguration {
                         .properties(properties)
                         .container(DoclingServeContainer.class, () -> createContainer(properties))
                         .port(DoclingServeContainer.DEFAULT_DOCLING_PORT);
-                if (properties.isUiEnabled()) {
+                if (properties.getUi().isEnabled()) {
                     service.link("Docling UI", DoclingServeContainer.DEFAULT_DOCLING_PORT, "/ui");
                 }
                 service.link("Docling OpenAPI", DoclingServeContainer.DEFAULT_DOCLING_PORT, "/docs")

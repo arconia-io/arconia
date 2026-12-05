@@ -78,9 +78,9 @@ public class DoclingDevServicesProperties implements DevServicesProperties {
     private List<VolumeMapping> volumes = new ArrayList<>();
 
     /**
-     * Whether to enable the Docling UI.
+     * The Docling UI.
      */
-    private boolean uiEnabled = true;
+    private Ui ui = new Ui();
 
     /**
      * API key to be used for authenticating requests to the Docling Serve API.
@@ -169,12 +169,12 @@ public class DoclingDevServicesProperties implements DevServicesProperties {
         this.volumes = volumes;
     }
 
-    public boolean isUiEnabled() {
-        return uiEnabled;
+    public Ui getUi() {
+        return ui;
     }
 
-    public void setUiEnabled(boolean uiEnabled) {
-        this.uiEnabled = uiEnabled;
+    public void setUi(Ui ui) {
+        this.ui = ui;
     }
 
     @Nullable
@@ -186,4 +186,20 @@ public class DoclingDevServicesProperties implements DevServicesProperties {
         this.apiKey = apiKey;
     }
 
+    public static class Ui {
+
+        /**
+         * Whether to enable the Docling UI.
+         */
+        private boolean enabled = true;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+    }
 }

@@ -21,7 +21,7 @@ class OllamaOpenAiDiscoveredContainerConnectionDetailsFactory extends Discovered
 
     @Override
     protected @Nullable OpenAiConnectionDetails getDiscoveredContainerConnectionDetails(DiscoveredContainer container) {
-        if (!container.properties(OllamaDevServicesProperties.class).isOpenaiCompatibility()) {
+        if (!container.properties(OllamaDevServicesProperties.class).getOpenaiCompatibility().isEnabled()) {
             return null;
         }
         String baseUrl = OllamaOpenAiDevServicesAutoConfiguration.openAiBaseUrl(OllamaDiscoveredContainerConnectionDetailsFactory.endpoint(container));

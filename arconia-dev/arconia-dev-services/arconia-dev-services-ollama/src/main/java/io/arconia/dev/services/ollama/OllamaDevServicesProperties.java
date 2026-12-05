@@ -94,10 +94,9 @@ public class OllamaDevServicesProperties implements DevServicesProperties {
     private Duration pullTimeout = Duration.ofMinutes(5);
 
     /**
-     * Whether to configure the Spring AI OpenAI client to use the OpenAI-compatible API exposed by the dev service,
-     * when the Spring AI OpenAI module is on the classpath.
+     * The compatibility with the Spring AI OpenAI client.
      */
-    private boolean openaiCompatibility = true;
+    private OpenaiCompatibility openaiCompatibility = new OpenaiCompatibility();
 
     @Override
     public boolean isEnabled() {
@@ -204,12 +203,29 @@ public class OllamaDevServicesProperties implements DevServicesProperties {
         this.pullTimeout = pullTimeout;
     }
 
-    public boolean isOpenaiCompatibility() {
+    public OpenaiCompatibility getOpenaiCompatibility() {
         return openaiCompatibility;
     }
 
-    public void setOpenaiCompatibility(boolean openaiCompatibility) {
+    public void setOpenaiCompatibility(OpenaiCompatibility openaiCompatibility) {
         this.openaiCompatibility = openaiCompatibility;
     }
 
+    public static class OpenaiCompatibility {
+
+        /**
+         * Whether to configure the Spring AI OpenAI client to use the OpenAI-compatible API exposed by the dev service,
+         * when the Spring AI OpenAI module is on the classpath.
+         */
+        private boolean enabled = true;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+    }
 }

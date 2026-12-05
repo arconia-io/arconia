@@ -100,7 +100,7 @@ class OllamaOpenAiDevServicesAutoConfigurationIT {
 
             contextRunner
                     .withSystemProperties("arconia.bootstrap.mode=dev")
-                    .withPropertyValues("arconia.dev.services.ollama.openai-compatibility=false")
+                    .withPropertyValues("arconia.dev.services.ollama.openai-compatibility.enabled=false")
                     .run(context -> {
                         assertThat(context).doesNotHaveBean(OllamaContainer.class);
                         assertThat(context).doesNotHaveBean(OpenAiConnectionDetails.class);

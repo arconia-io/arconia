@@ -57,7 +57,7 @@ class DoclingDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfig
     @DisabledIfDockerUnavailable
     void whenUiDisabledThenNoUiLinkIsExposed() {
         contextRunnerWithContainerLifecycle()
-                .withPropertyValues("arconia.dev.services.%s.ui-enabled=false".formatted(getServiceName()))
+                .withPropertyValues("arconia.dev.services.%s.ui.enabled=false".formatted(getServiceName()))
                 .run(context -> {
                     List<DevServiceLink> links = context.getBean(DevServiceRegistration.class).getLinks();
                     assertThat(links).extracting(DevServiceLink::label).containsExactly("Docling OpenAPI", "Docling Scalar");
@@ -67,7 +67,7 @@ class DoclingDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfig
     @Test
     void whenUiDisabledThenUiIsDisabledInContainer() {
         getContextRunner()
-                .withPropertyValues("arconia.dev.services.%s.ui-enabled=false".formatted(getServiceName()))
+                .withPropertyValues("arconia.dev.services.%s.ui.enabled=false".formatted(getServiceName()))
                 .run(context -> {
                     var container = context.getBean(getContainerClass());
                     assertThat(container.getEnvMap()).doesNotContainEntry("DOCLING_SERVE_ENABLE_UI", "true");

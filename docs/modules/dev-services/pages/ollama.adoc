@@ -69,7 +69,7 @@ When the Spring AI OpenAI module is on the classpath, the Ollama Dev Service aut
 ====
 While the Ollama Dev Service is enabled, these connection details take precedence over the `spring.ai.openai.base-url` and `spring.ai.openai.api-key` properties. The properties of a single model, such as `spring.ai.openai.chat.base-url` and `spring.ai.openai.chat.api-key`, still take precedence over the connection details, as Spring AI reads them first: leave them unset while the Ollama Dev Service is enabled. If your application defines its own `OpenAiConnectionDetails` bean, that one is used instead.
 
-If you want your application to use a real OpenAI endpoint in dev or test mode, opt out of the compatibility layer via `arconia.dev.services.ollama.openai-compatibility=false`. The Ollama Dev Service keeps running and your `+spring.ai.openai.*+` configuration is left untouched, which is useful when you use Ollama and OpenAI side by side. Disabling the Ollama Dev Service altogether via `arconia.dev.services.ollama.enabled=false` also works.
+If you want your application to use a real OpenAI endpoint in dev or test mode, opt out of the compatibility layer via `arconia.dev.services.ollama.openai-compatibility.enabled=false`. The Ollama Dev Service keeps running and your `+spring.ai.openai.*+` configuration is left untouched, which is useful when you use Ollama and OpenAI side by side. Disabling the Ollama Dev Service altogether via `arconia.dev.services.ollama.enabled=false` also works.
 ====
 
 == Configuring the Dev Service
@@ -127,7 +127,7 @@ You can configure the Dev Service via configuration properties.
 | `5m`
 | Maximum waiting time for each model to be pulled. A model the dev service already has is not pulled again.
 
-| `arconia.dev.services.{service-name}.openai-compatibility`
+| `arconia.dev.services.{service-name}.openai-compatibility.enabled`
 | `true`
 | Whether to configure the Spring AI OpenAI client to use the OpenAI-compatible API exposed by the dev service, when the Spring AI OpenAI module is on the classpath.
 |===
