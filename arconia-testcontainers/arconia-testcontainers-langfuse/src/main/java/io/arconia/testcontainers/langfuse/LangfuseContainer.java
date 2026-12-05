@@ -11,7 +11,9 @@ import java.util.Base64;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.stream.Stream;
 
 import io.floci.testcontainers.FlociContainer;
 
@@ -250,7 +252,7 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
 
     /**
      * Starts the containers Langfuse needs, then Langfuse and its worker. If any of them fails to start,
-     * the ones already started are stopped.
+     * all of them are stopped.
      */
     @Override
     public void start() {
@@ -305,7 +307,13 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
         dependencies = List.of(worker, postgres, clickHouse, redis, floci);
 
         try {
-            Startables.deepStart(postgres, clickHouse, redis, floci).join();
+            // Waits for all of them to start or fail, unlike Startables.deepStart(), which fails as soon as one fails.
+            // Otherwise, the ones still starting would be left running, since stopping a container still being
+            // created does nothing.
+            CompletableFuture.allOf(Stream.of(postgres, clickHouse, redis, floci)
+                    .map(Startables::deepStart)
+                    .toArray(CompletableFuture[]::new))
+                    .join();
             createBucket(floci);
             configureLangfuseEnvironment(postgres, clickHouse, floci);
             getEnvMap().forEach(worker::withEnv);
