@@ -131,6 +131,9 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
 
     private @Nullable Network privateNetwork;
 
+    // Applied to the worker too, which starts after Langfuse and has its own wait strategy.
+    private Duration startupTimeout = DEFAULT_STARTUP_TIMEOUT;
+
     /**
      * Creates a container for the given Langfuse image, compatible with {@code langfuse/langfuse}.
      */
@@ -141,6 +144,15 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
         // Langfuse runs its database migrations at startup, which makes it slow to come up.
         this.waitingFor(Wait.forHttp("/api/public/health").forPort(HTTP_PORT).forStatusCode(200)
                 .withStartupTimeout(DEFAULT_STARTUP_TIMEOUT));
+    }
+
+    /**
+     * Sets how long to wait for Langfuse to start, and then for its worker.
+     */
+    @Override
+    public LangfuseContainer withStartupTimeout(Duration startupTimeout) {
+        this.startupTimeout = startupTimeout;
+        return super.withStartupTimeout(startupTimeout);
     }
 
     /**
@@ -274,7 +286,8 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
         GenericContainer<?> worker = new GenericContainer<>(workerImageName)
                 .withNetwork(network)
                 .withExposedPorts(WORKER_HTTP_PORT)
-                .waitingFor(Wait.forHttp("/api/health").forPort(WORKER_HTTP_PORT).forStatusCode(200))
+                .waitingFor(Wait.forHttp("/api/health").forPort(WORKER_HTTP_PORT).forStatusCode(200)
+                        .withStartupTimeout(startupTimeout))
                 .withReuse(reuse);
         dependencies = List.of(worker, postgres, clickHouse, redis, floci);
 
