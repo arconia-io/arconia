@@ -5,6 +5,8 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
+import org.springframework.util.Assert;
+import org.springframework.util.StringUtils;
 
 import io.arconia.dev.services.core.autoconfigure.ConditionalOnDevServicesEnabled;
 import io.arconia.dev.services.core.registration.DevServicesRegistrar;
@@ -22,6 +24,10 @@ public final class Neo4jDevServicesAutoConfiguration {
 
     static final String SERVICE_NAME = "neo4j";
 
+    static final int MINIMUM_PASSWORD_LENGTH = 8;
+
+    static final String MINIMUM_PASSWORD_LENGTH_ENV = "NEO4J_dbms_security_auth__minimum__password__length";
+
     static ArconiaNeo4jContainer createContainer(Neo4jDevServicesProperties properties) {
         return new ArconiaNeo4jContainer(properties);
     }
@@ -31,6 +37,14 @@ public final class Neo4jDevServicesAutoConfiguration {
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
             var properties = bindProperties(Neo4jDevServicesProperties.CONFIG_PREFIX, Neo4jDevServicesProperties.class);
+
+            // Neo4j exits at startup on a password that is too short, which would only surface
+            // once the startup timeout expires, unless the minimum length is lowered.
+            Assert.state(!StringUtils.hasLength(properties.getPassword())
+                    || properties.getPassword().length() >= MINIMUM_PASSWORD_LENGTH
+                    || properties.getEnvironment().containsKey(MINIMUM_PASSWORD_LENGTH_ENV),
+                    () -> "Dev Service '%s': the 'password' property must be at least %d characters long, as Neo4j requires, or empty to turn off authentication"
+                            .formatted(SERVICE_NAME, MINIMUM_PASSWORD_LENGTH));
 
             registry.registerDevService(service -> service
                     .name(SERVICE_NAME)

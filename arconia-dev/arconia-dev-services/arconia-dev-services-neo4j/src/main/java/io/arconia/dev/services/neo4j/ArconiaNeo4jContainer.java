@@ -1,8 +1,12 @@
 package io.arconia.dev.services.neo4j;
 
+import java.net.HttpURLConnection;
+
 import com.github.dockerjava.api.command.InspectContainerResponse;
 
 import org.springframework.util.StringUtils;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.containers.wait.strategy.WaitAllStrategy;
 import org.testcontainers.images.builder.Transferable;
 import org.testcontainers.neo4j.Neo4jContainer;
 import org.testcontainers.utility.DockerImageName;
@@ -24,6 +28,8 @@ final class ArconiaNeo4jContainer extends Neo4jContainer {
     static final int BOLT_PORT = 7687;
 
     static final int HTTP_PORT = 7474;
+
+    static final String BOLT_READY_REGEX = ".*Bolt enabled on .*:%d\\.\n".formatted(BOLT_PORT);
 
     private static final String EXTENSION_SCRIPT_PATH = "/arconia-neo4j-extension.sh";
 
@@ -47,6 +53,12 @@ final class ArconiaNeo4jContainer extends Neo4jContainer {
         this.withAdminPassword(StringUtils.hasLength(properties.getPassword()) ? properties.getPassword() : null);
         this.withCopyToContainer(Transferable.of(EXTENSION_SCRIPT), EXTENSION_SCRIPT_PATH);
         this.withEnv("EXTENSION_SCRIPT", EXTENSION_SCRIPT_PATH);
+        // Neo4jContainer waits on wait strategy instances shared across all Neo4j containers,
+        // so when we customize the startup timeout, it would be applied to all of them.
+        // Hence, we provide equivalent wait strategies of our own.
+        this.waitingFor(new WaitAllStrategy()
+                .withStrategy(Wait.forLogMessage(BOLT_READY_REGEX, 1))
+                .withStrategy(Wait.forHttp("/").forPort(HTTP_PORT).forStatusCode(HttpURLConnection.HTTP_OK)));
     }
 
     @Override
