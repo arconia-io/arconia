@@ -290,6 +290,32 @@ class DevServiceSpecTests {
     }
 
     @Nested
+    class Disabled {
+
+        @Test
+        void whenDisabledThenTheConfigurationIsNotChecked() {
+            DevServiceSpec spec = completeSpec().properties(TestDevServicesProperties.DEFAULT
+                    .withEnabled(false)
+                    .withPort(1234)
+                    .withStartupTimeout(Duration.ZERO));
+
+            // Disabling a dev service gets past a configuration it would otherwise reject.
+            assertThat(spec.build().properties().isEnabled()).isFalse();
+        }
+
+        @Test
+        void whenDisabledThenTheDeclarationIsStillChecked() {
+            DevServiceSpec spec = completeSpec().port(0).properties(TestDevServicesProperties.DEFAULT.withEnabled(false));
+
+            // A mistake in what the dev service declares is a bug, whether it's enabled or not.
+            assertThatIllegalArgumentException()
+                    .isThrownBy(spec::build)
+                    .withMessageContaining("Dev Service 'postgres': container port must be between 1 and 65535, but was: 0");
+        }
+
+    }
+
+    @Nested
     class Port {
 
         @Test

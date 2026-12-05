@@ -279,10 +279,17 @@ public final class DevServiceSpec {
         Assert.isTrue(serviceConnectionName == null || StringUtils.hasText(serviceConnectionName),
                 () -> prefix + "service connection name cannot be empty");
 
-        validateProperties(prefix, properties);
-        validatePort(prefix, properties);
+        // What the dev service declares is checked in any case: a mistake there is a bug of the dev service.
+        validateDeclaredPorts(prefix);
         links.forEach(link -> validateLink(prefix, link));
-        DevServiceSslSupport.validate(prefix, properties, sslConfigurer);
+
+        // What the user configures is checked only for an enabled dev service, so that disabling a
+        // dev service always works, also to get past a configuration it would reject.
+        if (properties.isEnabled()) {
+            validateProperties(prefix, properties);
+            validateConfiguredPorts(prefix, properties);
+            DevServiceSslSupport.validate(prefix, properties, sslConfigurer);
+        }
 
         return DevServiceDefinition.builder()
                 .name(name)
@@ -303,27 +310,35 @@ public final class DevServiceSpec {
     }
 
     /**
-     * Check the declared container ports and the fixed host ports they are bound to, and that
-     * a fixed port configured through the {@code port} property has a container port to bind
-     * to, so that the property is never silently ignored.
+     * Check the container ports the dev service declares, each of them once.
      */
-    private void validatePort(String prefix, DevServicesProperties properties) {
+    private void validateDeclaredPorts(String prefix) {
         Set<Integer> containerPorts = new HashSet<>();
         if (port != null) {
             requirePort(prefix, port, "container port");
             containerPorts.add(port);
         }
+        for (PortBinding additionalPort : additionalPorts) {
+            requirePort(prefix, additionalPort.containerPort(), "additional container port");
+            Assert.isTrue(containerPorts.add(additionalPort.containerPort()),
+                    () -> prefix + "container port " + additionalPort.containerPort() + " is declared more than once");
+        }
+    }
+
+    /**
+     * Check the fixed host ports the declared container ports are bound to, and that a fixed port
+     * configured through the {@code port} property has a container port to bind to, so that the
+     * property is never silently ignored.
+     */
+    private void validateConfiguredPorts(String prefix, DevServicesProperties properties) {
         int fixedPort = properties.getPort();
         Assert.isTrue(fixedPort >= 0 && fixedPort <= 65535,
                 () -> prefix + "the 'port' property must be between 0 and 65535, but was: " + fixedPort);
         Assert.state(port != null || fixedPort == 0,
                 () -> prefix + "the 'port' property is set to " + fixedPort + ", but the dev service declares no container port to bind it to");
         for (PortBinding additionalPort : additionalPorts) {
-            requirePort(prefix, additionalPort.containerPort(), "additional container port");
             Assert.isTrue(additionalPort.hostPort() >= 0 && additionalPort.hostPort() <= 65535,
                     () -> prefix + "the host port for container port " + additionalPort.containerPort() + " must be between 0 and 65535, but was: " + additionalPort.hostPort());
-            Assert.isTrue(containerPorts.add(additionalPort.containerPort()),
-                    () -> prefix + "container port " + additionalPort.containerPort() + " is declared more than once");
         }
     }
 
