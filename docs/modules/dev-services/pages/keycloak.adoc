@@ -179,7 +179,7 @@ By default, in dev mode, an application connects to a Keycloak Dev Service start
 
 == Calling Back into the Application
 
-The login flow needs no special networking, since the browser performs the redirects. If Keycloak has to call your application, as for https://openid.net/specs/openid-connect-backchannel-1_0.html[OpenID Connect Back-Channel Logout], list its port under `host-accessible-ports`, and use `http://host.testcontainers.internal:<port>` as the URL in the realm.
+The login flow needs no special networking, since the browser performs the redirects, and your application is the one calling Keycloak. Some features need Keycloak to call your application instead, such as https://openid.net/specs/openid-connect-backchannel-1_0.html[OpenID Connect Back-Channel Logout], or client authentication with a private key JWT when Keycloak reads the public keys of the client from a JWKS URL. For those, list the port of your application under `host-accessible-ports`, and use `http://host.testcontainers.internal:<port>` as its URL in the realm you import.
 
 [source,yaml]
 ----
@@ -190,6 +190,8 @@ arconia:
         host-accessible-ports:
           - 8080
 ----
+
+The port must be known before Keycloak starts, so this works with a fixed port, as your application has in dev mode. It doesn't work for tests on a random port, such as `@SpringBootTest(webEnvironment = RANDOM_PORT)`, since the server picks the port after the Dev Service has started: use `DEFINED_PORT` for those tests.
 
 == Configuring the Dev Service
 

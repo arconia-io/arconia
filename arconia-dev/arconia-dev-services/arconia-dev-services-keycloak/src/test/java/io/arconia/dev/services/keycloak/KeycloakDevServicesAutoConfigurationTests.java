@@ -1,14 +1,20 @@
 package io.arconia.dev.services.keycloak;
 
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 
+import com.sun.net.httpserver.HttpServer;
+
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.json.JsonParserFactory;
 import org.springframework.boot.test.context.assertj.AssertableApplicationContext;
@@ -55,6 +61,38 @@ class KeycloakDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfi
                     assertThat(container.getAdminUsername()).isEqualTo("keycloak");
                     assertThat(container.getAdminPassword()).isEqualTo("s3cret");
                 });
+    }
+
+    @Test
+    @DisabledIfDockerUnavailable
+    void keycloakReachesHostAccessiblePorts() throws Exception {
+        // Stands in for the application, which Keycloak calls for OpenID Connect Back-Channel Logout.
+        HttpServer application = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        application.createContext("/", exchange -> {
+            byte[] body = "reached".getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, body.length);
+            exchange.getResponseBody().write(body);
+            exchange.close();
+        });
+        application.start();
+        try {
+            int port = application.getAddress().getPort();
+            contextRunnerWithContainerLifecycle()
+                    .withPropertyValues("arconia.dev.services.%s.host-accessible-ports=%d".formatted(getServiceName(), port))
+                    .run(context -> {
+                        var container = (ArconiaKeycloakContainer) context.getBean(getContainerClass());
+                        // The image has no HTTP client, so the request is made with the TCP support of bash.
+                        // It's retried briefly, since the tunnel to the host may take a moment to accept connections.
+                        String request = "exec 3<>/dev/tcp/host.testcontainers.internal/%d && printf 'GET / HTTP/1.0\\r\\n\\r\\n' >&3 && cat <&3"
+                                .formatted(port);
+                        Awaitility.await()
+                                .atMost(Duration.ofSeconds(10))
+                                .pollInterval(Duration.ofMillis(500))
+                                .untilAsserted(() -> assertThat(container.execInContainer("bash", "-c", request).getStdout()).contains("reached"));
+                    });
+        } finally {
+            application.stop(0);
+        }
     }
 
     @Test
