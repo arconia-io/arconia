@@ -24,9 +24,9 @@ This happens transparently without requiring any code or configuration.
 
 == Quick Start
 
-You need a container runtime, such as https://podman-desktop.io[Podman] or https://www.docker.com[Docker], installed and running. Then get started with Arconia Dev Services in three simple steps:
+You need a container runtime, such as https://podman-desktop.io[Podman] or https://www.docker.com[Docker], installed and running, and the Arconia BOM in your project to manage the versions of the Arconia dependencies (see xref:ROOT:getting-started.adoc#_dependency_management[Getting Started]). Then get started with Arconia Dev Services in three simple steps, here with PostgreSQL:
 
-1. Add the dependency for your required service (e.g., PostgreSQL):
+1. Add the Dev Service, next to the libraries your application uses to connect to the service. The Dev Service runs PostgreSQL, while the JDBC starter and the PostgreSQL driver connect your application to it, in production too:
 +
 [tabs]
 ======
@@ -35,6 +35,8 @@ Gradle::
 [source,groovy]
 ----
 dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    runtimeOnly 'org.postgresql:postgresql'
     testAndDevelopmentOnly 'io.arconia:arconia-dev-services-postgresql'
 }
 ----
@@ -43,6 +45,15 @@ Maven::
 +
 [source,xml]
 ----
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-jdbc</artifactId>
+</dependency>
+<dependency>
+    <groupId>org.postgresql</groupId>
+    <artifactId>postgresql</artifactId>
+    <scope>runtime</scope>
+</dependency>
 <dependency>
     <groupId>io.arconia</groupId>
     <artifactId>arconia-dev-services-postgresql</artifactId>
@@ -664,7 +675,7 @@ Response example:
     ],
     "containerInfo": {
       "id": "dbbda8272b5dc8d2ccfa48d3723756d767eef727322d9c35e0fd4c44ba60e967",
-      "imageName": "ghcr.io/docling-project/docling-serve-cpu:latest",
+      "imageName": "ghcr.io/docling-project/docling-serve-cpu",
       "names": [
         "vigilant_hopper"
       ],
@@ -698,7 +709,7 @@ Response example:
     "links": [],
     "containerInfo": {
       "id": "cbf5a15cf5420eddd2daf0e912256b140c0ad067f9329f425a2ecdaa01008bc5",
-      "imageName": "docker.io/pgvector/pgvector:latest",
+      "imageName": "docker.io/pgvector/pgvector",
       "names": [
         "unwritten_mithrandir"
       ],
@@ -748,7 +759,7 @@ Response example:
   "links": [],
   "containerInfo": {
     "id": "cbf5a15cf5420eddd2daf0e912256b140c0ad067f9329f425a2ecdaa01008bc5",
-    "imageName": "docker.io/pgvector/pgvector:latest",
+    "imageName": "docker.io/pgvector/pgvector",
     "names": [
       "unwritten_mithrandir"
     ],
