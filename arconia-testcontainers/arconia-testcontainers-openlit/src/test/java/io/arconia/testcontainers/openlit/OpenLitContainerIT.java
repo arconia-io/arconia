@@ -6,6 +6,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 import com.github.dockerjava.api.model.Container;
 
@@ -15,9 +16,11 @@ import org.testcontainers.containers.ContainerLaunchException;
 import org.testcontainers.containers.Network;
 import org.testcontainers.junit.jupiter.EnabledIfDockerAvailable;
 import org.testcontainers.utility.DockerImageName;
+import org.testcontainers.utility.TestcontainersConfiguration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /**
  * Integration tests for {@link OpenLitContainer}.
@@ -105,6 +108,23 @@ class OpenLitContainerIT {
                         })) {
             assertThatThrownBy(container::start).isInstanceOf(ContainerLaunchException.class);
             assertThat(containersOnNetwork(network.getId())).isEmpty();
+        }
+    }
+
+    @Test
+    void containerRemovesNetworkWhenReuseIsNotEnabled() {
+        assumeFalse(TestcontainersConfiguration.getInstance().environmentSupportsReuse());
+        AtomicReference<String> networkId = new AtomicReference<>();
+        try (var container = new OpenLitContainer(IMAGE).withClickHouseImage(CLICKHOUSE_IMAGE).withReuse(true)
+                // Fails once ClickHouse is running, after recording the network OpenLIT would join.
+                .withCreateContainerCmdModifier(cmd -> {
+                    networkId.set(cmd.getHostConfig().getNetworkMode());
+                    throw new IllegalStateException("Simulated failure");
+                })) {
+            assertThatThrownBy(container::start).isInstanceOf(ContainerLaunchException.class);
+            // Testcontainers ignores reuse unless it's enabled in its configuration, so no network is left behind.
+            assertThat(networkId.get()).isNotNull();
+            assertThat(networkExists(networkId.get())).isFalse();
         }
     }
 

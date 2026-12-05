@@ -3,6 +3,10 @@ package io.arconia.testcontainers.openlit;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
+
+import com.github.dockerjava.api.DockerClient;
+import com.github.dockerjava.api.exception.ConflictException;
 
 import org.jspecify.annotations.Nullable;
 import org.testcontainers.DockerClientFactory;
@@ -12,6 +16,7 @@ import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.containers.wait.strategy.WaitAllStrategy;
 import org.testcontainers.utility.DockerImageName;
+import org.testcontainers.utility.TestcontainersConfiguration;
 
 import io.arconia.core.annotations.Incubating;
 
@@ -24,8 +29,9 @@ import io.arconia.core.annotations.Incubating;
  * If a network is set on this container via {@link #withNetwork(Network)} before starting,
  * both OpenLIT and its ClickHouse instance will join that network. Otherwise, a private
  * network is created automatically, and it's removed when the container is stopped.
- * With {@link #withReuse(boolean)}, they join the {@code arconia-openlit} network instead, which stays after the
- * containers stop so that they find it again on the next run.
+ * When they're reused via {@link #withReuse(boolean)}, which also needs reuse enabled in the Testcontainers
+ * configuration, they join the {@code arconia-openlit} network instead, which stays after the containers stop
+ * so that they find it again on the next run.
  */
 @Incubating
 public class OpenLitContainer extends GenericContainer<OpenLitContainer> {
@@ -112,11 +118,15 @@ public class OpenLitContainer extends GenericContainer<OpenLitContainer> {
             return;
         }
 
+        // Testcontainers reuses the containers only when reuse is also enabled in its configuration.
+        // Otherwise, they're removed as usual, and so must be the network.
+        boolean reuse = isShouldBeReused() && TestcontainersConfiguration.getInstance().environmentSupportsReuse();
+
         // A network set before starting, such as the one shared by the Arconia Dev Services,
         // is used as it is and never closed here, since other containers may be attached to it.
         Network network = getNetwork();
         if (network == null) {
-            if (isShouldBeReused()) {
+            if (reuse) {
                 network = resolveNamedNetwork();
             } else {
                 network = Network.newNetwork();
@@ -128,7 +138,7 @@ public class OpenLitContainer extends GenericContainer<OpenLitContainer> {
         ClickHouseContainer clickHouse = new ClickHouseContainer(clickHouseImageName)
                 .withNetwork(network)
                 .withNetworkAliases(CLICKHOUSE_NETWORK_ALIAS)
-                .withReuse(isShouldBeReused());
+                .withReuse(reuse);
         configureOpenLit(clickHouse);
         clickHouseContainer = clickHouse;
 
@@ -238,21 +248,32 @@ public class OpenLitContainer extends GenericContainer<OpenLitContainer> {
     // Finds the named Docker network if it already exists, otherwise creates it.
     // Using a named network in reuse mode gives a stable Docker UUID so the container hash
     // stays the same across JVM restarts and Testcontainers can recognise the existing container.
-    private Network resolveNamedNetwork() {
-        var client = DockerClientFactory.lazyClient();
-        String id = client.listNetworksCmd()
+    private static Network resolveNamedNetwork() {
+        DockerClient client = DockerClientFactory.lazyClient();
+        String id = findNamedNetwork(client).orElseGet(() -> {
+            try {
+                return client.createNetworkCmd()
+                        .withName(REUSE_NETWORK_NAME)
+                        .withDriver("bridge")
+                        .withCheckDuplicate(true)
+                        .exec()
+                        .getId();
+            } catch (ConflictException ex) {
+                // Another application created it in the meantime.
+                return findNamedNetwork(client).orElseThrow(() -> ex);
+            }
+        });
+        return new ExistingDockerNetwork(id);
+    }
+
+    private static Optional<String> findNamedNetwork(DockerClient client) {
+        return client.listNetworksCmd()
                 .withNameFilter(REUSE_NETWORK_NAME)
                 .exec()
                 .stream()
                 .filter(n -> REUSE_NETWORK_NAME.equals(n.getName()))
                 .findFirst()
-                .map(n -> n.getId())
-                .orElseGet(() -> client.createNetworkCmd()
-                        .withName(REUSE_NETWORK_NAME)
-                        .withDriver("bridge")
-                        .exec()
-                        .getId());
-        return new ExistingDockerNetwork(id);
+                .map(n -> n.getId());
     }
 
     private record ExistingDockerNetwork(String id) implements Network {
