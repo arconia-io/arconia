@@ -13,7 +13,6 @@ import io.arconia.dev.services.core.autoconfigure.ConditionalOnDevServicesEnable
 import io.arconia.dev.services.core.registration.DevServicesRegistrar;
 import io.arconia.dev.services.core.registration.DevServicesRegistry;
 import io.arconia.dev.services.core.ssl.SslBundleFiles;
-import io.arconia.dev.services.core.ssl.SslKeyStoreRequirement;
 import io.arconia.dev.services.elasticsearch.ElasticsearchDevServicesAutoConfiguration.ElasticsearchDevServicesRegistrar;
 
 /**
@@ -51,16 +50,13 @@ public final class ElasticsearchDevServicesAutoConfiguration {
         // A heap sized for development, instead of the fixed 2 GB Testcontainers configures.
         // The environment property of the dev service can override it.
         container.withEnv(JAVA_OPTS, DEFAULT_JAVA_OPTS);
-        // Serves plain HTTP unless SSL is enabled through its properties.
-        if (!properties.getSsl().isEnabled()) {
-            container.withEnv(HTTP_SSL_ENABLED, "false");
-        }
+        // Plain HTTP, unless SSL is configured: see configureSsl.
+        container.withEnv(HTTP_SSL_ENABLED, "false");
         return container;
     }
 
     /**
-     * Configure Elasticsearch to serve HTTPS with the certificate and key of the bundle, in
-     * place of the certificate it would generate.
+     * Configure Elasticsearch to serve HTTPS with the certificate and key of the bundle.
      */
     static void configureSsl(ElasticsearchContainer container, SslBundle bundle) {
         container.withCopyToContainer(SslBundleFiles.certificateChain(bundle), SSL_DIRECTORY + "server.crt");
@@ -85,9 +81,7 @@ public final class ElasticsearchDevServicesAutoConfiguration {
                     .properties(properties)
                     .container(ElasticsearchContainer.class, () -> createContainer(properties))
                     .port(ELASTICSEARCH_DEFAULT_PORT)
-                    // With no key store configured, Elasticsearch generates its own certificate,
-                    // which Spring Boot extracts from the container to trust it.
-                    .ssl(ElasticsearchDevServicesAutoConfiguration::configureSsl, SslKeyStoreRequirement.OPTIONAL));
+                    .ssl(ElasticsearchDevServicesAutoConfiguration::configureSsl));
         }
 
     }

@@ -5,10 +5,13 @@ import java.time.Duration;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.autoconfigure.ssl.PemSslBundleProperties;
+import org.springframework.boot.autoconfigure.ssl.PropertiesSslBundle;
 import org.springframework.boot.elasticsearch.autoconfigure.ElasticsearchClientAutoConfiguration;
 import org.springframework.boot.elasticsearch.autoconfigure.ElasticsearchConnectionDetails;
 import org.springframework.boot.elasticsearch.autoconfigure.ElasticsearchConnectionDetails.Node.Protocol;
 import org.springframework.boot.elasticsearch.autoconfigure.ElasticsearchRestClientAutoConfiguration;
+import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.testcontainers.lifecycle.TestcontainersLifecycleApplicationContextInitializer;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
@@ -57,21 +60,6 @@ class ElasticsearchDevServicesIT {
     }
 
     @Test
-    void applicationConnectsOverSslWithTheCertificateElasticsearchGenerates() {
-        contextRunner
-                .withPropertyValues("arconia.dev.services.elasticsearch.ssl.enabled=true")
-                .run(context -> {
-                    ElasticsearchConnectionDetails connectionDetails = context.getBean(ElasticsearchConnectionDetails.class);
-                    assertThat(connectionDetails.getSslBundle()).isNotNull();
-                    assertThat(connectionDetails.getNodes()).singleElement()
-                            .satisfies(node -> assertThat(node.protocol()).isEqualTo(Protocol.HTTPS));
-                    assertClusterIsReachable(context.getBean(ElasticsearchClient.class));
-                    // No bundle of its own: the certificate is the one of the container.
-                    assertThat(context.getBean(DevServiceRegistration.class).getSslBundleName()).isNull();
-                });
-    }
-
-    @Test
     void applicationConnectsOverSslWithTheConfiguredCertificate() {
         contextRunner
                 .withPropertyValues(SslTestCertificates.pemProperties("elasticsearch"))
@@ -86,19 +74,22 @@ class ElasticsearchDevServicesIT {
     }
 
     @Test
-    void applicationConnectsToDiscoveredContainerWithTheCertificateItGenerated() {
+    void applicationConnectsToDiscoveredContainerOverSsl() {
         var properties = new ElasticsearchDevServicesProperties();
         properties.getSsl().setEnabled(true);
+        properties.getSsl().getPem().getKeystore().setCertificate(SslTestCertificates.CERTIFICATE);
+        properties.getSsl().getPem().getKeystore().setPrivateKey(SslTestCertificates.PRIVATE_KEY);
         ElasticsearchContainer peer = DevServiceContainers.discoverable(
                 ElasticsearchDevServicesAutoConfiguration.createContainer(properties), properties, "elasticsearch", "another-application");
+        ElasticsearchDevServicesAutoConfiguration.configureSsl(peer, sslBundle());
         DevServiceContainers.awaitNoDiscoverableContainer("elasticsearch");
         try (peer) {
             peer.start();
 
             contextRunner
                     .withSystemProperties("arconia.bootstrap.mode=dev")
-                    .withPropertyValues("arconia.dev.services.elasticsearch.reuse-strategy=framework",
-                            "arconia.dev.services.elasticsearch.ssl.enabled=true")
+                    .withPropertyValues(SslTestCertificates.pemProperties("elasticsearch"))
+                    .withPropertyValues("arconia.dev.services.elasticsearch.reuse-strategy=framework")
                     .run(context -> {
                         assertThat(context).doesNotHaveBean(ElasticsearchContainer.class);
                         ElasticsearchConnectionDetails connectionDetails = context.getBean(ElasticsearchConnectionDetails.class);
@@ -111,6 +102,13 @@ class ElasticsearchDevServicesIT {
                         assertClusterIsReachable(context.getBean(ElasticsearchClient.class));
                     });
         }
+    }
+
+    private static SslBundle sslBundle() {
+        PemSslBundleProperties properties = new PemSslBundleProperties();
+        properties.getKeystore().setCertificate(SslTestCertificates.CERTIFICATE);
+        properties.getKeystore().setPrivateKey(SslTestCertificates.PRIVATE_KEY);
+        return PropertiesSslBundle.get(properties);
     }
 
     /**

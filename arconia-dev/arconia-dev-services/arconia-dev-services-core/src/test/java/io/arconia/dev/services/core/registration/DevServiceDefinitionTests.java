@@ -44,7 +44,7 @@ class DevServiceDefinitionTests {
         assertThat(definition.port()).isNull();
         assertThat(definition.additionalPorts()).isEmpty();
         assertThat(definition.links()).isEmpty();
-        assertThat(definition.sslSupport()).isNull();
+        assertThat(definition.sslConfigurer()).isNull();
         assertThat(definition.isSslEnabled()).isFalse();
     }
 

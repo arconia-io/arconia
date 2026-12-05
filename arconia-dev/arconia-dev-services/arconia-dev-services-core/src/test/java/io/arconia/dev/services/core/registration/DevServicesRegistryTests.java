@@ -52,7 +52,6 @@ import io.arconia.dev.services.core.TestDevServicesProperties;
 import io.arconia.dev.services.core.TestSslDevServicesProperties;
 import io.arconia.dev.services.core.container.DevServiceContainerCustomizer;
 import io.arconia.dev.services.core.ssl.DevServiceSslConfigurer;
-import io.arconia.dev.services.core.ssl.SslKeyStoreRequirement;
 import io.arconia.dev.services.core.registration.DevServicesRegistry.BeanAttribute;
 import io.arconia.dev.services.core.registration.DevServicesRegistry.BeanName;
 import io.arconia.dev.services.core.registration.DevServicesTestSupport.AdaptedConnectionDetails;
@@ -1010,29 +1009,6 @@ class DevServicesRegistryTests {
 
             assertThat(registration.getSslBundleName()).isEqualTo("dev-services-secure");
             assertThat(output).contains("Dev Service 'secure' is ready in container").contains("ssl");
-        }
-
-        @Test
-        void whenSslEnabledWithoutKeyStoreThenOnlySslAnnotationIsDeclaredAndNoBundleExists() {
-            // The container generates its own certificate, which Spring Boot extracts.
-            registry.registerDevService(service -> service
-                    .name("secure")
-                    .title("Test Dev Service")
-                    .properties(TestSslDevServicesProperties.enabledWithoutKeyStore())
-                    .container(TestLinkContainer.class, TestLinkContainer::new)
-                    .ssl(configurer, SslKeyStoreRequirement.OPTIONAL));
-
-            var beanDefinition = (DevServiceContainerBeanDefinition) beanFactory.getBeanDefinition(BeanName.CONTAINER.of("secure"));
-            assertThat(beanDefinition.getAnnotations().isPresent(org.springframework.boot.testcontainers.service.connection.Ssl.class)).isTrue();
-            assertThat(beanDefinition.getAnnotations().isPresent(PemTrustStore.class)).isFalse();
-            assertThat(beanFactory.containsBeanDefinition("devService.sslBundle.secure")).isFalse();
-
-            var container = beanFactory.getBean(BeanName.CONTAINER.of("secure"), GenericContainer.class);
-            assertThat(container.getEnvMap()).doesNotContainKey("SSL");
-            assertThat(configuredBundle.get()).isNull();
-
-            var registration = beanFactory.getBean(BeanName.REGISTRATION.of("secure"), DevServiceRegistration.class);
-            assertThat(registration.getSslBundleName()).isNull();
         }
 
         @Test

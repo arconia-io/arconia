@@ -12,7 +12,6 @@ import io.arconia.dev.services.api.config.DevServicesProperties;
 import io.arconia.dev.services.api.config.SslDevServicesProperties;
 import io.arconia.dev.services.api.registration.DevServiceLink;
 import io.arconia.dev.services.core.ssl.DevServiceSslConfigurer;
-import io.arconia.dev.services.core.ssl.SslKeyStoreRequirement;
 
 /**
  * The complete and validated definition of a dev service, as built from a {@link DevServiceSpec}.
@@ -31,7 +30,7 @@ import io.arconia.dev.services.core.ssl.SslKeyStoreRequirement;
  * @param port the container port the common {@code port} property binds to the host, if declared
  * @param additionalPorts the other container ports bound to fixed host ports
  * @param links the links the dev service exposes
- * @param sslSupport how the container is configured to use SSL, if the dev service supports it
+ * @param sslConfigurer how the container is configured to use SSL, if the dev service supports it
  */
 record DevServiceDefinition(
         String name,
@@ -48,7 +47,7 @@ record DevServiceDefinition(
         @Nullable Integer port,
         List<PortBinding> additionalPorts,
         List<LinkDefinition> links,
-        @Nullable SslSupport sslSupport
+        @Nullable DevServiceSslConfigurer<? extends Container<?>> sslConfigurer
 ) {
 
     DevServiceDefinition {
@@ -60,25 +59,9 @@ record DevServiceDefinition(
      * Whether SSL is enabled for the dev service: it supports SSL, and its properties enable it.
      */
     boolean isSslEnabled() {
-        return sslSupport != null
+        return sslConfigurer != null
                 && properties instanceof SslDevServicesProperties sslProperties
                 && sslProperties.getSsl().isEnabled();
-    }
-
-    /**
-     * How the container of a dev service is configured to use SSL, and whether a key store is
-     * required for the certificate it presents.
-     */
-    record SslSupport(
-            DevServiceSslConfigurer<? extends Container<?>> configurer,
-            SslKeyStoreRequirement keyStoreRequirement
-    ) {
-
-        SslSupport {
-            Assert.notNull(configurer, "configurer cannot be null");
-            Assert.notNull(keyStoreRequirement, "keyStoreRequirement cannot be null");
-        }
-
     }
 
     static Builder builder() {
@@ -114,7 +97,7 @@ record DevServiceDefinition(
         private List<PortBinding> additionalPorts = List.of();
         private List<LinkDefinition> links = List.of();
         @Nullable
-        private SslSupport sslSupport;
+        private DevServiceSslConfigurer<? extends Container<?>> sslConfigurer;
 
         private Builder() {}
 
@@ -184,8 +167,8 @@ record DevServiceDefinition(
             return this;
         }
 
-        Builder sslSupport(@Nullable SslSupport sslSupport) {
-            this.sslSupport = sslSupport;
+        Builder sslConfigurer(@Nullable DevServiceSslConfigurer<? extends Container<?>> sslConfigurer) {
+            this.sslConfigurer = sslConfigurer;
             return this;
         }
 
@@ -198,7 +181,7 @@ record DevServiceDefinition(
             Assert.notNull(additionalPorts, "additionalPorts cannot be null");
             Assert.notNull(links, "links cannot be null");
             return new DevServiceDefinition(name, title, description, documentation, propertiesPrefix, icon, category, properties, containerType, containerSupplier,
-                    serviceConnectionName, port, additionalPorts, links, sslSupport);
+                    serviceConnectionName, port, additionalPorts, links, sslConfigurer);
         }
 
     }

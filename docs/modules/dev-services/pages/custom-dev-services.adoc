@@ -325,11 +325,6 @@ static void configureSsl(FancyDbContainer container, SslBundle bundle) {
 
 The framework takes care of the application side. It declares on the container bean the annotations Spring Boot reads to build the SSL bundle of the connection details, that is, the certificate chain to trust, inlined, and the SSL options. It also registers the bundle the application connects with in the `SslBundles` of the application, under the reserved `dev-services-<name>` name, and reports it at startup and in the `devservices` actuator endpoint. For the application to connect over SSL, the `ConnectionDetails` of your service must expose the bundle, as the Spring Boot ones listed in https://docs.spring.io/spring-boot/reference/testing/testcontainers.html#testing.testcontainers.service-connections.ssl[its documentation] do. If your Dev Service supports discovery (see xref:custom-dev-services.adoc#_supporting_discovery[Supporting Discovery]), return the bundle the `DiscoveredContainer` carries from your `ConnectionDetails`: it trusts the certificate the Dev Service is configured to present.
 
-[WARNING]
-====
-A service generating its own certificate when none is configured, as Elasticsearch does, declares its support with `ssl(configurer, SslKeyStoreRequirement.OPTIONAL)`: the configurer is then only called when the user configures a key store, and only the `@Ssl` annotation is declared otherwise, so the protocol and options of the `ssl` properties don't apply. This relies on the `ContainerConnectionDetailsFactory` of the service extracting the generated certificate from the container when `@Ssl` alone is present, which only the Elasticsearch one does in Spring Boot. For a discovered container, `DiscoveredContainer.copyFileFromContainer(...)` reads such a certificate from the container.
-====
-
 == Supporting the Shared Network
 
 The shared network (see xref:index.adoc#_shared_network[Shared Network]) is a global feature: when the user sets `arconia.dev.services.network.enabled`, every Dev Service container joins the network automatically. Your Dev Service needs no special declaration to participate.

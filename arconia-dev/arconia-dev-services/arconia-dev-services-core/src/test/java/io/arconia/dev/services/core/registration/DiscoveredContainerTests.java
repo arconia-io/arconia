@@ -133,15 +133,6 @@ class DiscoveredContainerTests {
         assertThat(container.sslBundle()).isSameAs(sslBundle);
     }
 
-    @Test
-    void whenContainerPathIsEmptyThenThrow() {
-        var container = discovered(containerInfo());
-
-        assertThatIllegalArgumentException()
-                .isThrownBy(() -> container.copyFileFromContainer(""))
-                .withMessageContaining("containerPath cannot be null or empty");
-    }
-
     private static DiscoveredContainer discovered(ContainerInfo containerInfo) {
         return DiscoveredContainer.builder().containerInfo(containerInfo).host("localhost").build();
     }

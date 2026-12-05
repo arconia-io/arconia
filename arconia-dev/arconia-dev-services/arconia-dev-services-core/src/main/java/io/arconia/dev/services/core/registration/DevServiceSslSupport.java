@@ -2,7 +2,6 @@ package io.arconia.dev.services.core.registration;
 
 import java.lang.annotation.Annotation;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,10 +29,8 @@ import org.testcontainers.containers.GenericContainer;
 import io.arconia.dev.services.api.config.DevServicesProperties;
 import io.arconia.dev.services.api.config.SslConfig;
 import io.arconia.dev.services.api.config.SslDevServicesProperties;
-import io.arconia.dev.services.core.registration.DevServiceDefinition.SslSupport;
 import io.arconia.dev.services.core.ssl.DevServiceSslConfigurer;
 import io.arconia.dev.services.core.ssl.SslBundleFiles;
-import io.arconia.dev.services.core.ssl.SslKeyStoreRequirement;
 
 /**
  * Configures support for SSL in dev services.
@@ -63,9 +60,9 @@ final class DevServiceSslSupport {
     /**
      * Check the SSL properties of a dev service against the SSL support it declares.
      */
-    static void validate(String prefix, DevServicesProperties properties, @Nullable SslSupport sslSupport) {
+    static void validate(String prefix, DevServicesProperties properties, @Nullable DevServiceSslConfigurer<?> sslConfigurer) {
         if (!(properties instanceof SslDevServicesProperties sslProperties)) {
-            Assert.isNull(sslSupport, () -> prefix + "SSL support is declared, but the properties don't implement SslDevServicesProperties: implement it, or remove the ssl(...) declaration");
+            Assert.isNull(sslConfigurer, () -> prefix + "SSL support is declared, but the properties don't implement SslDevServicesProperties: implement it, or remove the ssl(...) declaration");
             return;
         }
         SslConfig ssl = sslProperties.getSsl();
@@ -73,7 +70,7 @@ final class DevServiceSslSupport {
         if (!ssl.isEnabled()) {
             return;
         }
-        Assert.notNull(sslSupport, () -> prefix + "the 'ssl.enabled' property is true, but the dev service declares no SSL support");
+        Assert.notNull(sslConfigurer, () -> prefix + "the 'ssl.enabled' property is true, but the dev service declares no SSL support");
 
         boolean certificate = StringUtils.hasText(ssl.getPem().getKeystore().getCertificate());
         boolean privateKey = StringUtils.hasText(ssl.getPem().getKeystore().getPrivateKey());
@@ -83,16 +80,15 @@ final class DevServiceSslSupport {
         Assert.state(certificate == privateKey, () -> prefix + (certificate
                 ? "the 'ssl.pem.keystore.private-key' property is required with 'ssl.pem.keystore.certificate'"
                 : "the 'ssl.pem.keystore.certificate' property is required with 'ssl.pem.keystore.private-key'"));
-        Assert.state(certificate || jks || sslSupport.keyStoreRequirement() == SslKeyStoreRequirement.OPTIONAL,
+        Assert.state(certificate || jks,
                 () -> prefix + "the 'ssl.enabled' property is true, but no key store is configured: set 'ssl.pem.keystore.certificate' and 'ssl.pem.keystore.private-key', or 'ssl.jks.keystore.location'");
     }
 
     /**
      * Build the SSL bundle of the given dev service from its SSL properties, when SSL is
-     * enabled and a key store is configured, with the resources resolved as the application
-     * resolves its own. A dev service with SSL enabled and no key store has a container
-     * generating its own certificate: there is no bundle to build. The key store is loaded here,
-     * so that a bundle that cannot be loaded fails at registration, naming the dev service.
+     * enabled, with the resources resolved as the application resolves its own. The key store
+     * is loaded here, so that a bundle that cannot be loaded fails at registration, naming the
+     * dev service.
      */
     @Nullable
     static DevServiceSslBundle createBundle(DevServiceDefinition service, ResourceLoader resourceLoader) {
@@ -101,9 +97,6 @@ final class DevServiceSslSupport {
         }
         SslConfig ssl = ((SslDevServicesProperties) service.properties()).getSsl();
         boolean pem = hasPemKeyStore(ssl);
-        if (!pem && !hasJksKeyStore(ssl)) {
-            return null;
-        }
         try {
             ResourceLoader applicationResourceLoader = ApplicationResourceLoader.get(resourceLoader);
             SslBundle bundle = pem
@@ -171,26 +164,22 @@ final class DevServiceSslSupport {
     /**
      * The annotations to declare on the container bean for Spring Boot to connect the
      * application over SSL: the certificate chain to trust, inline so that no file of the
-     * application is referenced, and the SSL options. With no bundle, the container generates
-     * its own certificate, which Spring Boot extracts when the {@code @Ssl} annotation alone is present.
+     * application is referenced, and the SSL options.
      */
-    static List<Annotation> createAnnotations(@Nullable DevServiceSslBundle sslBundle) {
-        List<Annotation> annotations = new ArrayList<>();
+    static List<Annotation> createAnnotations(DevServiceSslBundle sslBundle) {
+        SslBundle bundle = sslBundle.bundle();
         Map<String, Object> sslAttributes = new HashMap<>();
-        if (sslBundle != null) {
-            SslBundle bundle = sslBundle.bundle();
-            sslAttributes.put("protocol", bundle.getProtocol());
-            SslOptions options = bundle.getOptions();
-            if (options.getCiphers() != null) {
-                sslAttributes.put("ciphers", options.getCiphers());
-            }
-            if (options.getEnabledProtocols() != null) {
-                sslAttributes.put("enabledProtocols", options.getEnabledProtocols());
-            }
-            annotations.add(AnnotationUtils.synthesizeAnnotation(Map.of("certificate", sslBundle.certificateChain()), PemTrustStore.class, null));
+        sslAttributes.put("protocol", bundle.getProtocol());
+        SslOptions options = bundle.getOptions();
+        if (options.getCiphers() != null) {
+            sslAttributes.put("ciphers", options.getCiphers());
         }
-        annotations.add(AnnotationUtils.synthesizeAnnotation(sslAttributes, Ssl.class, null));
-        return annotations;
+        if (options.getEnabledProtocols() != null) {
+            sslAttributes.put("enabledProtocols", options.getEnabledProtocols());
+        }
+        return List.of(
+                AnnotationUtils.synthesizeAnnotation(Map.of("certificate", sslBundle.certificateChain()), PemTrustStore.class, null),
+                AnnotationUtils.synthesizeAnnotation(sslAttributes, Ssl.class, null));
     }
 
     /**
@@ -199,9 +188,9 @@ final class DevServiceSslSupport {
      */
     @SuppressWarnings("unchecked")
     static void configure(GenericContainer<?> container, DevServiceDefinition service, SslBundle bundle) {
-        SslSupport sslSupport = service.sslSupport();
-        Assert.notNull(sslSupport, "sslSupport cannot be null");
-        ((DevServiceSslConfigurer<Container<?>>) sslSupport.configurer()).configure(container, bundle);
+        DevServiceSslConfigurer<? extends Container<?>> sslConfigurer = service.sslConfigurer();
+        Assert.notNull(sslConfigurer, "sslConfigurer cannot be null");
+        ((DevServiceSslConfigurer<Container<?>>) sslConfigurer).configure(container, bundle);
     }
 
     /**

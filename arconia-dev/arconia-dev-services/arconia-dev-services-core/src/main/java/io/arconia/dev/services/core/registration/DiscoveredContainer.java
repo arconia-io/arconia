@@ -103,18 +103,6 @@ public final class DiscoveredContainer {
                         .formatted(containerPort, containerInfo.getId())));
     }
 
-    /**
-     * The content of the file at the given path in the discovered container, read through the
-     * container runtime, for a dev service to pick up what the service generated at startup,
-     * such as a certificate.
-     *
-     * @throws IllegalStateException if the file cannot be read
-     */
-    public byte[] copyFileFromContainer(String containerPath) {
-        Assert.hasText(containerPath, "containerPath cannot be null or empty");
-        return ContainerRuntimeInfo.copyFileFromContainer(containerInfo.getId(), containerPath);
-    }
-
     @Override
     public String toString() {
         return "discovered container %s of dev service '%s'".formatted(ContainerRuntimeInfo.shortId(containerInfo.getId()), serviceName());

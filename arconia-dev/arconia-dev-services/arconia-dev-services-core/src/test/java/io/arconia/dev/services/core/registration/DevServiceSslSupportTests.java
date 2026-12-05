@@ -17,12 +17,10 @@ import org.springframework.core.io.ResourceLoader;
 
 import io.arconia.dev.services.core.TestDevServicesProperties;
 import io.arconia.dev.services.core.TestSslDevServicesProperties;
-import io.arconia.dev.services.core.registration.DevServiceDefinition.SslSupport;
 import io.arconia.dev.services.core.registration.DevServiceSslSupport.DevServiceSslBundle;
 import io.arconia.dev.services.core.registration.DevServicesTestSupport.TestLinkContainer;
 import io.arconia.dev.services.core.registration.DevServicesTestSupport.TestPostgresContainer;
 import io.arconia.dev.services.core.ssl.DevServiceSslConfigurer;
-import io.arconia.dev.services.core.ssl.SslKeyStoreRequirement;
 import io.arconia.dev.services.tests.SslTestCertificates;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -40,10 +38,6 @@ class DevServiceSslSupportTests {
 
     private static final DevServiceSslConfigurer<TestPostgresContainer> CONFIGURER = (container, bundle) -> container.withEnv("SSL", "true");
 
-    private static final SslSupport SUPPORT = new SslSupport(CONFIGURER, SslKeyStoreRequirement.REQUIRED);
-
-    private static final SslSupport SUPPORT_WITH_OPTIONAL_KEY_STORE = new SslSupport(CONFIGURER, SslKeyStoreRequirement.OPTIONAL);
-
     private static final ResourceLoader RESOURCE_LOADER = new DefaultResourceLoader();
 
     @Nested
@@ -57,7 +51,7 @@ class DevServiceSslSupportTests {
         @Test
         void whenPropertiesDoNotSupportSslThenDeclaringSupportThrows() {
             assertThatIllegalArgumentException()
-                    .isThrownBy(() -> DevServiceSslSupport.validate(PREFIX, TestDevServicesProperties.DEFAULT, SUPPORT))
+                    .isThrownBy(() -> DevServiceSslSupport.validate(PREFIX, TestDevServicesProperties.DEFAULT, CONFIGURER))
                     .withMessage(PREFIX + "SSL support is declared, but the properties don't implement SslDevServicesProperties: implement it, or remove the ssl(...) declaration");
         }
 
@@ -68,7 +62,7 @@ class DevServiceSslSupportTests {
 
             // As with the client-side ssl.enabled properties of Spring Boot, the switch alone decides.
             assertThatCode(() -> DevServiceSslSupport.validate(PREFIX, properties, null)).doesNotThrowAnyException();
-            assertThatCode(() -> DevServiceSslSupport.validate(PREFIX, properties, SUPPORT)).doesNotThrowAnyException();
+            assertThatCode(() -> DevServiceSslSupport.validate(PREFIX, properties, CONFIGURER)).doesNotThrowAnyException();
         }
 
         @Test
@@ -84,7 +78,7 @@ class DevServiceSslSupportTests {
             properties.getSsl().getJks().getKeystore().setLocation(TestSslDevServicesProperties.KEY_STORE);
 
             assertThatIllegalStateException()
-                    .isThrownBy(() -> DevServiceSslSupport.validate(PREFIX, properties, SUPPORT))
+                    .isThrownBy(() -> DevServiceSslSupport.validate(PREFIX, properties, CONFIGURER))
                     .withMessage(PREFIX + "the 'ssl.pem' and 'ssl.jks' properties cannot be used together: configure one of them");
         }
 
@@ -96,24 +90,18 @@ class DevServiceSslSupportTests {
             keyOnly.getSsl().getPem().getKeystore().setPrivateKey(TestSslDevServicesProperties.PRIVATE_KEY);
 
             assertThatIllegalStateException()
-                    .isThrownBy(() -> DevServiceSslSupport.validate(PREFIX, certificateOnly, SUPPORT))
+                    .isThrownBy(() -> DevServiceSslSupport.validate(PREFIX, certificateOnly, CONFIGURER))
                     .withMessage(PREFIX + "the 'ssl.pem.keystore.private-key' property is required with 'ssl.pem.keystore.certificate'");
             assertThatIllegalStateException()
-                    .isThrownBy(() -> DevServiceSslSupport.validate(PREFIX, keyOnly, SUPPORT_WITH_OPTIONAL_KEY_STORE))
+                    .isThrownBy(() -> DevServiceSslSupport.validate(PREFIX, keyOnly, CONFIGURER))
                     .withMessage(PREFIX + "the 'ssl.pem.keystore.certificate' property is required with 'ssl.pem.keystore.private-key'");
         }
 
         @Test
         void whenCertificateIsConfiguredOnlyButNoKeyStoreIsThenThrow() {
             assertThatIllegalStateException()
-                    .isThrownBy(() -> DevServiceSslSupport.validate(PREFIX, TestSslDevServicesProperties.enabledWithoutKeyStore(), SUPPORT))
+                    .isThrownBy(() -> DevServiceSslSupport.validate(PREFIX, TestSslDevServicesProperties.enabledWithoutKeyStore(), CONFIGURER))
                     .withMessage(PREFIX + "the 'ssl.enabled' property is true, but no key store is configured: set 'ssl.pem.keystore.certificate' and 'ssl.pem.keystore.private-key', or 'ssl.jks.keystore.location'");
-        }
-
-        @Test
-        void whenCertificateMayBeGeneratedThenEnablingSslAloneIsValid() {
-            assertThatCode(() -> DevServiceSslSupport.validate(PREFIX, TestSslDevServicesProperties.enabledWithoutKeyStore(), SUPPORT_WITH_OPTIONAL_KEY_STORE))
-                    .doesNotThrowAnyException();
         }
 
     }
@@ -124,12 +112,7 @@ class DevServiceSslSupportTests {
         @Test
         void whenSslIsNotEnabledThenNoBundle() {
             assertThat(DevServiceSslSupport.createBundle(definition(TestDevServicesProperties.DEFAULT, null), RESOURCE_LOADER)).isNull();
-            assertThat(DevServiceSslSupport.createBundle(definition(new TestSslDevServicesProperties(), SUPPORT), RESOURCE_LOADER)).isNull();
-        }
-
-        @Test
-        void whenNoKeyStoreIsConfiguredThenNoBundle() {
-            assertThat(DevServiceSslSupport.createBundle(definition(TestSslDevServicesProperties.enabledWithoutKeyStore(), SUPPORT_WITH_OPTIONAL_KEY_STORE), RESOURCE_LOADER)).isNull();
+            assertThat(DevServiceSslSupport.createBundle(definition(new TestSslDevServicesProperties(), CONFIGURER), RESOURCE_LOADER)).isNull();
         }
 
         @Test
@@ -138,7 +121,7 @@ class DevServiceSslSupportTests {
             properties.getSsl().getPem().setProtocol("TLSv1.3");
             properties.getSsl().getPem().getKey().setAlias("custom");
 
-            DevServiceSslBundle sslBundle = DevServiceSslSupport.createBundle(definition(properties, SUPPORT), RESOURCE_LOADER);
+            DevServiceSslBundle sslBundle = DevServiceSslSupport.createBundle(definition(properties, CONFIGURER), RESOURCE_LOADER);
 
             assertThat(sslBundle).isNotNull();
             assertThat(sslBundle.bundle().getProtocol()).isEqualTo("TLSv1.3");
@@ -150,7 +133,7 @@ class DevServiceSslSupportTests {
 
         @Test
         void whenJksIsConfiguredThenBundleIsBuiltFromIt() throws Exception {
-            DevServiceSslBundle sslBundle = DevServiceSslSupport.createBundle(definition(TestSslDevServicesProperties.jks(), SUPPORT), RESOURCE_LOADER);
+            DevServiceSslBundle sslBundle = DevServiceSslSupport.createBundle(definition(TestSslDevServicesProperties.jks(), CONFIGURER), RESOURCE_LOADER);
 
             assertThat(sslBundle).isNotNull();
             KeyStore keyStore = sslBundle.bundle().getStores().getKeyStore();
@@ -168,12 +151,12 @@ class DevServiceSslSupportTests {
             properties.getSsl().getJks().getKeystore().setLocation(SslTestCertificates.KEY_STORE_WITH_KEY_PASSWORD);
 
             assertThatIllegalStateException()
-                    .isThrownBy(() -> DevServiceSslSupport.createBundle(definition(properties, SUPPORT), RESOURCE_LOADER))
+                    .isThrownBy(() -> DevServiceSslSupport.createBundle(definition(properties, CONFIGURER), RESOURCE_LOADER))
                     .withMessage("Dev Service 'postgres': failed to load the SSL bundle from the 'ssl' properties")
                     .withStackTraceContaining("set the key store password, or the key password when it differs from the one of the key store");
 
             properties.getSsl().getJks().getKey().setPassword(SslTestCertificates.KEY_PASSWORD);
-            assertThat(DevServiceSslSupport.createBundle(definition(properties, SUPPORT), RESOURCE_LOADER)).isNotNull();
+            assertThat(DevServiceSslSupport.createBundle(definition(properties, CONFIGURER), RESOURCE_LOADER)).isNotNull();
         }
 
         @Test
@@ -182,7 +165,7 @@ class DevServiceSslSupportTests {
             properties.getSsl().getPem().getKeystore().setCertificate("classpath:ssl/missing.crt");
 
             assertThatIllegalStateException()
-                    .isThrownBy(() -> DevServiceSslSupport.createBundle(definition(properties, SUPPORT), RESOURCE_LOADER))
+                    .isThrownBy(() -> DevServiceSslSupport.createBundle(definition(properties, CONFIGURER), RESOURCE_LOADER))
                     .withMessage("Dev Service 'postgres': failed to load the SSL bundle from the 'ssl' properties")
                     .withCauseInstanceOf(RuntimeException.class);
         }
@@ -198,7 +181,7 @@ class DevServiceSslSupportTests {
             properties.getSsl().getPem().getKeystore().setCertificate(TestSslDevServicesProperties.CERTIFICATE_CHAIN);
             properties.getSsl().getPem().setProtocol("TLSv1.3");
             properties.getSsl().getPem().getOptions().setCiphers(Set.of("TLS_AES_256_GCM_SHA384"));
-            DevServiceSslBundle sslBundle = DevServiceSslSupport.createBundle(definition(properties, SUPPORT), RESOURCE_LOADER);
+            DevServiceSslBundle sslBundle = DevServiceSslSupport.createBundle(definition(properties, CONFIGURER), RESOURCE_LOADER);
 
             SslBundle trustBundle = sslBundle.trustBundle();
 
@@ -224,7 +207,7 @@ class DevServiceSslSupportTests {
             properties.getSsl().getPem().setProtocol("TLSv1.3");
             properties.getSsl().getPem().getOptions().setCiphers(Set.of("TLS_AES_256_GCM_SHA384"));
             properties.getSsl().getPem().getOptions().setEnabledProtocols(Set.of("TLSv1.3"));
-            DevServiceSslBundle sslBundle = DevServiceSslSupport.createBundle(definition(properties, SUPPORT), RESOURCE_LOADER);
+            DevServiceSslBundle sslBundle = DevServiceSslSupport.createBundle(definition(properties, CONFIGURER), RESOURCE_LOADER);
 
             MergedAnnotations annotations = merged(DevServiceSslSupport.createAnnotations(sslBundle));
 
@@ -238,22 +221,13 @@ class DevServiceSslSupportTests {
 
         @Test
         void whenBundleHasNoOptionsThenSslAnnotationHasDefaults() {
-            DevServiceSslBundle sslBundle = DevServiceSslSupport.createBundle(definition(TestSslDevServicesProperties.pem(), SUPPORT), RESOURCE_LOADER);
+            DevServiceSslBundle sslBundle = DevServiceSslSupport.createBundle(definition(TestSslDevServicesProperties.pem(), CONFIGURER), RESOURCE_LOADER);
 
             MergedAnnotations annotations = merged(DevServiceSslSupport.createAnnotations(sslBundle));
 
             assertThat(annotations.get(Ssl.class).getString("protocol")).isEqualTo("TLS");
             assertThat(annotations.get(Ssl.class).getStringArray("ciphers")).isEmpty();
             assertThat(annotations.get(Ssl.class).getStringArray("enabledProtocols")).isEmpty();
-        }
-
-        @Test
-        void whenNoBundleThenOnlySslAnnotationIsCreated() {
-            // Spring Boot extracts the certificate the container generates when @Ssl alone is present.
-            MergedAnnotations annotations = merged(DevServiceSslSupport.createAnnotations(null));
-
-            assertThat(annotations.isPresent(Ssl.class)).isTrue();
-            assertThat(annotations.isPresent(PemTrustStore.class)).isFalse();
         }
 
     }
@@ -263,21 +237,21 @@ class DevServiceSslSupportTests {
 
         @Test
         void whenContainerMatchesThenConfigurerIsApplied() {
-            DevServiceSslBundle sslBundle = DevServiceSslSupport.createBundle(definition(TestSslDevServicesProperties.pem(), SUPPORT), RESOURCE_LOADER);
+            DevServiceSslBundle sslBundle = DevServiceSslSupport.createBundle(definition(TestSslDevServicesProperties.pem(), CONFIGURER), RESOURCE_LOADER);
             var container = new TestPostgresContainer();
 
-            DevServiceSslSupport.configure(container, definition(TestSslDevServicesProperties.pem(), SUPPORT), sslBundle.bundle());
+            DevServiceSslSupport.configure(container, definition(TestSslDevServicesProperties.pem(), CONFIGURER), sslBundle.bundle());
 
             assertThat(container.getEnvMap()).containsEntry("SSL", "true");
         }
 
         @Test
         void whenContainerDoesNotMatchTheConfigurerThenTheCastFails() {
-            DevServiceSslBundle sslBundle = DevServiceSslSupport.createBundle(definition(TestSslDevServicesProperties.pem(), SUPPORT), RESOURCE_LOADER);
+            DevServiceSslBundle sslBundle = DevServiceSslSupport.createBundle(definition(TestSslDevServicesProperties.pem(), CONFIGURER), RESOURCE_LOADER);
 
             // A programming error of the dev service, reported by the JVM with both types named.
             assertThatExceptionOfType(ClassCastException.class)
-                    .isThrownBy(() -> DevServiceSslSupport.configure(new TestLinkContainer(), definition(TestSslDevServicesProperties.pem(), SUPPORT), sslBundle.bundle()))
+                    .isThrownBy(() -> DevServiceSslSupport.configure(new TestLinkContainer(), definition(TestSslDevServicesProperties.pem(), CONFIGURER), sslBundle.bundle()))
                     .withMessageContaining(TestLinkContainer.class.getName())
                     .withMessageContaining(TestPostgresContainer.class.getName());
         }
@@ -285,16 +259,16 @@ class DevServiceSslSupportTests {
     }
 
     /**
-     * A definition built as the registry builds it, through the spec, with the given SSL support.
+     * A definition built as the registry builds it, through the spec, with the given SSL configurer.
      */
-    private static DevServiceDefinition definition(TestDevServicesProperties properties, @Nullable SslSupport sslSupport) {
+    private static DevServiceDefinition definition(TestDevServicesProperties properties, @Nullable DevServiceSslConfigurer<TestPostgresContainer> sslConfigurer) {
         DevServiceSpec spec = new DevServiceSpec()
                 .name("postgres")
                 .title("Test Dev Service")
                 .properties(properties)
                 .container(TestPostgresContainer.class, TestPostgresContainer::new);
-        if (sslSupport != null) {
-            spec.ssl(sslSupport.configurer(), sslSupport.keyStoreRequirement());
+        if (sslConfigurer != null) {
+            spec.ssl(sslConfigurer);
         }
         return spec.build();
     }

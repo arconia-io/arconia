@@ -24,9 +24,7 @@ import io.arconia.dev.services.api.config.SslDevServicesProperties;
 import io.arconia.dev.services.api.registration.HttpUrls;
 import io.arconia.dev.services.core.registration.DevServiceDefinition.LinkDefinition;
 import io.arconia.dev.services.core.registration.DevServiceDefinition.PortBinding;
-import io.arconia.dev.services.core.registration.DevServiceDefinition.SslSupport;
 import io.arconia.dev.services.core.ssl.DevServiceSslConfigurer;
-import io.arconia.dev.services.core.ssl.SslKeyStoreRequirement;
 
 /**
  * Specification of a single dev service.
@@ -85,7 +83,7 @@ public final class DevServiceSpec {
     private final List<LinkDefinition> links = new ArrayList<>();
 
     @Nullable
-    private SslSupport sslSupport;
+    private DevServiceSslConfigurer<? extends Container<?>> sslConfigurer;
 
     DevServiceSpec() {}
 
@@ -253,18 +251,8 @@ public final class DevServiceSpec {
      * the application over SSL through the service connection of the container.
      */
     public <C extends Container<?>> DevServiceSpec ssl(DevServiceSslConfigurer<C> configurer) {
-        return ssl(configurer, SslKeyStoreRequirement.REQUIRED);
-    }
-
-    /**
-     * How to configure the container to use SSL when the {@code ssl.enabled} property of the
-     * dev service is true, stating whether a key store is required. A dev service whose
-     * container generates its own certificate when none is configured declares
-     * {@link SslKeyStoreRequirement#OPTIONAL}: the configurer is then only called when a key store is
-     * configured, and Spring Boot extracts the generated certificate from the container otherwise.
-     */
-    public <C extends Container<?>> DevServiceSpec ssl(DevServiceSslConfigurer<C> configurer, SslKeyStoreRequirement keyStoreRequirement) {
-        this.sslSupport = new SslSupport(configurer, keyStoreRequirement);
+        Assert.notNull(configurer, "configurer cannot be null");
+        this.sslConfigurer = configurer;
         return this;
     }
 
@@ -294,7 +282,7 @@ public final class DevServiceSpec {
         validateProperties(prefix, properties);
         validatePort(prefix, properties);
         links.forEach(link -> validateLink(prefix, link));
-        DevServiceSslSupport.validate(prefix, properties, sslSupport);
+        DevServiceSslSupport.validate(prefix, properties, sslConfigurer);
 
         return DevServiceDefinition.builder()
                 .name(name)
@@ -310,7 +298,7 @@ public final class DevServiceSpec {
                 .port(port)
                 .additionalPorts(additionalPorts)
                 .links(links)
-                .sslSupport(sslSupport)
+                .sslConfigurer(sslConfigurer)
                 .build();
     }
 

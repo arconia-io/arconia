@@ -21,7 +21,6 @@ import io.arconia.dev.services.core.registration.DevServiceDefinition.LinkDefini
 import io.arconia.dev.services.core.registration.DevServiceDefinition.PortBinding;
 import io.arconia.dev.services.core.registration.DevServicesTestSupport.TestPostgresContainer;
 import io.arconia.dev.services.core.ssl.DevServiceSslConfigurer;
-import io.arconia.dev.services.core.ssl.SslKeyStoreRequirement;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
@@ -249,20 +248,7 @@ class DevServiceSpecTests {
                     .ssl(configurer)
                     .build();
 
-            assertThat(definition.sslSupport()).isNotNull();
-            assertThat(definition.sslSupport().configurer()).isSameAs(configurer);
-            assertThat(definition.sslSupport().keyStoreRequirement()).isEqualTo(SslKeyStoreRequirement.REQUIRED);
-            assertThat(definition.isSslEnabled()).isTrue();
-        }
-
-        @Test
-        void whenKeyStoreIsOptionalThenDefinitionSaysSo() {
-            DevServiceDefinition definition = completeSpec()
-                    .properties(TestSslDevServicesProperties.enabledWithoutKeyStore())
-                    .ssl((TestPostgresContainer container, SslBundle bundle) -> {}, SslKeyStoreRequirement.OPTIONAL)
-                    .build();
-
-            assertThat(definition.sslSupport().keyStoreRequirement()).isEqualTo(SslKeyStoreRequirement.OPTIONAL);
+            assertThat(definition.sslConfigurer()).isSameAs(configurer);
             assertThat(definition.isSslEnabled()).isTrue();
         }
 
@@ -270,7 +256,7 @@ class DevServiceSpecTests {
         void whenNoSslSupportIsDeclaredThenDefinitionHasNone() {
             DevServiceDefinition definition = completeSpec().build();
 
-            assertThat(definition.sslSupport()).isNull();
+            assertThat(definition.sslConfigurer()).isNull();
             assertThat(definition.isSslEnabled()).isFalse();
         }
 
@@ -285,13 +271,10 @@ class DevServiceSpecTests {
         }
 
         @Test
-        void whenConfigurerOrKeyStoreRequirementIsNullThenThrow() {
+        void whenConfigurerIsNullThenThrow() {
             assertThatIllegalArgumentException()
                     .isThrownBy(() -> completeSpec().ssl(null))
                     .withMessageContaining("configurer cannot be null");
-            assertThatIllegalArgumentException()
-                    .isThrownBy(() -> completeSpec().ssl((TestPostgresContainer container, SslBundle bundle) -> {}, null))
-                    .withMessageContaining("keyStoreRequirement cannot be null");
         }
 
         @Test

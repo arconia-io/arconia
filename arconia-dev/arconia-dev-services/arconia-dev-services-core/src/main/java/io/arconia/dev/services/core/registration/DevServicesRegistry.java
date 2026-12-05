@@ -419,7 +419,7 @@ public final class DevServicesRegistry {
             annotationAttributes.put("value", service.serviceConnectionName());
         }
         annotations.add(AnnotationUtils.synthesizeAnnotation(annotationAttributes, ServiceConnection.class, null));
-        if (service.isSslEnabled()) {
+        if (sslBundle != null) {
             annotations.addAll(DevServiceSslSupport.createAnnotations(sslBundle));
         }
         beanDefinition.setAnnotations(MergedAnnotations.from(annotations.toArray(new Annotation[0])));

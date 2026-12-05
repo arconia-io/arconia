@@ -68,14 +68,12 @@ class ElasticsearchDevServicesAutoConfigurationTests extends BaseDevServicesAuto
     }
 
     @Test
-    void sslWithGeneratedCertificateApplied() {
+    void sslWithoutKeyStoreFails() {
         getContextRunner()
                 .withPropertyValues("arconia.dev.services.%s.ssl.enabled=true".formatted(getServiceName()))
                 .run(context -> {
-                    var container = context.getBean(getContainerClass());
-                    assertThat(container.getEnvMap()).doesNotContainKey(ElasticsearchDevServicesAutoConfiguration.HTTP_SSL_ENABLED);
-                    assertThat(containerAnnotations(context).isPresent(Ssl.class)).isTrue();
-                    assertThat(containerAnnotations(context).isPresent(PemTrustStore.class)).isFalse();
+                    assertThat(context).hasFailed();
+                    assertThat(context).getFailure().hasMessageContaining("no key store is configured");
                 });
     }
 
