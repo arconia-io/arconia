@@ -1,5 +1,9 @@
 package io.arconia.dev.services.pulsar;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Map;
 
@@ -51,8 +55,16 @@ class PulsarDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfigu
             var container = context.getBean(getContainerClass());
             List<DevServiceLink> links = context.getBean(DevServiceRegistration.class).getLinks();
             assertThat(links).extracting(DevServiceLink::label).containsExactly("Pulsar Admin API");
-            assertThat(links).extracting(DevServiceLink::url).containsExactly(
-                    "http://" + container.getHost() + ":" + container.getMappedPort(PulsarContainer.BROKER_HTTP_PORT));
+            String adminApiUrl = "http://" + container.getHost() + ":" + container.getMappedPort(PulsarContainer.BROKER_HTTP_PORT)
+                    + "/admin/v2/tenants";
+            assertThat(links).extracting(DevServiceLink::url).containsExactly(adminApiUrl);
+
+            try (HttpClient httpClient = HttpClient.newHttpClient()) {
+                HttpResponse<String> response = httpClient.send(HttpRequest.newBuilder(URI.create(adminApiUrl)).build(),
+                        HttpResponse.BodyHandlers.ofString());
+                assertThat(response.statusCode()).isEqualTo(200);
+                assertThat(response.body()).contains("public");
+            }
         });
     }
 

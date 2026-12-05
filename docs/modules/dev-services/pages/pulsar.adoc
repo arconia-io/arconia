@@ -22,13 +22,15 @@ By default, when running the application in dev mode, multiple applications runn
 
 == Accessing the Admin API
 
-The application logs will show you the URL where you can access the Pulsar HTTP admin API.
+The application logs show a link to the Pulsar HTTP admin API, which lists the tenants of the Pulsar instance.
 
 [source,logs]
 ----
 ...i.a.d.s.startup  : Dev Service 'pulsar' is ready in container <container-id> (apachepulsar/pulsar, localhost:<port>, reuse-strategy: framework)
-...i.a.d.s.startup  : Dev Service 'pulsar' links: Pulsar Admin API: http://localhost:<port>
+...i.a.d.s.startup  : Dev Service 'pulsar' links: Pulsar Admin API: http://localhost:<port>/admin/v2/tenants
 ----
+
+To manage the instance with the `pulsar-admin` CLI, pass the part of the link before `/admin` as the admin URL: `pulsar-admin --admin-url http://localhost:<port> topics list public/default`.
 
 == Configuring the Dev Service
 

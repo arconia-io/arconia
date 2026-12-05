@@ -45,7 +45,8 @@ public final class PulsarDevServicesAutoConfiguration {
                     .container(PulsarContainer.class, () -> createContainer(properties))
                     .port(PulsarContainer.BROKER_PORT)
                     .additionalPort(PulsarContainer.BROKER_HTTP_PORT, properties.getAdminPort())
-                    .link("Pulsar Admin API", PulsarContainer.BROKER_HTTP_PORT));
+                    // The admin API has no page at its root, so the link lists the tenants.
+                    .link("Pulsar Admin API", PulsarContainer.BROKER_HTTP_PORT, "/admin/v2/tenants"));
         }
 
     }
