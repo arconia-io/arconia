@@ -44,6 +44,8 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 * The connection details of these Dev Services are now provided for each OpenTelemetry signal separately. If your application defines its own connection details for one signal, for example `OtlpTracingConnectionDetails` to send traces elsewhere, metrics and logs keep going to the Dev Service. Before, defining the connection details of one signal disconnected all three from the Dev Service.
 
+* When the application connects to a Grafana LGTM Dev Service started by another application, it now adds its own dashboards that Grafana doesn't have yet, and Grafana shows them within a few seconds. Before, only the dashboards of the application that started the container were there. Learn more about xref:dev-services:lgtm.adoc#_contributing_dashboards[Contributing Dashboards].
+
 === Renamed Properties
 
 * Two switches now follow the `<feature>.enabled` form of the other Dev Service properties: `arconia.dev.services.docling.ui-enabled` is now `arconia.dev.services.docling.ui.enabled`, and `arconia.dev.services.ollama.openai-compatibility` is now `arconia.dev.services.ollama.openai-compatibility.enabled`. The automated upgrade renames them in your configuration.

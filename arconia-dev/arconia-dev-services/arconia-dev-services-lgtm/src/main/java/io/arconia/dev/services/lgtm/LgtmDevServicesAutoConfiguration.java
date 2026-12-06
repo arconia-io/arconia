@@ -134,7 +134,11 @@ public final class LgtmDevServicesAutoConfiguration {
                     .additionalPort(PROMETHEUS_PORT, properties.getPrometheusPort())
                     .link("Grafana", GRAFANA_PORT)
                     .link("Prometheus", PROMETHEUS_PORT)
-                    .link("Tempo MCP", TEMPO_PORT, TEMPO_MCP_PATH));
+                    .link("Tempo MCP", TEMPO_PORT, TEMPO_MCP_PATH)
+                    // The container the application starts gets its dashboards before it starts. A container
+                    // started by another application gets the ones it doesn't have yet, collected only then.
+                    .initializer(container -> LgtmDashboards.collect(environment, getResourceLoader(), properties.getDashboards())
+                            .addMissingTo(container)));
         }
 
     }

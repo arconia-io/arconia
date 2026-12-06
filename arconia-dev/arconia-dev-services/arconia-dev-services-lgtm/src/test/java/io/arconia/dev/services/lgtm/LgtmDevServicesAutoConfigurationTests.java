@@ -1,10 +1,13 @@
 package io.arconia.dev.services.lgtm;
 
 import java.net.URI;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +25,7 @@ import org.testcontainers.grafana.LgtmStackContainer;
 import io.arconia.dev.services.api.registration.DevServiceLink;
 import io.arconia.dev.services.api.registration.DevServiceRegistration;
 import io.arconia.dev.services.tests.BaseDevServicesAutoConfigurationTests;
+import io.arconia.dev.services.tests.DevServiceContainers;
 import io.arconia.dev.services.tests.DisabledIfDockerUnavailable;
 import io.arconia.opentelemetry.autoconfigure.exporter.otlp.Protocol;
 import io.arconia.opentelemetry.autoconfigure.logs.exporter.otlp.OtlpLoggingConnectionDetails;
@@ -234,6 +238,75 @@ class LgtmDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfigura
                         .doesNotContain("RED Metrics");
             }
         });
+    }
+
+    @Test
+    @DisabledIfDockerUnavailable
+    void dashboardsAddedToContainerStartedByAnotherApplication() throws Exception {
+        DevServiceContainers.awaitNoDiscoverableContainer(getServiceName());
+        // The other application has no contributed dashboards, and its own version of a dashboard of this application.
+        try (var discoveredContainer = discoverableContainer(new LgtmDevServicesProperties())) {
+            discoveredContainer.start();
+            discoveredContainer.execInContainer("sh", "-c", "echo 'owner version' > " + LgtmDashboards.CONTAINER_DASHBOARDS_PATH + "/logging.json");
+
+            getContextRunner()
+                    .withSystemProperties("arconia.bootstrap.mode=dev")
+                    .withPropertyValues("arconia.dev.services.lgtm.reuse-strategy=framework")
+                    .run(context -> {
+                        assertThat(context).doesNotHaveBean(getContainerClass());
+                        assertThat(discoveredContainer.execInContainer("cat", LgtmDashboards.CONTAINER_DASHBOARDS_PATH + "/logging.json").getStdout())
+                                .isEqualTo("owner version\n");
+                        assertThat(grafanaEventuallyFinds(discoveredContainer, "Spring Boot Test Dashboard")).isTrue();
+                    });
+        }
+    }
+
+    @Test
+    @DisabledIfDockerUnavailable
+    void dashboardsNotAddedToContainerStartedByAnotherApplicationWithoutProvisioning() throws Exception {
+        DevServiceContainers.awaitNoDiscoverableContainer(getServiceName());
+        var properties = new LgtmDevServicesProperties();
+        properties.getDashboards().setEnabled(false);
+        try (var discoveredContainer = discoverableContainer(properties)) {
+            discoveredContainer.start();
+
+            getContextRunner()
+                    .withSystemProperties("arconia.bootstrap.mode=dev")
+                    .withPropertyValues("arconia.dev.services.lgtm.reuse-strategy=framework")
+                    .run(context -> {
+                        assertThat(context).hasNotFailed().doesNotHaveBean(getContainerClass());
+                        assertThat(discoveredContainer.execInContainer("ls", LgtmDashboards.CONTAINER_DASHBOARDS_PATH).getExitCode()).isNotZero();
+                    });
+        }
+    }
+
+    /**
+     * A container as another application starts it, whose class loader sees none of the
+     * dashboards contributed by this application.
+     */
+    private GenericContainer<?> discoverableContainer(LgtmDevServicesProperties properties) {
+        var otherApplication = new DefaultResourceLoader(new URLClassLoader(new URL[0], null));
+        var dashboards = LgtmDashboards.collect(new MockEnvironment(), otherApplication, properties.getDashboards());
+        return asDiscoverableContainer(LgtmDevServicesAutoConfiguration.createContainer(properties, dashboards), properties, "another-application");
+    }
+
+    /**
+     * Whether Grafana lists a dashboard with the given title within twice the time it takes to
+     * look for added dashboards.
+     */
+    private static boolean grafanaEventuallyFinds(GenericContainer<?> container, String title) throws Exception {
+        var grafanaUrl = "http://%s:%d".formatted(container.getHost(), container.getMappedPort(LgtmDevServicesAutoConfiguration.GRAFANA_PORT));
+        var request = HttpRequest.newBuilder().uri(URI.create(grafanaUrl + "/api/search")).GET().build();
+        long deadline = System.nanoTime() + Duration.ofSeconds(2L * LgtmDashboards.UPDATE_INTERVAL_SECONDS + 5).toNanos();
+        try (var client = HttpClient.newHttpClient()) {
+            while (System.nanoTime() < deadline) {
+                if (client.send(request, HttpResponse.BodyHandlers.ofString()).body().contains(title)) {
+                    return true;
+                }
+                Thread.sleep(500);
+            }
+        }
+        return false;
     }
 
     @Test

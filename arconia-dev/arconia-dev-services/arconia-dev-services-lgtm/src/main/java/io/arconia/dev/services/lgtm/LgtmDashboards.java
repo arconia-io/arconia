@@ -2,11 +2,13 @@ package io.arconia.dev.services.lgtm;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiPredicate;
 
 import org.jspecify.annotations.Nullable;
@@ -20,6 +22,8 @@ import org.springframework.core.io.support.ResourcePatternUtils;
 import org.springframework.util.Assert;
 import org.springframework.util.ClassUtils;
 import org.springframework.util.StringUtils;
+import org.testcontainers.containers.Container.ExecResult;
+import org.testcontainers.containers.ContainerState;
 import org.testcontainers.grafana.LgtmStackContainer;
 import org.testcontainers.images.builder.Transferable;
 
@@ -47,6 +51,13 @@ final class LgtmDashboards {
     static final String CONTAINER_DASHBOARDS_PATH = "/otel-lgtm/dashboards";
 
     /**
+     * How often Grafana looks for dashboards added to {@value #CONTAINER_DASHBOARDS_PATH} while it
+     * runs, as when another application connects to the Dev Service and adds its own. Grafana's
+     * default is much longer.
+     */
+    static final int UPDATE_INTERVAL_SECONDS = 5;
+
+    /**
      * Dashboard provider configuration of the container image, replaced with the Arconia one
      * so that only the Arconia dashboards are provisioned.
      */
@@ -58,10 +69,11 @@ final class LgtmDashboards {
             providers:
               - name: Arconia
                 type: file
+                updateIntervalSeconds: %d
                 options:
                   path: %s
                   foldersFromFilesStructure: false
-            """.formatted(CONTAINER_DASHBOARDS_PATH);
+            """.formatted(UPDATE_INTERVAL_SECONDS, CONTAINER_DASHBOARDS_PATH);
 
     /**
      * Resources extracted from a jar carry no usable permissions, so an explicit mode
@@ -219,6 +231,44 @@ final class LgtmDashboards {
                 Transferable.of(readContent(resource), FILE_MODE), CONTAINER_DASHBOARDS_PATH + "/" + fileName));
         if (home != null) {
             container.withEnv(HOME_DASHBOARD_ENV, CONTAINER_DASHBOARDS_PATH + "/" + home);
+        }
+    }
+
+    /**
+     * Add the dashboards a running container doesn't have yet, as when the application connects
+     * to a Grafana LGTM Dev Service started by another application. A dashboard with the same
+     * file name as one in the container is left as it is, so the dashboards of the application that
+     * started the container stay as they are. Grafana picks up the added dashboards within
+     * {@value #UPDATE_INTERVAL_SECONDS} seconds. The home dashboard is set when the container is
+     * created, so it isn't changed. Nothing is added when the container doesn't provision
+     * the Arconia dashboards, as when its application turned provisioning off.
+     */
+    void addMissingTo(ContainerState container) throws IOException, InterruptedException {
+        Assert.notNull(container, "container cannot be null");
+        if (!enabled || dashboards.isEmpty()) {
+            return;
+        }
+        ExecResult provider = container.execInContainer("cat", PROVIDER_FILE_PATH);
+        ExecResult listing = container.execInContainer("ls", "-1", CONTAINER_DASHBOARDS_PATH);
+        if (provider.getExitCode() != 0 || !provider.getStdout().contains(CONTAINER_DASHBOARDS_PATH) || listing.getExitCode() != 0) {
+            logger.info("The dashboards of this application aren't added to the Grafana LGTM Dev Service started by another "
+                    + "application, since it doesn't provision dashboards");
+            return;
+        }
+        Set<String> existing = Set.of(listing.getStdout().strip().split("\\R"));
+        List<String> added = new ArrayList<>();
+        for (Map.Entry<String, Resource> dashboard : dashboards.entrySet()) {
+            String fileName = dashboard.getKey();
+            if (existing.contains(fileName)) {
+                logger.debug("Grafana dashboard '{}' is already provisioned in the Grafana LGTM Dev Service", fileName);
+                continue;
+            }
+            container.copyFileToContainer(Transferable.of(readContent(dashboard.getValue()), FILE_MODE),
+                    CONTAINER_DASHBOARDS_PATH + "/" + fileName);
+            added.add(fileName);
+        }
+        if (!added.isEmpty()) {
+            logger.info("Added Grafana dashboards {} to the Grafana LGTM Dev Service started by another application", added);
         }
     }
 

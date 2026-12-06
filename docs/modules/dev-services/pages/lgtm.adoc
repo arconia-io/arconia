@@ -159,7 +159,7 @@ arconia:
           home: orders.json
 ----
 
-NOTE: The dashboards are copied into the container when it starts. When the container is reused across application restarts (see `reuse-strategy`), changes to a dashboard file take effect the next time the container is started. When the application connects to a Grafana LGTM Dev Service started by another application, the dashboards are the ones provisioned by that application.
+NOTE: The dashboards are copied into the container when it starts. When the container is reused across application restarts (see `reuse-strategy`), changes to a dashboard file take effect the next time the container is started. When the application connects to a Grafana LGTM Dev Service started by another application, it adds the dashboards that container doesn't have yet, and Grafana shows them within a few seconds. A dashboard with the same file name as one already there is left as that application provisioned it, and so is the home dashboard. Nothing is added when that application turned dashboard provisioning off.
 
 == Using AI Tools
 
