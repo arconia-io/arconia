@@ -29,7 +29,7 @@ The application logs will show you the URL where you can access the LLDAP Manage
 ...i.a.d.s.startup  : Dev Service 'lldap' links: LLDAP Console: http://localhost:<port>
 ----
 
-You can log in with username `admin` and password `password`. The default base DN is `dc=example,dc=com`. The same credentials are used by the application to connect to the LDAP server.
+You can log in with username `admin` and password `password`. The default base DN is `dc=example,dc=com`. The same credentials are used by the application to connect to the LDAP server. To change the base DN or the password, set the `LLDAP_LDAP_BASE_DN` or `LLDAP_LDAP_USER_PASS` environment variable through the `environment` property.
 
 == Configuring the Dev Service
 

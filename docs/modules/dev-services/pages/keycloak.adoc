@@ -8,6 +8,11 @@ It configures the Spring Security libraries on the classpath automatically so th
 * https://docs.spring.io/spring-security/reference/servlet/oauth2/login/index.html[Spring Security OAuth2 Client], to log users in.
 * https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/index.html[Spring Security OAuth2 Resource Server], to validate access tokens.
 
+[NOTE]
+====
+This Dev Service is mutually exclusive with other OIDC dev services. If more than one is active at the same time, the application will fail at startup with a clear error message. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
+====
+
 == Dependencies
 
 include::partial$dependencies.adoc[]
