@@ -32,7 +32,7 @@ publishing {
     publications {
         mavenJava(MavenPublication) {
             pom {
-                name = "Arconia Multitenancy TenantDetails JDBC"
+                name = "Arconia Multitenancy Tenant Details JDBC"
             }
         }
     }
