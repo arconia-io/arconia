@@ -78,7 +78,7 @@ class PostgresqlDevServicesAutoConfigurationTests extends BaseJdbcDevServicesAut
     }
 
     @Test
-    void pgVectorImageConfiguredWhenNotSpringAi() {
+    void postgresImageConfiguredWhenNotSpringAi() {
         getContextRunner()
                 .run(context -> {
                     var container = context.getBean(getContainerClass());
