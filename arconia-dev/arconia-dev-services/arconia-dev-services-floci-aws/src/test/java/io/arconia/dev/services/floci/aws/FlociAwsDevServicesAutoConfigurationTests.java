@@ -16,6 +16,7 @@ import io.arconia.dev.services.tests.BaseDevServicesAutoConfigurationTests;
 import io.arconia.dev.services.tests.DisabledIfDockerUnavailable;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 /**
  * Tests for {@link FlociAwsDevServicesAutoConfiguration}.
@@ -73,6 +74,61 @@ class FlociAwsDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfi
             assertThat(links).extracting(DevServiceLink::url).containsExactly(
                     "http://" + container.getHost() + ":" + container.getMappedPort(FlociContainer.PORT) + "/_floci/ui");
         });
+    }
+
+    @Test
+    void compatImageByDefaultWithInitScripts() {
+        getContextRunner()
+                .withPropertyValues("arconia.dev.services.floci-aws.init-script-paths=classpath:floci/create-bucket.sh")
+                .run(context -> assertThat(context.getEnvironment().getProperty("arconia.dev.services.floci-aws.image-name"))
+                        .isEqualTo(new FlociAwsDevServicesProperties().getImageName() + "-compat"));
+    }
+
+    @Test
+    void configuredImageKeptWithInitScripts() {
+        getContextRunner()
+                .withPropertyValues(
+                        "arconia.dev.services.floci-aws.init-script-paths=classpath:floci/create-bucket.sh",
+                        "arconia.dev.services.floci-aws.image-name=floci/floci:latest-compat")
+                .run(context -> assertThat(context.getEnvironment().getProperty("arconia.dev.services.floci-aws.image-name"))
+                        .isEqualTo("floci/floci:latest-compat"));
+    }
+
+    @Test
+    void defaultImageKeptWithoutInitScripts() {
+        getContextRunner()
+                .run(context -> assertThat(context.getEnvironment().getProperty("arconia.dev.services.floci-aws.image-name"))
+                        .isNull());
+    }
+
+    @Test
+    void initScriptWithUnsupportedTypeFailsStartup() {
+        getContextRunner()
+                .withPropertyValues("arconia.dev.services.floci-aws.init-script-paths=classpath:floci/create-bucket.txt")
+                .run(context -> assertThat(context).hasFailed()
+                        .getFailure()
+                        .hasMessageContaining("classpath:floci/create-bucket.txt")
+                        .hasMessageContaining("neither a shell script (.sh) nor a Python script (.py)"));
+    }
+
+    @Test
+    void validateInitScriptsAcceptsShellAndPythonScripts() {
+        FlociAwsDevServicesAutoConfiguration.validateInitScripts(List.of("classpath:init.sh", "file:/tmp/init.py"));
+    }
+
+    @Test
+    void validateInitScriptsRejectsOtherTypes() {
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> FlociAwsDevServicesAutoConfiguration.validateInitScripts(List.of("classpath:init.sh", "init.json")))
+                .withMessageContaining("'init.json'");
+    }
+
+    @Test
+    void initScriptsKeepTheirOrderInTheContainer() {
+        assertThat(FlociAwsDevServicesAutoConfiguration.initScriptContainerPath(0, "classpath:floci/tables.sh"))
+                .isEqualTo("/etc/floci/init/ready.d/01-tables.sh");
+        assertThat(FlociAwsDevServicesAutoConfiguration.initScriptContainerPath(1, "file:/home/me/buckets.py"))
+                .isEqualTo("/etc/floci/init/ready.d/02-buckets.py");
     }
 
     static class DockerSocketCustomizer implements DevServiceContainerCustomizer<FlociContainer> {

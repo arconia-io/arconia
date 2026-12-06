@@ -42,4 +42,25 @@ class FlociAwsS3DevServiceIT {
         });
     }
 
+    @Test
+    void shouldRunInitScriptsBeforeStartup() {
+        contextRunner
+                .withPropertyValues("arconia.dev.services.floci-aws.init-script-paths=classpath:floci/create-bucket.sh")
+                .run(context -> {
+                    var buckets = context.getBean(S3Client.class).listBuckets().buckets();
+                    assertThat(buckets).anyMatch(b -> b.name().equals("init-script-bucket"));
+                });
+    }
+
+    @Test
+    void shouldFailStartupWhenInitScriptFails() {
+        contextRunner
+                .withPropertyValues(
+                        "arconia.dev.services.floci-aws.init-script-paths=classpath:floci/fail.sh",
+                        "arconia.dev.services.floci-aws.startup-timeout=10s")
+                // Floci stops when a script fails, but the wait strategy only notices it when the startup timeout is over.
+                .run(context -> assertThat(context).hasFailed()
+                        .getFailure().hasStackTraceContaining("Container exited"));
+    }
+
 }

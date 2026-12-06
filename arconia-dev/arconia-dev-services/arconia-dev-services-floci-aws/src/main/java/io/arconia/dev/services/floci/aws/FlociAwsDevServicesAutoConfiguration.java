@@ -18,11 +18,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
+import org.springframework.util.StringUtils;
 import org.testcontainers.utility.DockerImageName;
 
 import software.amazon.awssdk.services.s3.S3Client;
 
 import io.arconia.dev.services.core.autoconfigure.ConditionalOnDevServicesEnabled;
+import io.arconia.dev.services.core.container.ContainerConfigurer;
 import io.arconia.dev.services.core.registration.DevServiceCategories;
 import io.arconia.dev.services.core.registration.DevServicesRegistrar;
 import io.arconia.dev.services.core.registration.DevServicesRegistry;
@@ -44,13 +46,57 @@ public final class FlociAwsDevServicesAutoConfiguration {
 
     static final String UI_PATH = "/_floci/ui";
 
+    /**
+     * Floci runs the scripts in this directory, in the order of their names, once it's ready.
+     */
+    static final String INIT_SCRIPTS_DIRECTORY = "/etc/floci/init/ready.d/";
+
+    /**
+     * The suffix of the image variant that comes with the AWS CLI and boto3 for the init scripts.
+     */
+    static final String COMPAT_TAG_SUFFIX = "-compat";
+
+    private static final List<String> INIT_SCRIPT_EXTENSIONS = List.of(".sh", ".py");
+
+    private static final int INIT_SCRIPT_FILE_MODE = 0644;
+
     private static final String DOCKER_SOCKET_PATH = "/var/run/docker.sock";
 
     private static final String SELINUX_LABEL_DISABLED = "label=disable";
 
     static FlociContainer createContainer(FlociAwsDevServicesProperties properties) {
-        return new FlociContainer(DockerImageName.parse(properties.getImageName()).asCompatibleSubstituteFor(COMPATIBLE_IMAGE_NAME))
+        var container = new FlociContainer(DockerImageName.parse(properties.getImageName()).asCompatibleSubstituteFor(COMPATIBLE_IMAGE_NAME))
                 .withCreateContainerCmdModifier(FlociAwsDevServicesAutoConfiguration::disableSelinuxLabelsWithDockerSocket);
+        List<String> initScriptPaths = properties.getInitScriptPaths();
+        for (int i = 0; i < initScriptPaths.size(); i++) {
+            String initScriptPath = initScriptPaths.get(i);
+            container.withCopyFileToContainer(ContainerConfigurer.resolveMountableFile(initScriptPath, INIT_SCRIPT_FILE_MODE),
+                    initScriptContainerPath(i, initScriptPath));
+        }
+        return container;
+    }
+
+    /**
+     * The path of an init script in the container. Its position in the list prefixes its name,
+     * so that Floci, which runs the scripts in the order of their names, runs them in the order
+     * they are declared, and two scripts with the same name don't overwrite each other.
+     */
+    static String initScriptContainerPath(int index, String initScriptPath) {
+        return INIT_SCRIPTS_DIRECTORY + "%02d-%s".formatted(index + 1, StringUtils.getFilename(initScriptPath));
+    }
+
+    /**
+     * Check that Floci can run every init script, since it silently skips a file of a type it
+     * doesn't know.
+     */
+    static void validateInitScripts(List<String> initScriptPaths) {
+        for (String initScriptPath : initScriptPaths) {
+            if (INIT_SCRIPT_EXTENSIONS.stream().noneMatch(initScriptPath::endsWith)) {
+                throw new IllegalArgumentException(
+                        "Init script '%s' of the Floci AWS Dev Service is neither a shell script (.sh) nor a Python script (.py)"
+                                .formatted(initScriptPath));
+            }
+        }
     }
 
     /**
@@ -87,6 +133,15 @@ public final class FlociAwsDevServicesAutoConfiguration {
 
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
+            var initScriptPaths = bindProperties(FlociAwsDevServicesProperties.CONFIG_PREFIX, FlociAwsDevServicesProperties.class)
+                    .getInitScriptPaths();
+            if (!initScriptPaths.isEmpty()) {
+                validateInitScripts(initScriptPaths);
+                // The init scripts need the AWS CLI or boto3, which only the compat image comes with.
+                setDefaultProperty(FlociAwsDevServicesProperties.CONFIG_PREFIX + ".image-name",
+                        new FlociAwsDevServicesProperties().getImageName() + COMPAT_TAG_SUFFIX);
+            }
+
             var properties = bindProperties(FlociAwsDevServicesProperties.CONFIG_PREFIX, FlociAwsDevServicesProperties.class);
 
             registry.registerDevService(service -> service

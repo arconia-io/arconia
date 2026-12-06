@@ -76,6 +76,15 @@ public class FlociAwsDevServicesProperties implements DevServicesProperties {
      */
     private List<VolumeMapping> volumes = new ArrayList<>();
 
+    /**
+     * Paths to scripts from the classpath or host filesystem that Floci runs once it's ready,
+     * in the order they are declared, to create AWS resources such as S3 buckets or DynamoDB
+     * tables. Shell scripts ({@code .sh}) and Python scripts ({@code .py}) are supported. When
+     * there are scripts, the default image becomes the {@code -compat} variant, which comes with
+     * the AWS CLI and boto3.
+     */
+    private List<String> initScriptPaths = new ArrayList<>();
+
     @Override
     public boolean isEnabled() {
         return enabled;
@@ -155,6 +164,14 @@ public class FlociAwsDevServicesProperties implements DevServicesProperties {
 
     public void setVolumes(List<VolumeMapping> volumes) {
         this.volumes = volumes;
+    }
+
+    public List<String> getInitScriptPaths() {
+        return initScriptPaths;
+    }
+
+    public void setInitScriptPaths(List<String> initScriptPaths) {
+        this.initScriptPaths = initScriptPaths;
     }
 
 }
