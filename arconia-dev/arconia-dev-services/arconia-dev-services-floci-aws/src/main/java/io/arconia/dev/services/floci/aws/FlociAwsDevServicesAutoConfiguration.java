@@ -7,21 +7,15 @@ import java.util.List;
 import com.github.dockerjava.api.command.CreateContainerCmd;
 import com.github.dockerjava.api.model.HostConfig;
 
-import io.awspring.cloud.autoconfigure.s3.S3ClientCustomizer;
 import io.floci.testcontainers.FlociContainer;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
 import org.springframework.util.StringUtils;
 import org.testcontainers.utility.DockerImageName;
-
-import software.amazon.awssdk.services.s3.S3Client;
 
 import io.arconia.dev.services.core.autoconfigure.ConditionalOnDevServicesEnabled;
 import io.arconia.dev.services.core.container.ContainerConfigurer;
@@ -29,7 +23,6 @@ import io.arconia.dev.services.core.registration.DevServiceCategories;
 import io.arconia.dev.services.core.registration.DevServicesRegistrar;
 import io.arconia.dev.services.core.registration.DevServicesRegistry;
 import io.arconia.dev.services.floci.aws.FlociAwsDevServicesAutoConfiguration.FlociAwsDevServicesRegistrar;
-import io.arconia.dev.services.floci.aws.FlociAwsDevServicesAutoConfiguration.S3Configuration;
 
 /**
  * Auto-configuration for Floci AWS Dev Services.
@@ -37,7 +30,7 @@ import io.arconia.dev.services.floci.aws.FlociAwsDevServicesAutoConfiguration.S3
 @AutoConfiguration(before = ServiceConnectionAutoConfiguration.class)
 @ConditionalOnDevServicesEnabled("floci-aws")
 @EnableConfigurationProperties(FlociAwsDevServicesProperties.class)
-@Import({FlociAwsDevServicesRegistrar.class, S3Configuration.class})
+@Import(FlociAwsDevServicesRegistrar.class)
 public final class FlociAwsDevServicesAutoConfiguration {
 
     static final String SERVICE_NAME = "floci-aws";
@@ -45,6 +38,11 @@ public final class FlociAwsDevServicesAutoConfiguration {
     static final String COMPATIBLE_IMAGE_NAME = "floci/floci";
 
     static final String UI_PATH = "/_floci/ui";
+
+    /**
+     * The Spring Cloud AWS property turning on path-style access for all its S3 clients.
+     */
+    static final String S3_PATH_STYLE_PROPERTY = "spring.cloud.aws.s3.path-style-access-enabled";
 
     /**
      * Floci runs the scripts in this directory, in the order of their names, once it's ready.
@@ -144,6 +142,10 @@ public final class FlociAwsDevServicesAutoConfiguration {
 
             var properties = bindProperties(FlociAwsDevServicesProperties.CONFIG_PREFIX, FlociAwsDevServicesProperties.class);
 
+            // Floci serves every bucket from a single endpoint, so the S3 clients of Spring Cloud AWS
+            // use path-style access, unless the application configures otherwise.
+            setDefaultProperty(S3_PATH_STYLE_PROPERTY, true);
+
             registry.registerDevService(service -> service
                     .name(SERVICE_NAME)
                     .title("Floci AWS")
@@ -155,17 +157,6 @@ public final class FlociAwsDevServicesAutoConfiguration {
                     .port(FlociContainer.PORT)
                     // Floci starts its web console in a container of its own on the first request to this path.
                     .link("Floci UI", FlociContainer.PORT, UI_PATH));
-        }
-
-    }
-
-    @Configuration(proxyBeanMethods = false)
-    @ConditionalOnClass(S3Client.class)
-    static class S3Configuration {
-
-        @Bean
-        S3ClientCustomizer flociS3PathStyleCustomizer() {
-            return builder -> builder.forcePathStyle(true);
         }
 
     }

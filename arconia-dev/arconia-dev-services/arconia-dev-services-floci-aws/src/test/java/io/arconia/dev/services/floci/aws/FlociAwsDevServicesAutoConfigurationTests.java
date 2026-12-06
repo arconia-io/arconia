@@ -102,6 +102,21 @@ class FlociAwsDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfi
     }
 
     @Test
+    void s3PathStyleAccessEnabledByDefault() {
+        getContextRunner()
+                .run(context -> assertThat(context.getEnvironment()
+                        .getProperty(FlociAwsDevServicesAutoConfiguration.S3_PATH_STYLE_PROPERTY)).isEqualTo("true"));
+    }
+
+    @Test
+    void configuredS3PathStyleAccessKept() {
+        getContextRunner()
+                .withPropertyValues(FlociAwsDevServicesAutoConfiguration.S3_PATH_STYLE_PROPERTY + "=false")
+                .run(context -> assertThat(context.getEnvironment()
+                        .getProperty(FlociAwsDevServicesAutoConfiguration.S3_PATH_STYLE_PROPERTY)).isEqualTo("false"));
+    }
+
+    @Test
     void initScriptWithUnsupportedTypeFailsStartup() {
         getContextRunner()
                 .withPropertyValues("arconia.dev.services.floci-aws.init-script-paths=classpath:floci/create-bucket.txt")

@@ -43,6 +43,13 @@ class FlociAwsS3DevServiceIT {
     }
 
     @Test
+    void shouldCreateClientWhenPathStyleAccessIsConfigured() {
+        contextRunner
+                .withPropertyValues("spring.cloud.aws.s3.path-style-access-enabled=true")
+                .run(context -> assertThat(context.getBean(S3Client.class).listBuckets().buckets()).isNotNull());
+    }
+
+    @Test
     void shouldRunInitScriptsBeforeStartup() {
         contextRunner
                 .withPropertyValues("arconia.dev.services.floci-aws.init-script-paths=classpath:floci/create-bucket.sh")

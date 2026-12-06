@@ -12,7 +12,7 @@ The Dev Service brings the core of https://awspring.io[Spring Cloud AWS] with it
 
 [NOTE]
 ====
-Floci exposes a single HTTP endpoint for all emulated AWS services. When using Spring Cloud AWS S3, path-style access is enabled while the Floci AWS Dev Service is enabled, also when the application connects to an endpoint of its own instead of the Dev Service.
+Floci exposes a single HTTP endpoint for all emulated AWS services. When using Spring Cloud AWS S3, the Dev Service enables path-style access for you, unless you set `spring.cloud.aws.s3.path-style-access-enabled` yourself.
 ====
 
 [NOTE]
