@@ -9,7 +9,7 @@ It works with Spring Boot libraries that support Ollama, including:
 
 [NOTE]
 ====
-If a native Ollama connection is detected, for example, if you're already running the Ollama application on your laptop, the Ollama Dev Service will not start a container and the native service will be used instead. The detection targets the URL configured via `spring.ai.ollama.base-url`, or `http://localhost:11434` if not set. You can force the use of the container via the `arconia.dev.services.ollama.ignore-native-service` property.
+If a native Ollama service is detected, for example, if you're already running the Ollama application on your laptop, the Ollama Dev Service will not start a container and the native service will be used instead, with the models your application needs pulled into it (see xref:_pulling_models[Pulling Models]). The detection targets the URL configured via `spring.ai.ollama.base-url`, or `http://localhost:11434` if not set. You can force the use of the container via the `arconia.dev.services.ollama.ignore-native-service` property.
 ====
 
 == Dependencies
@@ -26,7 +26,11 @@ By default, when running the application in dev mode, multiple applications runn
 
 == Pulling Models
 
-By default, the Ollama Dev Service starts without any model. You can have one or more models pulled automatically once the container is ready via the `models` property. They are pulled in the order they are declared. A model the container already has, as with a reused container or a mounted model store, is not pulled again, so the Dev Service then starts without reaching the model registry, even offline. Pulling models this way is mostly useful for the OpenAI-compatible integration, since the Spring AI Ollama module has a model initialization of its own (see below).
+The Ollama Dev Service starts without any model. How your application gets the models it needs depends on the Spring AI module it uses. Either way, the models are pulled into the Ollama service your application uses: the container it starts, a container started by another application, or a native service. In the last case, they stay in your Ollama installation.
+
+With the Spring AI Ollama module, Spring AI pulls the models your application is configured with, through its model initialization. The Dev Service sets `spring.ai.ollama.init.pull-model-strategy` to `when_missing` for you, in dev mode and in tests, so the models your application doesn't have yet are pulled at startup. Set the property yourself to change it, for example to `never`. Spring AI pulls the chat, embedding, and decision models it's configured with, its defaults included when you don't configure one. To leave out a kind of model you don't use, set `spring.ai.ollama.init.chat.include`, `spring.ai.ollama.init.embedding.include`, or `spring.ai.ollama.init.decision.include` to `false`.
+
+The Spring AI OpenAI module, which connects to Ollama through the xref:_spring_ai_openai_compatibility[OpenAI-compatible integration], can't pull models. List the models it needs in the `models` property instead, and the Dev Service pulls them before the application connects to Ollama. They are pulled in the order they are declared. A model Ollama already has, as with a reused container, a mounted model store, or a native service, is not pulled again, so the application then starts without reaching the model registry, even offline. In a container started by another application, the other models are left as they are.
 
 [source,yaml]
 ----
@@ -43,7 +47,7 @@ If a pull takes longer than 5 minutes, the application fails to start. For large
 
 [NOTE]
 ====
-The first pull downloads the entire model and can take a long time. To keep the downloaded models across application runs and tests, mount a host directory as the model store of Ollama:
+The first pull downloads the entire model and can take a long time. To keep the downloaded models across application runs and tests, mount a host directory as the model store of Ollama. Mount only the `models` directory: the rest of the `.ollama` directory holds the private key of your Ollama installation.
 
 [source,yaml]
 ----
@@ -52,13 +56,11 @@ arconia:
     services:
       ollama:
         volumes:
-          - host-path: ${user.home}/.ollama
-            container-path: /root/.ollama
+          - host-path: ${user.home}/.ollama/models
+            container-path: /root/.ollama/models
 ----
 
 Setting the `reuse-strategy` property to `testcontainers` also avoids the cost at every application restart in dev mode, but the container is then no longer discoverable by other applications, and it doesn't apply to tests.
-
-Only containers started by the application are affected. When the application connects to a container started by another application, its models are left untouched. To have the models the application uses pulled into such a container too, use the model initialization of Spring AI Ollama, which works with any Ollama service: set `spring.ai.ollama.init.pull-model-strategy` to `when_missing`.
 ====
 
 == Spring AI OpenAI Compatibility
@@ -143,7 +145,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.models`
 | `[]`
-| Names of the models to pull into the dev service once the container is ready, such as `qwen3:0.6b`. They are pulled in the order they are declared. When empty (default), no model is pulled.
+| Names of the models to pull into the Ollama service the application uses, such as `qwen3:0.6b`, for the Spring AI OpenAI integration, which can't pull models. They are pulled in the order they are declared. When empty (default), no model is pulled.
 
 | `arconia.dev.services.{service-name}.pull-timeout`
 | `5m`

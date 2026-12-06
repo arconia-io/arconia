@@ -12,6 +12,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.env.Environment;
 import org.springframework.util.ClassUtils;
 import org.testcontainers.ollama.OllamaContainer;
 
@@ -52,8 +53,8 @@ public final class OllamaOpenAiDevServicesAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(OpenAiConnectionDetails.class)
-    OllamaOpenAiConnectionDetails ollamaOpenAiConnectionDetails(BeanFactory beanFactory) {
-        return new OllamaOpenAiConnectionDetails(() -> openAiBaseUrl(resolveOllamaEndpoint(beanFactory)));
+    OllamaOpenAiConnectionDetails ollamaOpenAiConnectionDetails(BeanFactory beanFactory, Environment environment) {
+        return new OllamaOpenAiConnectionDetails(() -> openAiBaseUrl(resolveOllamaEndpoint(beanFactory, environment)));
     }
 
     /**
@@ -69,11 +70,11 @@ public final class OllamaOpenAiDevServicesAutoConfiguration {
     /**
      * The endpoint of the Ollama service the application uses: the container the application
      * started, or else what the Spring AI Ollama module connects to (a container discovered from
-     * another application, or a native Ollama service), or else the default address of a native
-     * Ollama service, the one checked before starting a container. Several containers or
-     * connection details are ambiguous, and reported as such.
+     * another application, or a native Ollama service), or else the address of the native Ollama
+     * service, the one checked before starting a container. Several containers or connection
+     * details are ambiguous, and reported as such.
      */
-    private static String resolveOllamaEndpoint(BeanFactory beanFactory) {
+    private static String resolveOllamaEndpoint(BeanFactory beanFactory, Environment environment) {
         OllamaContainer container = beanFactory.getBeanProvider(OllamaContainer.class).getIfAvailable();
         if (container != null) {
             return container.getEndpoint();
@@ -86,7 +87,7 @@ public final class OllamaOpenAiDevServicesAutoConfiguration {
             }
         }
 
-        return OllamaDevServicesAutoConfiguration.DEFAULT_OLLAMA_BASE_URL;
+        return OllamaNativeService.resolveBaseUrl(environment);
     }
 
     /**

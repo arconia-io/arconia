@@ -70,7 +70,7 @@ class OllamaOpenAiDevServicesAutoConfigurationIT {
         OllamaDevServicesProperties properties = new OllamaDevServicesProperties();
         DevServiceContainers.awaitNoDiscoverableContainer("ollama");
         try (OllamaContainer discoveredContainer = DevServiceContainers.discoverable(
-                new ArconiaOllamaContainer(properties), properties, "ollama", "another-application")) {
+                OllamaDevServicesAutoConfiguration.createContainer(properties), properties, "ollama", "another-application")) {
             discoveredContainer.start();
 
             contextRunner
@@ -95,7 +95,7 @@ class OllamaOpenAiDevServicesAutoConfigurationIT {
         OllamaDevServicesProperties properties = new OllamaDevServicesProperties();
         DevServiceContainers.awaitNoDiscoverableContainer("ollama");
         try (OllamaContainer discoveredContainer = DevServiceContainers.discoverable(
-                new ArconiaOllamaContainer(properties), properties, "ollama", "another-application")) {
+                OllamaDevServicesAutoConfiguration.createContainer(properties), properties, "ollama", "another-application")) {
             discoveredContainer.start();
 
             contextRunner

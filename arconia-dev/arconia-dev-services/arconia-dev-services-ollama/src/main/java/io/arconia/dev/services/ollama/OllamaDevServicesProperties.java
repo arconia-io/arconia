@@ -83,8 +83,9 @@ public class OllamaDevServicesProperties implements DevServicesProperties {
     private boolean ignoreNativeService = false;
 
     /**
-     * Names of the models to pull into the dev service once the container is ready, such as `qwen3:0.6b`.
-     * They are pulled in the order they are declared. When empty (default), no model is pulled.
+     * Names of the models to pull into the Ollama service the application uses, such as `qwen3:0.6b`,
+     * for the Spring AI OpenAI integration, which can't pull models. They are pulled in the order they
+     * are declared. When empty (default), no model is pulled.
      */
     private List<String> models = new ArrayList<>();
 

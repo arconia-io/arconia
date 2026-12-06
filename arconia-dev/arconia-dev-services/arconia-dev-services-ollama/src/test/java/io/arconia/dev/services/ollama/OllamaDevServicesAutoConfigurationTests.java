@@ -12,9 +12,11 @@ import org.springframework.boot.testcontainers.beans.TestcontainerBeanDefinition
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.ollama.OllamaContainer;
+import org.testcontainers.utility.DockerImageName;
 
 import io.arconia.dev.services.api.registration.DevServiceLabels;
 import io.arconia.dev.services.tests.BaseDevServicesAutoConfigurationTests;
+import io.arconia.dev.services.tests.DevServiceContainers;
 import io.arconia.dev.services.tests.DisabledIfDockerUnavailable;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -47,7 +49,7 @@ class OllamaDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfigu
     @Override
     protected GenericContainer<?> createDiscoverableContainer(String ownerId) {
         var properties = new OllamaDevServicesProperties();
-        return asDiscoverableContainer(new ArconiaOllamaContainer(properties), properties, ownerId);
+        return asDiscoverableContainer(OllamaDevServicesAutoConfiguration.createContainer(properties), properties, ownerId);
     }
 
     @Override
@@ -94,14 +96,83 @@ class OllamaDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfigu
     }
 
     @Test
+    void modelsPulledIntoDiscoveredContainer() throws Exception {
+        DevServiceContainers.awaitNoDiscoverableContainer(getServiceName());
+        try (var discoveredContainer = createDiscoverableContainer("another-application")) {
+            discoveredContainer.start();
+
+            getContextRunner()
+                    .withSystemProperties("arconia.bootstrap.mode=dev")
+                    .withPropertyValues("arconia.dev.services.ollama.reuse-strategy=framework",
+                            "arconia.dev.services.ollama.models=" + TEST_MODEL)
+                    .run(context -> {
+                        assertThat(context).doesNotHaveBean(getContainerClass());
+                        var result = discoveredContainer.execInContainer("ollama", "list");
+                        assertThat(result.getExitCode()).isZero();
+                        assertThat(result.getStdout()).contains(TEST_MODEL);
+                    });
+        }
+    }
+
+    @Test
+    void springAiPullsMissingModelsByDefault() {
+        getContextRunner().run(context -> assertThat(context.getEnvironment()
+                .getProperty(OllamaDevServicesAutoConfiguration.PULL_MODEL_STRATEGY_PROPERTY)).isEqualTo("when_missing"));
+    }
+
+    @Test
+    void springAiPullStrategyConfiguredByTheApplicationIsKept() {
+        getContextRunner()
+                .withPropertyValues(OllamaDevServicesAutoConfiguration.PULL_MODEL_STRATEGY_PROPERTY + "=never")
+                .run(context -> assertThat(context.getEnvironment()
+                        .getProperty(OllamaDevServicesAutoConfiguration.PULL_MODEL_STRATEGY_PROPERTY)).isEqualTo("never"));
+    }
+
+    @Test
+    void nativeServiceUsedInsteadOfContainer() throws Exception {
+        try (var ollama = FakeOllamaService.start()) {
+            getContextRunner()
+                    .withPropertyValues("arconia.dev.services.ollama.ignore-native-service=false",
+                            "spring.ai.ollama.base-url=" + ollama.baseUrl(),
+                            "arconia.dev.services.ollama.models=" + TEST_MODEL)
+                    .run(context -> {
+                        assertThat(context).hasNotFailed();
+                        assertThat(context).doesNotHaveBean(getContainerClass());
+                        assertThat(context.getEnvironment().getProperty(OllamaDevServicesAutoConfiguration.PULL_MODEL_STRATEGY_PROPERTY))
+                                .isEqualTo("when_missing");
+                    });
+        }
+    }
+
+    @Test
+    void modelsPulledIntoNativeService() {
+        // An Ollama container the application reaches only through its base URL, as it would a native service.
+        try (var nativeOllama = new OllamaContainer(DockerImageName.parse(new OllamaDevServicesProperties().getImageName())
+                .asCompatibleSubstituteFor(ArconiaOllamaContainer.COMPATIBLE_IMAGE_NAME))) {
+            nativeOllama.start();
+
+            getContextRunner()
+                    .withPropertyValues("arconia.dev.services.ollama.ignore-native-service=false",
+                            "spring.ai.ollama.base-url=" + nativeOllama.getEndpoint(),
+                            "arconia.dev.services.ollama.models=" + TEST_MODEL)
+                    .run(context -> {
+                        assertThat(context).doesNotHaveBean(getContainerClass());
+                        var result = nativeOllama.execInContainer("ollama", "list");
+                        assertThat(result.getExitCode()).isZero();
+                        assertThat(result.getStdout()).contains(TEST_MODEL);
+                    });
+        }
+    }
+
+    @Test
     void modelsAlreadyAvailableNotPulledAgain() {
         var properties = new OllamaDevServicesProperties();
         properties.setModels(List.of(TEST_MODEL));
-        try (var container = new ArconiaOllamaContainer(properties)) {
+        try (var container = OllamaDevServicesAutoConfiguration.createContainer(properties)) {
             container.start();
             // A pull can't complete within this timeout, so the model must be skipped.
             properties.setPullTimeout(Duration.ofMillis(1));
-            assertThatNoException().isThrownBy(container::pullMissingModels);
+            assertThatNoException().isThrownBy(() -> OllamaModels.pullMissing(container, properties));
         }
     }
 

@@ -137,6 +137,15 @@ class OllamaOpenAiDevServicesAutoConfigurationTests {
                 });
     }
 
+    @Test
+    void fallsBackToConfiguredOllamaUrlWhenNoContainer() {
+        // The same address the native Ollama service is looked for at.
+        contextRunnerWithoutContainer
+                .withPropertyValues("spring.ai.ollama.base-url=http://custom-host:8080")
+                .run(context -> assertThat(context.getBean(OpenAiConnectionDetails.class).getBaseUrl())
+                        .isEqualTo("http://custom-host:8080/v1"));
+    }
+
     @Configuration(proxyBeanMethods = false)
     static class OwnOpenAiConnectionDetailsConfiguration {
 
