@@ -1,6 +1,8 @@
 package io.arconia.dev.services.core.registration;
 
 import java.io.IOException;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -661,6 +663,55 @@ class DevServicesRegistryTests {
                         throw new IOException("virtual host refused");
                     })))
                     .withMessage("Dev Service 'postgres': failed to initialize the container abc123 started by another application: virtual host refused");
+            assertThat(beanFactory.getBeanDefinitionNames()).isEmpty();
+        }
+
+        @Test
+        void whenDiscoveredContainerIsStillStartingThenInitializerIsTriedAgain() {
+            AtomicInteger attempts = new AtomicInteger();
+            DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer(Instant.now()));
+
+            // The container runs, but the application that started it is still waiting for it to be ready.
+            registerSharedDevService(registry, service -> service.initializer(container -> {
+                if (attempts.incrementAndGet() < 3) {
+                    throw new IOException("broker not ready");
+                }
+            }));
+
+            assertThat(attempts).hasValue(3);
+            assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class))).isTrue();
+        }
+
+        @Test
+        void whenDiscoveredContainerStartedLongAgoThenInitializerIsNotTriedAgain() {
+            AtomicInteger attempts = new AtomicInteger();
+            DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer(Instant.now().minus(Duration.ofHours(1))));
+
+            // Past its startup timeout the container is ready, so the failure is reported right away.
+            assertThatIllegalStateException()
+                    .isThrownBy(() -> registerSharedDevService(registry, service -> service.initializer(container -> {
+                        attempts.incrementAndGet();
+                        throw new IOException("virtual host refused");
+                    })))
+                    .withMessage("Dev Service 'postgres': failed to initialize the container abc123 started by another application: virtual host refused");
+            assertThat(attempts).hasValue(1);
+        }
+
+        @Test
+        void whenDiscoveredContainerNeverGetsReadyThenRegistrationFailsAtTheStartupTimeout() {
+            AtomicInteger attempts = new AtomicInteger();
+            DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer(Instant.now()));
+
+            assertThatIllegalStateException()
+                    .isThrownBy(() -> registerSharedDevService(registry, service -> service
+                            .properties(TestDevServicesProperties.FRAMEWORK.withStartupTimeout(Duration.ofSeconds(2)))
+                            .initializer(container -> {
+                                attempts.incrementAndGet();
+                                throw new IOException("broker not ready");
+                            })))
+                    .withMessageStartingWith("Dev Service 'postgres': failed to initialize the container abc123 started by another application: broker not ready. The container was still starting")
+                    .withCauseInstanceOf(IOException.class);
+            assertThat(attempts).hasValueGreaterThan(1);
             assertThat(beanFactory.getBeanDefinitionNames()).isEmpty();
         }
 

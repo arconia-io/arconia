@@ -1,5 +1,6 @@
 package io.arconia.dev.services.core.registration;
 
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.Objects;
 
@@ -26,12 +27,16 @@ public final class DiscoveredContainer {
     @Nullable
     private final DevServicesProperties properties;
 
+    @Nullable
+    private final Instant createdAt;
+
     private DiscoveredContainer(Builder builder) {
         Assert.notNull(builder.containerInfo, "containerInfo cannot be null");
         Assert.hasText(builder.host, "host cannot be null or empty");
         this.containerInfo = builder.containerInfo;
         this.host = builder.host;
         this.properties = builder.properties;
+        this.createdAt = builder.createdAt;
     }
 
     /**
@@ -90,6 +95,15 @@ public final class DiscoveredContainer {
                         .formatted(containerPort, containerInfo.getId())));
     }
 
+    /**
+     * When the container was created, if the container runtime reported it. It tells whether
+     * the container may still be starting.
+     */
+    @Nullable
+    Instant createdAt() {
+        return createdAt;
+    }
+
     @Override
     public String toString() {
         return "discovered container %s of dev service '%s'".formatted(ContainerRuntimeInfo.shortId(containerInfo.getId()), serviceName());
@@ -109,6 +123,8 @@ public final class DiscoveredContainer {
         private String host;
         @Nullable
         private DevServicesProperties properties;
+        @Nullable
+        private Instant createdAt;
 
         private Builder() {}
 
@@ -133,6 +149,14 @@ public final class DiscoveredContainer {
          */
         public Builder properties(@Nullable DevServicesProperties properties) {
             this.properties = properties;
+            return this;
+        }
+
+        /**
+         * When the container was created, if known.
+         */
+        Builder createdAt(@Nullable Instant createdAt) {
+            this.createdAt = createdAt;
             return this;
         }
 

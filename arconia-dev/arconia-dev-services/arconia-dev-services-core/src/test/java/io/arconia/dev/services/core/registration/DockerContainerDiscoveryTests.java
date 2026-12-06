@@ -1,5 +1,6 @@
 package io.arconia.dev.services.core.registration;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -107,6 +108,24 @@ class DockerContainerDiscoveryTests {
         assertThat(DockerContainerDiscovery.select(List.of(container), "docker.host", "postgres"))
                 .singleElement()
                 .satisfies(candidate -> assertThat(candidate.host()).isEqualTo("docker.host"));
+    }
+
+    @Test
+    void candidatesCarryWhenTheyWereCreated() {
+        Container container = container("abc", 100L, "another-application");
+
+        assertThat(DockerContainerDiscovery.select(List.of(container), "localhost", "postgres"))
+                .singleElement()
+                .satisfies(candidate -> assertThat(candidate.createdAt()).isEqualTo(Instant.ofEpochSecond(100L)));
+    }
+
+    @Test
+    void whenCreationTimeIsUnknownThenCandidateCarriesNone() {
+        Container container = container("abc", null, "another-application");
+
+        assertThat(DockerContainerDiscovery.select(List.of(container), "localhost", "postgres"))
+                .singleElement()
+                .satisfies(candidate -> assertThat(candidate.createdAt()).isNull());
     }
 
     private static List<String> candidateIds(List<Container> containers) {

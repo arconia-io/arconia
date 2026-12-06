@@ -355,6 +355,8 @@ protected void containerIsStarted(InspectContainerResponse containerInfo) {
 
 An initializer can run several times on the same container, also from several applications at once: when a container is reused, and every time an application discovers it, including after each restart of Spring Boot DevTools. So it must be idempotent, and it must only add what is missing, never change or remove what exists, since other applications may rely on it. When something it would add exists in a different form, skip it with a warning or fail with a message that tells the user how to solve it. A failure stops the startup of the application, also for a discovered container: starting a container of its own instead would split a service the applications share on purpose.
 
+A discovered container may still be starting, when the applications sharing it are started together. So when the initializer fails on a container created less than the `startup-timeout` of the Dev Service ago, the framework runs it again, with short pauses, until it succeeds or that time has passed. On an older container, a failure is reported right away. The time is counted with the `startup-timeout` of the application that discovers the container, one more reason to give the applications sharing a Dev Service the same configuration.
+
 Setup that can't follow these rules doesn't belong in an initializer. That's the case of scripts provided by the user, such as the `init-script-paths` of the database and Floci AWS Dev Services: they can't be assumed to be idempotent, so they apply only to the container the application starts, and a discovered container is used as it runs.
 
 == Supporting the Shared Network

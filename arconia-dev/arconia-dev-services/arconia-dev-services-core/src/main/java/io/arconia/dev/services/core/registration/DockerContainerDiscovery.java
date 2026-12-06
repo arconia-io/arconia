@@ -1,5 +1,6 @@
 package io.arconia.dev.services.core.registration;
 
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -111,6 +112,7 @@ final class DockerContainerDiscovery implements ContainerDiscovery {
             return DiscoveredContainer.builder()
                     .containerInfo(ContainerRuntimeInfo.toContainerInfo(dockerContainer))
                     .host(host)
+                    .createdAt(dockerContainer.getCreated() != null ? Instant.ofEpochSecond(dockerContainer.getCreated()) : null)
                     .build();
         } catch (Exception ex) {
             logger.debug("Dev Service '{}': skipping the discovered container {}", serviceName, dockerContainer.getId(), ex);

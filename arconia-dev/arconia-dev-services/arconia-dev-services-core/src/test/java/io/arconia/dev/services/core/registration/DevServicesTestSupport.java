@@ -1,5 +1,6 @@
 package io.arconia.dev.services.core.registration;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -151,6 +152,18 @@ final class DevServicesTestSupport {
      */
     static DiscoveredContainer discoveredContainer(String serviceName) {
         return discoveredContainer(Map.of(DevServiceLabels.NAME, serviceName));
+    }
+
+    /**
+     * A running {@code postgres} container started by another application and created at the given time.
+     */
+    static DiscoveredContainer discoveredContainer(Instant createdAt) {
+        DiscoveredContainer container = discoveredContainer();
+        return DiscoveredContainer.builder()
+                .containerInfo(container.containerInfo())
+                .host(container.host())
+                .createdAt(createdAt)
+                .build();
     }
 
     static DiscoveredContainer discoveredContainer(Map<String, String> additionalLabels) {

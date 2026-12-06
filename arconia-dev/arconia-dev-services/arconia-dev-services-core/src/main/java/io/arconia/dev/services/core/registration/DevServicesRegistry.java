@@ -1,5 +1,7 @@
 package io.arconia.dev.services.core.registration;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -61,6 +63,12 @@ import io.arconia.dev.services.core.registration.DevServiceDefinition.PortBindin
 public final class DevServicesRegistry {
 
     private static final Logger logger = LoggerFactory.getLogger(DevServicesRegistry.class);
+
+    private static final Duration INITIALIZER_RETRY_DELAY = Duration.ofMillis(250);
+
+    private static final Duration INITIALIZER_RETRY_MAX_DELAY = Duration.ofSeconds(2);
+
+    private static final String STILL_STARTING_HINT = ". The container was still starting, so the initialization was tried again until the startup timeout of the Dev Service had passed since the container was created.";
 
     private final BeanDefinitionRegistry beanDefinitionRegistry;
 
@@ -246,6 +254,7 @@ public final class DevServicesRegistry {
                     .containerInfo(discovered.containerInfo())
                     .host(discovered.host())
                     .properties(service.properties())
+                    .createdAt(discovered.createdAt())
                     .build();
             Map<Class<?>, ConnectionDetails> registered;
             try {
@@ -282,6 +291,11 @@ public final class DevServicesRegistry {
 
     /**
      * Run the initializer of the dev service, if any, on a discovered container.
+     * <p>
+     * The container is only known to be running: the application that started it may still be
+     * waiting for it to be ready. So a failing initializer is tried again, with pauses that start
+     * short and grow, for as long as the container can still be starting. Past that point, a
+     * failure is a real one and is reported right away.
      */
     private static void initialize(DevServiceDefinition service, DiscoveredContainer container) {
         ThrowingConsumer<ContainerState> initializer = service.initializer();
@@ -289,13 +303,56 @@ public final class DevServicesRegistry {
             return;
         }
         String containerId = ContainerRuntimeInfo.shortId(container.containerInfo().getId());
+        ContainerState containerState = new DiscoveredContainerState(container);
+        Instant startupDeadline = startupDeadline(service, container);
+        Duration pause = INITIALIZER_RETRY_DELAY;
+        boolean triedAgain = false;
         logger.debug("Dev Service '{}': initializing the discovered container {}", service.name(), containerId);
-        try {
-            initializer.acceptWithException(new DiscoveredContainerState(container));
-        } catch (Exception ex) {
-            throw new IllegalStateException("Dev Service '%s': failed to initialize the container %s started by another application: %s"
-                    .formatted(service.name(), containerId, ex.getMessage()), ex);
+        while (true) {
+            try {
+                initializer.acceptWithException(containerState);
+                return;
+            } catch (Exception ex) {
+                if (!Instant.now().plus(pause).isBefore(startupDeadline)) {
+                    throw new IllegalStateException("Dev Service '%s': failed to initialize the container %s started by another application: %s%s"
+                            .formatted(service.name(), containerId, ex.getMessage(), triedAgain ? STILL_STARTING_HINT : ""), ex);
+                }
+                if (!triedAgain) {
+                    logger.info("Dev Service '{}': the container {} started by another application is still starting. Waiting for it to be ready.",
+                            service.name(), containerId);
+                    logger.debug("Dev Service '{}': initialization failure", service.name(), ex);
+                    triedAgain = true;
+                }
+                try {
+                    Thread.sleep(pause);
+                } catch (InterruptedException interruption) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException("Dev Service '%s': interrupted while waiting for the container %s started by another application to be ready"
+                            .formatted(service.name(), containerId), ex);
+                }
+                Duration longerPause = pause.multipliedBy(2);
+                pause = longerPause.compareTo(INITIALIZER_RETRY_MAX_DELAY) < 0 ? longerPause : INITIALIZER_RETRY_MAX_DELAY;
+            }
         }
+    }
+
+    /**
+     * Until when a discovered container can still be starting: the startup timeout of the dev
+     * service after the container was created. It is in the past when the container is older
+     * than that, or when the container runtime didn't report its creation time.
+     * <p>
+     * The creation time comes from the clock of the container runtime, which can be ahead of the
+     * one of this machine, so the deadline is never further away than the startup timeout.
+     */
+    private static Instant startupDeadline(DevServiceDefinition service, DiscoveredContainer container) {
+        Instant createdAt = container.createdAt();
+        if (createdAt == null) {
+            return Instant.MIN;
+        }
+        Duration startupTimeout = service.properties().getStartupTimeout();
+        Instant deadline = createdAt.plus(startupTimeout);
+        Instant latestDeadline = Instant.now().plus(startupTimeout);
+        return deadline.isBefore(latestDeadline) ? deadline : latestDeadline;
     }
 
     /**
