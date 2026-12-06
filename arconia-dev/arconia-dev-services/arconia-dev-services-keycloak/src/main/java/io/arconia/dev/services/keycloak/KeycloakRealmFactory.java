@@ -34,6 +34,12 @@ final class KeycloakRealmFactory {
      */
     private static final Pattern USERNAME = Pattern.compile("[a-z0-9._-]+");
 
+    /**
+     * Realm names that can be used as they are in the name of the realm file and in the URLs of
+     * the realm, such as its issuer URI.
+     */
+    private static final Pattern REALM_NAME = Pattern.compile("[A-Za-z0-9._-]+");
+
     private static final String EMAIL_DOMAIN = "arconia.io";
 
     /**
@@ -52,6 +58,9 @@ final class KeycloakRealmFactory {
         Assert.state(!KeycloakRealmMetadata.MASTER_REALM.equals(realmName),
                 () -> "the generated realm cannot be named '%s', since Keycloak creates that realm itself; set another name in '%s.realm.name'"
                         .formatted(KeycloakRealmMetadata.MASTER_REALM, KeycloakDevServicesProperties.CONFIG_PREFIX));
+        Assert.state(REALM_NAME.matcher(realmName).matches(),
+                () -> "the realm name '%s' in '%s.realm.name' must consist of letters, digits, '.', '_' or '-'"
+                        .formatted(realmName, KeycloakDevServicesProperties.CONFIG_PREFIX));
 
         Map<String,User> users = resolveUsers(properties);
         validateUsers(users);

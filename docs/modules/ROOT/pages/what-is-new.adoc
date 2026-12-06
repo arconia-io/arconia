@@ -58,6 +58,8 @@ We provide an automated way to upgrade your project to the latest version of Arc
 === Keycloak
 
 * When the Keycloak Dev Service configures the OAuth2 Resource Server, Spring Boot now reads the signature algorithms from the realm instead of expecting `RS256`. Tokens from a realm signing with another algorithm, such as ES256, are now accepted. For that, the Dev Service sets `spring.security.oauth2.resourceserver.jwt.jwk-set-uri` to empty instead of the key set URL of the realm, and no longer sets `jws-algorithms`. `OidcConnectionDetails` and `KeycloakConnectionDetails` no longer have a `getJwkSetUri()` method. Learn more about xref:dev-services:keycloak.adoc#_protecting_a_resource_server[Protecting a Resource Server].
+* The Keycloak Dev Service now brings ShrinkWrap, as the Keycloak Testcontainers module does, so a `DevServiceContainerCustomizer` can deploy your own Keycloak providers with `withProviderClassesFrom(...)`.
+* The name of the generated realm (`realm.name`) is now checked when the application starts: it must consist of letters, digits, `.`, `_` or `-`, since it becomes part of the URLs of the realm.
 
 === MySQL and MariaDB
 

@@ -83,6 +83,18 @@ class KeycloakRealmFactoryTests {
     }
 
     @Test
+    void shouldFailWhenTheRealmNameCannotBeUsedInAUrl() {
+        // The name becomes part of the realm file name and of the issuer URI as it is.
+        var properties = new KeycloakDevServicesProperties();
+        properties.getRealm().setName("my realm");
+
+        assertThatThrownBy(() -> KeycloakRealmFactory.generateRealmJson(properties))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("'my realm'")
+                .hasMessageContaining(KeycloakDevServicesProperties.CONFIG_PREFIX + ".realm.name");
+    }
+
+    @Test
     void shouldCreateTheDefaultUsersAndRoles() {
         RealmRepresentation realm = generate(new KeycloakDevServicesProperties());
 
