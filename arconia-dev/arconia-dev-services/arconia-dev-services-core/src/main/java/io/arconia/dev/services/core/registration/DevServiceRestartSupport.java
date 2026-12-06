@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 
@@ -46,6 +48,12 @@ final class DevServiceRestartSupport {
      * The containers this process keeps across restarts. One per JVM, as the {@code restart} scope is.
      */
     private static final Map<GenericContainer<?>, KeptContainer> KEPT_CONTAINERS = new LinkedHashMap<>();
+
+    /**
+     * The containers started by other applications that this process has initialized. One per JVM,
+     * so that they are remembered across restarts.
+     */
+    private static final Set<InitializedContainer> INITIALIZED_CONTAINERS = ConcurrentHashMap.newKeySet();
 
     private static final AtomicBoolean SHUTDOWN_HANDLER_REGISTERED = new AtomicBoolean();
 
@@ -128,6 +136,30 @@ final class DevServiceRestartSupport {
     }
 
     /**
+     * Whether this process has already initialized the given container, started by another
+     * application, for the dev service. If so, the container is left as it is after a restart:
+     * like any change to the configuration of a dev service, a change to what its initializer does
+     * takes effect once the application is stopped and started again.
+     */
+    boolean hasInitialized(String serviceName, String containerId) {
+        return INITIALIZED_CONTAINERS.contains(new InitializedContainer(serviceName, containerId));
+    }
+
+    /**
+     * Remember that this process has initialized the given container for the dev service.
+     */
+    void rememberInitialized(String serviceName, String containerId) {
+        INITIALIZED_CONTAINERS.add(new InitializedContainer(serviceName, containerId));
+    }
+
+    /**
+     * Forget the containers this process has initialized.
+     */
+    static void forgetInitializedContainers() {
+        INITIALIZED_CONTAINERS.clear();
+    }
+
+    /**
      * Stop the containers kept across restarts, at JVM exit. A container reused via
      * Testcontainers is left running, as everywhere else.
      */
@@ -194,6 +226,8 @@ final class DevServiceRestartSupport {
      * A container kept across restarts: the dev service it belongs to, and whether it is reused
      * via Testcontainers, decided when it is kept.
      */
+    private record InitializedContainer(String serviceName, String containerId) {}
+
     private record KeptContainer(String serviceName, boolean reused) {}
 
     private Scope requireRestartScope() {

@@ -3,6 +3,7 @@ package io.arconia.dev.services.core.registration;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -35,6 +36,7 @@ import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.DefaultResourceLoader;
+import org.springframework.util.function.ThrowingConsumer;
 import org.testcontainers.containers.ContainerState;
 import org.testcontainers.containers.GenericContainer;
 
@@ -61,6 +63,7 @@ import io.arconia.dev.services.core.registration.DevServicesTestSupport.TestNetw
 import io.arconia.dev.services.core.registration.DevServicesTestSupport.TestPostgresContainer;
 
 import static io.arconia.dev.services.core.registration.DevServicesTestSupport.discoveredContainer;
+import static io.arconia.dev.services.core.registration.DevServicesTestSupport.discoveredContainerWithId;
 import static io.arconia.dev.services.core.registration.DevServicesTestSupport.enableDevMode;
 import static io.arconia.dev.services.core.registration.DevServicesTestSupport.enableTestMode;
 import static io.arconia.dev.services.core.registration.DevServicesTestSupport.registerFactoryDevService;
@@ -92,6 +95,8 @@ class DevServicesRegistryTests {
         resetBootstrapMode();
         // The containers kept across restarts are tracked per JVM: none is left for the next test.
         DevServiceRestartSupport.stopKeptContainers();
+        // So are the discovered containers the application has initialized.
+        DevServiceRestartSupport.forgetInitializedContainers();
     }
 
     @Nested
@@ -713,6 +718,52 @@ class DevServicesRegistryTests {
                     .withCauseInstanceOf(IOException.class);
             assertThat(attempts).hasValueGreaterThan(1);
             assertThat(beanFactory.getBeanDefinitionNames()).isEmpty();
+        }
+
+        @Test
+        void whenSameContainerDiscoveredAfterRestartThenInitializerIsNotRunAgain() {
+            AtomicInteger runs = new AtomicInteger();
+
+            registerSharedDevService(registryDiscovering(beanFactory, discoveredContainer()),
+                    service -> service.initializer(container -> runs.incrementAndGet()));
+            // A DevTools restart: a new bean factory in the same JVM, discovering the same container.
+            var restartedBeanFactory = new DefaultListableBeanFactory();
+            registerSharedDevService(registryDiscovering(restartedBeanFactory, discoveredContainer()),
+                    service -> service.initializer(container -> runs.incrementAndGet()));
+
+            // As ADR 0005 states, a change to the configuration of a dev service takes effect on the next start.
+            assertThat(runs).hasValue(1);
+            assertThat(restartedBeanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class))).isTrue();
+        }
+
+        @Test
+        void whenAnotherContainerDiscoveredAfterRestartThenInitializerRunsOnIt() {
+            List<String> initialized = new ArrayList<>();
+
+            registerSharedDevService(registryDiscovering(beanFactory, discoveredContainer()),
+                    service -> service.initializer(container -> initialized.add(container.getContainerId())));
+            // The application that started the container was stopped and started again in the meantime.
+            registerSharedDevService(registryDiscovering(new DefaultListableBeanFactory(), discoveredContainerWithId("def456")),
+                    service -> service.initializer(container -> initialized.add(container.getContainerId())));
+
+            assertThat(initialized).containsExactly("abc123", "def456");
+        }
+
+        @Test
+        void whenInitializingDiscoveredContainerFailedThenInitializerRunsAgainAfterRestart() {
+            AtomicInteger runs = new AtomicInteger();
+            ThrowingConsumer<ContainerState> failingOnce = container -> {
+                if (runs.incrementAndGet() == 1) {
+                    throw new IOException("virtual host refused");
+                }
+            };
+
+            assertThatIllegalStateException().isThrownBy(() -> registerSharedDevService(
+                    registryDiscovering(beanFactory, discoveredContainer()), service -> service.initializer(failingOnce)));
+            registerSharedDevService(registryDiscovering(new DefaultListableBeanFactory(), discoveredContainer()),
+                    service -> service.initializer(failingOnce));
+
+            assertThat(runs).hasValue(2);
         }
 
         @Test

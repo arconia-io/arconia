@@ -250,10 +250,11 @@ public final class DevServiceSpec {
      * container the application starts, the container must run the same initializer itself from
      * {@code containerIsStarted}, the only point reached before the application connects to it.
      * <p>
-     * The initializer may run several times on the same container, also from several applications
-     * at once: when a container is reused, and every time the application discovers it, including
-     * after each restart of Spring Boot DevTools. So it must be idempotent and only add what is
-     * missing, never change or remove what exists, since another application may rely on it.
+     * The application runs the initializer once on each container it uses: after a restart of
+     * Spring Boot DevTools, a container it has already initialized is left as it is. Still, the
+     * initializer may run several times on the same container, also at once: from each application
+     * sharing it, and whenever a container is reused. So it must be idempotent and only add what
+     * is missing, never change or remove what exists, since another application may rely on it.
      * A failure fails the startup of the application.
      */
     public DevServiceSpec initializer(ThrowingConsumer<ContainerState> initializer) {

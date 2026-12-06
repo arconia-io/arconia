@@ -167,10 +167,21 @@ final class DevServicesTestSupport {
     }
 
     static DiscoveredContainer discoveredContainer(Map<String, String> additionalLabels) {
+        return discoveredContainer("abc123", additionalLabels);
+    }
+
+    /**
+     * A running {@code postgres} container with the given ID, started by another application.
+     */
+    static DiscoveredContainer discoveredContainerWithId(String id) {
+        return discoveredContainer(id, Map.of());
+    }
+
+    private static DiscoveredContainer discoveredContainer(String id, Map<String, String> additionalLabels) {
         Map<String, String> labels = new HashMap<>(Map.of(DevServiceLabels.NAME, "postgres", DevServiceLabels.DISCOVERABLE, "true"));
         labels.putAll(additionalLabels);
         return DiscoveredContainer.builder().containerInfo(ContainerInfo.builder()
-                .id("abc123")
+                .id(id)
                 .imageName("postgres:latest")
                 .names(List.of("shared-postgres"))
                 .ports(List.of(new ContainerInfo.ContainerPort("0.0.0.0", 5432, 54321, "tcp")))

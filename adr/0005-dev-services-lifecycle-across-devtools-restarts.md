@@ -20,6 +20,8 @@ When the application stops, it stops the containers it kept, so that no other ap
 
 Two cases are left out on purpose. A container reused through the `testcontainers` strategy is never stopped by Arconia, since it is meant to outlive the application. A kept container is not replaced when the configuration of its Dev Service changes: the change takes effect once the application is stopped and started again, as with Spring Boot's `@RestartScope`, since the setup of a container also depends on customizer code and on the files copied into it, which cannot be compared reliably. Disabling a Dev Service through its `enabled` property also takes effect only on the next start: after a restart, a disabled Dev Service is skipped entirely, so its container keeps running until the application stops.
 
+The same rule holds for a container started by another application. The application brings such a container to the state it needs once, when it first discovers it. After a restart, it uses the container as it left it, so that a change to the configuration has the same effect whichever application started the container. Only a different container, discovered after the other application was stopped and started again, is initialized anew.
+
 Containers are kept across restarts only when the application runs in dev mode with DevTools restarts enabled. In every other case, such as in tests or without DevTools, a container lives and stops with the application, as any Testcontainers container does in Spring Boot.
 
 ## Consequences

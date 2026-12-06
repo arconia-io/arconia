@@ -272,10 +272,15 @@ public final class DevServicesRegistry {
                 continue;
             }
 
-            // 4. Bring the container to the state the application needs. A failure stops the startup
-            // instead of skipping the container, since starting another one would split a dev service
-            // the applications share on purpose.
-            initialize(service, candidate);
+            // 4. Bring the container to the state the application needs, unless the application did
+            // so before a DevTools restart: a container is initialized once, as when the application
+            // starts it. A failure stops the startup instead of skipping the container, since
+            // starting another one would split a dev service the applications share on purpose.
+            String containerId = candidate.containerInfo().getId();
+            if (!restartSupport.hasInitialized(service.name(), containerId)) {
+                initialize(service, candidate);
+                restartSupport.rememberInitialized(service.name(), containerId);
+            }
 
             registered.forEach((type, details) ->
                     beanDefinitionRegistry.registerBeanDefinition(BeanName.CONNECTION_DETAILS.of(service.name(), type, registered.keySet()),
