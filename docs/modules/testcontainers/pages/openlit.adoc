@@ -41,6 +41,8 @@ With `withReuse(true)`, and reuse enabled in the Testcontainers configuration (`
 
 Reused containers keep running after your tests end. When you change the OpenLIT image, the next run starts a new OpenLIT container, but keeps using the same ClickHouse container, and the previous OpenLIT container keeps running next to it. Remove the containers of the previous version yourself.
 
+OpenLIT and its ClickHouse container are started and removed as one. If either fails to start, both are removed, also when reused, together with the data ClickHouse holds, so that the next run starts them anew instead of building on a container left in an unknown state.
+
 == Spring Boot Service Connections
 
 With xref:opentelemetry:index.adoc[Arconia OpenTelemetry] and the Spring Boot Testcontainers support (`org.springframework.boot:spring-boot-testcontainers`), the application sends its logs, metrics, and traces to an `OpenLitContainer` bean annotated with `@ServiceConnection`.

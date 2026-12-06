@@ -61,6 +61,8 @@ With `withReuse(true)`, and reuse enabled in the Testcontainers configuration (`
 
 Reused containers keep running after your tests end. When you change the Langfuse image, the next run starts a new Langfuse and worker, but keeps using the same PostgreSQL, ClickHouse, Redis, and Floci containers, and the previous Langfuse and worker keep running next to them. Remove the containers of the previous version yourself.
 
+Langfuse and the containers it needs are started and removed as one. If any of them fails to start, all of them are removed, the reused ones and their data included, so that the next run starts them anew instead of building on containers left in an unknown state.
+
 == Spring Boot Service Connections
 
 With xref:opentelemetry:index.adoc[Arconia OpenTelemetry] and the Spring Boot Testcontainers support (`org.springframework.boot:spring-boot-testcontainers`), the application sends its traces to a `LangfuseContainer` bean annotated with `@ServiceConnection`, authenticated with the API keys of the Langfuse project.
