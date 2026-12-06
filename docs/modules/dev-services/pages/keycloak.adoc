@@ -193,6 +193,8 @@ arconia:
 
 The port must be known before Keycloak starts, so this works with a fixed port, as your application has in dev mode. It doesn't work for tests on a random port, such as `@SpringBootTest(webEnvironment = RANDOM_PORT)`, since the server picks the port after the Dev Service has started: use `DEFINED_PORT` for those tests.
 
+When several applications share the Keycloak Dev Service, list the ports of all of them in each application. Only the application that starts the container opens the way back to the host, and it does so for the ports it lists, so that Keycloak can reach the other applications through it as well.
+
 == Configuring the Dev Service
 
 You can configure the Dev Service via configuration properties.

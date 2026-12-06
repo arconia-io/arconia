@@ -66,6 +66,8 @@ arconia:
 [NOTE]
 ====
 Make sure your configuration keeps the OTLP receiver listening on the default ports (`4317` for gRPC and `4318` for HTTP), since those are the ports the Dev Service exposes to the host and wires into your application.
+
+Also keep the log level of the collector itself at `info`, the default (`service.telemetry.logs.level`). The Dev Service knows the collector is ready from a line the collector logs at that level, so with a higher level the Dev Service would wait until its startup timeout and fail.
 ====
 
 == Configuring the Dev Service
