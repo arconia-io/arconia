@@ -1,10 +1,8 @@
-package io.arconia.dev.services.core.autoconfigure;
+package io.arconia.dev.services.core.registration;
 
 import org.springframework.boot.diagnostics.AbstractFailureAnalyzer;
 import org.springframework.boot.diagnostics.FailureAnalysis;
 import org.springframework.boot.diagnostics.FailureAnalyzer;
-
-import io.arconia.dev.services.core.registration.MultipleDevServicesException;
 
 /**
  * A {@link FailureAnalyzer} that provides actionable feedback
