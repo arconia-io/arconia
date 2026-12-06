@@ -15,9 +15,7 @@ dependencies {
     api project(":arconia-dev-services-oidc")
     api "org.springframework.boot:spring-boot-autoconfigure"
 
-    api("com.github.dasniko:testcontainers-keycloak:${testcontainersKeycloakVersion}") {
-        exclude group: "org.jboss.shrinkwrap"
-    }
+    api "com.github.dasniko:testcontainers-keycloak:${testcontainersKeycloakVersion}"
 
     implementation "org.slf4j:slf4j-api"
 
