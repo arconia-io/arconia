@@ -6,7 +6,6 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
 import org.testcontainers.rabbitmq.RabbitMQContainer;
-import org.testcontainers.utility.DockerImageName;
 
 import io.arconia.dev.services.core.autoconfigure.ConditionalOnDevServicesEnabled;
 import io.arconia.dev.services.core.registration.DevServicesRegistrar;
@@ -24,17 +23,12 @@ public final class RabbitMqDevServicesAutoConfiguration {
 
     static final String SERVICE_NAME = "rabbitmq";
 
-    static final String COMPATIBLE_IMAGE_NAME = "rabbitmq";
-
     static final int AMQP_PORT = 5672;
 
     static final int HTTP_PORT = 15672;
 
     static RabbitMQContainer createContainer(RabbitMqDevServicesProperties properties) {
-        var container = new RabbitMQContainer(DockerImageName.parse(properties.getImageName()).asCompatibleSubstituteFor(COMPATIBLE_IMAGE_NAME));
-        container.withAdminUser(properties.getUsername());
-        container.withAdminPassword(properties.getPassword());
-        return container;
+        return new ArconiaRabbitMqContainer(properties);
     }
 
     static class RabbitMqDevServicesRegistrar extends DevServicesRegistrar {

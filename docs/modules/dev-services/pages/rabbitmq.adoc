@@ -36,6 +36,25 @@ The application logs will show you the URL where you can access the RabbitMQ Man
 
 By default, you can log in with username `arconia` and password `arconia`.
 
+== Creating Virtual Hosts
+
+The container has only the default virtual host, `/`, which the Dev Service connects your application to. If your application also uses other virtual hosts, for example through a second connection factory dedicated to an integration, list them in the `arconia.dev.services.{service-name}.virtual-hosts` property. Once the container has started, the Dev Service creates each of them and gives the configured user full permissions in it.
+
+[source,yaml]
+----
+arconia:
+  dev:
+    services:
+      rabbitmq:
+        virtual-hosts:
+          - orders
+          - billing
+----
+
+The connections the Dev Service configures keep using `/`. Your application chooses the virtual host of each additional connection, as it does in production.
+
+The virtual hosts are created in the containers the application starts. When the application connects to a RabbitMQ Dev Service started by another application, with the `framework` reuse strategy, the Dev Service leaves that container as it is, so it has only the virtual hosts of the application that started it. When applications sharing a Dev Service need virtual hosts of their own, list them in each application, and start first the one that declares them all, or set the `reuse-strategy` property to `none` in the applications that need them.
+
 == Configuring the Dev Service
 
 You can configure the Dev Service via configuration properties.
@@ -90,6 +109,10 @@ You can configure the Dev Service via configuration properties.
 | `arconia.dev.services.{service-name}.password`
 | `arconia`
 | Password for the RabbitMQ administrator user.
+
+| `arconia.dev.services.{service-name}.virtual-hosts`
+| `[]`
+| Virtual hosts to create in addition to the default one (`/`), once the container has started. The configured user gets full permissions in each of them. See xref:_creating_virtual_hosts[Creating Virtual Hosts].
 |===
 
 include::partial$disabling-dev-service.adoc[]

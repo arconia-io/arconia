@@ -92,6 +92,12 @@ public class RabbitMqDevServicesProperties implements DevServicesProperties {
      */
     private String password = "arconia";
 
+    /**
+     * Virtual hosts to create in addition to the default one ("/"), once the container has
+     * started. The configured user gets full permissions in each of them.
+     */
+    private List<String> virtualHosts = new ArrayList<>();
+
     @Override
     public boolean isEnabled() {
         return enabled;
@@ -195,6 +201,14 @@ public class RabbitMqDevServicesProperties implements DevServicesProperties {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public List<String> getVirtualHosts() {
+        return virtualHosts;
+    }
+
+    public void setVirtualHosts(List<String> virtualHosts) {
+        this.virtualHosts = virtualHosts;
     }
 
 }

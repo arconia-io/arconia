@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
+import com.rabbitmq.client.ConnectionFactory;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.amqp.autoconfigure.AmqpConnectionDetails;
 import org.springframework.boot.amqp.rabbitmq.autoconfigure.AmqpRabbitConnectionDetails;
@@ -97,6 +98,28 @@ class RabbitMqDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfi
             assertThat(links).extracting(DevServiceLink::url).containsExactly(
                     "http://" + container.getHost() + ":" + container.getMappedPort(RabbitMqDevServicesAutoConfiguration.HTTP_PORT));
         });
+    }
+
+    @Test
+    @DisabledIfDockerUnavailable
+    void virtualHostsCreated() {
+        contextRunnerWithContainerLifecycle()
+                .withPropertyValues("arconia.dev.services.%s.virtual-hosts=orders,billing".formatted(getServiceName()))
+                .run(context -> {
+                    var container = (ArconiaRabbitMqContainer) context.getBean(getContainerClass());
+                    for (String virtualHost : List.of("/", "orders", "billing")) {
+                        var connectionFactory = new ConnectionFactory();
+                        connectionFactory.setUri(container.getAmqpUrl());
+                        connectionFactory.setUsername(container.getAdminUsername());
+                        connectionFactory.setPassword(container.getAdminPassword());
+                        connectionFactory.setVirtualHost(virtualHost);
+                        try (var connection = connectionFactory.newConnection()) {
+                            assertThat(connection.isOpen()).isTrue();
+                        }
+                    }
+                    // A reused container already has the virtual hosts: creating them again succeeds.
+                    container.createVirtualHosts();
+                });
     }
 
 }

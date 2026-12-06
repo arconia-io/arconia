@@ -35,6 +35,7 @@ We provide an automated way to upgrade your project to the latest version of Arc
 === RabbitMQ and Artemis
 
 * The RabbitMQ and Artemis Dev Services now connect AMQP 1.0 clients as well when the application uses a Dev Service started by another application: `spring-boot-starter-amqp-rabbitmq` and `spring-boot-starter-amqp` for RabbitMQ, `spring-boot-starter-amqp` for Artemis. Before, only the AMQP 0.9.1 client of RabbitMQ and the JMS client of Artemis were connected in that case.
+* The RabbitMQ Dev Service can create virtual hosts in addition to the default one, listed in the new `virtual-hosts` property, for applications that connect to more than one virtual host. Learn more about xref:dev-services:rabbitmq.adoc#_creating_virtual_hosts[creating virtual hosts].
 
 === Grafana LGTM, OpenTelemetry Collector and OpenLIT
 
