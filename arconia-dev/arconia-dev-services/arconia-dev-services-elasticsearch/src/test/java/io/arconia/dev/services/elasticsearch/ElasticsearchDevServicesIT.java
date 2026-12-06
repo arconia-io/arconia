@@ -27,14 +27,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DisabledIfDockerUnavailable
 class ElasticsearchDevServicesIT {
 
-    private static final String STARTUP_TIMEOUT = "arconia.dev.services.elasticsearch.startup-timeout=180s";
-
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(ElasticsearchDevServicesAutoConfiguration.class,
                     ServiceConnectionAutoConfiguration.class, ElasticsearchRestClientAutoConfiguration.class,
                     ElasticsearchClientAutoConfiguration.class))
-            .withInitializer(new TestcontainersLifecycleApplicationContextInitializer())
-            .withPropertyValues(STARTUP_TIMEOUT);
+            .withInitializer(new TestcontainersLifecycleApplicationContextInitializer());
 
     @Test
     void applicationConnectsOverHttpByDefault() {

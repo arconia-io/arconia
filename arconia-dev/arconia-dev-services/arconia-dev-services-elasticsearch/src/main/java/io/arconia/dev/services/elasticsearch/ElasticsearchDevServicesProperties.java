@@ -66,7 +66,7 @@ public class ElasticsearchDevServicesProperties implements DevServicesProperties
     /**
      * Maximum waiting time for the service to start, counted from the container start.
      */
-    private Duration startupTimeout = Duration.ofSeconds(60);
+    private Duration startupTimeout = Duration.ofMinutes(2);
 
     /**
      * Files or directories to mount from the host filesystem into the container.
