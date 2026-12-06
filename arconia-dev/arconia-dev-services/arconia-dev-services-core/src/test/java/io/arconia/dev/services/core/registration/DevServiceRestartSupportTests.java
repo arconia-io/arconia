@@ -19,6 +19,7 @@ import io.arconia.dev.services.core.registration.DevServicesTestSupport.TestPost
 import static io.arconia.dev.services.core.registration.DevServicesTestSupport.enableDevMode;
 import static io.arconia.dev.services.core.registration.DevServicesTestSupport.resetBootstrapMode;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 /**
  * Unit tests for {@link DevServiceRestartSupport}.
@@ -188,6 +189,57 @@ class DevServiceRestartSupportTests {
         beanFactory.registerScope(DevServiceRestartSupport.SCOPE_NAME, restartScope);
 
         assertThat(support.retainKeptContainer("postgres", CONTAINER_BEAN_NAME, RestartingContainer.class)).isFalse();
+    }
+
+    @Test
+    void whenCheckingKeptContainerFailsThenItStaysInTheScope() {
+        enableDevMode();
+        beanFactory.registerScope(DevServiceRestartSupport.SCOPE_NAME, restartScope);
+        // The container runtime can't be reached, for example over a connection it closed while idle.
+        RestartingContainer kept = keep(new RestartingContainer() {
+            @Override
+            public boolean isRunning() {
+                throw new IllegalStateException("connection closed");
+            }
+        });
+
+        assertThatIllegalStateException()
+                .isThrownBy(() -> support.retainKeptContainer("postgres", CONTAINER_BEAN_NAME, RestartingContainer.class));
+
+        // The next restart finds the container again instead of starting another one next to it.
+        assertThat(kept.stopped).isFalse();
+        assertThat(restartScope.remove(CONTAINER_BEAN_NAME)).isSameAs(kept);
+    }
+
+    @Test
+    void whenContainerNeverReachedTheScopeThenItIsStoppedBeforeANewOneTakesItsPlace(CapturedOutput output) {
+        enableDevMode();
+        beanFactory.registerScope(DevServiceRestartSupport.SCOPE_NAME, restartScope);
+        // The start the container was part of failed while its bean was being created: it runs
+        // and is tracked, but the scope never got it.
+        RestartingContainer leftOver = new RestartingContainer();
+        RestartingContainer other = new RestartingContainer();
+        support.keepAcrossRestarts("postgres", leftOver);
+        support.keepAcrossRestarts("redis", other);
+
+        boolean retained = support.retainKeptContainer("postgres", CONTAINER_BEAN_NAME, RestartingContainer.class);
+
+        assertThat(retained).isFalse();
+        assertThat(leftOver.stopped).isTrue();
+        assertThat(other.stopped).isFalse();
+        assertThat(output).contains("Dev Service 'postgres': stopping container <none> left over from a start that failed");
+    }
+
+    @Test
+    void whenKeptContainerIsRetainedThenNoTrackedContainerIsStopped() {
+        enableDevMode();
+        beanFactory.registerScope(DevServiceRestartSupport.SCOPE_NAME, restartScope);
+        RestartingContainer kept = keep(new RestartingContainer());
+        support.keepAcrossRestarts("postgres", kept);
+
+        assertThat(support.retainKeptContainer("postgres", CONTAINER_BEAN_NAME, RestartingContainer.class)).isTrue();
+
+        assertThat(kept.stopped).isFalse();
     }
 
     @Test

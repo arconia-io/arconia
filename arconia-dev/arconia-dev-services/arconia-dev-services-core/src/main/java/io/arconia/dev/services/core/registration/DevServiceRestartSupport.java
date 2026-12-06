@@ -88,32 +88,66 @@ final class DevServiceRestartSupport {
      * no longer running, or whose class DevTools has reloaded (the kept instance belongs to the
      * previous class loader and cannot be injected as the new type), is removed from the scope
      * and released, so that a new one takes its place. Nothing is retained when the scope is not active.
+     * <p>
+     * When none is retained, any other container this process still tracks for the dev service
+     * is released as well: one that never reached the scope because the start it was part of failed.
      */
     boolean retainKeptContainer(String serviceName, String containerBeanName, Class<? extends GenericContainer<?>> containerType) {
         Assert.hasText(serviceName, "serviceName cannot be null or empty");
         Assert.hasText(containerBeanName, "containerBeanName cannot be null or empty");
         Assert.notNull(containerType, "containerType cannot be null");
 
-        GenericContainer<?> keptContainer = takeKeptContainer(containerBeanName);
-        if (keptContainer == null) {
+        if (!isRestartScopeActive()) {
             return false;
         }
-        if (!keptContainer.isRunning()) {
-            logger.info("Dev Service '{}': container {} is no longer running, a new one takes its place",
-                    serviceName, ContainerRuntimeInfo.shortId(keptContainer.getContainerId()));
+        Scope restartScope = requireRestartScope();
+        if (restartScope.remove(containerBeanName) instanceof GenericContainer<?> keptContainer) {
+            // The scope offers no way to look at an object without creating it, so the container is
+            // taken out and put back at once. It leaves the scope for good only when it is replaced:
+            // if checking it fails, it is still there for the next restart.
+            restartScope.get(containerBeanName, () -> keptContainer);
+            boolean running = keptContainer.isRunning();
+            if (running && containerType.isInstance(keptContainer)) {
+                return true;
+            }
+            if (!running) {
+                logger.info("Dev Service '{}': container {} is no longer running, a new one takes its place",
+                        serviceName, ContainerRuntimeInfo.shortId(keptContainer.getContainerId()));
+            } else {
+                logger.info("Dev Service '{}': the container class was reloaded, a new container takes the place of {}",
+                        serviceName, ContainerRuntimeInfo.shortId(keptContainer.getContainerId()));
+            }
+            restartScope.remove(containerBeanName);
             release(keptContainer, isReused(keptContainer));
-            return false;
         }
-        if (!containerType.isInstance(keptContainer)) {
-            logger.info("Dev Service '{}': the container class was reloaded, a new container takes the place of {}",
-                    serviceName, ContainerRuntimeInfo.shortId(keptContainer.getContainerId()));
-            release(keptContainer, isReused(keptContainer));
-            return false;
+        releaseLeftOverContainers(serviceName);
+        return false;
+    }
+
+    /**
+     * Release the containers this process tracks for the dev service. They are no longer in the
+     * {@code restart} scope, so nothing would stop them before the JVM exits, while a new
+     * container is about to take their place and may need the fixed ports they hold.
+     */
+    private static void releaseLeftOverContainers(String serviceName) {
+        Map<GenericContainer<?>, KeptContainer> leftOver = new LinkedHashMap<>();
+        synchronized (KEPT_CONTAINERS) {
+            KEPT_CONTAINERS.forEach((container, keptContainer) -> {
+                if (keptContainer.serviceName().equals(serviceName)) {
+                    leftOver.put(container, keptContainer);
+                }
+            });
         }
-        // The scope offers no way to look at an object without creating it,
-        // so the container taken out is put back when it is kept.
-        requireRestartScope().get(containerBeanName, () -> keptContainer);
-        return true;
+        leftOver.forEach((container, keptContainer) -> {
+            logger.info("Dev Service '{}': stopping container {} left over from a start that failed",
+                    serviceName, ContainerRuntimeInfo.shortId(container.getContainerId()));
+            try {
+                release(container, keptContainer.reused());
+            } catch (Exception ex) {
+                logger.warn("Dev Service '{}': failed to stop container {} ({})",
+                        serviceName, ContainerRuntimeInfo.shortId(container.getContainerId()), ex.getMessage());
+            }
+        });
     }
 
     /**
@@ -186,18 +220,6 @@ final class DevServiceRestartSupport {
     }
 
     /**
-     * Take the container the {@code restart} scope holds under the given bean name out of the
-     * scope, or {@code null} when the scope is not active or holds none.
-     */
-    @Nullable
-    private GenericContainer<?> takeKeptContainer(String containerBeanName) {
-        if (!isRestartScopeActive()) {
-            return null;
-        }
-        return (requireRestartScope().remove(containerBeanName) instanceof GenericContainer<?> keptContainer) ? keptContainer : null;
-    }
-
-    /**
      * Stop a container the application no longer uses. A container reused via Testcontainers
      * is left alone: it outlives the application by design, and Testcontainers reattaches to
      * it as long as it runs.
@@ -223,11 +245,14 @@ final class DevServiceRestartSupport {
     }
 
     /**
-     * A container kept across restarts: the dev service it belongs to, and whether it is reused
-     * via Testcontainers, decided when it is kept.
+     * A container started by another application that this process has initialized for a dev service.
      */
     private record InitializedContainer(String serviceName, String containerId) {}
 
+    /**
+     * A container kept across restarts: the dev service it belongs to, and whether it is reused
+     * via Testcontainers, decided when it is kept.
+     */
     private record KeptContainer(String serviceName, boolean reused) {}
 
     private Scope requireRestartScope() {
