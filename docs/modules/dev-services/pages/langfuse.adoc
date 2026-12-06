@@ -5,7 +5,7 @@ A service providing https://langfuse.com[Langfuse], an open-source LLM engineeri
 
 * https://langfuse.com[Langfuse] for exploring the traces of AI applications, with the worker processing the ingested data.
 * https://www.postgresql.org[PostgreSQL], https://clickhouse.com[ClickHouse], and https://redis.io[Redis] as the Langfuse backends.
-* xref:floci.adoc[Floci] as the S3-compatible storage for the ingested events and media.
+* xref:floci-aws.adoc[Floci] as the S3-compatible storage for the ingested events and media.
 
 It works with xref:opentelemetry:index.adoc[Arconia OpenTelemetry] (`arconia-opentelemetry-spring-boot-starter`).
 

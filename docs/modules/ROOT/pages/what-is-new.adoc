@@ -69,6 +69,10 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 * The Langfuse worker now runs the same version as Langfuse unless you set `worker-image-name`, so changing `image-name` is enough to switch versions. Before, `worker-image-name` had its own default, and changing only `image-name` ran Langfuse and its worker with different versions. Learn more about the xref:dev-services:langfuse.adoc[Langfuse Dev Service].
 
+=== Floci AWS
+
+* Floci now offers emulators for other clouds too, so the Floci Dev Service is now the xref:dev-services:floci-aws.adoc[Floci AWS Dev Service]. The `arconia-dev-services-floci` module is now `arconia-dev-services-floci-aws`, its properties moved from `arconia.dev.services.floci` to `arconia.dev.services.floci-aws`, and its classes from the `io.arconia.dev.services.floci` package to `io.arconia.dev.services.floci.aws`, with names starting with `FlociAws`. The automated upgrade changes the dependency, the properties, and your code. If you set the properties as environment variables (`ARCONIA_DEV_SERVICES_FLOCI_*`), JVM system properties, or command line arguments, rename them there too.
+
 == Dev UI
 
 === Neo4j

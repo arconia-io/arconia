@@ -29,7 +29,7 @@ dependencies {
         api project(":arconia-dev-services-artemis")
         api project(":arconia-dev-services-docling")
         api project(":arconia-dev-services-elasticsearch")
-        api project(":arconia-dev-services-floci")
+        api project(":arconia-dev-services-floci-aws")
         api project(":arconia-dev-services-kafka")
         api project(":arconia-dev-services-keycloak")
         api project(":arconia-dev-services-langfuse")

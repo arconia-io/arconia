@@ -564,7 +564,7 @@ In AOT-processed tests (`spring.aot.enabled=true`), Dev Services are excluded fr
 ** xref:otel-collector.adoc[OpenTelemetry Collector]
 ** xref:phoenix.adoc[Phoenix]
 * xref:docling.adoc[Docling]
-* xref:floci.adoc[Floci]
+* xref:floci-aws.adoc[Floci AWS]
 * xref:keycloak.adoc[Keycloak]
 * xref:lldap.adoc[LLDAP]
 * xref:ollama.adoc[Ollama]

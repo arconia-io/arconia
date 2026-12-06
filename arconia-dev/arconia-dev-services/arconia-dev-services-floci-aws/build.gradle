@@ -1,0 +1,44 @@
+plugins {
+    id "java-conventions"
+    id "nullability-conventions"
+    id "release-conventions"
+}
+
+description = "Dev Service for Floci AWS, a local AWS emulator."
+
+dependencies {
+    annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
+    annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
+
+    api project(":arconia-dev-services-core")
+    api "io.awspring.cloud:spring-cloud-aws-testcontainers"
+    api "io.floci:testcontainers-floci-aws:${flociVersion}"
+    api "org.springframework.boot:spring-boot-autoconfigure"
+
+    optional "io.awspring.cloud:spring-cloud-aws-s3"
+
+    testImplementation testFixtures(project(":arconia-dev-services-core"))
+    testImplementation "io.awspring.cloud:spring-cloud-aws-starter-dynamodb"
+    testImplementation "io.awspring.cloud:spring-cloud-aws-starter-s3"
+    testImplementation "io.awspring.cloud:spring-cloud-aws-starter-sqs"
+    testImplementation "org.springframework.boot:spring-boot-jackson"
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testImplementation "org.testcontainers:testcontainers-junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "io.awspring.cloud:spring-cloud-aws-dependencies:${springCloudAwsVersion}"
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            pom {
+                name = "Arconia Dev Services Floci AWS"
+            }
+        }
+    }
+}
