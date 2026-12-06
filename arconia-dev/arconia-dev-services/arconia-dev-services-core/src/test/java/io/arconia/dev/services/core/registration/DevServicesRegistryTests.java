@@ -1,9 +1,11 @@
 package io.arconia.dev.services.core.registration;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 import org.junit.jupiter.api.AfterEach;
@@ -31,6 +33,7 @@ import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.DefaultResourceLoader;
+import org.testcontainers.containers.ContainerState;
 import org.testcontainers.containers.GenericContainer;
 
 import io.arconia.dev.services.api.config.DevServicesProperties;
@@ -633,6 +636,43 @@ class DevServicesRegistryTests {
                             .category("jdbc")
                             .properties(TestDevServicesProperties.FRAMEWORK)
                             .container(TestPostgresContainer.class, TestPostgresContainer::new)));
+        }
+
+        @Test
+        void whenContainerDiscoveredThenInitializerRunsOnIt() {
+            AtomicReference<ContainerState> initialized = new AtomicReference<>();
+            DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer());
+
+            registerSharedDevService(registry, service -> service.initializer(initialized::set));
+
+            assertThat(initialized.get()).isNotNull();
+            assertThat(initialized.get().getContainerId()).isEqualTo("abc123");
+            assertThat(initialized.get().getHost()).isEqualTo("localhost");
+            assertThat(beanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class))).isTrue();
+        }
+
+        @Test
+        void whenInitializingDiscoveredContainerFailsThenRegistrationFails() {
+            DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer());
+
+            // A failure doesn't make the application start a container of its own, which would split a shared dev service.
+            assertThatIllegalStateException()
+                    .isThrownBy(() -> registerSharedDevService(registry, service -> service.initializer(container -> {
+                        throw new IOException("virtual host refused");
+                    })))
+                    .withMessage("Dev Service 'postgres': failed to initialize the container abc123 started by another application: virtual host refused");
+            assertThat(beanFactory.getBeanDefinitionNames()).isEmpty();
+        }
+
+        @Test
+        void whenNoContainerDiscoveredThenInitializerIsLeftToTheManagedContainer() {
+            AtomicBoolean initialized = new AtomicBoolean();
+            DevServicesRegistry registry = registryDiscovering(beanFactory, null);
+
+            registerSharedDevService(registry, service -> service.initializer(container -> initialized.set(true)));
+
+            assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isTrue();
+            assertThat(initialized).isFalse();
         }
 
         @Test

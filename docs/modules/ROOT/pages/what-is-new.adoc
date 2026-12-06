@@ -27,6 +27,7 @@ We provide an automated way to upgrade your project to the latest version of Arc
 * Dev Services no longer bring the library your application connects to them with, such as `spring-boot-jdbc` for the database Dev Services, `spring-boot-rabbitmq` for RabbitMQ, or `arconia-docling` for Docling. Your application declares it as a regular dependency, since it needs it in production too, and a missing one now shows up in development already. If your application relied on a Dev Service for that dependency, add the Spring Boot starter of the library you use. The OpenTelemetry Dev Services keep bringing Arconia OpenTelemetry. Learn more about xref:dev-services:index.adoc#_service_connections[Service Connections].
 * An enabled Dev Service now always runs, also when your application defines its own `ConnectionDetails` bean for the service or Spring Boot Docker Compose provides one. Your application keeps connecting with its own connection details. To stop the Dev Service from running, set its `enabled` property to `false`. When the application doesn't connect to a Dev Service, a message at startup says so and names that property.
 * For custom Dev Services, `discovery(...)` and `serviceConnection(false)` are removed from `DevServiceSpec`. Connecting to a container started by another application now goes through a `DiscoveredContainerConnectionDetailsFactory` for each `ConnectionDetails` type, registered in `META-INF/spring.factories`, and a container without connection details from Spring Boot no longer makes the application fail at startup. Learn more in xref:dev-services:custom-dev-services.adoc#_supporting_discovery[Building Your Own Dev Service].
+* For custom Dev Services, the new `initializer(...)` method of `DevServiceSpec` brings a container to the state the application needs, such as creating virtual hosts or pulling models, also in a container started by another application. Learn more in xref:dev-services:custom-dev-services.adoc#_initializing_the_container[Building Your Own Dev Service].
 
 === Reusing Dev Services
 
@@ -35,7 +36,7 @@ We provide an automated way to upgrade your project to the latest version of Arc
 === RabbitMQ and Artemis
 
 * The RabbitMQ and Artemis Dev Services now connect AMQP 1.0 clients as well when the application uses a Dev Service started by another application: `spring-boot-starter-amqp-rabbitmq` and `spring-boot-starter-amqp` for RabbitMQ, `spring-boot-starter-amqp` for Artemis. Before, only the AMQP 0.9.1 client of RabbitMQ and the JMS client of Artemis were connected in that case.
-* The RabbitMQ Dev Service can create virtual hosts in addition to the default one, listed in the new `virtual-hosts` property, for applications that connect to more than one virtual host. Learn more about xref:dev-services:rabbitmq.adoc#_creating_virtual_hosts[creating virtual hosts].
+* The RabbitMQ Dev Service can create virtual hosts in addition to the default one, listed in the new `virtual-hosts` property, for applications that connect to more than one virtual host. Each application creates the ones it lists, also in a RabbitMQ Dev Service started by another application. Learn more about xref:dev-services:rabbitmq.adoc#_creating_virtual_hosts[creating virtual hosts].
 
 === Grafana LGTM, OpenTelemetry Collector and OpenLIT
 

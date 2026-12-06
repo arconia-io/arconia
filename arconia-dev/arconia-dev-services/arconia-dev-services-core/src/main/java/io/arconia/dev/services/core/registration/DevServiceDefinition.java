@@ -5,6 +5,8 @@ import java.util.function.Supplier;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
+import org.springframework.util.function.ThrowingConsumer;
+import org.testcontainers.containers.ContainerState;
 import org.testcontainers.containers.GenericContainer;
 
 import io.arconia.dev.services.api.config.DevServicesProperties;
@@ -27,6 +29,7 @@ import io.arconia.dev.services.api.registration.DevServiceLink;
  * @param port the container port the common {@code port} property binds to the host, if declared
  * @param additionalPorts the other container ports bound to fixed host ports
  * @param links the links the dev service exposes
+ * @param initializer what brings the container to the state the application needs, if set
  */
 record DevServiceDefinition(
         String name,
@@ -42,7 +45,8 @@ record DevServiceDefinition(
         @Nullable String serviceConnectionName,
         @Nullable Integer port,
         List<PortBinding> additionalPorts,
-        List<LinkDefinition> links
+        List<LinkDefinition> links,
+        @Nullable ThrowingConsumer<ContainerState> initializer
 ) {
 
     DevServiceDefinition {
@@ -82,6 +86,8 @@ record DevServiceDefinition(
         private Integer port;
         private List<PortBinding> additionalPorts = List.of();
         private List<LinkDefinition> links = List.of();
+        @Nullable
+        private ThrowingConsumer<ContainerState> initializer;
 
         private Builder() {}
 
@@ -151,6 +157,11 @@ record DevServiceDefinition(
             return this;
         }
 
+        Builder initializer(@Nullable ThrowingConsumer<ContainerState> initializer) {
+            this.initializer = initializer;
+            return this;
+        }
+
         DevServiceDefinition build() {
             Assert.hasText(name, "name cannot be null or empty");
             Assert.hasText(title, "title cannot be null or empty");
@@ -160,7 +171,7 @@ record DevServiceDefinition(
             Assert.notNull(additionalPorts, "additionalPorts cannot be null");
             Assert.notNull(links, "links cannot be null");
             return new DevServiceDefinition(name, title, description, documentation, propertiesPrefix, icon, category, properties, containerType, containerSupplier,
-                    serviceConnectionName, port, additionalPorts, links);
+                    serviceConnectionName, port, additionalPorts, links, initializer);
         }
 
     }

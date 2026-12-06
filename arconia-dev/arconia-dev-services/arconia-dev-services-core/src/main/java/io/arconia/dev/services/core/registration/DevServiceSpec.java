@@ -15,6 +15,8 @@ import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.util.Assert;
 import org.springframework.util.ClassUtils;
 import org.springframework.util.StringUtils;
+import org.springframework.util.function.ThrowingConsumer;
+import org.testcontainers.containers.ContainerState;
 import org.testcontainers.containers.GenericContainer;
 
 import io.arconia.core.annotations.Incubating;
@@ -78,6 +80,9 @@ public final class DevServiceSpec {
     private final List<PortBinding> additionalPorts = new ArrayList<>();
 
     private final List<LinkDefinition> links = new ArrayList<>();
+
+    @Nullable
+    private ThrowingConsumer<ContainerState> initializer;
 
     DevServiceSpec() {}
 
@@ -237,6 +242,26 @@ public final class DevServiceSpec {
     }
 
     /**
+     * Brings the container of the dev service to the state the application needs, such as
+     * creating the virtual hosts of a message broker or pulling the models of an inference server.
+     * <p>
+     * The framework runs the initializer when the application discovers a container of the dev
+     * service started by another application, before the application connects to it. For the
+     * container the application starts, the container must run the same initializer itself from
+     * {@code containerIsStarted}, the only point reached before the application connects to it.
+     * <p>
+     * The initializer may run several times on the same container, also from several applications
+     * at once: when a container is reused, and every time the application discovers it, including
+     * after each restart of Spring Boot DevTools. So it must be idempotent and only add what is
+     * missing, never change or remove what exists, since another application may rely on it.
+     * A failure fails the startup of the application.
+     */
+    public DevServiceSpec initializer(ThrowingConsumer<ContainerState> initializer) {
+        this.initializer = initializer;
+        return this;
+    }
+
+    /**
      * Check that the specification is complete and consistent, and build the definition of the
      * dev service from it. Every failure names the dev service, once its name is known.
      */
@@ -284,6 +309,7 @@ public final class DevServiceSpec {
                 .port(port)
                 .additionalPorts(additionalPorts)
                 .links(links)
+                .initializer(initializer)
                 .build();
     }
 

@@ -324,6 +324,39 @@ A discovered container is used as it runs, with the configuration of the applica
 
 For a relational database, extend `JdbcDiscoveredContainerConnectionDetailsFactory` instead: it takes the credentials from your `JdbcDevServicesProperties`, and you only build the JDBC URL from the discovered container's host and mapped port, in the same format your container reports.
 
+== Initializing the Container
+
+Some services need more than a running container before the application can use them, such as the virtual hosts of a message broker or the models of an inference server. Declare what brings the container to that state as an initializer: a `ThrowingConsumer<ContainerState>` receiving the container as a Testcontainers `ContainerState`, so it can read the host and mapped ports, run commands inside the container (`execInContainer`), and copy files into it (`copyFileToContainer`).
+
+[source,java]
+----
+static ThrowingConsumer<ContainerState> initializer(FancyDbDevServicesProperties properties) {
+    return container -> {
+        for (String collection : properties.getCollections()) {
+            container.execInContainer("fancydb-cli", "create-collection", "--if-missing", collection);
+        }
+    };
+}
+----
+
+The initializer runs for every container the application connects to:
+
+* For a container discovered from another application, the framework runs the initializer you declare with `initializer(...)` when registering the Dev Service, before the application connects to it.
+* For the container the application starts, your container runs it itself, by overriding `containerIsStarted` in your container class. That's the only point reached before the application connects to the container, whether Spring Boot starts it on its own or when the application first needs it.
+
+[source,java]
+----
+@Override
+protected void containerIsStarted(InspectContainerResponse containerInfo) {
+    super.containerIsStarted(containerInfo);
+    initializer.accept(this);
+}
+----
+
+An initializer can run several times on the same container, also from several applications at once: when a container is reused, and every time an application discovers it, including after each restart of Spring Boot DevTools. So it must be idempotent, and it must only add what is missing, never change or remove what exists, since other applications may rely on it. When something it would add exists in a different form, skip it with a warning or fail with a message that tells the user how to solve it. A failure stops the startup of the application, also for a discovered container: starting a container of its own instead would split a service the applications share on purpose.
+
+Setup that can't follow these rules doesn't belong in an initializer. That's the case of scripts provided by the user, such as the `init-script-paths` of the database and Floci AWS Dev Services: they can't be assumed to be idempotent, so they apply only to the container the application starts, and a discovered container is used as it runs.
+
 == Supporting the Shared Network
 
 The shared network (see xref:index.adoc#_shared_network[Shared Network]) is a global feature: when the user sets `arconia.dev.services.network.enabled`, every Dev Service container joins the network automatically. Your Dev Service needs no special declaration to participate.

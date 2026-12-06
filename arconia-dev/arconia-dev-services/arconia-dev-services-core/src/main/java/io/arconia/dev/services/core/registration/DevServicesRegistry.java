@@ -38,7 +38,9 @@ import org.springframework.util.Assert;
 import org.springframework.util.ClassUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.util.function.SingletonSupplier;
+import org.springframework.util.function.ThrowingConsumer;
 import org.testcontainers.containers.Container;
+import org.testcontainers.containers.ContainerState;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.TestcontainersConfiguration;
 
@@ -245,6 +247,7 @@ public final class DevServicesRegistry {
                     .host(discovered.host())
                     .properties(service.properties())
                     .build();
+            Map<Class<?>, ConnectionDetails> registered;
             try {
                 Map<Class<?>, ConnectionDetails> connectionDetails = createDiscoveredConnectionDetails(candidate);
                 if (connectionDetails.isEmpty()) {
@@ -252,22 +255,47 @@ public final class DevServicesRegistry {
                             service.name(), ContainerRuntimeInfo.shortId(candidate.containerInfo().getId()));
                     continue;
                 }
-                Map<Class<?>, ConnectionDetails> registered = withDerivedConnectionDetails(service, connectionDetails);
-                registered.forEach((type, details) ->
-                        beanDefinitionRegistry.registerBeanDefinition(BeanName.CONNECTION_DETAILS.of(service.name(), type, registered.keySet()),
-                                createDiscoveredConnectionDetailsBeanDefinition(details, candidate.containerInfo())));
-                beanDefinitionRegistry.registerBeanDefinition(registrationBeanName,
-                        createDiscoveredRegistrationBeanDefinition(service, reuse, candidate));
-                return true;
+                registered = withDerivedConnectionDetails(service, connectionDetails);
             } catch (Exception ex) {
                 logger.info("Dev Service '{}': skipping the discovered container {}, its connection details could not be built ({})",
                         service.name(), ContainerRuntimeInfo.shortId(candidate.containerInfo().getId()), ex.getMessage());
                 logger.debug("Dev Service '{}': connection details failure", service.name(), ex);
+                continue;
             }
+
+            // 4. Bring the container to the state the application needs. A failure stops the startup
+            // instead of skipping the container, since starting another one would split a dev service
+            // the applications share on purpose.
+            initialize(service, candidate);
+
+            registered.forEach((type, details) ->
+                    beanDefinitionRegistry.registerBeanDefinition(BeanName.CONNECTION_DETAILS.of(service.name(), type, registered.keySet()),
+                            createDiscoveredConnectionDetailsBeanDefinition(details, candidate.containerInfo())));
+            beanDefinitionRegistry.registerBeanDefinition(registrationBeanName,
+                    createDiscoveredRegistrationBeanDefinition(service, reuse, candidate));
+            return true;
         }
 
         logger.info("Dev Service '{}': no discovered container can be used. Starting its own container instead.", service.name());
         return false;
+    }
+
+    /**
+     * Run the initializer of the dev service, if any, on a discovered container.
+     */
+    private static void initialize(DevServiceDefinition service, DiscoveredContainer container) {
+        ThrowingConsumer<ContainerState> initializer = service.initializer();
+        if (initializer == null) {
+            return;
+        }
+        String containerId = ContainerRuntimeInfo.shortId(container.containerInfo().getId());
+        logger.debug("Dev Service '{}': initializing the discovered container {}", service.name(), containerId);
+        try {
+            initializer.acceptWithException(new DiscoveredContainerState(container));
+        } catch (Exception ex) {
+            throw new IllegalStateException("Dev Service '%s': failed to initialize the container %s started by another application: %s"
+                    .formatted(service.name(), containerId, ex.getMessage()), ex);
+        }
     }
 
     /**

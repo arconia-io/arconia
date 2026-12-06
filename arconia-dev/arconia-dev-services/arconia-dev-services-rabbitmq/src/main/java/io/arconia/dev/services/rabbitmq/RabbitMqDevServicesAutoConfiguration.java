@@ -5,6 +5,8 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
+import org.springframework.util.function.ThrowingConsumer;
+import org.testcontainers.containers.ContainerState;
 import org.testcontainers.rabbitmq.RabbitMQContainer;
 
 import io.arconia.dev.services.core.autoconfigure.ConditionalOnDevServicesEnabled;
@@ -28,7 +30,15 @@ public final class RabbitMqDevServicesAutoConfiguration {
     static final int HTTP_PORT = 15672;
 
     static RabbitMQContainer createContainer(RabbitMqDevServicesProperties properties) {
-        return new ArconiaRabbitMqContainer(properties);
+        return new ArconiaRabbitMqContainer(properties, initializer(properties));
+    }
+
+    /**
+     * What brings a RabbitMQ container to the state the application needs, whether the
+     * application started it or discovered it: the configured virtual hosts.
+     */
+    static ThrowingConsumer<ContainerState> initializer(RabbitMqDevServicesProperties properties) {
+        return container -> RabbitMqVirtualHosts.create(container, properties.getVirtualHosts(), properties.getUsername());
     }
 
     static class RabbitMqDevServicesRegistrar extends DevServicesRegistrar {
@@ -46,7 +56,8 @@ public final class RabbitMqDevServicesAutoConfiguration {
                     .container(RabbitMQContainer.class, () -> createContainer(properties))
                     .port(AMQP_PORT)
                     .additionalPort(HTTP_PORT, properties.getManagementConsolePort())
-                    .link("RabbitMQ Management Console", HTTP_PORT));
+                    .link("RabbitMQ Management Console", HTTP_PORT)
+                    .initializer(initializer(properties)));
         }
 
     }

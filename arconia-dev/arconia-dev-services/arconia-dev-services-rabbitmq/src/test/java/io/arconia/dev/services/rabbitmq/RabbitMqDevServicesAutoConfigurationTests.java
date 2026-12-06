@@ -18,6 +18,7 @@ import org.testcontainers.rabbitmq.RabbitMQContainer;
 import io.arconia.dev.services.api.registration.DevServiceLink;
 import io.arconia.dev.services.api.registration.DevServiceRegistration;
 import io.arconia.dev.services.tests.BaseDevServicesAutoConfigurationTests;
+import io.arconia.dev.services.tests.DevServiceContainers;
 import io.arconia.dev.services.tests.DisabledIfDockerUnavailable;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -106,20 +107,44 @@ class RabbitMqDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfi
         contextRunnerWithContainerLifecycle()
                 .withPropertyValues("arconia.dev.services.%s.virtual-hosts=orders,billing".formatted(getServiceName()))
                 .run(context -> {
-                    var container = (ArconiaRabbitMqContainer) context.getBean(getContainerClass());
-                    for (String virtualHost : List.of("/", "orders", "billing")) {
-                        var connectionFactory = new ConnectionFactory();
-                        connectionFactory.setUri(container.getAmqpUrl());
-                        connectionFactory.setUsername(container.getAdminUsername());
-                        connectionFactory.setPassword(container.getAdminPassword());
-                        connectionFactory.setVirtualHost(virtualHost);
-                        try (var connection = connectionFactory.newConnection()) {
-                            assertThat(connection.isOpen()).isTrue();
-                        }
-                    }
+                    var container = (RabbitMQContainer) context.getBean(getContainerClass());
+                    assertCanConnect(container, "/", "orders", "billing");
+
                     // A reused container already has the virtual hosts: creating them again succeeds.
-                    container.createVirtualHosts();
+                    RabbitMqVirtualHosts.create(container, List.of("orders", "billing"), container.getAdminUsername());
                 });
+    }
+
+    @Test
+    @DisabledIfDockerUnavailable
+    void virtualHostsCreatedInDiscoveredContainer() {
+        DevServiceContainers.awaitNoDiscoverableContainer(getServiceName());
+        try (var discoveredContainer = (RabbitMQContainer) createDiscoverableContainer("another-application")) {
+            discoveredContainer.start();
+
+            getContextRunner()
+                    .withSystemProperties("arconia.bootstrap.mode=dev")
+                    .withPropertyValues(
+                            "arconia.dev.services.%s.reuse-strategy=framework".formatted(getServiceName()),
+                            "arconia.dev.services.%s.virtual-hosts=orders".formatted(getServiceName()))
+                    .run(context -> {
+                        assertThat(context).doesNotHaveBean(getContainerClass());
+                        assertCanConnect(discoveredContainer, "orders");
+                    });
+        }
+    }
+
+    private static void assertCanConnect(RabbitMQContainer container, String... virtualHosts) throws Exception {
+        for (String virtualHost : virtualHosts) {
+            var connectionFactory = new ConnectionFactory();
+            connectionFactory.setUri(container.getAmqpUrl());
+            connectionFactory.setUsername(container.getAdminUsername());
+            connectionFactory.setPassword(container.getAdminPassword());
+            connectionFactory.setVirtualHost(virtualHost);
+            try (var connection = connectionFactory.newConnection()) {
+                assertThat(connection.isOpen()).isTrue();
+            }
+        }
     }
 
 }

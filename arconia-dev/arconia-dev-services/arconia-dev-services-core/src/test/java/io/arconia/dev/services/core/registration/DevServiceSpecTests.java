@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.util.function.ThrowingConsumer;
+import org.testcontainers.containers.ContainerState;
 
 import io.arconia.core.ArconiaDocumentation;
 import io.arconia.dev.services.api.config.ResourceMapping;
@@ -50,6 +52,14 @@ class DevServiceSpecTests {
         void devServiceOfArconiaWithoutDocumentationLinksToItsPageInTheDocumentationOfArconia() {
             assertThat(completeSpec().registeredBy(DevServiceSpecTests.class).build().documentation())
                     .isEqualTo(ArconiaDocumentation.url("dev-services/postgres/"));
+        }
+
+        @Test
+        void definitionCarriesTheInitializerOfTheSpec() {
+            ThrowingConsumer<ContainerState> initializer = container -> {};
+
+            assertThat(completeSpec().initializer(initializer).build().initializer()).isSameAs(initializer);
+            assertThat(completeSpec().build().initializer()).isNull();
         }
 
         @Test
