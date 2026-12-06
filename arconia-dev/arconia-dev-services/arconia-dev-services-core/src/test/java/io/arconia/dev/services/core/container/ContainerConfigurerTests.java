@@ -81,7 +81,7 @@ class ContainerConfigurerTests {
                 .withUsername("testuser")
                 .withPassword("testpass")
                 .withDbName("testdb")
-                .withInitScriptPaths(List.of("init1.sql", "init2.sql"));
+                .withInitScriptPaths(List.of("test-resource.txt", "classpath:/test-resource.txt"));
 
         ContainerConfigurer.apply(container, properties);
 
@@ -89,7 +89,30 @@ class ContainerConfigurerTests {
         assertThat(container.getPassword()).isEqualTo("testpass");
         assertThat(container.getDatabaseName()).isEqualTo("testdb");
         assertThat(ReflectionTestUtils.getField(container, "initScriptPaths")).asInstanceOf(InstanceOfAssertFactories.LIST)
-                .containsExactly("init1.sql", "init2.sql");
+                .containsExactly("test-resource.txt", "test-resource.txt");
+    }
+
+    @Test
+    void applyShouldFailWhenAJdbcInitScriptIsNotFound() {
+        JdbcDatabaseContainer<?> container = new PostgreSQLContainer("postgres:latest");
+        JdbcDevServicesProperties properties = new TestJdbcDevServicesProperties()
+                .withInitScriptPaths(List.of("classpath:non-existent.sql"));
+
+        // The failure comes before the container starts, not once the database is ready.
+        assertThatThrownBy(() -> ContainerConfigurer.apply(container, properties))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Init script not found in classpath: classpath:non-existent.sql. Check the 'init-script-paths' property.");
+    }
+
+    @Test
+    void applyShouldFailWhenAJdbcInitScriptIsOnTheHostFilesystem() {
+        JdbcDatabaseContainer<?> container = new PostgreSQLContainer("postgres:latest");
+        JdbcDevServicesProperties properties = new TestJdbcDevServicesProperties()
+                .withInitScriptPaths(List.of("file:/tmp/init.sql"));
+
+        assertThatThrownBy(() -> ContainerConfigurer.apply(container, properties))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Init script not supported: file:/tmp/init.sql. The 'init-script-paths' property takes classpath locations only.");
     }
 
     @Test

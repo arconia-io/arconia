@@ -72,12 +72,34 @@ public final class ContainerConfigurer {
                 .withUsername(properties.getUsername())
                 .withPassword(properties.getPassword())
                 .withDatabaseName(properties.getDbName())
-                .withInitScripts(properties.getInitScriptPaths())
+                .withInitScripts(properties.getInitScriptPaths().stream().map(ContainerConfigurer::resolveInitScript).toList())
                 // The startup timeout is applied again here because JdbcDatabaseContainer does not wait
                 // on the container's wait strategy: it polls the database until it answers a test query,
                 // bounded by its own startupTimeoutSeconds (120 seconds by default). Without this,
                 // the configured startup timeout would have no effect on JDBC dev services.
                 .withStartupTimeoutSeconds(wholeSeconds(properties.getStartupTimeout()));
+    }
+
+    /**
+     * Resolve the path of a database init script into the classpath location Testcontainers loads
+     * it from, with or without the {@code classpath:} prefix. A script that is not there fails
+     * here, before the container starts, instead of once the database is ready. Testcontainers
+     * loads init scripts from the classpath only, so a host filesystem path is refused.
+     */
+    private static String resolveInitScript(String initScriptPath) {
+        Assert.hasText(initScriptPath, "initScriptPath cannot be null or empty");
+        if (initScriptPath.startsWith(RESOURCE_PREFIX_FILE)) {
+            throw new IllegalArgumentException("Init script not supported: %s. The 'init-script-paths' property takes classpath locations only."
+                    .formatted(initScriptPath));
+        }
+        String path = initScriptPath.startsWith(RESOURCE_PREFIX_CLASSPATH)
+                ? initScriptPath.substring(RESOURCE_PREFIX_CLASSPATH.length()) : initScriptPath;
+        ClassPathResource initScript = new ClassPathResource(path);
+        if (!initScript.exists()) {
+            throw new IllegalArgumentException("Init script not found in classpath: %s. Check the 'init-script-paths' property."
+                    .formatted(initScriptPath));
+        }
+        return initScript.getPath();
     }
 
     /**
