@@ -36,16 +36,18 @@ class OllamaOpenAiDevServicesAutoConfigurationIT {
                     assertThat(context).hasSingleBean(OllamaContainer.class);
 
                     var container = context.getBean(OllamaContainer.class);
-                    container.start();
+                    try {
+                        container.start();
 
-                    var connectionDetails = context.getBean(OpenAiConnectionDetails.class);
-                    String baseUrl = connectionDetails.getBaseUrl();
-                    assertThat(baseUrl).isEqualTo(container.getEndpoint() + "/v1");
-                    assertThat(connectionDetails.getApiKey()).isEqualTo("ollama");
-                    // The OpenAI client appends the operation path to the base URL, as for the model list.
-                    assertThat(get(baseUrl + "/models")).isEqualTo(200);
-
-                    container.stop();
+                        var connectionDetails = context.getBean(OpenAiConnectionDetails.class);
+                        String baseUrl = connectionDetails.getBaseUrl();
+                        assertThat(baseUrl).isEqualTo(container.getEndpoint() + "/v1");
+                        assertThat(connectionDetails.getApiKey()).isEqualTo("ollama");
+                        // The OpenAI client appends the operation path to the base URL, as for the model list.
+                        assertThat(get(baseUrl + "/models")).isEqualTo(200);
+                    } finally {
+                        container.stop();
+                    }
                 });
     }
 
@@ -55,13 +57,15 @@ class OllamaOpenAiDevServicesAutoConfigurationIT {
                 .withClassLoader(new FilteredClassLoader("org.springframework.ai.model.ollama", "org.springframework.ai.ollama"))
                 .run(context -> {
                     var container = context.getBean(OllamaContainer.class);
-                    container.start();
+                    try {
+                        container.start();
 
-                    var connectionDetails = context.getBean(OpenAiConnectionDetails.class);
-                    assertThat(connectionDetails.getBaseUrl()).isEqualTo(container.getEndpoint() + "/v1");
-                    assertThat(get(connectionDetails.getBaseUrl() + "/models")).isEqualTo(200);
-
-                    container.stop();
+                        var connectionDetails = context.getBean(OpenAiConnectionDetails.class);
+                        assertThat(connectionDetails.getBaseUrl()).isEqualTo(container.getEndpoint() + "/v1");
+                        assertThat(get(connectionDetails.getBaseUrl() + "/models")).isEqualTo(200);
+                    } finally {
+                        container.stop();
+                    }
                 });
     }
 
