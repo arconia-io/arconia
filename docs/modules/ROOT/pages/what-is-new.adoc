@@ -45,7 +45,7 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 === JDBC
 
-* When an application connects to a relational database Dev Service started by another application (the `framework` reuse strategy), Flyway and Liquibase now connect to that database as well. Before, they kept using the `spring.flyway.*` and `spring.liquibase.*` connection properties when those were set.
+* When an application connects to a relational database Dev Service started by another application (the `framework` reuse strategy), Flyway and Liquibase now connect to that database as well. Before, they kept using the `+spring.flyway.*+` and `+spring.liquibase.*+` connection properties when those were set.
 
 === Keycloak
 

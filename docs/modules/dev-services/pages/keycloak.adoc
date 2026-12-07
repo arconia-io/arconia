@@ -115,7 +115,7 @@ Configuring users replaces the default users.
 
 [NOTE]
 ====
-The realm is created when the container starts. With Spring Boot DevTools, the container is kept across application restarts, so changes to the `realm.*` and `client.*` properties take effect once you stop and start the application again. Until then, the OAuth2 client of the application uses the new `client.*` values against the realm created with the old ones, and logging in fails with an `invalid_client` error.
+The realm is created when the container starts. With Spring Boot DevTools, the container is kept across application restarts, so changes to the `+realm.*+` and `+client.*+` properties take effect once you stop and start the application again. Until then, the OAuth2 client of the application uses the new `+client.*+` values against the realm created with the old ones, and logging in fails with an `invalid_client` error.
 ====
 
 == Importing Realms
