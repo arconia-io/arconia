@@ -22,7 +22,7 @@ class DevServicesEndpointTests {
 
     @Test
     void devServicesReturnsEmptyMapWhenNoRegistrations() {
-        Map<String, ServiceInfo> result = endpoint().devServices();
+        Map<String, ServiceInfo> result = endpoint().devServices().services();
 
         assertThat(result).isNotNull().isEmpty();
     }
@@ -32,7 +32,7 @@ class DevServicesEndpointTests {
         DevServicesEndpoint endpoint = endpoint();
         registrations.put("postgres", registration("postgres", "PostgreSQL Database", () -> containerInfo("container-1", "postgres:18")));
 
-        assertThat(endpoint.devServices()).isEmpty();
+        assertThat(endpoint.devServices().services()).isEmpty();
     }
 
     @Test
@@ -41,7 +41,7 @@ class DevServicesEndpointTests {
         registrations.put("docling", registration("docling", "Docling Serve", () -> containerInfo("container-2", "docling:1.10")));
         registrations.put("artemis", registration("artemis", "Artemis Broker", () -> containerInfo("container-3", "artemis:2.40")));
 
-        Map<String, ServiceInfo> result = endpoint().devServices();
+        Map<String, ServiceInfo> result = endpoint().devServices().services();
 
         assertThat(result.keySet()).containsExactly("postgres", "docling", "artemis");
         assertThat(result.get("postgres").title()).isEqualTo("PostgreSQL Database");
@@ -81,7 +81,7 @@ class DevServicesEndpointTests {
     void containerInfoIsNullWhenContainerCannotBeInspected() {
         registrations.put("postgres", registration("postgres", "PostgreSQL Database", () -> null));
 
-        assertThat(endpoint().devServices().get("postgres").containerInfo()).isNull();
+        assertThat(endpoint().devServices().services().get("postgres").containerInfo()).isNull();
         assertThat(endpoint().devService("postgres").containerInfo()).isNull();
     }
 

@@ -66,7 +66,7 @@ class DevServicesEndpointAutoConfigurationTests {
                 .run(context -> {
                     assertThat(context).hasSingleBean(DevServicesEndpoint.class);
                     DevServicesEndpoint endpoint = context.getBean(DevServicesEndpoint.class);
-                    assertThat(endpoint.devServices()).containsOnlyKeys("postgresql", "docling");
+                    assertThat(endpoint.devServices().services()).containsOnlyKeys("postgresql", "docling");
                 });
     }
 
@@ -77,7 +77,7 @@ class DevServicesEndpointAutoConfigurationTests {
                 .withUserConfiguration(RegistrationsConfiguration.class, DuplicateRegistrationConfiguration.class)
                 .run(context -> {
                     assertThat(context).hasNotFailed();
-                    assertThat(context.getBean(DevServicesEndpoint.class).devServices()).containsOnlyKeys("postgresql", "docling");
+                    assertThat(context.getBean(DevServicesEndpoint.class).devServices().services()).containsOnlyKeys("postgresql", "docling");
                 });
     }
 

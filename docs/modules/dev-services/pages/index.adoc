@@ -598,81 +598,83 @@ Response example:
 [source,json]
 ----
 {
-  "docling": {
-    "name": "docling",
-    "title": "Docling",
-    "description": "Document processing service that parses PDFs, Office files, and other formats to get documents ready for generative AI.",
-    "documentation": "https://docs.arconia.io/arconia/latest/dev-services/docling/",
-    "category": null,
-    "origin": "MANAGED",
-    "links": [
-      {
-        "label": "Docling UI",
-        "url": "http://localhost:45525/ui"
-      },
-      {
-        "label": "Docling OpenAPI",
-        "url": "http://localhost:45525/docs"
-      },
-      {
-        "label": "Docling Scalar",
-        "url": "http://localhost:45525/scalar"
+  "services": {
+    "docling": {
+      "name": "docling",
+      "title": "Docling",
+      "description": "Document processing service that parses PDFs, Office files, and other formats to get documents ready for generative AI.",
+      "documentation": "https://docs.arconia.io/arconia/latest/dev-services/docling/",
+      "category": null,
+      "origin": "MANAGED",
+      "links": [
+        {
+          "label": "Docling UI",
+          "url": "http://localhost:45525/ui"
+        },
+        {
+          "label": "Docling OpenAPI",
+          "url": "http://localhost:45525/docs"
+        },
+        {
+          "label": "Docling Scalar",
+          "url": "http://localhost:45525/scalar"
+        }
+      ],
+      "containerInfo": {
+        "id": "dbbda8272b5dc8d2ccfa48d3723756d767eef727322d9c35e0fd4c44ba60e967",
+        "imageName": "ghcr.io/docling-project/docling-serve-cpu",
+        "names": [
+          "vigilant_hopper"
+        ],
+        "ports": [
+          {
+            "ip": "0.0.0.0",
+            "privatePort": 5001,
+            "publicPort": 45525,
+            "type": "tcp"
+          }
+        ],
+        "labels": {
+          "io.arconia.dev-service.name": "docling",
+          "io.arconia.dev-service.discoverable": "true",
+          "io.arconia.dev-service.owner": "6f1c2a0e-3b8d-4c5e-9a7f-2d1e0c9b8a76",
+          "org.testcontainers.lang": "java",
+          "org.testcontainers": "true"
+        },
+        "state": "running",
+        "status": "Up About 67 minutes"
       }
-    ],
-    "containerInfo": {
-      "id": "dbbda8272b5dc8d2ccfa48d3723756d767eef727322d9c35e0fd4c44ba60e967",
-      "imageName": "ghcr.io/docling-project/docling-serve-cpu",
-      "names": [
-        "vigilant_hopper"
-      ],
-      "ports": [
-        {
-          "ip": "0.0.0.0",
-          "privatePort": 5001,
-          "publicPort": 45525,
-          "type": "tcp"
-        }
-      ],
-      "labels": {
-        "io.arconia.dev-service.name": "docling",
-        "io.arconia.dev-service.discoverable": "true",
-        "io.arconia.dev-service.owner": "6f1c2a0e-3b8d-4c5e-9a7f-2d1e0c9b8a76",
-        "org.testcontainers.lang": "java",
-        "org.testcontainers": "true"
-      },
-      "state": "running",
-      "status": "Up About 67 minutes"
-    }
-  },
-  "postgresql": {
-    "name": "postgresql",
-    "title": "PostgreSQL",
-    "description": "Open-source relational database known for its reliability and extensibility.",
-    "documentation": "https://docs.arconia.io/arconia/latest/dev-services/postgresql/",
-    "category": "jdbc",
-    "origin": "MANAGED",
-    "links": [],
-    "containerInfo": {
-      "id": "cbf5a15cf5420eddd2daf0e912256b140c0ad067f9329f425a2ecdaa01008bc5",
-      "imageName": "docker.io/pgvector/pgvector",
-      "names": [
-        "unwritten_mithrandir"
-      ],
-      "ports": [
-        {
-          "ip": "0.0.0.0",
-          "privatePort": 5432,
-          "publicPort": 36803,
-          "type": "tcp"
-        }
-      ],
-      "labels": {
-        "io.arconia.dev-service.name": "postgresql",
-        "org.testcontainers.lang": "java",
-        "org.testcontainers": "true"
-      },
-      "state": "running",
-      "status": "Up About 67 minutes"
+    },
+    "postgresql": {
+      "name": "postgresql",
+      "title": "PostgreSQL",
+      "description": "Open-source relational database known for its reliability and extensibility.",
+      "documentation": "https://docs.arconia.io/arconia/latest/dev-services/postgresql/",
+      "category": "jdbc",
+      "origin": "MANAGED",
+      "links": [],
+      "containerInfo": {
+        "id": "cbf5a15cf5420eddd2daf0e912256b140c0ad067f9329f425a2ecdaa01008bc5",
+        "imageName": "docker.io/pgvector/pgvector",
+        "names": [
+          "unwritten_mithrandir"
+        ],
+        "ports": [
+          {
+            "ip": "0.0.0.0",
+            "privatePort": 5432,
+            "publicPort": 36803,
+            "type": "tcp"
+          }
+        ],
+        "labels": {
+          "io.arconia.dev-service.name": "postgresql",
+          "org.testcontainers.lang": "java",
+          "org.testcontainers": "true"
+        },
+        "state": "running",
+        "status": "Up About 67 minutes"
+      }
     }
   }
 }
@@ -689,7 +691,7 @@ Retrieve detailed information about a specific Dev Service:
 http :8080/actuator/devservices/postgresql
 ----
 
-The response is the entry of that Dev Service from the list above.
+The response is the entry of that Dev Service under `services` in the list above.
 
 The endpoint provides visibility into container IDs, image names, port mappings, and other runtime information useful for troubleshooting and debugging. The `containerInfo` field is `null` when the container can no longer be inspected, for example, because it was removed manually or the container runtime is not reachable.
 

@@ -30,10 +30,10 @@ public class DevServicesEndpoint {
     }
 
     @ReadOperation
-    public Map<String, ServiceInfo> devServices() {
+    public DevServicesDescriptor devServices() {
         Map<String, ServiceInfo> services = new LinkedHashMap<>();
         registrations.forEach((name, registration) -> services.put(name, toServiceInfo(registration)));
-        return OperationResponseBody.of(services);
+        return new DevServicesDescriptor(services);
     }
 
     @ReadOperation
@@ -52,6 +52,11 @@ public class DevServicesEndpoint {
                 registration.getDocumentation(), registration.getCategory(), registration.getOrigin(),
                 registration.getLinks(), registration.getContainerInfo());
     }
+
+    /**
+     * Description of the dev services of the application, by name.
+     */
+    public record DevServicesDescriptor(Map<String, ServiceInfo> services) implements OperationResponseBody {}
 
     public record ServiceInfo(
             String name,

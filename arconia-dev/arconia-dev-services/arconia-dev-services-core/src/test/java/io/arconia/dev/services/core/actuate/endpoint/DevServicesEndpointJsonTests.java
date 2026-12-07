@@ -90,4 +90,27 @@ class DevServicesEndpointJsonTests {
                 """, jsonMapper.writeValueAsString(serviceInfo), JSONCompareMode.STRICT);
     }
 
+    @Test
+    void devServicesAreListedByNameUnderServices() throws Exception {
+        ServiceInfo serviceInfo = new ServiceInfo("postgresql", "PostgreSQL", null, null, "jdbc", DevServiceRegistration.Origin.DISCOVERED, List.of(), null);
+        var descriptor = new DevServicesEndpoint.DevServicesDescriptor(Map.of("postgresql", serviceInfo));
+
+        JSONAssert.assertEquals("""
+                {
+                  "services": {
+                    "postgresql": {
+                      "name": "postgresql",
+                      "title": "PostgreSQL",
+                      "description": null,
+                      "documentation": null,
+                      "category": "jdbc",
+                      "origin": "DISCOVERED",
+                      "links": [],
+                      "containerInfo": null
+                    }
+                  }
+                }
+                """, jsonMapper.writeValueAsString(descriptor), JSONCompareMode.STRICT);
+    }
+
 }
