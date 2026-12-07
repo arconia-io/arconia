@@ -110,7 +110,11 @@ final class DevServiceRestartSupport {
             if (running && containerType.isInstance(keptContainer)) {
                 return true;
             }
-            if (!running) {
+            if (!running && keptContainer.getContainerId() == null) {
+                // The start the container was part of failed before the container was created.
+                logger.info("Dev Service '{}': the container kept from the last start never started, a new one takes its place",
+                        serviceName);
+            } else if (!running) {
                 logger.info("Dev Service '{}': container {} is no longer running, a new one takes its place",
                         serviceName, ContainerRuntimeInfo.shortId(keptContainer.getContainerId()));
             } else {
@@ -118,7 +122,12 @@ final class DevServiceRestartSupport {
                         serviceName, ContainerRuntimeInfo.shortId(keptContainer.getContainerId()));
             }
             restartScope.remove(containerBeanName);
-            release(keptContainer, isReused(keptContainer));
+            try {
+                release(keptContainer, isReused(keptContainer));
+            } catch (Exception ex) {
+                logger.warn("Dev Service '{}': failed to stop container {} ({})",
+                        serviceName, ContainerRuntimeInfo.shortId(keptContainer.getContainerId()), ex.getMessage());
+            }
         }
         releaseLeftOverContainers(serviceName);
         return false;

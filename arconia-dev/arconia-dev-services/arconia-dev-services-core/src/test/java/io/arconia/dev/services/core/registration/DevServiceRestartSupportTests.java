@@ -97,7 +97,12 @@ class DevServiceRestartSupportTests {
     void whenKeptContainerIsNoLongerRunningThenItIsStoppedAndRemoved(CapturedOutput output) {
         enableDevMode();
         beanFactory.registerScope(DevServiceRestartSupport.SCOPE_NAME, restartScope);
-        RestartingContainer kept = keep(new RestartingContainer());
+        RestartingContainer kept = keep(new RestartingContainer() {
+            @Override
+            public String getContainerId() {
+                return "3f2a9c1d7b4e";
+            }
+        });
         // The container was removed outside the application.
         kept.running = false;
 
@@ -107,7 +112,41 @@ class DevServiceRestartSupportTests {
         // The kept instance is stopped, so that whatever it still holds (e.g. a fixed port) is released.
         assertThat(kept.stopped).isTrue();
         assertThat(restartScope.remove(CONTAINER_BEAN_NAME)).isNull();
-        assertThat(output).contains("is no longer running");
+        assertThat(output).contains("container 3f2a9c1d7b4e is no longer running");
+    }
+
+    @Test
+    void whenKeptContainerNeverStartedThenItIsReplaced(CapturedOutput output) {
+        enableDevMode();
+        beanFactory.registerScope(DevServiceRestartSupport.SCOPE_NAME, restartScope);
+        // The start the container was part of failed before the container was created, so it has no ID.
+        RestartingContainer kept = keep(new RestartingContainer());
+        kept.running = false;
+
+        boolean retained = support.retainKeptContainer("postgres", CONTAINER_BEAN_NAME, RestartingContainer.class);
+
+        assertThat(retained).isFalse();
+        assertThat(restartScope.remove(CONTAINER_BEAN_NAME)).isNull();
+        assertThat(output).contains("never started").doesNotContain("<none>");
+    }
+
+    @Test
+    void whenStoppingTheKeptContainerFailsThenANewOneStillTakesItsPlace(CapturedOutput output) {
+        enableDevMode();
+        beanFactory.registerScope(DevServiceRestartSupport.SCOPE_NAME, restartScope);
+        RestartingContainer kept = keep(new RestartingContainer() {
+            @Override
+            public void stop() {
+                throw new IllegalStateException("connection closed");
+            }
+        });
+        kept.running = false;
+
+        boolean retained = support.retainKeptContainer("postgres", CONTAINER_BEAN_NAME, RestartingContainer.class);
+
+        assertThat(retained).isFalse();
+        assertThat(restartScope.remove(CONTAINER_BEAN_NAME)).isNull();
+        assertThat(output).contains("failed to stop container").contains("connection closed");
     }
 
     @Test
