@@ -78,4 +78,15 @@ class TenantTests {
             .isInstanceOf(UnsupportedOperationException.class);
     }
 
+    @Test
+    void whenToStringThenAttributeValuesAreLeftOut() {
+        var tenant = Tenant.builder()
+            .identifier("acme")
+            .addAttribute("region", "eu")
+            .addAttribute("database-password", "s3cret")
+            .build();
+
+        assertThat(tenant).hasToString("Tenant[identifier=acme, enabled=true, attributeNames=[database-password, region]]");
+    }
+
 }

@@ -2,6 +2,7 @@ package io.arconia.multitenancy.core.tenantdetails;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.TreeSet;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
@@ -19,6 +20,16 @@ public record Tenant(String identifier, boolean enabled, Map<String, Object> att
         Assert.notNull(attributes, "attributes cannot be null");
         Assert.noNullElements(attributes.keySet(), "attributes keys cannot contain null values");
         attributes = Map.copyOf(attributes);
+    }
+
+    /**
+     * Shows the names of the attributes and leaves out their values, which are
+     * application-defined and may hold sensitive information such as credentials.
+     */
+    @Override
+    public String toString() {
+        return "Tenant[identifier=%s, enabled=%s, attributeNames=%s]".formatted(identifier, enabled,
+                new TreeSet<>(attributes.keySet()));
     }
 
     /**

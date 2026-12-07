@@ -101,6 +101,8 @@ var tenant = Tenant.builder()
     .build();
 ----
 
+Printing a `Tenant`, for example in a log message, shows the names of its attributes but never their values, since attributes can hold sensitive information. If you provide your own `TenantDetails` implementation, give it a `toString()` that does the same.
+
 == TenantDetailsService
 
 The `TenantDetailsService` interface defines the contract for loading tenant information:
