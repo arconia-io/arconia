@@ -15,6 +15,10 @@ var langfuse = new LangfuseContainer("langfuse/langfuse:latest");
 langfuse.start();
 ----
 
+The container accepts the image under both of its names, `langfuse/langfuse` and `docker.langfuse.com/langfuse/langfuse`. Langfuse starts with an organization, a project, and a user, so that you can send traces and explore them right away.
+
+=== Sending Traces
+
 Langfuse accepts traces via OTLP with the HTTP/Protobuf protocol, at `getOtlpTracesUrl()`. Send two headers with each request:
 
 * `Authorization`, with the value returned by `getBasicAuthHeader()`, which is built from the API keys of the Langfuse project.
@@ -25,9 +29,13 @@ Langfuse accepts traces via OTLP with the HTTP/Protobuf protocol, at `getOtlpTra
 The Langfuse server closes the plaintext HTTP connections that request an upgrade to HTTP/2, as the JDK HTTP client does by default, including the JDK sender of the OpenTelemetry Java exporters (https://github.com/open-telemetry/opentelemetry-java/issues/8982[opentelemetry-java#8982]). Send the requests over HTTP/1.1, as the xref:opentelemetry:index.adoc#_http[Arconia OpenTelemetry] exporters do.
 ====
 
-Langfuse starts with an organization, a project, and a user, so that you can explore the traces right away. The UI is available at `getLangfuseUrl()`, where you sign in as `arconia@example.com` (email) and `password` (password). The traces are in the `Arconia` project.
+=== Accessing the UI
+
+The UI is available at `getLangfuseUrl()`, where you sign in as `arconia@example.com` (email) and `password` (password). The traces are in the `Arconia` project.
 
 Langfuse redirects to the URL in its `NEXTAUTH_URL` environment variable, `http://localhost:3000` by default, such as after you sign out. Since the container uses a random port on the host, those redirects miss the UI. If you map Langfuse to a fixed port on the host, set `NEXTAUTH_URL` to match.
+
+=== Customizing Langfuse
 
 Override the organization, the project, the user, and any other https://langfuse.com/self-hosting/configuration[Langfuse configuration] via environment variables, which apply to both the Langfuse web application and the worker. For example, set the API keys of the project.
 
@@ -38,9 +46,9 @@ var langfuse = new LangfuseContainer("langfuse/langfuse:latest")
         .withEnv("LANGFUSE_INIT_PROJECT_SECRET_KEY", "sk-lf-my-project");
 ----
 
-PostgreSQL, ClickHouse, Redis, and https://floci.io[Floci] as the S3-compatible storage start before Langfuse. The Langfuse worker, which processes the ingested data, starts once Langfuse has run its database migrations, and the container is ready only when the worker is ready too. They all stop together with Langfuse.
+=== Supporting Containers and Startup
 
-Since Langfuse runs its database migrations at startup, the container waits up to 2 minutes for Langfuse to be ready, and up to 2 minutes more for the worker. Change it via `withStartupTimeout()`, which also applies to each of the containers Langfuse needs.
+PostgreSQL, ClickHouse, Redis, and https://floci.io[Floci] as the S3-compatible storage start before Langfuse. The Langfuse worker, which processes the ingested data, starts once Langfuse has run its database migrations, and the container is ready only when the worker is ready too. They all stop together with Langfuse.
 
 Set the images of the containers Langfuse needs via the dedicated methods.
 
@@ -55,28 +63,20 @@ var langfuse = new LangfuseContainer("langfuse/langfuse:latest")
 
 The worker runs the same version as Langfuse, since they must match. Its image is the Langfuse image name with `-worker` appended and the same tag, such as `langfuse/langfuse-worker:latest` here. Set it via `withWorkerImage()` when that image doesn't exist, such as in a registry mirror with other names, or when the Langfuse image is pinned by digest.
 
-Langfuse and the containers it needs join the network set via `withNetwork()`. Otherwise, the container creates a network for them and removes it when it stops. The containers Langfuse needs have fixed network aliases, such as `langfuse-postgres`, so run one Langfuse container per network. On that network, Langfuse itself is reachable as `langfuse`, for example from an OpenTelemetry Collector container forwarding traces to it.
+Since Langfuse runs its database migrations at startup, the container waits up to 2 minutes for Langfuse to be ready, and up to 2 minutes more for the worker. Change it via `withStartupTimeout()`, which also applies to each of the containers Langfuse needs.
 
-With `withReuse(true)`, and reuse enabled in the Testcontainers configuration (`testcontainers.reuse.enable=true` in `~/.testcontainers.properties`), the containers Langfuse needs are reused too. Unless a network is set, they join the `arconia-langfuse` network, which stays after the containers stop so that they find it again on the next run. Remove it once you no longer need the containers.
-
-Reused containers keep running after your tests end. When you change the Langfuse image, the next run starts a new Langfuse and worker, but keeps using the same PostgreSQL, ClickHouse, Redis, and Floci containers, and the previous Langfuse and worker keep running next to them. Remove the containers of the previous version yourself.
-
-Langfuse and the containers it needs are started and removed as one. If any of them fails to start, all of them are removed, the reused ones and their data included, so that the next run starts them anew instead of building on containers left in an unknown state.
+On the network of the container, the containers Langfuse needs have aliases such as `langfuse-postgres`, and Langfuse itself is reachable as `langfuse`, for example from an OpenTelemetry Collector container forwarding traces to it. With reuse, and unless you set a network, the containers join the `arconia-langfuse` network. Learn more about networks, reuse, and failed starts in xref:index.adoc#_services_with_several_containers[Services with Several Containers].
 
 == Spring Boot Service Connections
 
-With xref:opentelemetry:index.adoc[Arconia OpenTelemetry] and the Spring Boot Testcontainers support (`org.springframework.boot:spring-boot-testcontainers`), the application sends its traces to a `LangfuseContainer` bean annotated with `@ServiceConnection`, authenticated with the API keys of the Langfuse project.
+With xref:opentelemetry:index.adoc[Arconia OpenTelemetry], the application sends its traces to a `LangfuseContainer` bean annotated with `@ServiceConnection`, authenticated with the API keys of the Langfuse project (see xref:index.adoc#_spring_boot_service_connections[Spring Boot Service Connections]).
 
 [source,java]
 ----
-@TestConfiguration(proxyBeanMethods = false)
-public class TestcontainersConfiguration {
-
-    @Bean
-    @ServiceConnection
-    LangfuseContainer langfuseContainer() {
-        return new LangfuseContainer("langfuse/langfuse:latest");
-    }
+@Bean
+@ServiceConnection
+LangfuseContainer langfuseContainer() {
+    return new LangfuseContainer("langfuse/langfuse:latest");
 }
 ----
 

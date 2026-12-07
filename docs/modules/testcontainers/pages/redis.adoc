@@ -1,7 +1,7 @@
 = Redis Testcontainers Module
 :module-name: redis
 
-A Testcontainers module providing `RedisContainer`, which runs https://redis.io[Redis], an in-memory data store.
+A Testcontainers module providing `RedisContainer`, which runs https://redis.io[Redis], an in-memory data store. It's an alternative to the community Redis module, maintained to follow the releases of Testcontainers.
 
 == Dependencies
 
@@ -19,18 +19,14 @@ Redis accepts connections at `getRedisUrl()`, or on the port returned by `getRed
 
 == Spring Boot Service Connections
 
-With Spring Data Redis (`org.springframework.boot:spring-boot-starter-data-redis`) and the Spring Boot Testcontainers support (`org.springframework.boot:spring-boot-testcontainers`), the application connects to a `RedisContainer` bean annotated with `@ServiceConnection`, since Spring Boot names the service connection after the image, `redis`.
+With Spring Data Redis (`org.springframework.boot:spring-boot-starter-data-redis`), the application connects to a `RedisContainer` bean annotated with `@ServiceConnection`, since Spring Boot names the service connection after the image, `redis` (see xref:index.adoc#_spring_boot_service_connections[Spring Boot Service Connections]).
 
 [source,java]
 ----
-@TestConfiguration(proxyBeanMethods = false)
-public class TestcontainersConfiguration {
-
-    @Bean
-    @ServiceConnection
-    RedisContainer redisContainer() {
-        return new RedisContainer("redis:latest");
-    }
+@Bean
+@ServiceConnection
+RedisContainer redisContainer() {
+    return new RedisContainer("redis:latest");
 }
 ----
 

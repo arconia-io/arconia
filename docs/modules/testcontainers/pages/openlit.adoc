@@ -15,7 +15,11 @@ var openLit = new OpenLitContainer("ghcr.io/openlit/openlit:latest");
 openLit.start();
 ----
 
-OpenLIT accepts logs, metrics, and traces via OTLP, with the HTTP/Protobuf protocol at `getOtlpHttpUrl()` and the gRPC protocol at `getOtlpGrpcUrl()`. The container requires OpenLIT 2.1.1 or later, which receives OTLP data with its built-in receiver.
+=== Sending Telemetry
+
+OpenLIT accepts logs, metrics, and traces via OTLP, with the HTTP/Protobuf protocol at `getOtlpHttpUrl()` and the gRPC protocol at `getOtlpGrpcUrl()`.
+
+=== Accessing the UI
 
 The UI is available at `getOpenLitUrl()`, where you're signed in automatically with the demo account created by OpenLIT: `user@openlit.io` (email) and `openlituser` (password). OpenLIT restricts a few operations for the demo account, such as changing the database configuration. To sign in yourself instead, set the `DEMO_ACCOUNT_EMAIL` environment variable to an empty value.
 
@@ -25,9 +29,9 @@ var openLit = new OpenLitContainer("ghcr.io/openlit/openlit:latest")
         .withEnv("DEMO_ACCOUNT_EMAIL", "");
 ----
 
-The ClickHouse container starts before OpenLIT and stops together with it. Since OpenLIT initializes its database at startup, the container waits up to 2 minutes for it to be ready. Change it via `withStartupTimeout()`, which also applies to ClickHouse.
+=== ClickHouse and Startup
 
-Set the image of ClickHouse via `withClickHouseImage()`.
+The ClickHouse container starts before OpenLIT and stops together with it. Set its image via `withClickHouseImage()`.
 
 [source,java]
 ----
@@ -35,28 +39,20 @@ var openLit = new OpenLitContainer("ghcr.io/openlit/openlit:latest")
         .withClickHouseImage("clickhouse/clickhouse-server:latest");
 ----
 
-OpenLIT and ClickHouse join the network set via `withNetwork()`. Otherwise, the container creates a network for them and removes it when it stops. The ClickHouse container has the fixed network alias `openlit-clickhouse`, so run one OpenLIT container per network.
+Since OpenLIT initializes its database at startup, the container waits up to 2 minutes for it to be ready. Change it via `withStartupTimeout()`, which also applies to ClickHouse.
 
-With `withReuse(true)`, and reuse enabled in the Testcontainers configuration (`testcontainers.reuse.enable=true` in `~/.testcontainers.properties`), the ClickHouse container is reused too. Unless a network is set, both join the `arconia-openlit` network, which stays after the containers stop so that they find it again on the next run. Remove it once you no longer need the containers.
-
-Reused containers keep running after your tests end. When you change the OpenLIT image, the next run starts a new OpenLIT container, but keeps using the same ClickHouse container, and the previous OpenLIT container keeps running next to it. Remove the containers of the previous version yourself.
-
-OpenLIT and its ClickHouse container are started and removed as one. If either fails to start, both are removed, also when reused, together with the data ClickHouse holds, so that the next run starts them anew instead of building on a container left in an unknown state.
+On the network of the container, ClickHouse has the alias `openlit-clickhouse`. With reuse, and unless you set a network, the containers join the `arconia-openlit` network. Learn more about networks, reuse, and failed starts in xref:index.adoc#_services_with_several_containers[Services with Several Containers].
 
 == Spring Boot Service Connections
 
-With xref:opentelemetry:index.adoc[Arconia OpenTelemetry] and the Spring Boot Testcontainers support (`org.springframework.boot:spring-boot-testcontainers`), the application sends its logs, metrics, and traces to an `OpenLitContainer` bean annotated with `@ServiceConnection`.
+With xref:opentelemetry:index.adoc[Arconia OpenTelemetry], the application sends its logs, metrics, and traces to an `OpenLitContainer` bean annotated with `@ServiceConnection` (see xref:index.adoc#_spring_boot_service_connections[Spring Boot Service Connections]).
 
 [source,java]
 ----
-@TestConfiguration(proxyBeanMethods = false)
-public class TestcontainersConfiguration {
-
-    @Bean
-    @ServiceConnection
-    OpenLitContainer openLitContainer() {
-        return new OpenLitContainer("ghcr.io/openlit/openlit:latest");
-    }
+@Bean
+@ServiceConnection
+OpenLitContainer openLitContainer() {
+    return new OpenLitContainer("ghcr.io/openlit/openlit:latest");
 }
 ----
 

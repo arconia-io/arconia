@@ -1,6 +1,6 @@
 = Testcontainers
 
-Arconia provides https://testcontainers.com[Testcontainers] modules for services that have no actively maintained Testcontainers module. They work in any Java project using Testcontainers.
+Arconia provides https://testcontainers.com[Testcontainers] modules for services that have no actively maintained Testcontainers module. They are plain Testcontainers modules: you can use them in any Java project, with or without Spring Boot, and without the rest of Arconia.
 
 include::ROOT:partial$incubating.adoc[]
 
@@ -21,13 +21,51 @@ include::ROOT:partial$incubating.adoc[]
 | `RedisContainer`, for https://redis.io[Redis].
 |===
 
-The versions of the modules are managed by the Arconia BOM, as described in xref:ROOT:getting-started.adoc#_dependency_management[Getting Started].
+== Requirements
 
-The modules are annotated with https://jspecify.dev[JSpecify] nullness annotations, so that tools such as https://github.com/uber/NullAway[NullAway] and IntelliJ IDEA can check how your code uses them.
+* Java 21 or later.
+* Testcontainers 2, which each module brings as a dependency.
+* A container runtime that Testcontainers supports, such as https://podman-desktop.io[Podman] or https://www.docker.com[Docker] (see the https://java.testcontainers.org/supported_docker_environment/[supported environments]).
 
-== JUnit Tests
+Spring Boot and the other Arconia modules are not needed.
 
-With the Testcontainers JUnit integration (`org.testcontainers:testcontainers-junit-jupiter`), JUnit starts the containers before your tests and stops them afterwards.
+== Quick Start
+
+Add the module of the service you need, here Redis, and the Testcontainers JUnit integration, which you may have already:
+
+[tabs]
+======
+Gradle::
++
+[source,groovy,subs="attributes"]
+----
+dependencies {
+  testImplementation "io.arconia:arconia-testcontainers-redis:{page-component-version}"
+  testImplementation "org.testcontainers:testcontainers-junit-jupiter"
+}
+----
+
+Maven::
++
+[source,xml,subs="attributes,verbatim"]
+----
+<dependency>
+    <groupId>io.arconia</groupId>
+    <artifactId>arconia-testcontainers-redis</artifactId>
+    <version>{page-component-version}</version>
+    <scope>test</scope>
+</dependency>
+<dependency>
+    <groupId>org.testcontainers</groupId>
+    <artifactId>testcontainers-junit-jupiter</artifactId>
+    <scope>test</scope>
+</dependency>
+----
+======
+
+Give `testcontainers-junit-jupiter` the version of Testcontainers your project uses, unless your build manages it already, as Spring Boot does.
+
+Then use the container as any other Testcontainers container. JUnit starts it before your tests and stops it afterwards:
 
 [source,java]
 ----
@@ -45,6 +83,8 @@ class RedisTests {
 }
 ----
 
+The page of each module describes what its container provides and how to configure it.
+
 == Images with Other Names
 
 Each container checks that its image is the one it supports, such as `redis` for `RedisContainer`. To use an image with another name, such as a copy in a private registry, declare it as a compatible substitute.
@@ -55,6 +95,36 @@ var redis = new RedisContainer(DockerImageName.parse("registry.example.com/redis
         .asCompatibleSubstituteFor("redis"));
 ----
 
-The images of the containers that Langfuse and OpenLIT need, set via methods such as `withPostgresImage()`, can have any name.
+== Services with Several Containers
 
-TIP: In Spring Boot applications, the xref:dev-services:index.adoc[Arconia Dev Services] run the same containers with no code, both in dev mode and in tests, and connect the application to them.
+Langfuse and OpenLIT need other services to run, such as a database. Their containers start those services too, in containers of their own, and stop them when they stop, so you work with a single container in your code. A few things follow from that:
+
+* The images of the supporting containers are set on the main container, via methods such as `withPostgresImage()`, and can have any name.
+* The startup timeout set via `withStartupTimeout()` applies to each of the containers in turn.
+* All the containers join the network set via `withNetwork()`. Without one, the main container creates a network for them and removes it when it stops. The supporting containers have fixed network aliases, so run one such container per network.
+* The containers are started and removed as one. If any of them fails to start, all of them are removed, so that the next run starts them anew.
+
+With `withReuse(true)`, and reuse enabled in the Testcontainers configuration (`testcontainers.reuse.enable=true` in `~/.testcontainers.properties`), the supporting containers are reused too, and keep running after your tests end. Unless you set a network, they join a named one that stays after they stop, so that they find it again on the next run. A failed start still removes all of them, the reused ones and their data included. When you change the image of the service, the next run starts it in a new container next to the previous one, with the same supporting containers: remove the containers of the previous version, and the network once you no longer need it.
+
+== Spring Boot Service Connections
+
+In a Spring Boot application, define the container as a bean annotated with `@ServiceConnection`, and the application connects to it, as with the containers https://docs.spring.io/spring-boot/reference/testing/testcontainers.html#testing.testcontainers.service-connections[Spring Boot supports] itself. This requires the Spring Boot Testcontainers support (`org.springframework.boot:spring-boot-testcontainers`), and the library each module page names.
+
+[source,java]
+----
+@TestConfiguration(proxyBeanMethods = false)
+public class TestcontainersConfiguration {
+
+    @Bean
+    @ServiceConnection
+    RedisContainer redisContainer() {
+        return new RedisContainer("redis:latest");
+    }
+}
+----
+
+TIP: The xref:dev-services:index.adoc[Arconia Dev Services] run the same containers in a Spring Boot application with no code, both in dev mode and in tests, and connect the application to them.
+
+== Getting Help
+
+If a container doesn't work with a newer image of its service, or you miss a service, https://github.com/arconia-io/arconia/issues[open an issue].

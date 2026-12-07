@@ -15,7 +15,11 @@ var phoenix = new PhoenixContainer("arizephoenix/phoenix:latest");
 phoenix.start();
 ----
 
-Phoenix accepts traces via OTLP, with the HTTP/Protobuf protocol at `getOtlpHttpUrl()` and the gRPC protocol at `getOtlpGrpcUrl()`. The UI is available at `getPhoenixUrl()`. The container is ready once Phoenix has started and can reach its database.
+Phoenix accepts traces via OTLP, with the HTTP/Protobuf protocol at `getOtlpHttpUrl()` and the gRPC protocol at `getOtlpGrpcUrl()`. The UI is available at `getPhoenixUrl()`.
+
+The container is ready once Phoenix has started and can reach its database, which it waits up to 2 minutes for. Change it via `withStartupTimeout()`.
+
+=== Customizing Phoenix
 
 Phoenix starts without authentication and with the telemetry of its UI turned off. Override them and any other https://arize.com/docs/phoenix/self-hosting/configuration[Phoenix configuration] via environment variables. For example, keep the traces for 7 days.
 
@@ -27,18 +31,14 @@ var phoenix = new PhoenixContainer("arizephoenix/phoenix:latest")
 
 == Spring Boot Service Connections
 
-With xref:opentelemetry:index.adoc[Arconia OpenTelemetry] and the Spring Boot Testcontainers support (`org.springframework.boot:spring-boot-testcontainers`), the application sends its traces to a `PhoenixContainer` bean annotated with `@ServiceConnection`.
+With xref:opentelemetry:index.adoc[Arconia OpenTelemetry], the application sends its traces to a `PhoenixContainer` bean annotated with `@ServiceConnection` (see xref:index.adoc#_spring_boot_service_connections[Spring Boot Service Connections]).
 
 [source,java]
 ----
-@TestConfiguration(proxyBeanMethods = false)
-public class TestcontainersConfiguration {
-
-    @Bean
-    @ServiceConnection
-    PhoenixContainer phoenixContainer() {
-        return new PhoenixContainer("arizephoenix/phoenix:latest");
-    }
+@Bean
+@ServiceConnection
+PhoenixContainer phoenixContainer() {
+    return new PhoenixContainer("arizephoenix/phoenix:latest");
 }
 ----
 

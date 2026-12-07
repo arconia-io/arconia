@@ -7,7 +7,7 @@ Gradle::
 [source,groovy,subs="attributes"]
 ----
 dependencies {
-  testImplementation "io.arconia:arconia-testcontainers-{module-name}"
+  testImplementation "io.arconia:arconia-testcontainers-{module-name}:{page-component-version}"
 }
 ----
 
@@ -18,9 +18,10 @@ Maven::
 <dependency>
     <groupId>io.arconia</groupId>
     <artifactId>arconia-testcontainers-{module-name}</artifactId>
+    <version>{page-component-version}</version>
     <scope>test</scope>
 </dependency>
 ----
 ======
 
-include::ROOT:partial$bom.adoc[]
+The module brings Testcontainers with it. It needs no other Arconia module, and no Spring Boot (see xref:index.adoc#_requirements[Requirements]). If your project uses the xref:ROOT:getting-started.adoc#_dependency_management[Arconia BOM], leave the version out.
