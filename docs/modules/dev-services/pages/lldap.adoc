@@ -1,7 +1,7 @@
 = LLDAP Dev Service
 :service-name: lldap
 
-A service providing an https://ldap.com[LDAP] instance for development and testing purposes. It's based on https://github.com/lldap/lldap[LLDAP], which is "a lightweight authentication server that provides an opinionated, simplified LDAP interface for authentication".
+A service providing an https://ldap.com[LDAP] instance for development and testing purposes. It's based on https://github.com/lldap/lldap[LLDAP], a lightweight server with a simplified LDAP interface for authentication.
 
 It works with Spring Boot libraries that support LDAP, including:
 

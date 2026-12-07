@@ -10,7 +10,7 @@ It configures the Spring Security libraries on the classpath automatically so th
 
 [NOTE]
 ====
-This Dev Service is mutually exclusive with other OIDC Dev Services. If more than one is active at the same time, the application will fail at startup with a clear error message. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
+This Dev Service is mutually exclusive with other OIDC Dev Services. If more than one is enabled, the application fails at startup with a message naming them. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
 ====
 
 == Dependencies
@@ -56,7 +56,7 @@ To reach the server from your own code, inject the `KeycloakConnectionDetails` b
 
 When Spring Security's OAuth2 Client is on the classpath, the Dev Service registers the client as a `ClientRegistrationRepository` bean, with registration id `keycloak`. Start the login at `/oauth2/authorization/keycloak` and sign in as one of the users above.
 
-The client is configured with the `+client.*+` properties of the Dev Service, which also declare it in the realm, so the two match in a container the application starts. For a container started by another application, see xref:_sharing_keycloak_across_applications[Sharing Keycloak Across Applications]. Your `spring.security.oauth2.client` properties are not used while the Dev Service is active, so you can keep your production configuration as it is.
+The client is configured with the `+client.*+` properties of the Dev Service, which also declare it in the realm, so the two match in a container the application starts. For a container started by another application, see xref:_running_the_application[Running the Application]. Your `spring.security.oauth2.client` properties are not used while the Dev Service is active, so you can keep your production configuration as it is.
 
 The Dev Service's `ClientRegistrationRepository` replaces any your application defines, so production configuration never gets in the way in dev. To keep your own instead, set `arconia.dev.services.{service-name}.client.enabled=false`.
 
@@ -115,7 +115,7 @@ arconia:
               roles: [reader]
 ----
 
-Usernames must be lower-case, and each user gets the email address `<username>@arconia.io` and its capitalized username as first and last name, since Keycloak requires them to issue tokens. The realm roles are the ones the users hold.
+Usernames must be lowercase, and each user gets the email address `<username>@arconia.io` and its capitalized username as first and last name, since Keycloak requires them to issue tokens. The realm roles are the ones the users hold.
 
 Configuring users replaces the default users.
 

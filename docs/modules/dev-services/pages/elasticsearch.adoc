@@ -22,7 +22,7 @@ By default, each application starts its own Elasticsearch Dev Service. To let mu
 
 == Connecting over HTTP
 
-Elasticsearch serves HTTPS by default, with a certificate it generates at startup, which the application doesn't trust by default. The Dev Service turns that off, so the application connects over plain HTTP, with the `elastic` user and the `changeme` password.
+Elasticsearch serves HTTPS by default, with a certificate it generates at startup, which the application doesn't trust by default. The Dev Service turns that off, so the application connects over plain HTTP.
 
 == Configuring the Dev Service
 

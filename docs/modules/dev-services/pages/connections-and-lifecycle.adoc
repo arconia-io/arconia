@@ -21,7 +21,7 @@ An enabled Dev Service runs whether or not the application connects to it. If yo
 
 Two kinds of Dev Service look at the application before starting a container. The observability Dev Services start only when the application exports the telemetry they receive via OTLP (see xref:connections-and-lifecycle.adoc#_dev_services_in_test_mode[Dev Services in Test Mode]), and the xref:ollama.adoc[Ollama Dev Service] uses an Ollama service running natively on your machine when it finds one.
 
-Dev Services providing the same capability (e.g. JDBC databases) are mutually exclusive: if more than one is active at the same time, the application fails at startup with a clear error message pointing at the conflict.
+Dev Services providing the same capability (e.g. JDBC databases) are mutually exclusive: if more than one is enabled, the application fails at startup with a message naming them and the property that disables each.
 
 == Lifecycle Management
 

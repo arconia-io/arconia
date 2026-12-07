@@ -18,7 +18,7 @@ The Dev Service provides the connection details of the library your application 
 
 [NOTE]
 ====
-This Dev Service is mutually exclusive with other OpenTelemetry Dev Services. If more than one is active at the same time, the application will fail at startup with a clear error message. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
+This Dev Service is mutually exclusive with other OpenTelemetry Dev Services. If more than one is enabled, the application fails at startup with a message naming them. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
 ====
 
 == Dependencies

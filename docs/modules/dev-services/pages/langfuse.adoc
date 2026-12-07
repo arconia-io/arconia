@@ -13,12 +13,12 @@ For Spring AI applications, use it together with the xref:observability:semantic
 
 [NOTE]
 ====
-Langfuse accepts traces only, via OTLP with the HTTP/Protobuf protocol. While the Langfuse Dev Service is enabled, logs and metrics are not exported, also when the application connects to a Langfuse instance of its own instead of the Dev Service. To export them, disable the Dev Service.
+Langfuse accepts traces only, via OTLP with the HTTP/Protobuf protocol. While the Langfuse Dev Service is enabled, logs and metrics are not exported, even when the application connects to a Langfuse instance of its own instead of the Dev Service. To export them, disable the Dev Service.
 ====
 
 [NOTE]
 ====
-This Dev Service is mutually exclusive with other OpenTelemetry Dev Services. If more than one is active at the same time, the application will fail at startup with a clear error message. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
+This Dev Service is mutually exclusive with other OpenTelemetry Dev Services. If more than one is enabled, the application fails at startup with a message naming them. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
 ====
 
 == Dependencies

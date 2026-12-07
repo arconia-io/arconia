@@ -9,7 +9,7 @@ It works with Spring Boot libraries that support Ollama, including:
 
 [NOTE]
 ====
-If a native Ollama service is detected, for example, if you're already running the Ollama application on your laptop, the Ollama Dev Service will not start a container and the native service will be used instead, with the models your application needs pulled into it (see xref:_pulling_models[Pulling Models]). The detection targets the URL configured via `spring.ai.ollama.base-url` when your application uses the Spring AI Ollama module, and `http://localhost:11434` when it doesn't or the property is not set. You can force the use of the container via the `arconia.dev.services.ollama.ignore-native-service` property. The detection is skipped when that URL points to this machine on the port you set with `arconia.dev.services.ollama.port`, since the Dev Service publishes its own container there.
+If a native Ollama service is detected, for example because you're already running the Ollama application on your machine, the Ollama Dev Service doesn't start a container and uses the native service instead, with the models your application needs pulled into it (see xref:_pulling_models[Pulling Models]). The detection targets the URL configured via `spring.ai.ollama.base-url` when your application uses the Spring AI Ollama module, and `http://localhost:11434` when it doesn't or the property is not set. You can force the use of the container via the `arconia.dev.services.ollama.ignore-native-service` property. The detection is skipped when that URL points to this machine on the port you set with `arconia.dev.services.ollama.port`, since the Dev Service publishes its own container there.
 ====
 
 == Dependencies
@@ -76,7 +76,7 @@ If you want your application to use a real OpenAI endpoint in dev or test mode, 
 
 == GPU Acceleration
 
-The Ollama container uses the GPUs of the host when Docker has the NVIDIA runtime, as on Linux with the https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/index.html[NVIDIA Container Toolkit]. On macOS, containers can't use the GPU: for faster inference, run the Ollama application on your laptop, which the Dev Service detects and uses instead of a container.
+The Ollama container uses the GPUs of the host when Docker has the NVIDIA runtime, as on Linux with the https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/index.html[NVIDIA Container Toolkit]. On macOS, containers can't use the GPU: for faster inference, run the Ollama application on your machine, which the Dev Service detects and uses instead of a container.
 
 On Windows, the container starts without GPU access. Docker Desktop declares the NVIDIA runtime even on machines without an NVIDIA GPU, and the container would then fail to start (see https://github.com/testcontainers/testcontainers-java/issues/9287[testcontainers-java#9287]). For GPU inference on Windows, run the Ollama application, or, if your machine has an NVIDIA GPU, give the container access to it with a customizer (see xref:configuration.adoc#_programmatic_customization[Programmatic Customization]):
 

@@ -53,7 +53,7 @@ arconia:
 
 The connections the Dev Service configures keep using `/`. Your application chooses the virtual host of each additional connection, as it does in production.
 
-Each application creates its virtual hosts, also when it connects to a RabbitMQ Dev Service started by another application with the `framework` reuse strategy. So applications sharing a Dev Service can each list the virtual hosts they use: the ones that exist already, created by another application, are left as they are. The credentials must be the same across the applications, as for the connection itself.
+Each application creates its virtual hosts, including when it connects to a RabbitMQ Dev Service started by another application with the `framework` reuse strategy. So applications sharing a Dev Service can each list the virtual hosts they use: the ones that exist already, created by another application, are left as they are. The credentials must be the same across the applications, as for the connection itself.
 
 == Configuring the Dev Service
 
