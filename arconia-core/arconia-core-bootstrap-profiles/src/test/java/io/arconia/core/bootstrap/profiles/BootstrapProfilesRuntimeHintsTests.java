@@ -7,7 +7,8 @@ import org.junit.jupiter.api.condition.DisabledInNativeImage;
 import org.springframework.aot.hint.ResourcePatternHint;
 import org.springframework.aot.hint.ResourcePatternHints;
 import org.springframework.aot.hint.RuntimeHints;
-
+import org.springframework.aot.hint.RuntimeHintsRegistrar;
+import org.springframework.beans.factory.aot.AotServices;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -22,6 +23,12 @@ class BootstrapProfilesRuntimeHintsTests {
         RuntimeHints hints = register();
         assertThat(hints.resources().resourcePatternHints()).hasSize(1)
                 .anySatisfy(include(BootstrapConfigurationFile.LOCATION));
+    }
+
+    @Test
+    void shouldBeRegisteredAsAotService() {
+        assertThat(AotServices.factories().load(RuntimeHintsRegistrar.class))
+                .anyMatch(BootstrapProfilesRuntimeHints.class::isInstance);
     }
 
     private RuntimeHints register() {

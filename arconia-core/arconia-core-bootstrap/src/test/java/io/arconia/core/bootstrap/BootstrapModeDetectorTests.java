@@ -1,6 +1,7 @@
 package io.arconia.core.bootstrap;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
@@ -307,6 +308,12 @@ class BootstrapModeDetectorTests {
     @Test
     void developmentClassPathWhenEclipseOutputDirectory() {
         assertThat(BootstrapModeDetector.isDevelopmentClassPath("/home/user/demo/bin/main")).isTrue();
+    }
+
+    @Test
+    void developmentClassPathWhenOutputDirectoryAmongOtherEntries() {
+        String classPath = String.join(File.pathSeparator, "/repo/spring-core.jar", "/home/user/demo/target/classes", "/repo/spring-boot.jar");
+        assertThat(BootstrapModeDetector.isDevelopmentClassPath(classPath)).isTrue();
     }
 
     @Test

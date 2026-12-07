@@ -11,11 +11,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
+import org.springframework.boot.context.properties.source.ConfigurationPropertySources;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
+import org.springframework.core.env.SystemEnvironmentPropertySource;
 import org.springframework.mock.env.MockEnvironment;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -96,6 +98,20 @@ class MisplacedBootstrapPropertiesEnvironmentPostProcessorTests {
         var environment = new StandardEnvironment();
         environment.getPropertySources().replace(StandardEnvironment.SYSTEM_PROPERTIES_PROPERTY_SOURCE_NAME, new MapPropertySource(
                 StandardEnvironment.SYSTEM_PROPERTIES_PROPERTY_SOURCE_NAME, Map.of("arconia.bootstrap.mode", "dev")));
+        // Spring Boot attaches this source at startup. It exposes the properties of all the other ones.
+        ConfigurationPropertySources.attach(environment);
+
+        processor.postProcessEnvironment(environment, new SpringApplication());
+
+        assertThat(output).doesNotContain("arconia.bootstrap.mode");
+    }
+
+    @Test
+    void shouldNotWarnWhenModeIsEnvironmentVariable(CapturedOutput output) {
+        var environment = new StandardEnvironment();
+        environment.getPropertySources().replace(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME, new SystemEnvironmentPropertySource(
+                StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME, Map.of("ARCONIA_BOOTSTRAP_MODE", "dev")));
+        ConfigurationPropertySources.attach(environment);
 
         processor.postProcessEnvironment(environment, new SpringApplication());
 

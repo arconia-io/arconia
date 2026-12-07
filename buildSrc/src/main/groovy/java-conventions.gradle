@@ -44,6 +44,8 @@ tasks.named('compileJava') {
 
 tasks.named('test') {
     useJUnitPlatform()
+    // The tests rely on the detected bootstrap mode, so a mode set in the shell or in CI must not reach them. A blank value counts as not set.
+    environment "ARCONIA_BOOTSTRAP_MODE", ""
     testLogging {
         exceptionFormat = 'full'
     }
