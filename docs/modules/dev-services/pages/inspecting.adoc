@@ -1,0 +1,140 @@
+= Inspecting Dev Services
+
+There are three ways to see which Dev Services an application runs and where: the xref:_startup_feedback[startup messages] in the application log, the xref:_dev_ui[Arconia Dev UI], and an xref:_actuator[actuator endpoint].
+
+== Startup Feedback
+
+When a Dev Service is ready, Arconia logs a consistent startup message: one line about the container the Dev Service runs in, and one line with its links, such as management consoles and API documentation, when it has any:
+
+[source,logs]
+----
+...i.a.d.s.startup  : Dev Service 'lgtm' is ready in container 3f2a9c1d7b4e (grafana/otel-lgtm, localhost:<port>, reuse-strategy: framework)
+...i.a.d.s.startup  : Dev Service 'lgtm' links: Grafana: http://localhost:32895, Prometheus: http://localhost:32896, Tempo MCP: http://localhost:32897/api/mcp
+----
+
+The first line states:
+
+* the container image;
+* the address of the main port of the service on the host, which is what you need to connect a tool on your machine to it;
+* `started by another application` or `kept across restart`, when applicable (see xref:reusing-dev-services.adoc[Reusing Dev Services]);
+* the reuse strategy in effect. It is left out when it's `none`, unless another one was configured and could not be applied.
+
+The following lines show a container started by another application, a container kept across a restart, and a configured reuse strategy that could not be applied. In the last case, the line gives the reason in parentheses, here because the Testcontainers reusable containers feature is not enabled on your machine:
+
+[source,logs]
+----
+...i.a.d.s.startup  : Dev Service 'lgtm' is ready in container 3f2a9c1d7b4e (grafana/otel-lgtm, localhost:<port>, started by another application, reuse-strategy: framework)
+...i.a.d.s.startup  : Dev Service 'postgresql' is ready in container 9b1c4e7a2d60 (postgres, localhost:<port>, kept across restart)
+...i.a.d.s.startup  : Dev Service 'redis' is ready in container 5e8d2b7f0c13 (redis, localhost:<port>, reuse-strategy: none ('testcontainers' requires reuse to be enabled in the Testcontainers configuration (testcontainers.reuse.enable=true in ~/.testcontainers.properties or TESTCONTAINERS_REUSE_ENABLE=true)))
+----
+
+The links are declared by each Dev Service and resolved against the container it runs in, whether the application started it or discovered it. They point to the endpoints you use yourself, from a browser or a tool. The endpoints the application is connected to automatically, such as the ones receiving its telemetry, are not among them. The same information is available programmatically through the `devservices` actuator endpoint (see xref:inspecting.adoc#_actuator[Actuator]), for each service under a `links` list of `label` and `url`, together with all the host ports the container publishes.
+
+The messages are written by the `io.arconia.dev.services.startup` logger. To keep only them, quiet the logging of Testcontainers (see xref:troubleshooting.adoc[Troubleshooting]).
+
+== Dev UI
+
+The xref:dev-ui:index.adoc[Arconia Dev UI] is a web interface served by your application in dev mode. Its Dev Services page shows the same information as the startup messages, in your browser, with a card for each Dev Service.
+
+image::dev-ui:dev-services.png[The Dev Services page of the Arconia Dev UI, with a card for each Dev Service]
+
+Each card shows:
+
+* the state of the container, and a tag when the container is not just for this application: __Discovered__, when another application started it, and __Shared__, when other applications can connect to it (see xref:reusing-dev-services.adoc[Reusing Dev Services]);
+* each port of the container, with the port of your machine to connect to;
+* the links of the Dev Service, such as its management console, ready to open in a new tab;
+* the logs of the container, which open in a dialog and follow the log live.
+
+image::dev-ui:dev-service-card.png[The card of the Grafana LGTM Dev Service in the Arconia Dev UI, width=570]
+
+The Dev UI comes with the `arconia-dev` dependency and is available in Servlet web applications. Learn how to add it in the xref:dev-ui:index.adoc#_quick_start[Dev UI Quick Start], and more about the page in xref:dev-ui:index.adoc#_dev_services[Dev Services].
+
+== Actuator
+
+When running the application in dev mode, a `devservices` actuator endpoint is auto-configured if https://docs.spring.io/spring-boot/reference/actuator/enabling.html[Spring Boot Actuator] is present in the classpath. This endpoint exposes information about the running Dev Service containers, helping you inspect and debug your development environment.
+
+The endpoint is for tools. To look at the Dev Services yourself, the xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI] shows the same information in your browser, with nothing to expose.
+
+By default, Spring Boot exposes only the `health` endpoint over HTTP. To access the `devservices` endpoint, include it in the https://docs.spring.io/spring-boot/reference/actuator/endpoints.html#actuator.endpoints.exposing[web exposure configuration]:
+
+[source,yaml]
+----
+management:
+  endpoints:
+    web:
+      exposure:
+        include: devservices
+----
+
+=== Usage
+
+==== List All Dev Services
+
+Retrieve information about all running Dev Services:
+
+[source,bash]
+----
+http :8080/actuator/devservices
+----
+
+Response example:
+
+[source,json]
+----
+{
+  "services": {
+    "postgresql": {
+      "name": "postgresql",
+      "title": "PostgreSQL",
+      "description": "Open-source relational database known for its reliability and extensibility.",
+      "documentation": "https://docs.arconia.io/arconia/latest/dev-services/postgresql/",
+      "category": "jdbc",
+      "origin": "MANAGED",
+      "links": [],
+      "containerInfo": {
+        "id": "cbf5a15cf5420eddd2daf0e912256b140c0ad067f9329f425a2ecdaa01008bc5",
+        "imageName": "docker.io/pgvector/pgvector",
+        "names": [
+          "unwritten_mithrandir"
+        ],
+        "ports": [
+          {
+            "ip": "0.0.0.0",
+            "privatePort": 5432,
+            "publicPort": 36803,
+            "type": "tcp"
+          }
+        ],
+        "labels": {
+          "io.arconia.dev-service.name": "postgresql",
+          "org.testcontainers.lang": "java",
+          "org.testcontainers": "true"
+        },
+        "state": "running",
+        "status": "Up About 67 minutes"
+      }
+    }
+  }
+}
+----
+
+Dev Services are listed in the order they were registered.
+
+==== Get Details for a Specific Dev Service
+
+Retrieve detailed information about a specific Dev Service:
+
+[source,bash]
+----
+http :8080/actuator/devservices/postgresql
+----
+
+The response is the entry of that Dev Service under `services` in the list above.
+
+The endpoint provides visibility into container IDs, image names, port mappings, and other runtime information useful for troubleshooting and debugging. The `containerInfo` field is `null` when the container can no longer be inspected, for example, because it was removed manually or the container runtime is not reachable.
+
+The `state` field is the lifecycle state of the container as defined by the Docker Engine API (`created`, `running`, `paused`, `restarting`, `removing`, `exited`, or `dead`), suitable for programmatic checks. The `status` field is the human-readable description the container runtime provides for that state, such as `Up About 67 minutes` or `Exited (0) 2 minutes ago`.
+
+The `links` field lists the links the Dev Service exposes, such as management consoles (see xref:inspecting.adoc#_startup_feedback[Startup Feedback]). A Dev Service that other applications can discover also carries the `io.arconia.dev-service.discoverable` and `io.arconia.dev-service.owner` labels.
+
+The `origin` field indicates whether the Dev Service runs in a container managed by this application (`MANAGED`) or in a container started by another application and discovered by this one (`DISCOVERED`).

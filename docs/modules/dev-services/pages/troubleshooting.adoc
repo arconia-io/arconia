@@ -1,0 +1,72 @@
+= Troubleshooting
+
+== When a Container Fails to Start
+
+When a container fails to start, Testcontainers writes the container's logs to the application log at error level, followed by the exception that stops the application. The common causes are:
+
+* The container runtime is not running or not reachable: Spring Boot reports that no valid Docker environment was found. Start Docker or Podman, and make sure Testcontainers can reach it.
+* A fixed port is already in use: the container runtime refuses to publish the port. Free the port, or remove the `port` property of the Dev Service (or the additional port property involved) to use a random port.
+* The service exits during startup: the container logs written above the exception say why, such as an invalid configuration passed through the `environment` property.
+
+Spring Boot starts all the containers of the application together, so the exception may name the bean of another Dev Service than the one that failed. The image named in the cause of the exception identifies the container that failed.
+
+== Running Without a Container Runtime
+
+To run the application or the tests without a container runtime, disable the Dev Services with `arconia.dev.services.enabled=false` and configure the connections yourself, for example with `spring.datasource.url`.
+
+== Showing the Logs of a Container
+
+Dev Services don't forward the logs of their containers to the application log, except when a container fails to start. The quickest way to read them is the xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI]: the card of each Dev Service opens the logs of its container and follows them live, with no code.
+
+image::dev-ui:dev-service-logs.png[The logs of the PostgreSQL container, in a dialog of the Arconia Dev UI]
+
+To have the logs of a container in the application log instead, attach a log consumer to it with a `DevServiceContainerCustomizer` (see xref:configuration.adoc#_programmatic_customization[Programmatic Customization]):
+
+[source,java]
+----
+@Configuration(proxyBeanMethods = false)
+class ContainerLogsConfiguration {
+
+    @Bean
+    DevServiceContainerCustomizer<GenericContainer<?>> containerLogs() {
+        return container -> container.withLogConsumer(
+                new Slf4jLogConsumer(LoggerFactory.getLogger("dev-services")).withPrefix(container.getDockerImageName()));
+    }
+
+}
+----
+
+Declare the bean in the module holding your Dev Service customizations (see xref:configuration.adoc#_programmatic_customization[Programmatic Customization]). The logs are written at info level under the `dev-services` logger, each line prefixed with the image of the container.
+
+== Quieting the Testcontainers Logs
+
+Testcontainers logs its own progress (connecting to the container runtime, pulling images, starting containers) at info level, next to the startup message of each Dev Service. To keep only the Arconia messages, set `logging.level.org.testcontainers=WARN` and `logging.level.tc=WARN`.
+
+== Podman Closing Idle Connections
+
+With Podman, a container sometimes fails to start with `NoHttpResponseException: localhost:2375 failed to respond` or `Broken pipe`. The Podman API service drops idle connections after a few seconds, as set by its `service_timeout` option (5 seconds by default), and Testcontainers can send a request over a connection Podman has just closed (see https://github.com/testcontainers/testcontainers-java/issues/7310[testcontainers-java#7310]). Disable the timeout, for example on a Podman machine:
+
+[source,shell]
+----
+podman machine ssh -- 'sudo mkdir -p /etc/containers/containers.conf.d && printf "[engine]\nservice_timeout = 0\n" | sudo tee /etc/containers/containers.conf.d/service-timeout.conf'
+podman machine stop && podman machine start
+----
+
+On Linux without a Podman machine, set `service_timeout = 0` in the `[engine]` section of `~/.config/containers/containers.conf`, then restart the API service with `systemctl --user restart podman.socket`.
+
+== Finding and Cleaning Up Containers
+
+The startup message of each Dev Service reports the container it runs in, and the reuse strategy in effect (see xref:inspecting.adoc#_startup_feedback[Startup Feedback]). Every Dev Service container also carries the `io.arconia.dev-service.name` label, holding the name of the Dev Service, so you can list the containers with your container runtime:
+
+[source,shell]
+----
+docker ps --filter label=io.arconia.dev-service.name
+docker ps --filter label=io.arconia.dev-service.name=rabbitmq
+----
+
+To stop and remove all the Dev Service containers left running, including the ones kept by the `testcontainers` strategy:
+
+[source,shell]
+----
+docker rm -f $(docker ps -q --filter label=io.arconia.dev-service.name)
+----

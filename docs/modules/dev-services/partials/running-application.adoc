@@ -1,5 +1,1 @@
-When using the Arconia Dev Services, you can keep running your application as you normally would. The Dev Services will automatically start when you run your application.
-
-include::ROOT:partial$app-run.adoc[]
-
-NOTE: Unlike the lower-level Testcontainers support in Spring Boot, Arconia needs no special task to run your application with Dev Services (`./gradlew bootTestRun` or `./mvnw spring-boot:test-run`), and no separate `@SpringBootApplication` class for configuring Testcontainers.
+Run your application as usual, from your IDE or with your build tool, and the Dev Service starts with it (see xref:index.adoc#_quick_start[Quick Start]).

@@ -250,7 +250,7 @@ com.example.acme.FancyDbDevServicesAutoConfiguration
 
 For the Dev Service to be picked up by the Spring Boot test slice of its technology, register the auto-configuration for the slice too, in `META-INF/spring/<slice annotation>.imports`. For example, the PostgreSQL Dev Service registers `io.arconia.dev.services.core.autoconfigure.DevServicesAutoConfiguration` and its own auto-configuration in `META-INF/spring/org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.imports`, which `@DataJdbcTest` and `@DataJpaTest` load. The slice must also import Spring Boot's `ServiceConnectionAutoConfiguration`, which the data slices of Spring Boot already do.
 
-That's it. When your module is on the dev or test classpath, the container starts automatically with the application, lifecycle management (startup, shutdown, DevTools restarts) is handled by the framework, and users can configure the service via your `+acme.dev.services.fancydb.*+` properties or a xref:index.adoc#_programmatic_customization[`DevServiceContainerCustomizer` bean].
+That's it. When your module is on the dev or test classpath, the container starts automatically with the application, lifecycle management (startup, shutdown, DevTools restarts) is handled by the framework, and users can configure the service via your `+acme.dev.services.fancydb.*+` properties or a xref:configuration.adoc#_programmatic_customization[`DevServiceContainerCustomizer` bean].
 
 == Exposing Links
 
@@ -264,7 +264,7 @@ registry.registerDevService(service -> service
         .link("FancyDB Console", FancyDbContainer.CONSOLE_PORT, "/console"));
 ----
 
-The links appear in the startup message and in the `devservices` actuator endpoint (see xref:index.adoc#_startup_feedback[Startup Feedback]), both for a container the application started and for one it discovered from another application. Declare a port your container actually exposes: a link whose port can't be resolved is skipped with a warning, and the remaining links are still reported.
+The links appear in the startup message and in the `devservices` actuator endpoint (see xref:inspecting.adoc#_startup_feedback[Startup Feedback]), both for a container the application started and for one it discovered from another application. Declare a port your container actually exposes: a link whose port can't be resolved is skipped with a warning, and the remaining links are still reported.
 
 == Wiring the Application to the Service
 
@@ -284,7 +284,7 @@ A Dev Service for an OpenID Connect provider can reuse what the xref:keycloak.ad
 
 == Supporting Discovery
 
-To let multiple applications running simultaneously use the same container of your Dev Service through the `framework` reuse strategy (see xref:index.adoc#_reusing_dev_services[Reusing Dev Services]), provide the connection details for a container started by another application. Spring Boot can't do that for you, since the application has no container bean for a discovered container. You do it with a `DiscoveredContainerConnectionDetailsFactory`, one for each `ConnectionDetails` type the application can connect to your service with, the same way Spring Boot has one `ContainerConnectionDetailsFactory` for each. The following example assumes the FancyDB integration provides a `FancyDbConnectionDetails` type, and that the properties of your Dev Service include the `username` and `password` the container is started with:
+To let multiple applications running simultaneously use the same container of your Dev Service through the `framework` reuse strategy (see xref:reusing-dev-services.adoc[Reusing Dev Services]), provide the connection details for a container started by another application. Spring Boot can't do that for you, since the application has no container bean for a discovered container. You do it with a `DiscoveredContainerConnectionDetailsFactory`, one for each `ConnectionDetails` type the application can connect to your service with, the same way Spring Boot has one `ContainerConnectionDetailsFactory` for each. The following example assumes the FancyDB integration provides a `FancyDbConnectionDetails` type, and that the properties of your Dev Service include the `username` and `password` the container is started with:
 
 [source,java]
 ----
@@ -362,7 +362,7 @@ Setup that can't follow these rules doesn't belong in an initializer. That's the
 
 == Supporting the Shared Network
 
-The shared network (see xref:index.adoc#_shared_network[Shared Network]) is a global feature: when the user sets `arconia.dev.services.network.enabled`, every Dev Service container joins the network automatically. Your Dev Service needs no special declaration to participate.
+The shared network (see xref:configuration.adoc#_shared_network[Shared Network]) is a global feature: when the user sets `arconia.dev.services.network.enabled`, every Dev Service container joins the network automatically. Your Dev Service needs no special declaration to participate.
 
 The only requirement is that your container is reachable by a stable name. A networked container is reachable by its service name by default, and users can add aliases with the common `network-aliases` property, which the framework applies to the container. Aliases only resolve on the shared network: without it, containers sit on the default network of the container runtime, where they can't reach each other by name.
 

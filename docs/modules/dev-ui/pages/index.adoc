@@ -81,7 +81,7 @@ image::dev-services.png[The Dev Services page, with a card for each Dev Service 
 
 image::dev-service-card.png[The card of the Grafana LGTM Dev Service, width=570]
 
-* A tag shows when the container is not just for this application: Discovered, when another application started it, and Shared, when other applications can connect to it (see xref:dev-services:index.adoc#_reusing_dev_services[Reusing Dev Services]).
+* A tag shows when the container is not just for this application: Discovered, when another application started it, and Shared, when other applications can connect to it (see xref:dev-services:reusing-dev-services.adoc[Reusing Dev Services]).
 * Each port of the container is shown with the port of your machine to connect to, which stands out.
 * The links open the tools of the Dev Service in a new tab, such as the Grafana console of the xref:dev-services:lgtm.adoc[Grafana LGTM Dev Service].
 * The logs of the container open in a dialog and follow the log live.

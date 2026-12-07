@@ -19,11 +19,11 @@ include::partial$running-application.adoc[]
 
 Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration.
 
-By default, when running the application in dev mode, multiple applications running simultaneously use the same Kafka Dev Service: the application connects to a running Kafka Dev Service started by another application if available, or else starts its own that other applications can discover in turn. To always start a container for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
+By default, when running the application in dev mode, multiple applications running simultaneously use the same Kafka Dev Service: the application connects to a running Kafka Dev Service started by another application if available, or else starts its own that other applications can discover in turn. To always start a container for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
 
 == Reaching Kafka from Other Containers
 
-When the xref:index.adoc#_shared_network[shared network] is enabled, other containers can't use Kafka at `kafka:9092`: the broker answers on that port with the address it advertises to the application, on the host, which is not reachable from inside a container. Add a listener for the other containers with a `DevServiceContainerCustomizer` (see xref:index.adoc#_programmatic_customization[Programmatic Customization]), and point them at it:
+When the xref:configuration.adoc#_shared_network[shared network] is enabled, other containers can't use Kafka at `kafka:9092`: the broker answers on that port with the address it advertises to the application, on the host, which is not reachable from inside a container. Add a listener for the other containers with a `DevServiceContainerCustomizer` (see xref:configuration.adoc#_programmatic_customization[Programmatic Customization]), and point them at it:
 
 [source,java]
 ----
@@ -66,7 +66,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `framework`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `60s`

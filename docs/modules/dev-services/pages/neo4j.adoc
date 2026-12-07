@@ -18,7 +18,7 @@ include::partial$running-application.adoc[]
 
 Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration, and so do `@DataNeo4jTest` test slices.
 
-By default, each application starts its own Neo4j Dev Service. To let multiple applications running simultaneously in dev mode use the same one, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `framework`: the application connects to a running Neo4j Dev Service started by another application if available, or else starts its own that other applications can discover in turn. Learn more about xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
+By default, each application starts its own Neo4j Dev Service. To let multiple applications running simultaneously in dev mode use the same one, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `framework`: the application connects to a running Neo4j Dev Service started by another application if available, or else starts its own that other applications can discover in turn. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
 
 == Accessing Neo4j Browser
 
@@ -65,7 +65,7 @@ You can configure the Dev Service via configuration properties. The database run
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `none`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `120s`

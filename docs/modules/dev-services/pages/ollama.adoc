@@ -22,7 +22,7 @@ include::partial$running-application.adoc[]
 
 Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration.
 
-By default, when running the application in dev mode, multiple applications running simultaneously use the same Ollama Dev Service: the application connects to a running Ollama Dev Service started by another application if available, or else starts its own that other applications can discover in turn. This works for applications using the Spring AI Ollama module, the OpenAI-compatible integration, or both. To always start a container for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
+By default, when running the application in dev mode, multiple applications running simultaneously use the same Ollama Dev Service: the application connects to a running Ollama Dev Service started by another application if available, or else starts its own that other applications can discover in turn. This works for applications using the Spring AI Ollama module, the OpenAI-compatible integration, or both. To always start a container for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
 
 == Pulling Models
 
@@ -78,7 +78,7 @@ If you want your application to use a real OpenAI endpoint in dev or test mode, 
 
 The Ollama container uses the GPUs of the host when Docker has the NVIDIA runtime, as on Linux with the https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/index.html[NVIDIA Container Toolkit]. On macOS, containers can't use the GPU: for faster inference, run the Ollama application on your laptop, which the Dev Service detects and uses instead of a container.
 
-On Windows, the container starts without GPU access. Docker Desktop declares the NVIDIA runtime even on machines without an NVIDIA GPU, and the container would then fail to start (see https://github.com/testcontainers/testcontainers-java/issues/9287[testcontainers-java#9287]). For GPU inference on Windows, run the Ollama application, or, if your machine has an NVIDIA GPU, give the container access to it with a customizer (see xref:index.adoc#_programmatic_customization[Programmatic Customization]):
+On Windows, the container starts without GPU access. Docker Desktop declares the NVIDIA runtime even on machines without an NVIDIA GPU, and the container would then fail to start (see https://github.com/testcontainers/testcontainers-java/issues/9287[testcontainers-java#9287]). For GPU inference on Windows, run the Ollama application, or, if your machine has an NVIDIA GPU, give the container access to it with a customizer (see xref:configuration.adoc#_programmatic_customization[Programmatic Customization]):
 
 [source,java]
 ----
@@ -129,7 +129,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `framework`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `120s`

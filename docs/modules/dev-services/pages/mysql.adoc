@@ -23,7 +23,7 @@ include::partial$running-application.adoc[]
 
 Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration, and so do the test slices built on a JDBC data source: `@JdbcTest`, `@DataJdbcTest`, `@DataJpaTest`, and `@JooqTest`. To use Spring Boot's embedded database in a test slice instead, when one is on the classpath, disable the Dev Service for that test with `arconia.dev.services.{service-name}.enabled=false`.
 
-By default, each application starts its own MySQL Dev Service. To let multiple applications running simultaneously in dev mode use the same one, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `framework`: the application connects to a running MySQL Dev Service started by another application if available, or else starts its own that other applications can discover in turn. The applications using the same Dev Service must use the same username, password, and database name. Learn more about xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
+By default, each application starts its own MySQL Dev Service. To let multiple applications running simultaneously in dev mode use the same one, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `framework`: the application connects to a running MySQL Dev Service started by another application if available, or else starts its own that other applications can discover in turn. The applications using the same Dev Service must use the same username, password, and database name. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
 
 == Initializing the Database
 
@@ -62,7 +62,7 @@ You can configure the Dev Service via configuration properties. The credentials 
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `none`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `60s`

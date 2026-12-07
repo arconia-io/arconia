@@ -1,30 +1,41 @@
 .xref:index.adoc[Dev Services]
-* Data Stores
-** JDBC
-*** xref:mariadb.adoc[MariaDB]
-*** xref:mysql.adoc[MySQL]
-*** xref:oracle.adoc[Oracle]
-*** xref:oracle-xe.adoc[Oracle XE]
-*** xref:postgresql.adoc[PostgreSQL]
-** xref:elasticsearch.adoc[Elasticsearch]
-** xref:mongodb.adoc[MongoDB]
-** xref:mongodb-atlas.adoc[MongoDB Atlas]
-** xref:neo4j.adoc[Neo4j]
-** xref:redis.adoc[Redis]
-* Event Brokers
-** xref:artemis.adoc[Artemis]
-** xref:kafka.adoc[Kafka]
-** xref:pulsar.adoc[Pulsar]
-** xref:rabbitmq.adoc[RabbitMQ]
-* Observability
-** xref:lgtm.adoc[Grafana LGTM]
-** xref:langfuse.adoc[Langfuse]
-** xref:openlit.adoc[OpenLIT]
-** xref:otel-collector.adoc[OpenTelemetry Collector]
-** xref:phoenix.adoc[Phoenix]
-* xref:docling.adoc[Docling]
-* xref:floci-aws.adoc[Floci AWS]
-* xref:keycloak.adoc[Keycloak]
-* xref:lldap.adoc[LLDAP]
-* xref:ollama.adoc[Ollama]
-* xref:custom-dev-services.adoc[Building Your Own Dev Service]
+* Guides
+** xref:configuration.adoc[Configuration]
+** xref:connections-and-lifecycle.adoc[Connections and Lifecycle]
+** xref:reusing-dev-services.adoc[Reusing Dev Services]
+** xref:inspecting.adoc[Inspecting Dev Services]
+** xref:troubleshooting.adoc[Troubleshooting]
+** xref:spring-boot-comparison.adoc[Comparison with Spring Boot]
+** xref:custom-dev-services.adoc[Building Your Own Dev Service]
+* Services
+** Data Stores
+*** JDBC
+**** xref:mariadb.adoc[MariaDB]
+**** xref:mysql.adoc[MySQL]
+**** xref:oracle.adoc[Oracle]
+**** xref:oracle-xe.adoc[Oracle XE]
+**** xref:postgresql.adoc[PostgreSQL]
+*** xref:elasticsearch.adoc[Elasticsearch]
+*** xref:mongodb.adoc[MongoDB]
+*** xref:mongodb-atlas.adoc[MongoDB Atlas]
+*** xref:neo4j.adoc[Neo4j]
+*** xref:redis.adoc[Redis]
+** Event Brokers
+*** xref:artemis.adoc[Artemis]
+*** xref:kafka.adoc[Kafka]
+*** xref:pulsar.adoc[Pulsar]
+*** xref:rabbitmq.adoc[RabbitMQ]
+** Observability
+*** xref:lgtm.adoc[Grafana LGTM]
+*** xref:langfuse.adoc[Langfuse]
+*** xref:openlit.adoc[OpenLIT]
+*** xref:otel-collector.adoc[OpenTelemetry Collector]
+*** xref:phoenix.adoc[Phoenix]
+** AI
+*** xref:docling.adoc[Docling]
+*** xref:ollama.adoc[Ollama]
+** Cloud
+*** xref:floci-aws.adoc[Floci AWS]
+** Identity
+*** xref:keycloak.adoc[Keycloak]
+*** xref:lldap.adoc[LLDAP]

@@ -1,0 +1,73 @@
+= Reusing Dev Services
+
+An application can start its own container for a Dev Service and stop it on shutdown, or use a container that is already running instead of starting a new one. The `arconia.dev.services.<service-name>.reuse-strategy` property decides which. It accepts three values.
+
+[cols="1,3,2,2"]
+|===
+| Value | Behavior | Container Lifetime | Setup
+
+| `framework`
+| Arconia looks for a running container that provides the same Dev Service, started by another application, and connects to it. If none is found, the application starts its own container, which other applications can discover in turn.
+| Stopped when the application that started it stops.
+| None.
+
+| `testcontainers`
+| The container is kept running across application runs, relying on the https://java.testcontainers.org/features/reuse/[Reusable Containers] feature of Testcontainers. The application connects to an existing container only if it was created with the same configuration.
+| Never stopped automatically: you are in charge of cleaning up.
+| You enable the feature on your machine.
+
+| `none`
+| A new container is always started.
+| Stopped when the application stops.
+| None.
+|===
+
+The default depends on the Dev Service. It is `framework` for the services applications interact through, such as message brokers, Keycloak, and observability platforms, and for the ones that are heavy to run, such as Ollama and Docling. It is `none` for the services whose state belongs to one application, such as databases, the LLDAP directory, and the AWS services emulated by Floci. Each Dev Service page lists its default.
+
+The two reuse strategies are mutually exclusive. A container kept running by Testcontainers is never discovered through the `framework` strategy, and the other way around.
+
+[NOTE]
+====
+Reuse is only applicable in dev mode (see xref:connections-and-lifecycle.adoc#_dev_services_in_test_mode[Dev Services in Test Mode]).
+====
+
+== Framework Strategy
+
+The `framework` strategy lets multiple applications running simultaneously during development use the same containerized service instead of starting one container each. This is particularly useful for:
+
+* Distributed systems: Share a message broker (e.g., RabbitMQ, Kafka) or observability platform (e.g. Grafana LGTM) across multiple services.
+* Resource efficiency: Avoid running duplicate containers for the same service, especially for resource-intensive services (e.g., Docling, Ollama).
+
+It works out of the box, with no additional setup required. Every Dev Service container is labeled, and the application first looks for a running container that already provides the same Dev Service. If one is found, the application connects to it instead of starting a new container. Otherwise, the application starts its own container, which other applications can discover in turn.
+
+The xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI] shows which is the case for each Dev Service: its card is tagged __Discovered__ when another application started the container, and __Shared__ when other applications can connect to the one this application started.
+
+The application that started the container owns its lifecycle: the container is stopped when that application stops. Applications that were connected to it lose access to the service at that point. The next time they start, they look for a running container again and start their own if none is found.
+
+A discovered container is used as it runs, with the configuration of the application that started it. Application-specific customization (environment variables, resources, image name, `DevServiceContainerCustomizer` beans) doesn't apply to containers started by other applications. The application connects with its own configured settings, so any credentials must be the same across the applications using the service. For databases, that includes the username, the password, and the database name. If an application needs its own differently-configured service instance, set `arconia.dev.services.<service-name>.reuse-strategy=none` for that service.
+
+An application connected to a discovered container has no container bean for that Dev Service. Code that needs the connection to the service should inject its `ConnectionDetails` bean, which is available in both cases, rather than the container.
+
+When using Spring Boot DevTools, an application that started a container keeps using it across restarts, even if another application has started a container for the same Dev Service in the meantime.
+
+The `framework` strategy is supported by all the Dev Services, whether or not it is their default.
+
+== Testcontainers Strategy
+
+The `testcontainers` strategy keeps a Dev Service container running across application runs. It relies on the https://java.testcontainers.org/features/reuse/[Reusable Containers] feature of Testcontainers, which is disabled by default: with this strategy, you explicitly opt into the feature and take charge of the containers it keeps. To enable it, create or edit the file `~/.testcontainers.properties` in your home directory and add the following line:
+
+[source,properties]
+----
+testcontainers.reuse.enable=true
+----
+
+Alternatively, set the `TESTCONTAINERS_REUSE_ENABLE` environment variable to `true`.
+
+Once enabled, Dev Services using this strategy persist across application runs. When the feature is not enabled, the container is started and stopped with the application as usual, and the startup message says so.
+
+Testcontainers identifies a reusable container by its configuration. Changing the configuration of the Dev Service (for example, its image, environment variables, or credentials) results in a new container being started, while the previous one keeps running. Arconia never stops a container kept by this strategy.
+
+[WARNING]
+====
+Reusable containers are never removed automatically. You are in charge of stopping and removing them with your container runtime (Docker/Podman) when they are no longer required (see xref:troubleshooting.adoc#_finding_and_cleaning_up_containers[Finding and Cleaning Up Containers] in Troubleshooting).
+====
