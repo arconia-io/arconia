@@ -1,8 +1,8 @@
 package io.arconia.dev.services.keycloak;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
 
@@ -17,8 +17,7 @@ import io.arconia.dev.services.oidc.OidcResourceServerPropertiesRegistrar;
         beforeName = "org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerAutoConfiguration")
 @ConditionalOnDevServicesEnabled("keycloak")
 @ConditionalOnClass(BearerTokenAuthenticationToken.class)
-@ConditionalOnProperty(prefix = KeycloakDevServicesProperties.CONFIG_PREFIX + ".resource-server", name = "enabled",
-        havingValue = "true", matchIfMissing = true)
+@ConditionalOnBooleanProperty(prefix = KeycloakDevServicesProperties.CONFIG_PREFIX + ".resource-server", name = "enabled", matchIfMissing = true)
 @Import(OidcResourceServerPropertiesRegistrar.class)
 public final class KeycloakOAuth2ResourceServerDevServicesAutoConfiguration {
 

@@ -7,9 +7,9 @@ import org.springframework.ai.model.ollama.autoconfigure.OllamaConnectionDetails
 import org.springframework.ai.model.openai.autoconfigure.OpenAiConnectionDetails;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
@@ -40,8 +40,7 @@ import io.arconia.dev.services.core.autoconfigure.ConditionalOnDevServicesEnable
 @AutoConfiguration(after = OllamaDevServicesAutoConfiguration.class, before = ServiceConnectionAutoConfiguration.class)
 @ConditionalOnDevServicesEnabled("ollama")
 @ConditionalOnClass(name = "org.springframework.ai.model.openai.autoconfigure.OpenAiConnectionDetails")
-@ConditionalOnProperty(prefix = OllamaDevServicesProperties.CONFIG_PREFIX + ".openai-compatibility", name = "enabled",
-        havingValue = "true", matchIfMissing = true)
+@ConditionalOnBooleanProperty(prefix = OllamaDevServicesProperties.CONFIG_PREFIX + ".openai-compatibility", name = "enabled", matchIfMissing = true)
 public final class OllamaOpenAiDevServicesAutoConfiguration {
 
     static final String API_KEY = "ollama";

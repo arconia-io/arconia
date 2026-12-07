@@ -10,8 +10,8 @@ import org.springframework.beans.factory.ListableBeanFactory;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.beans.factory.support.BeanDefinitionRegistryPostProcessor;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.Ordered;
@@ -34,8 +34,7 @@ import io.arconia.dev.services.core.autoconfigure.ConditionalOnDevServicesEnable
         beforeName = "org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2ClientAutoConfiguration")
 @ConditionalOnDevServicesEnabled("keycloak")
 @ConditionalOnClass(ClientRegistration.class)
-@ConditionalOnProperty(prefix = KeycloakDevServicesProperties.CONFIG_PREFIX + ".client", name = "enabled",
-        havingValue = "true", matchIfMissing = true)
+@ConditionalOnBooleanProperty(prefix = KeycloakDevServicesProperties.CONFIG_PREFIX + ".client", name = "enabled", matchIfMissing = true)
 @EnableConfigurationProperties(KeycloakDevServicesProperties.class)
 public final class KeycloakOAuth2ClientDevServicesAutoConfiguration {
 

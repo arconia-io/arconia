@@ -77,7 +77,7 @@ public class RabbitMqDevServicesProperties implements DevServicesProperties {
     private List<VolumeMapping> volumes = new ArrayList<>();
 
     /**
-     * Fixed port for exposing the RabbitMQ Management Console port to the host.
+     * Fixed port for exposing the RabbitMQ Management Console to the host.
      * When it's 0 (default), a random available port is assigned dynamically.
      */
     private int managementConsolePort = 0;
@@ -93,7 +93,7 @@ public class RabbitMqDevServicesProperties implements DevServicesProperties {
     private String password = "arconia";
 
     /**
-     * Virtual hosts to create in addition to the default one ("/"), once the container has
+     * Virtual hosts to create in addition to the default one (`/`), once the container has
      * started. The configured user gets full permissions in each of them.
      */
     private List<String> virtualHosts = new ArrayList<>();

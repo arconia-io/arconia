@@ -77,7 +77,7 @@ public class PulsarDevServicesProperties implements DevServicesProperties {
     private List<VolumeMapping> volumes = new ArrayList<>();
 
     /**
-     * Fixed port for exposing the Pulsar admin API port to the host.
+     * Fixed port for exposing the Pulsar admin API to the host.
      * When it's 0 (default), a random available port is assigned dynamically.
      */
     private int adminPort = 0;

@@ -76,7 +76,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.port`
 | `0`
-| Fixed port for exposing the OpenLIT UI port to the host. When it's 0 (default), a random available port is assigned dynamically.
+| Fixed port for exposing the OpenLIT UI to the host. When it's 0 (default), a random available port is assigned dynamically.
 
 | `arconia.dev.services.{service-name}.resources`
 | `[]`

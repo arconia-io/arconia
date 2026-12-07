@@ -82,7 +82,6 @@ public class OpenLitDevServicesProperties implements DevServicesProperties {
 
     /**
      * Maximum waiting time for the service to start, counted from the container start.
-     * Generous default to account for ClickHouse initialization time.
      */
     private Duration startupTimeout = Duration.ofMinutes(2);
 
