@@ -21,6 +21,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.util.Assert;
 import org.springframework.util.ClassUtils;
+import org.springframework.util.function.SingletonSupplier;
 
 import io.arconia.multitenancy.core.autoconfigure.FixedTenantResolutionProperties;
 import io.arconia.multitenancy.core.observability.TenantObservationFilter;
@@ -135,6 +136,14 @@ final class HttpTenantResolutionConfiguration {
             return new ProblemDetailTenantResolutionFailureHandler();
         }
 
+        /**
+         * The filter looks up the {@link TenantVerifier} the first time it verifies a
+         * tenant. Spring Boot creates the filter together with the web server, before the
+         * regular beans. Creating the verifier at that point would also create the
+         * {@code TenantDetailsService} and whatever it reads tenants from, ahead of
+         * anything that contributes to them later in the startup, such as a
+         * {@code DynamicPropertyRegistrar} in a test.
+         */
         @Bean
         @ConditionalOnMissingBean
         TenantContextFilter tenantContextFilter(
@@ -146,19 +155,14 @@ final class HttpTenantResolutionConfiguration {
                 ObjectProvider<TenantObservationFilter> tenantObservationFilter,
                 TenantResolutionFailureHandler tenantResolutionFailureHandler
         ) {
-            var verifier = tenantVerifier.getIfAvailable();
-            if (verifier == null) {
-                logger.info("Tenants are not verified, since no TenantVerifier is configured. Any tenant identifier"
-                        + " that passes validation is accepted. Configure a TenantDetailsService to accept only known,"
-                        + " enabled tenants");
-            }
+            var verifier = SingletonSupplier.of(tenantVerifier::getObject);
             return TenantContextFilter.builder()
                 .order(httpTenantResolutionProperties.getFilter().getOrder())
                 .tenantResolver(httpRequestTenantResolver)
                 .ignorePaths(ignorePaths(httpTenantResolutionProperties.getFilter()))
                 .eventPublisher(eventPublisher)
                 .tenantIdentifierValidator(tenantIdentifierValidator)
-                .tenantVerifier(verifier)
+                .tenantVerifier(tenantIdentifier -> verifier.obtain().verify(tenantIdentifier))
                 .tenantObservationFilter(tenantObservationFilter.getIfAvailable())
                 .failureHandler(tenantResolutionFailureHandler)
                 .build();

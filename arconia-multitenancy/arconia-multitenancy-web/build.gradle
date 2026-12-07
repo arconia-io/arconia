@@ -27,6 +27,7 @@ dependencies {
     optional "org.springframework.security:spring-security-oauth2-core"
 
     testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testImplementation "org.springframework.boot:spring-boot-starter-webmvc"
     testImplementation "jakarta.servlet:jakarta.servlet-api"
     testImplementation "org.springframework.security:spring-security-oauth2-client"
     testImplementation "org.springframework.security:spring-security-oauth2-jose"

@@ -60,7 +60,7 @@ arconia:
 ====
 What bounds the number of metric series is not the number of tenants you have, but the number of distinct identifiers that can reach the tenant context. Every identifier that gets bound becomes a metric series when the cardinality is `low`.
 
-With a xref:tenant-details.adoc#_tenant_verification[`TenantVerifier`], only known, enabled tenants are bound. Without one, every identifier that passes the xref:tenant-details.adoc#_tenant_identifier_validation[identifier validation] is bound, so each request naming a new tenant adds a new series. The web module logs at startup when tenants are not verified. Use `low` only when tenants are verified.
+When xref:tenant-details.adoc#_tenant_verification[tenants are verified] against a `TenantDetailsService`, only known, enabled tenants are bound. Otherwise, every identifier that passes the xref:tenant-details.adoc#_tenant_identifier_validation[identifier validation] is bound, so each request naming a new tenant adds a new series. The application logs at startup when tenants are not verified. Use `low` only when tenants are verified.
 ====
 
 === Configuration Properties

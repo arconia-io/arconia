@@ -8,7 +8,7 @@ When a request arrives, the framework:
 
 1. *Resolves the tenant*. A xref:tenant-resolution.adoc[`TenantResolver`] extracts the tenant identifier from the request source, such as a header, the host, the path, or the authenticated principal. Several resolvers can be consulted in turn.
 2. *Validates the identifier*. A xref:tenant-details.adoc#_tenant_identifier_validation[`TenantIdentifierValidator`] checks the syntax of the identifier. This always happens, whether or not tenant details are configured.
-3. *Verifies the tenant*. If a xref:tenant-details.adoc#_tenant_verification[`TenantVerifier`] is configured, it checks that the tenant exists and is enabled.
+3. *Verifies the tenant*. A xref:tenant-details.adoc#_tenant_verification[`TenantVerifier`] checks that the tenant exists and is enabled. This requires tenant details: without them, every valid identifier is accepted.
 4. *Binds the context*. The identifier is bound to the xref:tenant-context.adoc[`TenantContext`] with a `ScopedValue` for the duration of the request.
 5. *Publishes a context event*. A `TenantContextAttachedEvent` triggers the registered xref:tenant-context.adoc#_tenant_context_events[listeners], such as MDC enrichment.
 6. *Executes the request*. The request proceeds with the tenant context available, and Micrometer xref:observability.adoc[observations] are enriched with the tenant identifier.

@@ -38,7 +38,7 @@ import io.arconia.multitenancy.web.resolution.TenantResolutionFailureHandler;
  * Establishes a tenant context for the duration of an HTTP request.
  * <p>
  * The tenant identifier is resolved by a {@link TenantResolver}, validated by a
- * {@link TenantIdentifierValidator}, optionally verified by a {@link TenantVerifier}, and
+ * {@link TenantIdentifierValidator}, verified by a {@link TenantVerifier}, and
  * then bound to the {@link TenantContext} while the rest of the filter chain runs. When
  * no tenant context can be established, the request is handed to a
  * {@link TenantResolutionFailureHandler}.
@@ -74,7 +74,6 @@ public final class TenantContextFilter extends OncePerRequestFilter implements O
 
     private final TenantIdentifierValidator tenantIdentifierValidator;
 
-    @Nullable
     private final TenantVerifier tenantVerifier;
 
     @Nullable
@@ -84,12 +83,13 @@ public final class TenantContextFilter extends OncePerRequestFilter implements O
 
     private TenantContextFilter(int order, TenantResolver<HttpServletRequest> tenantResolver,
             Set<String> ignorePaths, ApplicationEventPublisher eventPublisher,
-            TenantIdentifierValidator tenantIdentifierValidator, @Nullable TenantVerifier tenantVerifier,
+            TenantIdentifierValidator tenantIdentifierValidator, TenantVerifier tenantVerifier,
             @Nullable TenantObservationFilter tenantObservationFilter, TenantResolutionFailureHandler failureHandler) {
         Assert.notNull(tenantResolver, "tenantResolver cannot be null");
         Assert.notNull(ignorePaths, "ignorePaths cannot be null");
         Assert.notNull(eventPublisher, "eventPublisher cannot be null");
         Assert.notNull(tenantIdentifierValidator, "tenantIdentifierValidator cannot be null");
+        Assert.notNull(tenantVerifier, "tenantVerifier cannot be null");
         Assert.notNull(failureHandler, "failureHandler cannot be null");
         this.order = order;
         this.tenantResolver = tenantResolver;
@@ -166,29 +166,27 @@ public final class TenantContextFilter extends OncePerRequestFilter implements O
             return null;
         }
 
-        if (tenantVerifier != null) {
-            try {
-                tenantVerifier.verify(tenantIdentifier);
-            } catch (InvalidTenantIdentifierException ex) {
-                handleFailure(request, response, filterChain, Outcome.INVALID, messageOf(ex, INVALID_TENANT_MESSAGE), ex, tenantIdentifier);
-                return null;
-            } catch (TenantVerificationException ex) {
-                handleFailure(request, response, filterChain, Outcome.REJECTED, messageOf(ex, REJECTED_TENANT_MESSAGE), ex, tenantIdentifier);
-                return null;
-            } catch (RuntimeException ex) {
-                // The tenant registry itself failed, for example, because the datastore
-                // backing the TenantDetailsService is unreachable. That is not the caller's
-                // fault, so it degrades to a controlled 503 rather than an unhandled 500.
-                // An outage repeats this on every request, so the stack trace is only
-                // logged at debug level.
-                if (logger.isDebugEnabled()) {
-                    logger.warn("Tenant verification failed unexpectedly", ex);
-                } else {
-                    logger.warn("Tenant verification failed unexpectedly: " + ex);
-                }
-                handleFailure(request, response, filterChain, Outcome.UNAVAILABLE, TENANT_LOOKUP_ERROR_MESSAGE, ex, tenantIdentifier);
-                return null;
+        try {
+            tenantVerifier.verify(tenantIdentifier);
+        } catch (InvalidTenantIdentifierException ex) {
+            handleFailure(request, response, filterChain, Outcome.INVALID, messageOf(ex, INVALID_TENANT_MESSAGE), ex, tenantIdentifier);
+            return null;
+        } catch (TenantVerificationException ex) {
+            handleFailure(request, response, filterChain, Outcome.REJECTED, messageOf(ex, REJECTED_TENANT_MESSAGE), ex, tenantIdentifier);
+            return null;
+        } catch (RuntimeException ex) {
+            // The tenant registry itself failed, for example, because the datastore
+            // backing the TenantDetailsService is unreachable. That is not the caller's
+            // fault, so it degrades to a controlled 503 rather than an unhandled 500.
+            // An outage repeats this on every request, so the stack trace is only
+            // logged at debug level.
+            if (logger.isDebugEnabled()) {
+                logger.warn("Tenant verification failed unexpectedly", ex);
+            } else {
+                logger.warn("Tenant verification failed unexpectedly: " + ex);
             }
+            handleFailure(request, response, filterChain, Outcome.UNAVAILABLE, TENANT_LOOKUP_ERROR_MESSAGE, ex, tenantIdentifier);
+            return null;
         }
 
         // The HTTP server observation is created by ServerHttpObservationFilter before a
@@ -304,8 +302,7 @@ public final class TenantContextFilter extends OncePerRequestFilter implements O
         private TenantIdentifierValidator tenantIdentifierValidator = DefaultTenantIdentifierValidator.builder()
             .build();
 
-        @Nullable
-        private TenantVerifier tenantVerifier;
+        private TenantVerifier tenantVerifier = tenantIdentifier -> {};
 
         @Nullable
         private TenantObservationFilter tenantObservationFilter;
@@ -353,9 +350,10 @@ public final class TenantContextFilter extends OncePerRequestFilter implements O
         }
 
         /**
-         * Verifier checking that the resolved tenant exists and is enabled. Optional.
+         * Verifier checking that the resolved tenant exists and is enabled. By default,
+         * every tenant identifier that passes validation is accepted.
          */
-        public Builder tenantVerifier(@Nullable TenantVerifier tenantVerifier) {
+        public Builder tenantVerifier(TenantVerifier tenantVerifier) {
             this.tenantVerifier = tenantVerifier;
             return this;
         }

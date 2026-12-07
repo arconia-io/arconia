@@ -144,6 +144,11 @@ arconia:
 
 As soon as at least one tenant is configured, Arconia auto-configures an `InMemoryTenantDetailsService` that loads tenant details from the configuration. Requests with a tenant identifier not in the list or for a disabled tenant will be rejected. Identifiers must be unique and must satisfy the tenant identifier validation policy (see <<_tenant_identifier_validation>>). The application fails to start when two tenants share an identifier, when a tenant has no identifier, or when an identifier is not valid.
 
+[NOTE]
+====
+Arconia decides whether to configure the `InMemoryTenantDetailsService` before any bean is created, from the tenants it finds in the configuration at that point. In integration tests, tenants that only a `DynamicPropertyRegistrar` bean adds come too late for that decision: no `TenantDetailsService` is configured and tenants are not verified. Add them with a `@DynamicPropertySource` method instead, or configure at least one tenant in a regular property source. The tenants from the registrar then replace that list, since Spring Boot doesn't merge lists from different property sources.
+====
+
 .Tenant Details Configuration Properties
 |===
 |Property |Default |Description
@@ -324,7 +329,7 @@ When a custom `TenantDetailsService` is registered, it takes precedence over the
 
 == Tenant Verification
 
-The `TenantVerifier` interface defines the contract for verifying that a resolved tenant identifier belongs to a tenant that exists and is allowed to proceed. When a `TenantDetailsService` is available, Arconia auto-configures a `DefaultTenantVerifier` that checks the tenant exists and is enabled. Unlike identifier validation, verification is only applied when a `TenantDetailsService` is configured. Without a `TenantVerifier`, the web module logs at startup that tenants are not verified, since every identifier that passes validation is then accepted.
+The `TenantVerifier` interface defines the contract for verifying that a resolved tenant identifier belongs to a tenant that exists and is allowed to proceed. Arconia always auto-configures a `TenantVerifier`. When a `TenantDetailsService` is available, it is a `DefaultTenantVerifier` that checks the tenant exists and is enabled. Without a `TenantDetailsService`, there are no known tenants to check against, so the verifier accepts every identifier that passes validation, and the application logs at startup that tenants are not verified.
 
 Entry points such as the xref:web.adoc[`TenantContextFilter`] call the verifier directly before establishing the tenant context. If verification fails, a `TenantVerificationException` is thrown, resulting in an HTTP `400 Bad Request` response. An unknown tenant and a disabled tenant are reported with the same message, so that callers cannot find out which tenants exist.
 

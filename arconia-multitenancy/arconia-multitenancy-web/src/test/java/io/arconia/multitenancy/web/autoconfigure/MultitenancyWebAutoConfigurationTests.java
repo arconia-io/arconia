@@ -12,19 +12,17 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.ListableBeanFactory;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.assertj.AssertableWebApplicationContext;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
-import org.springframework.boot.test.system.CapturedOutput;
-import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletContextInitializerBeans;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.Ordered;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -40,6 +38,8 @@ import io.arconia.multitenancy.core.autoconfigure.MultitenancyCoreAutoConfigurat
 import io.arconia.multitenancy.core.context.TenantContext;
 import io.arconia.multitenancy.core.resolution.FixedTenantResolver;
 import io.arconia.multitenancy.core.resolution.InvalidTenantIdentifierException;
+import io.arconia.multitenancy.core.resolution.TenantVerificationException;
+import io.arconia.multitenancy.core.resolution.TenantVerifier;
 import io.arconia.multitenancy.web.context.TenantContextFilter;
 import io.arconia.multitenancy.web.resolution.CompositeHttpRequestTenantResolver;
 import io.arconia.multitenancy.web.resolution.CookieTenantResolver;
@@ -73,20 +73,19 @@ class MultitenancyWebAutoConfigurationTests {
     }
 
     @Test
-    @ExtendWith(OutputCaptureExtension.class)
-    void whenNoTenantVerifierThenUnverifiedTenantsAreLogged(CapturedOutput output) {
-        contextRunner.run(context -> {
+    void whenFilterIsCreatedThenTenantVerifierIsNotCreated() {
+        contextRunner.withUserConfiguration(LazyTenantVerifierConfiguration.class).run(context -> {
             assertThat(context).hasSingleBean(TenantContextFilter.class);
-            assertThat(output).contains("Tenants are not verified, since no TenantVerifier is configured");
-        });
-    }
+            assertThat(context.getBeanFactory().containsSingleton("lazyTenantVerifier")).isFalse();
 
-    @Test
-    @ExtendWith(OutputCaptureExtension.class)
-    void whenTenantVerifierThenUnverifiedTenantsAreNotLogged(CapturedOutput output) {
-        contextRunner.withPropertyValues("arconia.multitenancy.details.tenants[0].identifier=acme").run(context -> {
-            assertThat(context).hasSingleBean(TenantContextFilter.class);
-            assertThat(output).doesNotContain("Tenants are not verified");
+            var known = new MockHttpServletRequest("GET", "/products");
+            known.addHeader("X-TenantId", "acme");
+            assertThat(resolvedTenant(context, known)).isEqualTo("acme");
+            assertThat(context.getBeanFactory().containsSingleton("lazyTenantVerifier")).isTrue();
+
+            var unknown = new MockHttpServletRequest("GET", "/products");
+            unknown.addHeader("X-TenantId", "beans");
+            assertThat(resolvedTenant(context, unknown)).isEqualTo("status:400");
         });
     }
 
@@ -446,6 +445,25 @@ class MultitenancyWebAutoConfigurationTests {
             HttpRequestTenantResolver queryParameterTenantResolver = request -> request.getParameter("tenant");
             return new CompositeHttpRequestTenantResolver(
                     List.of(HeaderTenantResolver.builder().build(), queryParameterTenantResolver));
+        }
+
+    }
+
+    /**
+     * The verifier is lazy, so that only the filter could have created it by the time
+     * the application context has started.
+     */
+    @Configuration(proxyBeanMethods = false)
+    static class LazyTenantVerifierConfiguration {
+
+        @Bean
+        @Lazy
+        TenantVerifier lazyTenantVerifier() {
+            return tenantIdentifier -> {
+                if (!"acme".equals(tenantIdentifier)) {
+                    throw new TenantVerificationException("The resolved tenant is invalid or disabled");
+                }
+            };
         }
 
     }

@@ -4,7 +4,9 @@ import java.time.Duration;
 import java.util.ArrayList;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -27,6 +29,8 @@ import io.arconia.multitenancy.core.tenantdetails.TenantDetailsService;
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(TenantDetailsProperties.class)
 final class TenantDetailsConfiguration {
+
+    private static final Logger logger = LoggerFactory.getLogger(TenantDetailsConfiguration.class);
 
     private static final String CAFFEINE_CLASS = "com.github.benmanes.caffeine.cache.Caffeine";
 
@@ -61,12 +65,23 @@ final class TenantDetailsConfiguration {
             .build();
     }
 
+    /**
+     * There is always a verifier, so that whatever establishes a tenant context can rely
+     * on one. Without a {@link TenantDetailsService} there are no known tenants to check
+     * against, and the verifier accepts every identifier.
+     */
     @Bean
     @ConditionalOnMissingBean(TenantVerifier.class)
-    @ConditionalOnBean(TenantDetailsService.class)
-    DefaultTenantVerifier tenantVerifier(TenantDetailsService tenantDetailsService,
+    TenantVerifier tenantVerifier(ObjectProvider<TenantDetailsService> tenantDetailsService,
             TenantDetailsProperties tenantDetailsProperties, ResourceLoader resourceLoader) {
-        return new DefaultTenantVerifier(cached(tenantDetailsService, tenantDetailsProperties.getCache(),
+        var service = tenantDetailsService.getIfAvailable();
+        if (service == null) {
+            logger.info("Tenants are not verified, since no TenantDetailsService is configured. Any tenant identifier"
+                    + " that passes validation is accepted. Configure a TenantDetailsService to accept only known,"
+                    + " enabled tenants");
+            return tenantIdentifier -> {};
+        }
+        return new DefaultTenantVerifier(cached(service, tenantDetailsProperties.getCache(),
                 resourceLoader.getClassLoader()));
     }
 

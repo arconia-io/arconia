@@ -32,7 +32,7 @@ The web starter includes the core multitenancy module, so all xref:tenant-contex
 
 == Tenant Context Filter
 
-The `TenantContextFilter` is a servlet filter that intercepts incoming HTTP requests, resolves the tenant with the xref:tenant-resolution.adoc[resolver chain], validates the identifier via a xref:tenant-details.adoc#_tenant_identifier_validation[`TenantIdentifierValidator`], optionally verifies it via a xref:tenant-details.adoc#_tenant_verification[`TenantVerifier`], and establishes the xref:tenant-context.adoc[tenant context] for the duration of the request using a `ScopedValue` binding. It publishes `TenantContextAttachedEvent` on entry and `TenantContextClosedEvent` on completion, triggering all registered xref:tenant-context.adoc#_tenant_context_events[event listeners].
+The `TenantContextFilter` is a servlet filter that intercepts incoming HTTP requests, resolves the tenant with the xref:tenant-resolution.adoc[resolver chain], validates the identifier via a xref:tenant-details.adoc#_tenant_identifier_validation[`TenantIdentifierValidator`], verifies it via a xref:tenant-details.adoc#_tenant_verification[`TenantVerifier`], and establishes the xref:tenant-context.adoc[tenant context] for the duration of the request using a `ScopedValue` binding. It publishes `TenantContextAttachedEvent` on entry and `TenantContextClosedEvent` on completion, triggering all registered xref:tenant-context.adoc#_tenant_context_events[event listeners].
 
 === Failure Responses
 

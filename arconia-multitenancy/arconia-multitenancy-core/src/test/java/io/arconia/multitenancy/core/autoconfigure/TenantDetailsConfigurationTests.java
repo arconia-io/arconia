@@ -7,14 +7,18 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import io.arconia.multitenancy.core.resolution.InvalidTenantIdentifierException;
 import io.arconia.multitenancy.core.resolution.TenantIdentifierValidator;
+import io.arconia.multitenancy.core.resolution.TenantVerificationException;
 import io.arconia.multitenancy.core.resolution.TenantVerifier;
 import io.arconia.multitenancy.core.tenantdetails.InMemoryTenantDetailsService;
 import io.arconia.multitenancy.core.tenantdetails.Tenant;
@@ -22,6 +26,8 @@ import io.arconia.multitenancy.core.tenantdetails.TenantDetails;
 import io.arconia.multitenancy.core.tenantdetails.TenantDetailsService;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /**
  * Unit tests for {@link TenantDetailsConfiguration}.
@@ -86,16 +92,24 @@ class TenantDetailsConfigurationTests {
     }
 
     @Test
-    void tenantVerifierWhenNoService() {
-        contextRunner.run(context ->
-            assertThat(context).doesNotHaveBean(TenantVerifier.class)
-        );
+    @ExtendWith(OutputCaptureExtension.class)
+    void tenantVerifierWhenNoServiceThenEveryTenantIsAccepted(CapturedOutput output) {
+        contextRunner.run(context -> {
+            assertThat(context).hasSingleBean(TenantVerifier.class);
+            assertThatCode(() -> context.getBean(TenantVerifier.class).verify("unknown")).doesNotThrowAnyException();
+            assertThat(output).contains("Tenants are not verified, since no TenantDetailsService is configured");
+        });
     }
 
     @Test
-    void tenantVerifierWhenService() {
+    @ExtendWith(OutputCaptureExtension.class)
+    void tenantVerifierWhenServiceThenOnlyKnownTenantsAreAccepted(CapturedOutput output) {
         contextRunner.withPropertyValues("arconia.multitenancy.details.tenants[0].identifier=acme").run(context -> {
             assertThat(context).hasSingleBean(TenantVerifier.class);
+            var verifier = context.getBean(TenantVerifier.class);
+            assertThatCode(() -> verifier.verify("acme")).doesNotThrowAnyException();
+            assertThatExceptionOfType(TenantVerificationException.class).isThrownBy(() -> verifier.verify("unknown"));
+            assertThat(output).doesNotContain("Tenants are not verified");
         });
     }
 
