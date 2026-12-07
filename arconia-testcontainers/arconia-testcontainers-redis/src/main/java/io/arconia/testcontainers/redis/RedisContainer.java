@@ -13,15 +13,12 @@ import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.containers.wait.strategy.WaitAllStrategy;
 import org.testcontainers.utility.DockerImageName;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A {@link GenericContainer} for Redis.
  * <p>
  * The container is ready once Redis accepts connections on the port mapped to the host, which can lag behind
  * the readiness of Redis itself with Docker Desktop and some Docker-in-Docker setups.
  */
-@Incubating
 public class RedisContainer extends GenericContainer<RedisContainer> {
 
     private static final DockerImageName DEFAULT_IMAGE_NAME = DockerImageName.parse("redis");

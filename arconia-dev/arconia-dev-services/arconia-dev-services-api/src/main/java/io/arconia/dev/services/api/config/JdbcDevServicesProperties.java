@@ -2,12 +2,9 @@ package io.arconia.dev.services.api.config;
 
 import java.util.List;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Base properties for dev services that use JDBC.
  */
-@Incubating
 public interface JdbcDevServicesProperties extends DevServicesProperties {
 
     /**

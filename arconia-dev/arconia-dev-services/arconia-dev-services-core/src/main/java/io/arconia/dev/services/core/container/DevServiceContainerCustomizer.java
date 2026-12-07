@@ -2,8 +2,6 @@ package io.arconia.dev.services.core.container;
 
 import org.testcontainers.containers.Container;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Callback interface for customizing the container of a dev service before it is started.
  * <p>
@@ -23,7 +21,6 @@ import io.arconia.core.annotations.Incubating;
  *
  * @param <T> the container type this customizer applies to
  */
-@Incubating
 @FunctionalInterface
 public interface DevServiceContainerCustomizer<T extends Container<?>> {
 

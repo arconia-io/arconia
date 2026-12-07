@@ -2,7 +2,6 @@ package io.arconia.dev.services.api.registration;
 
 import java.util.UUID;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.core.annotations.Internal;
 
 /**
@@ -13,7 +12,6 @@ import io.arconia.core.annotations.Internal;
  * Dev services using the {@code framework} reuse strategy rely on these labels to
  * discover running containers started by other applications.
  */
-@Incubating
 public final class DevServiceLabels {
 
     /**

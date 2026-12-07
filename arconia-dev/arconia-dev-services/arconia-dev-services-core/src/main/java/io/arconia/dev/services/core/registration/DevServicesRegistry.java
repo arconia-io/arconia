@@ -46,7 +46,6 @@ import org.testcontainers.containers.ContainerState;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.TestcontainersConfiguration;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.services.api.config.ReuseStrategy;
 import io.arconia.dev.services.api.registration.ContainerInfo;
 import io.arconia.dev.services.api.registration.DevServiceLabels;
@@ -59,7 +58,6 @@ import io.arconia.dev.services.core.registration.DevServiceDefinition.PortBindin
 /**
  * Registry for managing the definition and lifecycle of dev services.
  */
-@Incubating
 public final class DevServicesRegistry {
 
     private static final Logger logger = LoggerFactory.getLogger(DevServicesRegistry.class);

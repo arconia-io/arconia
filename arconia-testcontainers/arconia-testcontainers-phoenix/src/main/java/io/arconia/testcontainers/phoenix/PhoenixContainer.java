@@ -6,15 +6,12 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A {@link GenericContainer} for Arize Phoenix, an AI observability platform that accepts traces via OTLP.
  * <p>
  * Phoenix starts without authentication and with the telemetry of its UI turned off, unless the
  * {@code PHOENIX_ENABLE_AUTH} and {@code PHOENIX_TELEMETRY_ENABLED} environment variables are set.
  */
-@Incubating
 public class PhoenixContainer extends GenericContainer<PhoenixContainer> {
 
     private static final DockerImageName DEFAULT_IMAGE_NAME = DockerImageName.parse("arizephoenix/phoenix");

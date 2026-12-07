@@ -9,7 +9,6 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.services.api.config.DevServicesProperties;
 import io.arconia.dev.services.api.config.ResourceMapping;
 import io.arconia.dev.services.api.config.ReuseStrategy;
@@ -18,7 +17,6 @@ import io.arconia.dev.services.api.config.VolumeMapping;
 /**
  * Properties for the Grafana LGTM Dev Services.
  */
-@Incubating
 @ConfigurationProperties(prefix = LgtmDevServicesProperties.CONFIG_PREFIX)
 public class LgtmDevServicesProperties implements DevServicesProperties {
 

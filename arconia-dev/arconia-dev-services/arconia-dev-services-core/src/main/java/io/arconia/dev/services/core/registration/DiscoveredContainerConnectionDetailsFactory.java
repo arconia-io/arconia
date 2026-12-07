@@ -5,8 +5,6 @@ import org.springframework.boot.autoconfigure.service.connection.ConnectionDetai
 import org.springframework.boot.autoconfigure.service.connection.ConnectionDetailsFactory;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Base class for {@link ConnectionDetailsFactory} implementations that provide
  * {@link ConnectionDetails} for a dev service running in a {@link DiscoveredContainer}: a
@@ -19,7 +17,6 @@ import io.arconia.core.annotations.Incubating;
  *
  * @param <D> the type of connection details the factory provides
  */
-@Incubating
 public abstract class DiscoveredContainerConnectionDetailsFactory<D extends ConnectionDetails>
         implements ConnectionDetailsFactory<DiscoveredContainer, D> {
 

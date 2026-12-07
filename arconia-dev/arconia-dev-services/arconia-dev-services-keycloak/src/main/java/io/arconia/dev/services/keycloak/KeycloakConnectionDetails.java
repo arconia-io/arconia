@@ -1,6 +1,5 @@
 package io.arconia.dev.services.keycloak;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.services.oidc.OidcConnectionDetails;
 
 /**
@@ -10,7 +9,6 @@ import io.arconia.dev.services.oidc.OidcConnectionDetails;
  * the client identifier and secret are application configuration and live in
  * {@link KeycloakDevServicesProperties.Client} instead.
  */
-@Incubating
 public interface KeycloakConnectionDetails extends OidcConnectionDetails {
 
     /**

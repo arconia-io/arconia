@@ -7,13 +7,11 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.core.annotations.Internal;
 
 /**
  * Describes a registered dev service.
  */
-@Incubating
 public final class DevServiceRegistration {
 
     private static final Pattern NAME_PATTERN = Pattern.compile("[a-z0-9]+(?:-[a-z0-9]+)*+");

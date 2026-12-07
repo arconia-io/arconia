@@ -2,7 +2,6 @@ package io.arconia.dev.services.core.registration;
 
 import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.services.api.config.JdbcDevServicesProperties;
 
 /**
@@ -11,7 +10,6 @@ import io.arconia.dev.services.api.config.JdbcDevServicesProperties;
  * the {@link JdbcDevServicesProperties} of the dev service, and an implementation only says
  * how the JDBC URL of its database is built.
  */
-@Incubating
 public abstract class JdbcDiscoveredContainerConnectionDetailsFactory
         extends DiscoveredContainerConnectionDetailsFactory<JdbcConnectionDetails> {
 

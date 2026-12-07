@@ -7,7 +7,6 @@ plugins {
 description = "Testcontainers module for Arize Phoenix, an AI observability and evaluation platform."
 
 dependencies {
-    api project(":arconia-core")
     api "org.testcontainers:testcontainers"
 
     testImplementation "org.springframework.boot:spring-boot-starter-test"

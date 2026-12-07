@@ -11,7 +11,6 @@ import org.springframework.boot.actuate.endpoint.annotation.Endpoint;
 import org.springframework.boot.actuate.endpoint.annotation.ReadOperation;
 import org.springframework.boot.actuate.endpoint.annotation.Selector;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.services.api.registration.ContainerInfo;
 import io.arconia.dev.services.api.registration.DevServiceLink;
 import io.arconia.dev.services.api.registration.DevServiceRegistration;
@@ -19,7 +18,6 @@ import io.arconia.dev.services.api.registration.DevServiceRegistration;
 /**
  * Endpoint for exposing dev services information.
  */
-@Incubating
 @Endpoint(id = "devservices")
 public class DevServicesEndpoint {
 

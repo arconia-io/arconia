@@ -19,8 +19,6 @@ import org.springframework.core.io.ResourceLoader;
 import org.springframework.core.type.AnnotationMetadata;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Base class for {@link ImportBeanDefinitionRegistrar} implementations that register dev services,
  * including Testcontainers beans and other components needed for development and testing.
@@ -31,7 +29,6 @@ import io.arconia.core.annotations.Incubating;
  * be ordered before Spring Boot's {@code ServiceConnectionAutoConfiguration}, which creates the
  * connection details of the containers registered by the time it runs.
  */
-@Incubating
 public abstract class DevServicesRegistrar implements ImportBeanDefinitionRegistrar, BeanFactoryAware, EnvironmentAware, ResourceLoaderAware {
 
     /**

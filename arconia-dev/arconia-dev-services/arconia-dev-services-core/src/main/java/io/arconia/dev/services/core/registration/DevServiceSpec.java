@@ -19,7 +19,6 @@ import org.springframework.util.function.ThrowingConsumer;
 import org.testcontainers.containers.ContainerState;
 import org.testcontainers.containers.GenericContainer;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.services.api.config.DevServicesProperties;
 import io.arconia.dev.services.api.registration.HttpUrls;
 import io.arconia.dev.services.core.registration.DevServiceDefinition.LinkDefinition;
@@ -28,7 +27,6 @@ import io.arconia.dev.services.core.registration.DevServiceDefinition.PortBindin
 /**
  * Specification of a single dev service.
  */
-@Incubating
 public final class DevServiceSpec {
 
     /**

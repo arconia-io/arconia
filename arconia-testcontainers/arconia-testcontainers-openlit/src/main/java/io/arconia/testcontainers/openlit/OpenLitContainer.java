@@ -18,8 +18,6 @@ import org.testcontainers.containers.wait.strategy.WaitAllStrategy;
 import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.utility.TestcontainersConfiguration;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A {@link GenericContainer} for OpenLIT.
  * <p>
@@ -36,7 +34,6 @@ import io.arconia.core.annotations.Incubating;
  * configuration, they join the {@code arconia-openlit} network instead, which stays after the containers stop
  * so that they find it again on the next run.
  */
-@Incubating
 public class OpenLitContainer extends GenericContainer<OpenLitContainer> {
 
     private static final DockerImageName DEFAULT_IMAGE_NAME = DockerImageName.parse("ghcr.io/openlit/openlit");

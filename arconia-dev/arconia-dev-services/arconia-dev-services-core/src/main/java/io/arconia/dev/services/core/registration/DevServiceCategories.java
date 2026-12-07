@@ -1,12 +1,9 @@
 package io.arconia.dev.services.core.registration;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * The categories of mutually exclusive dev services: only one dev service per category can be
  * active in an application at any given time.
  */
-@Incubating
 public final class DevServiceCategories {
 
     public static final String AWS = "aws";

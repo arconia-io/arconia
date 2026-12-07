@@ -7,7 +7,6 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.core.annotations.Internal;
 import io.arconia.dev.services.api.config.DevServicesProperties;
 import io.arconia.dev.services.api.registration.ContainerInfo;
@@ -17,7 +16,6 @@ import io.arconia.dev.services.api.registration.DevServiceLabels;
  * A running dev service container started by another application and discovered,
  * providing the information needed to build the connection configuration.
  */
-@Incubating
 public final class DiscoveredContainer {
 
     private final ContainerInfo containerInfo;

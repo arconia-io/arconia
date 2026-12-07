@@ -7,7 +7,6 @@ plugins {
 description = "Testcontainers module for Langfuse, an LLM engineering platform."
 
 dependencies {
-    api project(":arconia-core")
     api "org.testcontainers:testcontainers"
 
     implementation project(":arconia-testcontainers-redis")

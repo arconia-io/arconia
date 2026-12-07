@@ -13,8 +13,7 @@ import io.arconia.dev.ui.api.CardsPage;
 import io.arconia.dev.ui.api.DevUiPage;
 
 /**
- * Auto-configuration for the Dev Services page of the Dev UI. It is incubating, as the API
- * of the Dev UI that it contributes the page with.
+ * Auto-configuration for the Dev Services page of the Dev UI.
  */
 @AutoConfiguration
 @ConditionalOnDevMode

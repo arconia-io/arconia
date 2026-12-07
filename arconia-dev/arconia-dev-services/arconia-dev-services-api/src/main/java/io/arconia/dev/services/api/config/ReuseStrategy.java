@@ -1,12 +1,9 @@
 package io.arconia.dev.services.api.config;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Strategies for reusing a running container for a dev service, across applications
  * or restarts, instead of starting a new one.
  */
-@Incubating
 public enum ReuseStrategy {
 
     /**

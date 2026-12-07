@@ -4,13 +4,10 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Common configuration properties of a dev service, which the properties class of every dev
  * service implements.
  */
-@Incubating
 public interface DevServicesProperties {
 
     /**

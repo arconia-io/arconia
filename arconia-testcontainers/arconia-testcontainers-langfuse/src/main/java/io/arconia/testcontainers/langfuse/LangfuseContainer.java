@@ -32,7 +32,6 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.utility.TestcontainersConfiguration;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.testcontainers.redis.RedisContainer;
 
 /**
@@ -57,7 +56,6 @@ import io.arconia.testcontainers.redis.RedisContainer;
  * configuration, they join the {@code arconia-langfuse} network instead, which stays after the containers stop
  * so that they find it again on the next run.
  */
-@Incubating
 public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
 
     private static final DockerImageName DEFAULT_IMAGE_NAME = DockerImageName.parse("langfuse/langfuse");
