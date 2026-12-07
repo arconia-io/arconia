@@ -6,6 +6,7 @@ plugins {
 description = "Development tools for Spring Boot applications in dev mode, such as the Arconia Dev UI."
 
 dependencies {
+    api project(":arconia-core-bootstrap-profiles")
     api project(":arconia-dev-ui-modules")
     api project(":arconia-dev-ui-server")
 }
