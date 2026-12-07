@@ -69,6 +69,10 @@ final class TenantDetailsConfiguration {
      * There is always a verifier, so that whatever establishes a tenant context can rely
      * on one. Without a {@link TenantDetailsService} there are no known tenants to check
      * against, and the verifier accepts every identifier.
+     * <p>
+     * What tenants are verified against is logged here, where it is decided. The tenants
+     * in the configuration are only used by the {@link InMemoryTenantDetailsService}, so
+     * they are reported as ignored when another service is in use.
      */
     @Bean
     @ConditionalOnMissingBean(TenantVerifier.class)
@@ -80,6 +84,13 @@ final class TenantDetailsConfiguration {
                     + " that passes validation is accepted. Configure a TenantDetailsService to accept only known,"
                     + " enabled tenants");
             return tenantIdentifier -> {};
+        }
+        var serviceName = service.getClass().getName();
+        logger.info("Verifying tenants with {}", serviceName);
+        if (!tenantDetailsProperties.getTenants().isEmpty() && !(service instanceof InMemoryTenantDetailsService)) {
+            logger.warn("The tenants configured in '{}.tenants' are ignored, since tenant details are loaded with {}."
+                    + " Remove them from the configuration, or remove that TenantDetailsService to use them",
+                    TenantDetailsProperties.CONFIG_PREFIX, serviceName);
         }
         return new DefaultTenantVerifier(cached(service, tenantDetailsProperties.getCache(),
                 resourceLoader.getClassLoader()));

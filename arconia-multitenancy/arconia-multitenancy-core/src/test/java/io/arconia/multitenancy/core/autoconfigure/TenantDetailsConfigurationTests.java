@@ -93,6 +93,40 @@ class TenantDetailsConfigurationTests {
 
     @Test
     @ExtendWith(OutputCaptureExtension.class)
+    void whenTenantsConfiguredThenInMemoryServiceIsReported(CapturedOutput output) {
+        contextRunner.withPropertyValues("arconia.multitenancy.details.tenants[0].identifier=acme").run(context -> {
+            assertThat(output).contains("Verifying tenants with " + InMemoryTenantDetailsService.class.getName());
+            assertThat(output).doesNotContain("are ignored");
+        });
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void whenCustomServiceThenItIsReported(CapturedOutput output) {
+        contextRunner.withUserConfiguration(CountingTenantDetailsServiceConfiguration.class).run(context -> {
+            assertThat(output).contains("Verifying tenants with " + CountingTenantDetailsService.class.getName());
+            assertThat(output).doesNotContain("are ignored");
+        });
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void whenCustomServiceAndTenantsConfiguredThenIgnoredTenantsAreReported(CapturedOutput output) {
+        contextRunner.withPropertyValues("arconia.multitenancy.details.tenants[0].identifier=acme")
+            .withUserConfiguration(CountingTenantDetailsServiceConfiguration.class)
+            .run(context -> assertThat(output)
+                .contains("The tenants configured in 'arconia.multitenancy.details.tenants' are ignored")
+                .contains(CountingTenantDetailsService.class.getName()));
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void whenNoServiceThenNoServiceIsReported(CapturedOutput output) {
+        contextRunner.run(context -> assertThat(output).doesNotContain("Verifying tenants with"));
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
     void tenantVerifierWhenNoServiceThenEveryTenantIsAccepted(CapturedOutput output) {
         contextRunner.run(context -> {
             assertThat(context).hasSingleBean(TenantVerifier.class);

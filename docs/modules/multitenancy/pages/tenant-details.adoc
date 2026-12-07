@@ -327,7 +327,7 @@ TenantDetailsService tenantDetailsService(TenantRepository tenantRepository) {
 }
 ----
 
-When a custom `TenantDetailsService` is registered, it takes precedence over the built-in implementations.
+When a custom `TenantDetailsService` is registered, it takes precedence over the built-in implementations. The application logs at startup which `TenantDetailsService` tenants are verified with. If tenants are also listed in `arconia.multitenancy.details.tenants`, they are ignored, and a warning at startup says so.
 
 == Tenant Verification
 
