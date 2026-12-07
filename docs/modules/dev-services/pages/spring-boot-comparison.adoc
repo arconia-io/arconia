@@ -4,6 +4,8 @@ Arconia Dev Services are a higher-level abstraction built on top of Spring Boot'
 
 == Key Differences
 
+The difference shows in what it takes to run an application with a PostgreSQL container, in development and in its tests:
+
 [tabs]
 ======
 Arconia Dev Services::

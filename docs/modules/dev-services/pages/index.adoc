@@ -13,14 +13,11 @@ include::ROOT:partial$incubating.adoc[]
 
 == How It Works
 
-When Arconia Dev Services are detected while the application is running in xref:ROOT:core-features/bootstrap-mode.adoc[dev or test mode], the framework:
+When your application starts in xref:ROOT:core-features/bootstrap-mode.adoc[dev or test mode], each Dev Service among its dependencies:
 
-1. Starts the container: Launches an OCI container for the required service using Testcontainers.
-2. Configures the connection: Sets up connection properties (URLs, credentials, ports).
-3. Wires the service: Integrates the service into your application context using Spring Boot's Service Connection mechanism.
-4. Manages the lifecycle: Handles container startup, shutdown, and cleanup.
-
-This happens transparently without requiring any code or configuration.
+1. Starts a container for its service with Testcontainers, or uses one that is already running (see xref:reusing-dev-services.adoc[Reusing Dev Services]).
+2. Connects your application to it through Spring Boot's service connections, which take precedence over the connection configured in your properties (see xref:connections-and-lifecycle.adoc[Connections and Lifecycle]).
+3. Stops the container when your application stops.
 
 == Quick Start
 
