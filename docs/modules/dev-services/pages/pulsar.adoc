@@ -3,6 +3,11 @@
 
 A service providing an https://pulsar.apache.org[Apache Pulsar] messaging and streaming platform for development and testing purposes.
 
+[WARNING]
+====
+This Dev Service is incubating, and its future is open. Spring Boot is handing its Apache Pulsar support over to the https://github.com/apache/pulsar-spring[Apache Pulsar project] and removes its own in Spring Boot 4.4. Whether this Dev Service will follow it there hasn't been decided yet. If you use it and would like it to stay, https://github.com/arconia-io/arconia/issues[let us know]. Until then, its features and configuration may change in any release, without a deprecation period (see xref:ROOT:stability.adoc[Stability and Versioning]).
+====
+
 It works with Spring Boot libraries that support Apache Pulsar, including:
 
 * https://spring.io/projects/spring-pulsar[Spring for Apache Pulsar]
