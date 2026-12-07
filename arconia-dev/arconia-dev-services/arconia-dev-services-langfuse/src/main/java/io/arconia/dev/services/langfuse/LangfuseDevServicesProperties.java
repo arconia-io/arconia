@@ -103,10 +103,10 @@ public class LangfuseDevServicesProperties implements DevServicesProperties {
 
     /**
      * Maximum waiting time for the service to start, counted from the container start.
-     * It applies to Langfuse and then to its worker, so the whole startup can take up to
-     * twice as long. Generous default to account for the Langfuse database migrations.
+     * It applies to each part of the service in turn: the containers Langfuse needs, Langfuse,
+     * and its worker. The default accounts for the Langfuse database migrations.
      */
-    private Duration startupTimeout = Duration.ofMinutes(5);
+    private Duration startupTimeout = Duration.ofMinutes(2);
 
     /**
      * Files or directories to mount from the host filesystem into the container.

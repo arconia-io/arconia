@@ -62,6 +62,8 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
 
     private static final DockerImageName DEFAULT_IMAGE_NAME = DockerImageName.parse("langfuse/langfuse");
 
+    private static final DockerImageName LANGFUSE_REGISTRY_IMAGE_NAME = DockerImageName.parse("docker.langfuse.com/langfuse/langfuse");
+
     private static final DockerImageName DEFAULT_WORKER_IMAGE_NAME = DockerImageName.parse("langfuse/langfuse-worker");
 
     private static final DockerImageName DEFAULT_POSTGRES_IMAGE_NAME = DockerImageName.parse("postgres");
@@ -82,7 +84,7 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
 
     private static final int WORKER_HTTP_PORT = 3030;
 
-    private static final Duration DEFAULT_STARTUP_TIMEOUT = Duration.ofMinutes(5);
+    private static final Duration DEFAULT_STARTUP_TIMEOUT = Duration.ofMinutes(2);
 
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
 
@@ -158,11 +160,12 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
     private Duration startupTimeout = DEFAULT_STARTUP_TIMEOUT;
 
     /**
-     * Creates a container for the given Langfuse image, compatible with {@code langfuse/langfuse}.
+     * Creates a container for the given Langfuse image, compatible with {@code langfuse/langfuse}
+     * or {@code docker.langfuse.com/langfuse/langfuse}.
      */
     public LangfuseContainer(DockerImageName imageName) {
         super(imageName);
-        imageName.assertCompatibleWith(DEFAULT_IMAGE_NAME);
+        imageName.assertCompatibleWith(DEFAULT_IMAGE_NAME, LANGFUSE_REGISTRY_IMAGE_NAME);
         this.langfuseImageName = imageName;
         addExposedPorts(HTTP_PORT);
         // Langfuse runs its database migrations at startup, which makes it slow to come up.
@@ -171,14 +174,16 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
     }
 
     /**
-     * Creates a container for the given Langfuse image, compatible with {@code langfuse/langfuse}.
+     * Creates a container for the given Langfuse image, compatible with {@code langfuse/langfuse}
+     * or {@code docker.langfuse.com/langfuse/langfuse}.
      */
     public LangfuseContainer(String imageName) {
         this(DockerImageName.parse(imageName));
     }
 
     /**
-     * Sets how long to wait for Langfuse to start, and then for its worker.
+     * Sets how long to wait for each part of the service to start: the containers Langfuse needs,
+     * then Langfuse, and then its worker.
      */
     @Override
     public LangfuseContainer withStartupTimeout(Duration startupTimeout) {
@@ -300,14 +305,17 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
         PostgreSQLContainer postgres = new PostgreSQLContainer(postgresImageName)
                 .withNetwork(network)
                 .withNetworkAliases(POSTGRES_NETWORK_ALIAS)
+                .withStartupTimeout(startupTimeout)
                 .withReuse(reuse);
         ClickHouseContainer clickHouse = new ClickHouseContainer(clickHouseImageName)
                 .withNetwork(network)
                 .withNetworkAliases(CLICKHOUSE_NETWORK_ALIAS)
+                .withStartupTimeout(startupTimeout)
                 .withReuse(reuse);
         RedisContainer redis = new RedisContainer(redisImageName)
                 .withNetwork(network)
                 .withNetworkAliases(REDIS_NETWORK_ALIAS)
+                .withStartupTimeout(startupTimeout)
                 .withReuse(reuse);
         // Only S3 is needed, as blob storage for the ingested events and media.
         FlociContainer floci = new FlociContainer(flociImageName)
@@ -315,6 +323,7 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
                 .withS3Config(s3 -> s3.enabled(true))
                 .withNetwork(network)
                 .withNetworkAliases(FLOCI_NETWORK_ALIAS)
+                .withStartupTimeout(startupTimeout)
                 .withReuse(reuse);
         // The worker processes the ingested data, while the web application serves the UI and the APIs.
         // Its health check verifies that it reaches PostgreSQL and Redis, so that it doesn't fail unnoticed.
@@ -326,6 +335,7 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
                 .withReuse(reuse);
         dependencies = List.of(worker, postgres, clickHouse, redis, floci);
 
+        boolean started = false;
         try {
             // Waits for all of them to start or fail, unlike Startables.deepStart(), which fails as soon as one fails.
             // Otherwise, the ones still starting would be left running, since stopping a container still being
@@ -341,11 +351,15 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
             super.start();
             // The worker initializes data in PostgreSQL, so it starts once Langfuse has run the database migrations.
             worker.start();
-        } catch (RuntimeException ex) {
-            // Nothing else stops the containers Langfuse needs when it fails to start.
-            stop();
+            started = true;
+        } catch (CompletionException ex) {
             // The containers started together report their failure wrapped in a CompletionException.
-            throw (ex instanceof CompletionException && ex.getCause() instanceof RuntimeException cause) ? cause : ex;
+            throw (ex.getCause() instanceof RuntimeException cause) ? cause : ex;
+        } finally {
+            if (!started) {
+                // Nothing else stops the containers Langfuse needs when it fails to start, whatever the failure.
+                stop();
+            }
         }
     }
 
@@ -354,15 +368,21 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
      */
     @Override
     public void stop() {
-        super.stop();
-        dependencies.forEach(GenericContainer::stop);
-        dependencies = List.of();
-        defaultEnvNames.forEach(getEnvMap()::remove);
-        defaultEnvNames.clear();
-        if (privateNetwork != null) {
-            privateNetwork.close();
-            privateNetwork = null;
-            setNetwork(null);
+        try {
+            super.stop();
+        } finally {
+            try {
+                dependencies.forEach(GenericContainer::stop);
+            } finally {
+                dependencies = List.of();
+                defaultEnvNames.forEach(getEnvMap()::remove);
+                defaultEnvNames.clear();
+                if (privateNetwork != null) {
+                    privateNetwork.close();
+                    privateNetwork = null;
+                    setNetwork(null);
+                }
+            }
         }
     }
 

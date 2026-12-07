@@ -6,6 +6,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
 
 import com.github.dockerjava.api.model.Container;
@@ -13,6 +14,7 @@ import com.github.dockerjava.api.model.Container;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.ContainerLaunchException;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
 import org.testcontainers.junit.jupiter.EnabledIfDockerAvailable;
 import org.testcontainers.utility.DockerImageName;
@@ -107,6 +109,21 @@ class OpenLitContainerIT {
                             throw new IllegalStateException("Simulated failure");
                         })) {
             assertThatThrownBy(container::start).isInstanceOf(ContainerLaunchException.class);
+            assertThat(containersOnNetwork(network.getId())).isEmpty();
+        }
+    }
+
+    @Test
+    void containerStopsClickHouseWhenAContainerItDependsOnFails() {
+        try (var network = Network.newNetwork();
+                var failing = new GenericContainer<>(CLICKHOUSE_IMAGE)
+                        .withCreateContainerCmdModifier(cmd -> {
+                            throw new IllegalStateException("Simulated failure");
+                        });
+                var container = new OpenLitContainer(IMAGE).withClickHouseImage(CLICKHOUSE_IMAGE).withNetwork(network)
+                        .dependsOn(failing)) {
+            // Testcontainers reports the failure of a container another one depends on as a checked exception.
+            assertThatThrownBy(container::start).isInstanceOf(ExecutionException.class);
             assertThat(containersOnNetwork(network.getId())).isEmpty();
         }
     }

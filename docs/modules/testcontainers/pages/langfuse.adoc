@@ -40,7 +40,7 @@ var langfuse = new LangfuseContainer("langfuse/langfuse:latest")
 
 PostgreSQL, ClickHouse, Redis, and https://floci.io[Floci] as the S3-compatible storage start before Langfuse. The Langfuse worker, which processes the ingested data, starts once Langfuse has run its database migrations, and the container is ready only when the worker is ready too. They all stop together with Langfuse.
 
-Since Langfuse runs its database migrations at startup, the container waits up to 5 minutes for Langfuse to be ready, and up to 5 minutes more for the worker. Change it via `withStartupTimeout()`.
+Since Langfuse runs its database migrations at startup, the container waits up to 2 minutes for Langfuse to be ready, and up to 2 minutes more for the worker. Change it via `withStartupTimeout()`, which also applies to each of the containers Langfuse needs.
 
 Set the images of the containers Langfuse needs via the dedicated methods.
 

@@ -1,5 +1,7 @@
 package io.arconia.testcontainers.phoenix;
 
+import java.time.Duration;
+
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
@@ -16,6 +18,8 @@ import io.arconia.core.annotations.Incubating;
 public class PhoenixContainer extends GenericContainer<PhoenixContainer> {
 
     private static final DockerImageName DEFAULT_IMAGE_NAME = DockerImageName.parse("arizephoenix/phoenix");
+
+    private static final Duration DEFAULT_STARTUP_TIMEOUT = Duration.ofMinutes(2);
 
     /**
      * Port of the OTLP/gRPC endpoint.
@@ -36,7 +40,8 @@ public class PhoenixContainer extends GenericContainer<PhoenixContainer> {
         addExposedPorts(OTLP_GRPC_PORT, HTTP_PORT);
         // Phoenix serves HTTP requests once its startup has completed, including the OTLP gRPC server,
         // and the readiness endpoint also checks the database.
-        this.waitingFor(Wait.forHttp("/readyz").forPort(HTTP_PORT).forStatusCode(200));
+        this.waitingFor(Wait.forHttp("/readyz").forPort(HTTP_PORT).forStatusCode(200)
+                .withStartupTimeout(DEFAULT_STARTUP_TIMEOUT));
     }
 
     /**

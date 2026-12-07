@@ -73,6 +73,8 @@ public class OpenLitContainer extends GenericContainer<OpenLitContainer> {
 
     private @Nullable Network privateNetwork;
 
+    private Duration startupTimeout = DEFAULT_STARTUP_TIMEOUT;
+
     /**
      * Creates a container for the given OpenLIT image, compatible with {@code ghcr.io/openlit/openlit}.
      */
@@ -95,6 +97,15 @@ public class OpenLitContainer extends GenericContainer<OpenLitContainer> {
      */
     public OpenLitContainer(String imageName) {
         this(DockerImageName.parse(imageName));
+    }
+
+    /**
+     * Sets how long to wait for ClickHouse to start, and then for OpenLIT.
+     */
+    @Override
+    public OpenLitContainer withStartupTimeout(Duration startupTimeout) {
+        this.startupTimeout = startupTimeout;
+        return super.withStartupTimeout(startupTimeout);
     }
 
     /**
@@ -141,17 +152,21 @@ public class OpenLitContainer extends GenericContainer<OpenLitContainer> {
         ClickHouseContainer clickHouse = new ClickHouseContainer(clickHouseImageName)
                 .withNetwork(network)
                 .withNetworkAliases(CLICKHOUSE_NETWORK_ALIAS)
+                .withStartupTimeout(startupTimeout)
                 .withReuse(reuse);
         configureOpenLit(clickHouse);
         clickHouseContainer = clickHouse;
 
+        boolean started = false;
         try {
             clickHouse.start();
             super.start();
-        } catch (RuntimeException ex) {
-            // Nothing else stops the ClickHouse container when OpenLIT fails to start.
-            stop();
-            throw ex;
+            started = true;
+        } finally {
+            if (!started) {
+                // Nothing else stops the ClickHouse container when OpenLIT fails to start, whatever the failure.
+                stop();
+            }
         }
     }
 
@@ -160,15 +175,21 @@ public class OpenLitContainer extends GenericContainer<OpenLitContainer> {
      */
     @Override
     public void stop() {
-        super.stop();
-        if (clickHouseContainer != null) {
-            clickHouseContainer.stop();
-            clickHouseContainer = null;
-        }
-        if (privateNetwork != null) {
-            privateNetwork.close();
-            privateNetwork = null;
-            setNetwork(null);
+        try {
+            super.stop();
+        } finally {
+            try {
+                if (clickHouseContainer != null) {
+                    clickHouseContainer.stop();
+                }
+            } finally {
+                clickHouseContainer = null;
+                if (privateNetwork != null) {
+                    privateNetwork.close();
+                    privateNetwork = null;
+                    setNetwork(null);
+                }
+            }
         }
     }
 

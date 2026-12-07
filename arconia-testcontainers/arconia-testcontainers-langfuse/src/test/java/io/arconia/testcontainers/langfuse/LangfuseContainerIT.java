@@ -185,6 +185,13 @@ class LangfuseContainerIT {
     }
 
     @Test
+    void containerAcceptsTheImageFromTheLangfuseRegistry() {
+        try (var container = new LangfuseContainer("docker.langfuse.com/langfuse/langfuse:4.92")) {
+            assertThat(container.getDockerImageName()).isEqualTo("docker.langfuse.com/langfuse/langfuse:4.92");
+        }
+    }
+
+    @Test
     void containerRequiresWorkerImageWhenImageIsPinnedByDigest() {
         try (var container = new LangfuseContainer("langfuse/langfuse@sha256:" + "a".repeat(64))) {
             assertThatThrownBy(container::start)

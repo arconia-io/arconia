@@ -25,7 +25,7 @@ var openLit = new OpenLitContainer("ghcr.io/openlit/openlit:latest")
         .withEnv("DEMO_ACCOUNT_EMAIL", "");
 ----
 
-The ClickHouse container starts before OpenLIT and stops together with it. Since OpenLIT initializes its database at startup, the container waits up to 2 minutes for it to be ready. Change it via `withStartupTimeout()`.
+The ClickHouse container starts before OpenLIT and stops together with it. Since OpenLIT initializes its database at startup, the container waits up to 2 minutes for it to be ready. Change it via `withStartupTimeout()`, which also applies to ClickHouse.
 
 Set the image of ClickHouse via `withClickHouseImage()`.
 
