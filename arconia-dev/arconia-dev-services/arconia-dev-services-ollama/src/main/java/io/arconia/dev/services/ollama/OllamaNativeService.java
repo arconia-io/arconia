@@ -5,6 +5,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -28,6 +29,8 @@ final class OllamaNativeService {
      */
     static final String DEFAULT_BASE_URL = "http://localhost:11434";
 
+    private static final Set<String> LOCAL_HOSTS = Set.of("localhost", "127.0.0.1", "[::1]");
+
     private static final String OLLAMA_CONNECTION_PROPERTIES_CLASS = "org.springframework.ai.model.ollama.autoconfigure.OllamaConnectionProperties";
 
     private OllamaNativeService() {
@@ -35,8 +38,9 @@ final class OllamaNativeService {
 
     /**
      * The base URL of the native Ollama service the application uses, or null when there is
-     * none: when the {@code ignore-native-service} property is set, when no Ollama service
-     * answers at the base URL the application is configured with, or when looking for it fails.
+     * none: when the {@code ignore-native-service} property is set, when the base URL is the
+     * address the dev service publishes its own container at, when no Ollama service answers
+     * at the base URL the application is configured with, or when looking for it fails.
      */
     static @Nullable String find(Environment environment, OllamaDevServicesProperties properties) {
         if (properties.isIgnoreNativeService()) {
@@ -45,6 +49,10 @@ final class OllamaNativeService {
         }
         try {
             String baseUrl = resolveBaseUrl(environment);
+            if (isDevServiceAddress(baseUrl, properties)) {
+                logger.debug("Not looking for an Ollama native service at {}: the dev service publishes its container on that port.", baseUrl);
+                return null;
+            }
             if (!isAvailable(baseUrl)) {
                 logger.debug("No Ollama native service detected at {}. The dev service will provide a container.", baseUrl);
                 return null;
@@ -69,6 +77,20 @@ final class OllamaNativeService {
             }
         }
         return DEFAULT_BASE_URL;
+    }
+
+    /**
+     * Whether the given base URL is the address the dev service publishes its own container at:
+     * this machine, on the fixed port the dev service is configured with. An Ollama service
+     * answering there is the container the application started earlier, kept across a DevTools
+     * restart, or the one started by another application, and not a native service.
+     */
+    static boolean isDevServiceAddress(String baseUrl, OllamaDevServicesProperties properties) {
+        if (properties.getPort() <= 0) {
+            return false;
+        }
+        URI uri = URI.create(baseUrl);
+        return uri.getPort() == properties.getPort() && uri.getHost() != null && LOCAL_HOSTS.contains(uri.getHost());
     }
 
     /**
