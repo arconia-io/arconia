@@ -22,7 +22,7 @@ By default, each application starts its own Neo4j Dev Service. To let multiple a
 
 == Accessing Neo4j Browser
 
-Neo4j Browser lets you run Cypher queries and explore your graph. The application logs will show you its URL.
+Neo4j Browser lets you run Cypher queries and explore your graph. The application logs show its URL.
 
 [source,logs]
 ----

@@ -12,7 +12,7 @@ The Dev Service provides the connection details of the library your application 
 
 [NOTE]
 ====
-This Dev Service is mutually exclusive with other OpenTelemetry dev services. If more than one is active at the same time, the application will fail at startup with a clear error message. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
+This Dev Service is mutually exclusive with other OpenTelemetry Dev Services. If more than one is active at the same time, the application will fail at startup with a clear error message. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
 ====
 
 == Dependencies
@@ -29,7 +29,7 @@ By default, when running the application in dev mode, multiple applications runn
 
 == Exploring the Telemetry
 
-The application logs will show you the container the OpenTelemetry Collector runs in, with the address where it accepts logs, metrics, and traces via OTLP over HTTP.
+The application logs show the container the OpenTelemetry Collector runs in, with the address where it accepts logs, metrics, and traces via OTLP over HTTP.
 
 [source,logs]
 ----
@@ -45,10 +45,7 @@ The Dev Service runs the image's built-in default configuration, whose pipeline 
 
 == Customizing the Collector Configuration
 
-To go beyond the built-in default configuration, for example to forward telemetry to another backend, you can supply your own collector configuration file and copy it into the container via the `resources` property (see xref:index.adoc#_resource_mappings[Resource Mappings]). Each mapping requires two values:
-
-* Source path: Location of the resource on the classpath or filesystem;
-* Container path: Destination path inside the container.
+To go beyond the built-in default configuration, for example to forward telemetry to another backend, you can supply your own collector configuration file and copy it into the container via the `resources` property (see xref:index.adoc#_resource_mappings[Resource Mappings]).
 
 The OpenTelemetry Collector reads its configuration from `/etc/otelcol-contrib/config.yaml`, so copying your file to that path replaces the default configuration.
 

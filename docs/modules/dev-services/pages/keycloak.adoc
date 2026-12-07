@@ -10,7 +10,7 @@ It configures the Spring Security libraries on the classpath automatically so th
 
 [NOTE]
 ====
-This Dev Service is mutually exclusive with other OIDC dev services. If more than one is active at the same time, the application will fail at startup with a clear error message. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
+This Dev Service is mutually exclusive with other OIDC Dev Services. If more than one is active at the same time, the application will fail at startup with a clear error message. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
 ====
 
 == Dependencies
@@ -22,6 +22,10 @@ include::partial$dependencies.adoc[]
 include::partial$running-application.adoc[]
 
 Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration.
+
+By default, in dev mode, an application connects to a Keycloak Dev Service started by another application if available, or else starts its own. The realm, its client, and the administrator come from the application that starts the container, while each application logs users in with its own `+client.*+` properties. So give every application sharing it the same `+realm.*+` and `+client.*+` configuration, as well as the same `admin-username` and `admin-password`. Otherwise, logins fail with `invalid_client`, or the administrator credentials don't work. To always start a container for the application alone, set `arconia.dev.services.{service-name}.reuse-strategy` to `none`. Learn more about xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
+
+== Accessing Keycloak
 
 The Dev Service imports a realm named `arconia` with a confidential client (id `arconia-app`, secret `arconia-secret`), and two users:
 
@@ -92,6 +96,8 @@ curl -s <issuer-uri>/protocol/openid-connect/token \
 Send the `access_token` from the response as `Authorization: Bearer <token>`.
 
 == Customizing Users and Roles
+
+The users of the generated realm, with their passwords and realm roles, are set with the `realm.users` property:
 
 [source,yaml]
 ----
@@ -178,10 +184,6 @@ arconia:
 The generated realm is meant for a throwaway container: it doesn't require SSL, accepts any redirect URI, and its credentials are published in this documentation. Don't use a realm exported from it anywhere else.
 ====
 
-== Sharing Keycloak Across Applications
-
-By default, in dev mode, an application connects to a Keycloak Dev Service started by another application if available, or else starts its own. The realm, its client, and the administrator come from the application that starts the container, while each application logs users in with its own `+client.*+` properties. So give every application sharing it the same `+realm.*+` and `+client.*+` configuration, as well as the same `admin-username` and `admin-password`. Otherwise, logins fail with `invalid_client`, or the administrator credentials don't work. To always start a container for the application alone, set `arconia.dev.services.{service-name}.reuse-strategy` to `none`. Learn more about xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
-
 == Calling Back into the Application
 
 The login flow needs no special networking, since the browser performs the redirects, and your application is the one calling Keycloak. Some features need Keycloak to call your application instead, such as https://openid.net/specs/openid-connect-backchannel-1_0.html[OpenID Connect Back-Channel Logout], or client authentication with a private key JWT when Keycloak reads the public keys of the client from a JWKS URL. For those, list the port of your application under `host-accessible-ports`, and use `http://host.testcontainers.internal:<port>` as its URL in the realm you import.
@@ -253,7 +255,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.realm.name`
 | `arconia`
-| Name of the generated realm, or the realm the application connects to among the imported ones. Defaults to the first imported realm other than `master`.
+| Name of the generated realm, `arconia` by default. When realms are imported, the realm the application connects to among them: by default, the first one other than `master`.
 
 | `arconia.dev.services.{service-name}.realm.import-paths`
 | `[]`

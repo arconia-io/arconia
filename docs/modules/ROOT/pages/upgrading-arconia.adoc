@@ -4,7 +4,7 @@ Which changes a release can bring depends on the status of each module and on th
 
 We maintain an https://docs.openrewrite.org[OpenRewrite] recipe to help you upgrade your projects to the latest version of Arconia automatically. You can run it with the Arconia CLI, Gradle, or Maven as documented in the xref:_automated_upgrade[Automated Upgrade] section below.
 
-Furthermore, make sure you check the xref:what-is-new.adoc[What's New in Arconia] page for the latest features and enhancements and the https://github.com/arconia-io/arconia/releases[release notes].
+Also check the xref:what-is-new.adoc[What's New in Arconia] page for the latest features and enhancements and the https://github.com/arconia-io/arconia/releases[release notes].
 
 NOTE: The recipes build on the OpenRewrite releases available on Maven Central, which support projects up to Java 25. New OpenRewrite releases are no longer published to Maven Central.
 

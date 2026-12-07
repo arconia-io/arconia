@@ -2,4 +2,4 @@ When using the Arconia Dev Services, you can keep running your application as yo
 
 include::ROOT:partial$app-run.adoc[]
 
-NOTE: Unlike the lower-level Testcontainers support in Spring Boot, Arconia doesn't require special tasks to run your application when using Dev Services (`./gradlew bootTestRun` or `./mvnw spring-boot:test-run`) nor requires you to define a separate `@SpringBootApplication` class for configuring Testcontainers.
+NOTE: Unlike the lower-level Testcontainers support in Spring Boot, Arconia needs no special task to run your application with Dev Services (`./gradlew bootTestRun` or `./mvnw spring-boot:test-run`), and no separate `@SpringBootApplication` class for configuring Testcontainers.

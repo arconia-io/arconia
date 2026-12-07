@@ -26,7 +26,7 @@ By default, when running the application in dev mode, multiple applications runn
 
 == Accessing the Management Console
 
-The application logs will show you the URL where you can access the RabbitMQ Management Console.
+The application logs show the URL of the RabbitMQ Management Console.
 
 [source,logs]
 ----

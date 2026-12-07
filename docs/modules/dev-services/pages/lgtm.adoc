@@ -18,7 +18,7 @@ The Dev Service provides the connection details of the library your application 
 
 [NOTE]
 ====
-This Dev Service is mutually exclusive with other OpenTelemetry dev services. If more than one is active at the same time, the application will fail at startup with a clear error message. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
+This Dev Service is mutually exclusive with other OpenTelemetry Dev Services. If more than one is active at the same time, the application will fail at startup with a clear error message. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
 ====
 
 == Dependencies
@@ -35,7 +35,7 @@ By default, when running the application in dev mode, multiple applications runn
 
 == Accessing Grafana
 
-The application logs will show you the URL where you can access the Grafana UI.
+The application logs show the URL of the Grafana UI.
 
 [source,logs]
 ----
@@ -147,7 +147,7 @@ A library can ship dashboards the same way, and they are provisioned whenever th
 
 Set `arconia.dev.services.{service-name}.dashboards.built-in.enabled` to `false` to provision only the contributed dashboards, or `arconia.dev.services.{service-name}.dashboards.enabled` to `false` to keep the dashboards bundled with the image.
 
-To open one of the provisioned dashboards as the Grafana home page, set `arconia.dev.services.{service-name}.dashboards.home` to its file name.
+To open one of the provisioned dashboards as the Grafana home page, set `arconia.dev.services.{service-name}.dashboards.home` to its file name. It must be one of the provisioned dashboards, otherwise the application fails to start.
 
 [source,yaml]
 ----
@@ -159,7 +159,7 @@ arconia:
           home: orders.json
 ----
 
-NOTE: The dashboards are copied into the container when it starts. When the container is reused across application restarts (see `reuse-strategy`), changes to a dashboard file take effect the next time the container is started. When the application connects to a Grafana LGTM Dev Service started by another application, it adds the dashboards that container doesn't have yet, and Grafana shows them within a few seconds. A dashboard with the same file name as one already there is left as that application provisioned it, and so is the home dashboard. Nothing is added when that application turned dashboard provisioning off.
+NOTE: The dashboards are copied into the container when it starts. When the container is reused across application restarts (see xref:index.adoc#_reusing_dev_services[Reusing Dev Services]), changes to a dashboard file take effect the next time the container is started. When the application connects to a Grafana LGTM Dev Service started by another application, it adds the dashboards that container doesn't have yet, and Grafana shows them within a few seconds. A dashboard with the same file name as one already there is left as that application provisioned it, and so is the home dashboard. Nothing is added when that application turned dashboard provisioning off.
 
 == Using AI Tools
 

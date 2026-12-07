@@ -2,10 +2,7 @@
 
 Arconia provides Dev Services for many popular services out of the box, but you can also build your own Dev Service for any service that can run as an OCI container. This page walks you through the process, using the same infrastructure the built-in Dev Services are based on.
 
-[NOTE]
-====
-The Dev Services APIs are currently marked as `@Incubating` and may change in future releases.
-====
+include::ROOT:partial$incubating.adoc[]
 
 == Module Structure
 
@@ -237,8 +234,8 @@ FancyDB has no Spring Boot integration, so the example connects the application 
 A few rules apply to the registration. Where they can be checked, the application fails at startup when one is broken, and the checks of the configuration apply to an enabled Dev Service only:
 
 * The name of the Dev Service must contain only lowercase letters, digits, and single dashes between them (`++[a-z0-9]+(-[a-z0-9]+)*++`), since it becomes part of bean names, container labels, and the network alias of the container. It must be unique in the application: registering a second Dev Service with the same name fails.
-* The title is required: it's the name of the product the dev service runs, shown in developer tooling, such as the xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI] and the `devservices` actuator endpoint. Add a `description` when there is more to say than the title, in a sentence.
-* The documentation and the icon are optional. Set `documentation` to the URL of the documentation of your dev service, and `icon` to the name of an icon of the https://lucide.dev/icons[Lucide] icon set, such as `database`. Developer tooling such as the Arconia Dev UI links to the first and shows the second. The Arconia Dev UI also links to the configuration properties of your dev service, which it finds from the prefix of your properties class.
+* The title is required: it's the name of the product the Dev Service runs, shown in developer tooling, such as the xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI] and the `devservices` actuator endpoint. Add a `description` when there is more to say than the title, in a sentence.
+* The documentation and the icon are optional. Set `documentation` to the URL of the documentation of your Dev Service, and `icon` to the name of an icon of the https://lucide.dev/icons[Lucide] icon set, such as `database`. Developer tooling such as the Arconia Dev UI links to the first and shows the second. The Arconia Dev UI also links to the configuration properties of your Dev Service, which it finds from the prefix of your properties class.
 * The `port` property can only be set for a Dev Service declaring its container port with `port(...)`. Otherwise, the property would be silently ignored, so the application fails to start instead.
 * The common properties must return a value: a properties class returning `null` for one of them is reported by property name at startup.
 * Links (see xref:custom-dev-services.adoc#_exposing_links[Exposing Links]) are resolved as `http://` URLs.
@@ -280,6 +277,10 @@ The container is registered with Spring Boot's https://docs.spring.io/spring-boo
 The property value is resolved lazily, every time the property is read, mirroring the semantics of Spring Boot's `@DynamicPropertySource`. Looking up the container bean from the supplier starts the container on demand if it isn't running yet, so the value is always the one of the running container.
 
 Your Dev Service runs the service, while the application brings the library it connects to it with. Declare the modules providing the `ConnectionDetails` types and the client classes your Dev Service refers to as optional dependencies of your module (`optional` with Maven, `compileOnly` with Gradle), so that they don't end up on the classpath of an application that doesn't use them. Spring Boot leaves out the factories whose types are missing. A Dev Service the application has no supported library for still starts, and the startup message says that the application doesn't connect to it.
+
+== OpenID Connect Providers
+
+A Dev Service for an OpenID Connect provider can reuse what the xref:keycloak.adoc[Keycloak Dev Service] is built on, from the `arconia-dev-services-oidc` module. Have the connection details of your Dev Service implement `OidcConnectionDetails`, which describes the provider through its issuer URI, and import `OidcResourceServerPropertiesRegistrar` from your auto-configuration: an application using Spring Security's OAuth2 Resource Server then validates its tokens against your provider, with nothing to configure. Register your Dev Service in the `DevServiceCategories.OIDC` category, so that it is mutually exclusive with the other OpenID Connect ones.
 
 == Supporting Discovery
 

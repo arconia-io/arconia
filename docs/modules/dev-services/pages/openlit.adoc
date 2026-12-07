@@ -10,7 +10,7 @@ It works with xref:opentelemetry:index.adoc[Arconia OpenTelemetry] (`arconia-ope
 
 [NOTE]
 ====
-This Dev Service is mutually exclusive with other OpenTelemetry dev services. If more than one is active at the same time, the application will fail at startup with a clear error message. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
+This Dev Service is mutually exclusive with other OpenTelemetry Dev Services. If more than one is active at the same time, the application will fail at startup with a clear error message. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
 ====
 
 == Dependencies
@@ -25,9 +25,11 @@ The Dev Service only starts when the application exports logs, metrics, or trace
 
 By default, when running the application in dev mode, multiple applications running simultaneously use the same OpenLIT Dev Service: the application connects to a running OpenLIT Dev Service started by another application if available, or else starts its own that other applications can discover in turn. To always start a container for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
 
+By default, logs, metrics, and traces are exported via OTLP using the HTTP/Protobuf format.
+
 == Accessing OpenLIT
 
-The application logs will show you the URL where you can access the OpenLIT UI.
+The application logs show the URL of the OpenLIT UI.
 
 [source,logs]
 ----
@@ -35,7 +37,7 @@ The application logs will show you the URL where you can access the OpenLIT UI.
 ...i.a.d.s.startup  : Dev Service 'openlit' links: OpenLIT UI: http://localhost:<port>
 ----
 
-The service is pre-configured with a demo account which is automatically authenticated when accessing OpenLIT the first time. The credentials are: `user@openlit.io` (username) and `openlituser` (password).
+The service is pre-configured with a demo account which is automatically authenticated when accessing OpenLIT the first time. The credentials are: `user@openlit.io` (email) and `openlituser` (password).
 
 OpenLIT restricts a few operations for the demo account, such as changing the database configuration and deleting API keys or prompts. If you need them, disable the automatic sign-in by setting the `DEMO_ACCOUNT_EMAIL` environment variable to an empty value, and sign in with the same credentials from the OpenLIT login page: the restrictions only apply while the account is configured as the demo account.
 
@@ -48,8 +50,6 @@ arconia:
         environment:
           DEMO_ACCOUNT_EMAIL: ""
 ----
-
-By default, logs, metrics, and traces are exported via OTLP using the HTTP/Protobuf format.
 
 == Configuring the Dev Service
 

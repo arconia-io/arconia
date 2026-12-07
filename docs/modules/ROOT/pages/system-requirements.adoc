@@ -25,3 +25,7 @@ Arconia follows the Spring Boot release cadence and relies on Spring Boot's http
 |0.34+ |4.2+
 |1.0 (under development) |4.2+
 |===
+
+== Container Runtime
+
+The xref:dev-services:index.adoc[Dev Services] and the xref:testcontainers:index.adoc[Testcontainers] modules run services as OCI containers through https://testcontainers.com[Testcontainers]. To use them, you need a container runtime that Testcontainers supports, such as https://podman-desktop.io[Podman] or https://www.docker.com[Docker], installed and running where you develop and where your tests run (see the https://java.testcontainers.org/supported_docker_environment/[supported environments]). Production deployments don't need one.

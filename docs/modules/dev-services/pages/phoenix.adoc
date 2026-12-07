@@ -12,7 +12,7 @@ Phoenix accepts OpenTelemetry traces only. While the Phoenix Dev Service is enab
 
 [NOTE]
 ====
-This Dev Service is mutually exclusive with other OpenTelemetry dev services. If more than one is active at the same time, the application will fail at startup with a clear error message. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
+This Dev Service is mutually exclusive with other OpenTelemetry Dev Services. If more than one is active at the same time, the application will fail at startup with a clear error message. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
 ====
 
 == Dependencies
@@ -27,17 +27,17 @@ The Dev Service only starts when the application exports traces via OTLP, since 
 
 By default, when running the application in dev mode, multiple applications running simultaneously use the same Phoenix Dev Service: the application connects to a running Phoenix Dev Service started by another application if available, or else starts its own that other applications can discover in turn. To always start a container for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
 
+By default, traces are exported via OTLP using the HTTP/Protobuf format.
+
 == Accessing Phoenix
 
-The application logs will show you the URL where you can access the Arize Phoenix UI.
+The application logs show the URL of the Arize Phoenix UI.
 
 [source,logs]
 ----
 ...i.a.d.s.startup  : Dev Service 'phoenix' is ready in container <container-id> (arizephoenix/phoenix, localhost:<port>, reuse-strategy: framework)
 ...i.a.d.s.startup  : Dev Service 'phoenix' links: Phoenix UI: http://localhost:<port>
 ----
-
-By default, traces are exported via OTLP using the HTTP/Protobuf format.
 
 == Configuring the Dev Service
 

@@ -21,6 +21,18 @@ Your `@SpringBootTest` integration tests use the Dev Service with no additional 
 
 By default, when running the application in dev mode, multiple applications running simultaneously use the same Kafka Dev Service: the application connects to a running Kafka Dev Service started by another application if available, or else starts its own that other applications can discover in turn. To always start a container for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
 
+== Reaching Kafka from Other Containers
+
+When the xref:index.adoc#_shared_network[shared network] is enabled, other containers can't use Kafka at `kafka:9092`: the broker answers on that port with the address it advertises to the application, on the host, which is not reachable from inside a container. Add a listener for the other containers with a `DevServiceContainerCustomizer` (see xref:index.adoc#_programmatic_customization[Programmatic Customization]), and point them at it:
+
+[source,java]
+----
+@Bean
+DevServiceContainerCustomizer<KafkaContainer> kafkaListenerCustomizer() {
+    return container -> container.withListener("kafka:19092");
+}
+----
+
 == Configuring the Dev Service
 
 You can configure the Dev Service via configuration properties.
@@ -64,17 +76,5 @@ You can configure the Dev Service via configuration properties.
 | `[]`
 | Files or directories to mount from the host filesystem into the container. They are mounted at the specified destination path inside the container at startup and are mutable (read-write). Changes in either the host or the container will be immediately reflected in the other.
 |===
-
-== Reaching Kafka from Other Containers
-
-When the xref:index.adoc#_shared_network[shared network] is enabled, other containers can't use Kafka at `kafka:9092`: the broker answers on that port with the address it advertises to the application, on the host, which is not reachable from inside a container. Add a listener for the other containers with a `DevServiceContainerCustomizer` (see xref:index.adoc#_programmatic_customization[Programmatic Customization]), and point them at it:
-
-[source,java]
-----
-@Bean
-DevServiceContainerCustomizer<KafkaContainer> kafkaListenerCustomizer() {
-    return container -> container.withListener("kafka:19092");
-}
-----
 
 include::partial$disabling-dev-service.adoc[]

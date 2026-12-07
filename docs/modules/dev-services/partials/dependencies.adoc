@@ -28,33 +28,4 @@ include::ROOT:partial$bom.adoc[]
 
 The Dev Service runs the service, and it doesn't add the library your application connects to it with. Add that library as a regular dependency of your application, since the application needs it in production too. The Dev Service provides the connection details of each supported library it finds (see xref:index.adoc#_service_connections[Service Connections]).
 
-You can optionally include the https://docs.spring.io/spring-boot/reference/using/devtools.html[Spring Boot DevTools] dependency to enable live reload of your application during development.
-
-[tabs]
-======
-Gradle::
-+
-[source,groovy,subs="attributes"]
-----
-dependencies {
-  developmentOnly "org.springframework.boot:spring-boot-devtools"
-}
-----
-
-Maven::
-+
-[source,xml,subs="attributes,verbatim"]
-----
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-devtools</artifactId>
-    <scope>runtime</scope>
-    <optional>true</optional>
-</dependency>
-----
-======
-
-[NOTE]
-====
-When you use the Spring Boot DevTools in your project and run the application in dev mode, Arconia keeps the Dev Services running while you make changes to your code instead of restarting them with the application. This allows you to see the changes in real-time without having to restart the Dev Services. Changes to the configuration of a Dev Service take effect once you stop and start the application again.
-====
+You can optionally add https://docs.spring.io/spring-boot/reference/using/devtools.html[Spring Boot DevTools] to restart the application when its code changes. The Dev Services keep running across those restarts (see xref:index.adoc#_lifecycle_management[Lifecycle Management]).

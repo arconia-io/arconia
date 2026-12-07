@@ -1,14 +1,12 @@
 = Arconia Dev Services
 
-Arconia Dev Services streamline your development workflow by automatically provisioning external services your application depends on during development and testing. No manual setup is required.
+Arconia Dev Services start the external services your application depends on, such as a database or a message broker, as OCI containers when you run the application or its tests. Add the dependency of a Dev Service to your project, and your application connects to the service with no code or configuration.
 
-Need a database, message broker, or other infrastructure components for your application? Add the corresponding Dev Service dependency to your project. When you run your application or tests, the required services start automatically as OCI containers and are seamlessly wired into your application. Zero additional code or configuration needed.
-
-Built on https://testcontainers.com[Testcontainers] and https://docs.spring.io/spring-boot/reference/features/dev-services.html#features.dev-services.testcontainers[Spring Boot's Testcontainers support], Arconia Dev Services provide a great developer experience by eliminating the friction of manually setting up and managing services in your development environment.
+Dev Services build on https://testcontainers.com[Testcontainers] and https://docs.spring.io/spring-boot/reference/features/dev-services.html#features.dev-services.testcontainers[Spring Boot's Testcontainers support].
 
 [NOTE]
 ====
-Dev Services are designed exclusively for development and testing workflows. Declared as development/test-only dependencies, they are excluded from production builds and have zero impact on your production deployments.
+Dev Services are for development and testing only. They are declared as development and test dependencies, so they are left out of the packaged application, and they are only active when the application runs in xref:ROOT:core-features/bootstrap-mode.adoc[dev or test mode].
 ====
 
 include::ROOT:partial$incubating.adoc[]
@@ -26,7 +24,7 @@ This happens transparently without requiring any code or configuration.
 
 == Quick Start
 
-You need a container runtime, such as https://podman-desktop.io[Podman] or https://www.docker.com[Docker], installed and running. Then get started with Arconia Dev Services in three simple steps, here with PostgreSQL:
+You need a container runtime, such as https://podman-desktop.io[Podman] or https://www.docker.com[Docker], installed and running. Then get started with Arconia Dev Services in three steps, here with PostgreSQL:
 
 1. Add the Dev Service, next to the libraries your application uses to connect to the service. The Dev Service runs PostgreSQL, while the JDBC starter and the PostgreSQL driver connect your application to it, in production too:
 +
@@ -93,11 +91,6 @@ Dev Services are available as separate modules for each supported service. You c
 
 Dev Services providing the same capability (e.g. JDBC databases) are mutually exclusive: if more than one is active at the same time, the application fails at startup with a clear error message pointing at the conflict.
 
-[NOTE]
-====
-Dev Services are provisioned as OCI containers. Ensure you have a container runtime like https://podman-desktop.io[Podman] or https://www.docker.com[Docker] installed and running in your environment.
-====
-
 === Service Connections
 
 Your application is automatically configured to connect to Dev Services, which take precedence over manually configured properties. For example, when using the `arconia-dev-services-postgresql` module, the Dev Service transparently overrides properties like `spring.datasource.url`, `spring.datasource.username`, and `spring.datasource.password`.
@@ -108,12 +101,14 @@ The auto-configuration mechanism uses https://docs.spring.io/spring-boot/referen
 
 A Dev Service runs the service, and your application brings the library it connects to it with, as a regular dependency, since it needs it in production as well. The Dev Service provides the connection details of each supported library your application has. For example, the RabbitMQ Dev Service connects Spring AMQP over AMQP 0.9.1, over AMQP 1.0, or both, depending on the starters your application uses.
 
-An enabled Dev Service always runs. If your application has its own `ConnectionDetails` bean for a service (for example, a `JdbcConnectionDetails` bean you define, or one Spring Boot Docker Compose provides), the application keeps connecting with it, and the Dev Service runs next to it. In that case, disable the Dev Service with its `enabled` property: connection details derived from the ones of the Dev Service, such as the ones Flyway and Liquibase get from the JDBC ones, would otherwise still point to it. When the application doesn't connect to a Dev Service, because it has none of the supported libraries or because it has its own connection details, a message says so at startup:
+An enabled Dev Service runs whether or not the application connects to it. If your application has its own `ConnectionDetails` bean for a service (for example, a `JdbcConnectionDetails` bean you define, or one Spring Boot Docker Compose provides), the application keeps connecting with it, and the Dev Service runs next to it. In that case, disable the Dev Service with its `enabled` property: connection details derived from the ones of the Dev Service, such as the ones Flyway and Liquibase get from the JDBC ones, would otherwise still point to it. When the application doesn't connect to a Dev Service, because it has none of the supported libraries or because it has its own connection details, a message says so at startup:
 
 [source,logs]
 ----
 ...i.a.d.s.startup  : Dev Service 'postgresql' is running, but the application doesn't connect to it: none of the libraries it supports was found, or the application defines its own connection details. If the application doesn't use it, disable it with 'arconia.dev.services.postgresql.enabled=false'.
 ----
+
+Two kinds of Dev Service look at the application before starting a container. The observability Dev Services start only when the application exports the telemetry they receive via OTLP (see xref:index.adoc#_dev_services_in_test_mode[Dev Services in Test Mode]), and the xref:ollama.adoc[Ollama Dev Service] uses an Ollama service running natively on your machine when it finds one.
 
 === Lifecycle Management
 
@@ -121,7 +116,6 @@ Arconia instructs Spring Boot to manage the lifecycle of Dev Services as beans i
 
 * Startup: Services start when the application context initializes.
 * Shutdown: Services stop when the application stops.
-* Persistence: Services remain available throughout the lifecycle of your application or tests.
 
 When using https://docs.spring.io/spring-boot/reference/using/devtools.html[Spring Boot DevTools] in dev mode, Dev Services are not recreated on restart. They remain running in the background until the application process exits, ensuring a smooth development experience without wait times or state loss. When the process exits, the containers it kept are stopped, unless they are kept by the `testcontainers` reuse strategy (see xref:index.adoc#_reusing_dev_services[Reusing Dev Services]). A process killed outright cannot stop them; the container runtime then removes them a few seconds later through Testcontainers' resource reaper.
 
@@ -215,7 +209,7 @@ The `arconia.dev.services.network.enabled` property (default `false`) turns on t
 
 [NOTE]
 ====
-Disabling Dev Services globally overrides individual service settings. If global disabling is set, no Dev Services will start, regardless of their individual `enabled` properties. If you want to disable only specific services, leave the global setting enabled and configure individual services instead via the `arconia.dev.services.<service-name>.enabled` property.
+Disabling Dev Services globally overrides individual service settings. When Dev Services are disabled globally, none of them starts, whatever their individual `enabled` properties say. If you want to disable only specific services, leave the global setting enabled and configure individual services instead via the `arconia.dev.services.<service-name>.enabled` property.
 ====
 
 ==== Service-Specific Properties
@@ -316,7 +310,7 @@ The `framework` strategy lets multiple applications running simultaneously durin
 
 It works out of the box, with no additional setup required. Every Dev Service container is labeled, and the application first looks for a running container that already provides the same Dev Service. If one is found, the application connects to it instead of starting a new container. Otherwise, the application starts its own container, which other applications can discover in turn.
 
-The xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI] shows which is the case for each Dev Service: its card is tagged _Discovered_ when another application started the container, and _Shared_ when other applications can connect to the one this application started.
+The xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI] shows which is the case for each Dev Service: its card is tagged __Discovered__ when another application started the container, and __Shared__ when other applications can connect to the one this application started.
 
 The application that started the container owns its lifecycle: the container is stopped when that application stops. Applications that were connected to it lose access to the service at that point. The next time they start, they look for a running container again and start their own if none is found.
 
@@ -350,7 +344,7 @@ Reusable containers are never removed automatically. You are in charge of stoppi
 
 === Resource Mappings
 
-Dev Services support copying files and directories from your classpath or host filesystem into the container at startup. This can be useful for various scenarios, including for loading configuration files, seeding initialization data, or making static resources available to containerized services.
+Dev Services support copying files and directories from your classpath or host filesystem into the container at startup. This is useful for loading configuration files, seeding initialization data, or making static resources available to containerized services.
 
 Resources are copied to the specified destination path inside the container at startup and are never changed on the host after being copied (read-only). This means that any modifications made by the container to these files will not persist or affect the source files on the host.
 
@@ -387,11 +381,11 @@ The source path supports multiple resolution strategies:
 * Explicit filesystem: Use the `file:` prefix to load resources from the host filesystem. For example, `file:./config/database.conf`.
 
 [TIP]
-Using explicit prefixes (`classpath:` or `file:`) improves clarity and readability, making it clear where the resource is being loaded from. It also avoids ambiguity and potential resolution issues, especially in complex projects with multiple resource locations.
+Explicit prefixes (`classpath:` or `file:`) make it clear where a resource is loaded from.
 
 === Volume Mappings
 
-Dev Services support binding files and directories from the host filesystem into the container at startup. This can be useful for various scenarios, including for persisting data generated by the containerized service or for sharing files between your host and the container.
+Dev Services support binding files and directories from the host filesystem into the container at startup. This is useful for persisting data generated by the containerized service or sharing files between your host and the container.
 
 Files or directories specified in the volume mappings are mounted from the host filesystem into the container at the specified destination path inside the container at startup and are mutable (read-write). Changes in either the host or the container will be immediately reflected in the other.
 
@@ -513,9 +507,9 @@ The first line states:
 * the container image;
 * the address of the main port of the service on the host, which is what you need to connect a tool on your machine to it;
 * `started by another application` or `kept across restart`, when applicable (see xref:index.adoc#_reusing_dev_services[Reusing Dev Services]);
-* the reuse strategy in effect, when a container is reused.
+* the reuse strategy in effect. It is left out when it's `none`, unless another one was configured and could not be applied.
 
-When the configured reuse strategy could not be applied, the line says so and gives the reason in parentheses, for example, because the Testcontainers reusable containers feature is not enabled on your machine:
+The following lines show a container started by another application, a container kept across a restart, and a configured reuse strategy that could not be applied. In the last case, the line gives the reason in parentheses, here because the Testcontainers reusable containers feature is not enabled on your machine:
 
 [source,logs]
 ----
@@ -573,7 +567,7 @@ Is the service you need not in the list? You can xref:custom-dev-services.adoc[b
 
 == Actuator
 
-When running the application in dev mode, a `devservices` actuator endpoint is auto-configured if https://docs.spring.io/spring-boot/reference/actuator/enabling.html[Spring Boot Actuator] is present in the classpath. This endpoint exposes information about the running Dev Services containers, helping you inspect and debug your development environment.
+When running the application in dev mode, a `devservices` actuator endpoint is auto-configured if https://docs.spring.io/spring-boot/reference/actuator/enabling.html[Spring Boot Actuator] is present in the classpath. This endpoint exposes information about the running Dev Service containers, helping you inspect and debug your development environment.
 
 The endpoint is for tools. To look at the Dev Services yourself, the xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI] shows the same information in your browser, with nothing to expose.
 
@@ -695,42 +689,7 @@ Retrieve detailed information about a specific Dev Service:
 http :8080/actuator/devservices/postgresql
 ----
 
-Response example:
-
-[source,json]
-----
-{
-  "name": "postgresql",
-  "title": "PostgreSQL",
-  "description": "Open-source relational database known for its reliability and extensibility.",
-  "documentation": "https://docs.arconia.io/arconia/latest/dev-services/postgresql/",
-  "category": "jdbc",
-  "origin": "MANAGED",
-  "links": [],
-  "containerInfo": {
-    "id": "cbf5a15cf5420eddd2daf0e912256b140c0ad067f9329f425a2ecdaa01008bc5",
-    "imageName": "docker.io/pgvector/pgvector",
-    "names": [
-      "unwritten_mithrandir"
-    ],
-    "ports": [
-      {
-        "ip": "0.0.0.0",
-        "privatePort": 5432,
-        "publicPort": 36803,
-        "type": "tcp"
-      }
-    ],
-    "labels": {
-      "io.arconia.dev-service.name": "postgresql",
-      "org.testcontainers.lang": "java",
-      "org.testcontainers": "true"
-    },
-    "state": "running",
-    "status": "Up About 67 minutes"
-  }
-}
-----
+The response is the entry of that Dev Service from the list above.
 
 The endpoint provides visibility into container IDs, image names, port mappings, and other runtime information useful for troubleshooting and debugging. The `containerInfo` field is `null` when the container can no longer be inspected, for example, because it was removed manually or the container runtime is not reachable.
 
@@ -815,11 +774,9 @@ docker rm -f $(docker ps -q --filter label=io.arconia.dev-service.name)
 
 == Arconia Dev Services vs. Spring Boot Development-time Services
 
-Arconia Dev Services is a higher-level abstraction built on top of Spring Boot's Testcontainers support. While both approaches leverage Testcontainers for provisioning services, Arconia Dev Services provides a more streamlined, zero-configuration experience.
+Arconia Dev Services are a higher-level abstraction built on top of Spring Boot's Testcontainers support. Both approaches use Testcontainers for provisioning services, and Arconia Dev Services need no code or configuration.
 
 === Key Differences
-
-The primary distinction is simplicity. Arconia Dev Services eliminates boilerplate code and configuration, allowing you to focus on development rather than infrastructure setup.
 
 [tabs]
 ======
@@ -969,16 +926,6 @@ Programmatic control via `DevServiceContainerCustomizer` beans for advanced scen
 | Flexibility
 | Opinionated with sensible defaults. Configuration properties are available for common use cases.
 | Maximum flexibility. Full control over container lifecycle and configuration.
-
-| Learning Curve
-| Minimal +
-Add dependency → Run application
-| Moderate +
-Requires understanding of Testcontainers API, Spring Boot integration patterns, and test classpath execution.
-
-| Best For
-| Rapid development, standard use cases, cloud native and microservices, teams seeking simplicity.
-| Advanced scenarios requiring custom container configuration or specialized setups
 |===
 
 === Spring Boot Docker Compose

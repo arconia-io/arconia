@@ -20,6 +20,10 @@ Your `@SpringBootTest` integration tests use the Dev Service with no additional 
 
 By default, each application starts its own Elasticsearch Dev Service. To let multiple applications running simultaneously in dev mode use the same one, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `framework`: the application connects to a running Elasticsearch Dev Service started by another application if available, or else starts its own that other applications can discover in turn. The applications using the same Dev Service must use the same password. Learn more about xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
 
+== Connecting over HTTP
+
+Elasticsearch serves HTTPS by default, with a certificate it generates at startup, which the application doesn't trust by default. The Dev Service turns that off, so the application connects over plain HTTP, with the `elastic` user and the `changeme` password.
+
 == Configuring the Dev Service
 
 You can configure the Dev Service via configuration properties. The application connects with the `elastic` user and the `changeme` password. To change the password, set the `ELASTIC_PASSWORD` environment variable through the `environment` property. Elasticsearch runs with a heap sized for development (`-Xms512m -Xmx1g`), which you can change the same way with `ES_JAVA_OPTS`.
@@ -63,9 +67,5 @@ You can configure the Dev Service via configuration properties. The application 
 | `[]`
 | Files or directories to mount from the host filesystem into the container. They are mounted at the specified destination path inside the container at startup and are mutable (read-write). Changes in either the host or the container will be immediately reflected in the other.
 |===
-
-== Connecting over HTTP
-
-Elasticsearch serves HTTPS by default, with a certificate it generates at startup, which the application has no way to trust. The Dev Service turns that off, so the application connects over plain HTTP, with the `elastic` user and the password Testcontainers sets.
 
 include::partial$disabling-dev-service.adoc[]

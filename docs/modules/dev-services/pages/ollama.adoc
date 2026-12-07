@@ -9,7 +9,7 @@ It works with Spring Boot libraries that support Ollama, including:
 
 [NOTE]
 ====
-If a native Ollama service is detected, for example, if you're already running the Ollama application on your laptop, the Ollama Dev Service will not start a container and the native service will be used instead, with the models your application needs pulled into it (see xref:_pulling_models[Pulling Models]). The detection targets the URL configured via `spring.ai.ollama.base-url`, or `http://localhost:11434` if not set. You can force the use of the container via the `arconia.dev.services.ollama.ignore-native-service` property. The detection is skipped when that URL points to this machine on the port you set with `arconia.dev.services.ollama.port`, since the Dev Service publishes its own container there.
+If a native Ollama service is detected, for example, if you're already running the Ollama application on your laptop, the Ollama Dev Service will not start a container and the native service will be used instead, with the models your application needs pulled into it (see xref:_pulling_models[Pulling Models]). The detection targets the URL configured via `spring.ai.ollama.base-url` when your application uses the Spring AI Ollama module, and `http://localhost:11434` when it doesn't or the property is not set. You can force the use of the container via the `arconia.dev.services.ollama.ignore-native-service` property. The detection is skipped when that URL points to this machine on the port you set with `arconia.dev.services.ollama.port`, since the Dev Service publishes its own container there.
 ====
 
 == Dependencies

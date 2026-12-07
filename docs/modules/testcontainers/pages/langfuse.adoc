@@ -29,7 +29,7 @@ Langfuse starts with an organization, a project, and a user, so that you can exp
 
 Langfuse redirects to the URL in its `NEXTAUTH_URL` environment variable, `http://localhost:3000` by default, such as after you sign out. Since the container uses a random port on the host, those redirects miss the UI. If you map Langfuse to a fixed port on the host, set `NEXTAUTH_URL` to match.
 
-Override them and any other https://langfuse.com/self-hosting/configuration[Langfuse configuration] via environment variables, which apply to both the Langfuse web application and the worker. For example, set the API keys of the project.
+Override the organization, the project, the user, and any other https://langfuse.com/self-hosting/configuration[Langfuse configuration] via environment variables, which apply to both the Langfuse web application and the worker. For example, set the API keys of the project.
 
 [source,java]
 ----

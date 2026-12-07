@@ -11,11 +11,14 @@ It works with xref:opentelemetry:index.adoc[Arconia OpenTelemetry] (`arconia-ope
 
 For Spring AI applications, use it together with the xref:observability:semantic-conventions/langfuse.adoc[Langfuse Semantic Conventions].
 
+[NOTE]
+====
 Langfuse accepts traces only, via OTLP with the HTTP/Protobuf protocol. While the Langfuse Dev Service is enabled, logs and metrics are not exported, also when the application connects to a Langfuse instance of its own instead of the Dev Service. To export them, disable the Dev Service.
+====
 
 [NOTE]
 ====
-This Dev Service is mutually exclusive with other OpenTelemetry dev services. If more than one is active at the same time, the application will fail at startup with a clear error message. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
+This Dev Service is mutually exclusive with other OpenTelemetry Dev Services. If more than one is active at the same time, the application will fail at startup with a clear error message. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
 ====
 
 == Dependencies
@@ -34,7 +37,7 @@ Starting Langfuse takes longer than most Dev Services, since it runs six contain
 
 == Accessing Langfuse
 
-The application logs will show you the URL where you can access the Langfuse UI.
+The application logs show the URL of the Langfuse UI.
 
 [source,logs]
 ----
@@ -50,7 +53,7 @@ The application sends its traces to Langfuse authenticated with the API keys of 
 
 NOTE: The Langfuse server closes plaintext HTTP connections that request an upgrade to HTTP/2. The OTLP exporters of Arconia OpenTelemetry send the traces over HTTP/1.1, so no configuration is needed on your side. If you replace the Arconia sender, use one that doesn't request the upgrade, such as the one based on OkHttp. Learn more about xref:opentelemetry:index.adoc#_http[HTTP].
 
-=== Customizing Langfuse
+== Customizing Langfuse
 
 The organization, project, and user created when Langfuse starts are configured via the Langfuse environment variables, which you can override with the `environment` property. For example, to sign in with a different user:
 
@@ -82,6 +85,34 @@ You can configure the Dev Service via configuration properties.
 | `langfuse/langfuse`
 | Full name of the container image used in the dev service.
 
+| `arconia.dev.services.{service-name}.environment`
+| `{}`
+| Environment variables to set in the service.
+
+| `arconia.dev.services.{service-name}.network-aliases`
+| `[]`
+| Additional hostnames the dev service container is reachable by on the shared network, next to the name of the dev service. Only applicable when the shared network is enabled.
+
+| `arconia.dev.services.{service-name}.port`
+| `0`
+| Fixed port for exposing the Langfuse UI and API to the host. When it's 0 (default), a random available port is assigned dynamically.
+
+| `arconia.dev.services.{service-name}.resources`
+| `[]`
+| Resources from the classpath or host filesystem to copy into the container. They can be files or directories that will be copied to the specified destination path inside the container at startup and are immutable (read-only).
+
+| `arconia.dev.services.{service-name}.reuse-strategy`
+| `framework`
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
+
+| `arconia.dev.services.{service-name}.startup-timeout`
+| `300s`
+| Maximum waiting time for the service to start, counted from the container start. It applies to Langfuse and then to its worker, so the whole startup can take up to twice as long.
+
+| `arconia.dev.services.{service-name}.volumes`
+| `[]`
+| Files or directories to mount from the host filesystem into the container. They are mounted at the specified destination path inside the container at startup and are mutable (read-write). Changes in either the host or the container will be immediately reflected in the other.
+
 | `arconia.dev.services.{service-name}.worker-image-name`
 |
 | Full name of the container image used for the Langfuse worker. By default, the image used in the dev service with "-worker" appended to its name and the same version, since Langfuse and its worker must run the same version.
@@ -109,34 +140,6 @@ You can configure the Dev Service via configuration properties.
 | `arconia.dev.services.{service-name}.secret-key`
 | `sk-lf-arconia`
 | Secret key of the API keys of the Langfuse project, used to authenticate the telemetry data sent to Langfuse.
-
-| `arconia.dev.services.{service-name}.environment`
-| `{}`
-| Environment variables to set in the service.
-
-| `arconia.dev.services.{service-name}.network-aliases`
-| `[]`
-| Additional hostnames the dev service container is reachable by on the shared network, next to the name of the dev service. Only applicable when the shared network is enabled.
-
-| `arconia.dev.services.{service-name}.port`
-| `0`
-| Fixed port for exposing the Langfuse UI and API to the host. When it's 0 (default), a random available port is assigned dynamically.
-
-| `arconia.dev.services.{service-name}.resources`
-| `[]`
-| Resources from the classpath or host filesystem to copy into the container. They can be files or directories that will be copied to the specified destination path inside the container at startup and are immutable (read-only).
-
-| `arconia.dev.services.{service-name}.reuse-strategy`
-| `framework`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:index.adoc#_reusing_dev_services[Reusing Dev Services].
-
-| `arconia.dev.services.{service-name}.startup-timeout`
-| `300s`
-| Maximum waiting time for the service to start, counted from the container start.
-
-| `arconia.dev.services.{service-name}.volumes`
-| `[]`
-| Files or directories to mount from the host filesystem into the container. They are mounted at the specified destination path inside the container at startup and are mutable (read-write). Changes in either the host or the container will be immediately reflected in the other.
 |===
 
 include::partial$disabling-dev-service.adoc[]
