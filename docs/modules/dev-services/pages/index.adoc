@@ -801,8 +801,8 @@ Spring Boot Development-time Services::
 [source,groovy]
 ----
 dependencies {
-    testAndDevelopmentOnly 'org.springframework.boot:spring-boot-testcontainers'
-    testAndDevelopmentOnly 'org.testcontainers:testcontainers-postgresql'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
 }
 ----
 +
@@ -904,28 +904,49 @@ Example: `arconia.dev.services.postgresql.startup-timeout=30s`.
 • `arconia dev --test`
 
 | Integration Testing
-| Automatic service discovery and wiring: no imports or annotations needed.
-| Requires explicit `@Import(TestContainersConfiguration.class)` or similar mechanism.
+| Active in every test with no imports or annotations, including test slices such as `@DataJpaTest`.
+| Requires `@Import(TestContainersConfiguration.class)` on each test class, or a similar mechanism.
 
 | DevTools Live Restart
-| Automatic persistence across restarts in dev mode: containers survive application reloads.
-| Requires `@RestartScope` annotation on each container bean definition.
+| Containers are kept across restarts in dev mode with no configuration, and stopped when the application exits.
+| Requires `@RestartScope` on each container bean definition. The containers are not stopped when the application exits: Testcontainers removes them a few seconds later.
 
 | Container Reuse
 | Declarative via properties: +
 `arconia.dev.services.<service-name>.reuse-strategy`. +
-With `framework`, running containers are discovered automatically across applications. With `testcontainers`, containers are kept across restarts.
-| Manual configuration when defining container beans with `withReuse(true)`, the equivalent of the `testcontainers` strategy. No equivalent of the `framework` strategy.
+With `framework`, applications running at the same time use the same container. It's the default for the services applications typically share, such as message brokers, Keycloak, and observability platforms. With `testcontainers`, a container is kept across application runs. +
+Reuse only applies in dev mode, so tests stay isolated.
+| `withReuse(true)` on each container bean definition, the equivalent of the `testcontainers` strategy, which applies to tests as well. No equivalent of the `framework` strategy.
 
 | Customization
 | Configuration properties for common scenarios. +
-Example: `image-name`, `port`, `init-script-paths`. +
+Example: `image-name`, `port`, `environment`, `resources`. +
 Programmatic control via `DevServiceContainerCustomizer` beans for advanced scenarios.
 | Full programmatic control. Direct access to Testcontainers API in bean definitions.
 
+| Service Setup
+| Configuration properties for what a service needs before the application uses it: init scripts for databases and AWS resources, Keycloak realms with their users and client, Ollama models, RabbitMQ virtual hosts, and Grafana dashboards.
+| Code on each container definition, or a setup you run yourself.
+
+| Visibility
+| A startup message for each service, with its image, its address, and the links to its consoles. The `devservices` actuator endpoint describes the running services, and the xref:dev-ui:index.adoc[Arconia Dev UI] shows them together with their container logs.
+| The log output of Testcontainers.
+
+| Container Networking
+| One property, `arconia.dev.services.network.enabled`, puts the containers on a shared network where they reach each other by service name.
+| A `Network` you define and attach to each container, together with its aliases.
+
+| Conflicting Services
+| Two Dev Services providing the same connection, such as two JDBC databases, stop the application at startup with a message naming them.
+| No dedicated check.
+
+| SSL
+| Not provided: the application connects to the Dev Services over plain connections.
+| `@Ssl`, `@PemKeyStore`, and `@PemTrustStore` annotations on the container definition.
+
 | Flexibility
-| Opinionated with sensible defaults. Configuration properties are available for common use cases.
-| Maximum flexibility. Full control over container lifecycle and configuration.
+| Opinionated with sensible defaults, for the supported services and the ones you xref:custom-dev-services.adoc[build a Dev Service] for.
+| Maximum flexibility. Works with any Testcontainers container, with full control over its lifecycle and configuration.
 |===
 
 === Spring Boot Docker Compose
