@@ -80,7 +80,7 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 === OpenTelemetry Collector
 
-* The OpenTelemetry Collector Dev Service no longer requires Arconia OpenTelemetry. It connects the OpenTelemetry support of Spring Boot as well, both to a container the application starts and to one started by another application, and it can receive the data of any other OTLP exporter, such as the OpenTelemetry Java agent, through its fixed OTLP ports. Without Arconia OpenTelemetry, it starts whenever it is are enabled. Learn more about the xref:dev-services:otel-collector.adoc[OpenTelemetry Collector] Dev Services.
+* The OpenTelemetry Collector Dev Service no longer requires Arconia OpenTelemetry. It connects the OpenTelemetry support of Spring Boot as well, both to a container the application starts and to one started by another application, and it can receive the data of any other OTLP exporter, such as the OpenTelemetry Java agent, through its fixed OTLP ports. Without Arconia OpenTelemetry, it starts whenever it is enabled. Learn more about the xref:dev-services:otel-collector.adoc[OpenTelemetry Collector] Dev Service.
 
 === RabbitMQ
 

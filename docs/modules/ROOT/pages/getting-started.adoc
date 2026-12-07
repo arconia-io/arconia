@@ -25,6 +25,9 @@ Arconia is modular: you only add what you need on top of your standard Spring Bo
 | xref:dev-services:index.adoc[Dev Services]
 | Automatic provisioning of containerized services for development and testing.
 
+| xref:dev-ui:index.adoc[Dev UI]
+| A web interface for the application you are developing, served by the application itself in dev mode.
+
 | xref:multitenancy:index.adoc[Multitenancy]
 | Built-in support for multitenant applications.
 
@@ -39,4 +42,7 @@ Arconia is modular: you only add what you need on top of your standard Spring Bo
 
 | xref:data:index.adoc[Data]
 | Extend Spring Data with additional databases and data access scenarios.
+
+| xref:testcontainers:index.adoc[Testcontainers]
+| Testcontainers modules for services that have no actively maintained one, usable in any Java project.
 |===

@@ -26,6 +26,7 @@ New to Arconia? Follow the xref:getting-started.adoc[Getting Started] guide to a
 * *xref:generative-ai:docling-document-reader.adoc[Docling]*. AI-powered document processing, enabling structured content extraction from PDFs, Office files, and HTML documents for use in AI pipelines.
 * *xref:multitenancy:index.adoc[Multitenancy]*. Offering built-in support for multitenant applications, including web, data, security, and configuration aspects.
 * *xref:data:index.adoc[Data]*. Extending Spring Data with support for additional databases and data access scenarios not covered out of the box.
+* *xref:testcontainers:index.adoc[Testcontainers]*. Testcontainers modules for services that have no actively maintained one, such as Langfuse, OpenLIT, Arize Phoenix, and Redis. They work in any Java project using Testcontainers.
 
 == Community
 

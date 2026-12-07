@@ -283,7 +283,7 @@ Your Dev Service runs the service, while the application brings the library it c
 
 == Supporting Discovery
 
-To let multiple applications running simultaneously use the same container of your Dev Service through the `framework` reuse strategy (see xref:index.adoc#_reusing_dev_services[Reusing Dev Services]), provide the connection details for a container started by another application. Spring Boot can't do that for you, since the application has no container bean for a discovered container. You do it with a `DiscoveredContainerConnectionDetailsFactory`, one for each `ConnectionDetails` type the application can connect to your service with, the same way Spring Boot has one `ContainerConnectionDetailsFactory` for each. The following example assumes the FancyDB integration provides a `FancyDbConnectionDetails` type:
+To let multiple applications running simultaneously use the same container of your Dev Service through the `framework` reuse strategy (see xref:index.adoc#_reusing_dev_services[Reusing Dev Services]), provide the connection details for a container started by another application. Spring Boot can't do that for you, since the application has no container bean for a discovered container. You do it with a `DiscoveredContainerConnectionDetailsFactory`, one for each `ConnectionDetails` type the application can connect to your service with, the same way Spring Boot has one `ContainerConnectionDetailsFactory` for each. The following example assumes the FancyDB integration provides a `FancyDbConnectionDetails` type, and that the properties of your Dev Service include the `username` and `password` the container is started with:
 
 [source,java]
 ----
