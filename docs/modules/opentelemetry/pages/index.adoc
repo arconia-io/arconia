@@ -4,7 +4,7 @@ Arconia OpenTelemetry simplifies observability for Spring Boot applications by c
 
 Need to collect, process, and export logs, metrics, and traces from your Spring Boot applications? Add the Arconia OpenTelemetry Spring Boot Starter to your project and get everything you need in one dependency.
 
-Observability is not just for production. If you're looking to enhance your development and testing experience, xref:dev-services:index.adoc[Arconia Dev Services] offers a zero-code and zero-config integration with xref:dev-services:lgtm.adoc[Grafana LGTM], providing a complete OpenTelemetry observability platform right in your development environment.
+Observability is not just for production. During development and testing, xref:dev-services:index.adoc[Arconia Dev Services] run xref:dev-services:lgtm.adoc[Grafana LGTM] for you, a complete OpenTelemetry observability platform in your development environment, with no code or configuration.
 
 TIP: If you're currently using OpenTelemetry Spring Boot Starter or Spring Boot OpenTelemetry/OTLP, check out our xref:migration.adoc[Migration Guides] for a seamless migration to Arconia OpenTelemetry.
 
@@ -46,7 +46,7 @@ include::ROOT:partial$bom.adoc[]
 
 === Dev Services
 
-xref:dev-services:index.adoc[Arconia Dev Services] streamline your development workflow by automatically provisioning external services your application depends on during development and testing. No manual setup is required.
+xref:dev-services:index.adoc[Arconia Dev Services] start the external services your application depends on as containers when you run the application or its tests, with no code or configuration.
 
 With Arconia OpenTelemetry, you can leverage the xref:dev-services:lgtm.adoc[Grafana LGTM Dev Service] to automatically start a complete Grafana observability platform based on OpenTelemetry, allowing you to visualize and explore your application's telemetry data during development and testing.
 
@@ -76,7 +76,7 @@ Maven::
 ----
 ======
 
-NOTE: Other OpenTelemetry dev services are available. Refer to xref:dev-services:index.adoc[Arconia Dev Services] for all options.
+NOTE: Other OpenTelemetry Dev Services are available. Refer to the xref:dev-services:index.adoc#_supported_services[supported services] for all options.
 
 === Running the Application
 

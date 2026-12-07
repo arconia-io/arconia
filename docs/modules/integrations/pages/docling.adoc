@@ -38,7 +38,7 @@ include::ROOT:partial$bom.adoc[]
 
 === Dev Services
 
-xref:dev-services:index.adoc[Arconia Dev Services] provide zero-code integrations for services your application depends on, both at development and test time, relying on the power of https://testcontainers.com[Testcontainers] and https://docs.spring.io/spring-boot/reference/features/dev-services.html#features.dev-services.testcontainers[Spring Boot].
+xref:dev-services:index.adoc[Arconia Dev Services] start the external services your application depends on as containers when you run the application or its tests, with no code or configuration. They build on https://testcontainers.com[Testcontainers] and https://docs.spring.io/spring-boot/reference/features/dev-services.html#features.dev-services.testcontainers[Spring Boot's Testcontainers support].
 
 When working with Docling, you can use the xref:dev-services:docling.adoc[Docling Dev Service] to automatically start a Docling Serve instance during development and testing, giving you the possibility to convert documents without manually setting up a Docling Serve instance.
 

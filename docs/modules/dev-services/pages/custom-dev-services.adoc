@@ -278,10 +278,6 @@ The property value is resolved lazily, every time the property is read, mirrorin
 
 Your Dev Service runs the service, while the application brings the library it connects to it with. Declare the modules providing the `ConnectionDetails` types and the client classes your Dev Service refers to as optional dependencies of your module (`optional` with Maven, `compileOnly` with Gradle), so that they don't end up on the classpath of an application that doesn't use them. Spring Boot leaves out the factories whose types are missing. A Dev Service the application has no supported library for still starts, and the startup message says that the application doesn't connect to it.
 
-== OpenID Connect Providers
-
-A Dev Service for an OpenID Connect provider can reuse what the xref:keycloak.adoc[Keycloak Dev Service] is built on, from the `arconia-dev-services-oidc` module. Have the connection details of your Dev Service implement `OidcConnectionDetails`, which describes the provider through its issuer URI, and import `OidcResourceServerPropertiesRegistrar` from your auto-configuration: an application using Spring Security's OAuth2 Resource Server then validates its tokens against your provider, with nothing to configure. Register your Dev Service in the `DevServiceCategories.OIDC` category, so that it is mutually exclusive with the other OpenID Connect ones.
-
 == Supporting Discovery
 
 To let multiple applications running simultaneously use the same container of your Dev Service through the `framework` reuse strategy (see xref:reusing-dev-services.adoc[Reusing Dev Services]), provide the connection details for a container started by another application. Spring Boot can't do that for you, since the application has no container bean for a discovered container. You do it with a `DiscoveredContainerConnectionDetailsFactory`, one for each `ConnectionDetails` type the application can connect to your service with, the same way Spring Boot has one `ContainerConnectionDetailsFactory` for each. The following example assumes the FancyDB integration provides a `FancyDbConnectionDetails` type, and that the properties of your Dev Service include the `username` and `password` the container is started with:
@@ -377,3 +373,7 @@ registry.registerDevService(service -> service
         .category(DevServiceCategories.JDBC)
         // ...
 ----
+
+== OpenID Connect Providers
+
+A Dev Service for an OpenID Connect provider can reuse what the xref:keycloak.adoc[Keycloak Dev Service] is built on, from the `arconia-dev-services-oidc` module. Have the connection details of your Dev Service implement `OidcConnectionDetails`, which describes the provider through its issuer URI, and import `OidcResourceServerPropertiesRegistrar` from your auto-configuration: an application using Spring Security's OAuth2 Resource Server then validates its tokens against your provider, with nothing to configure. Register your Dev Service in the `DevServiceCategories.OIDC` category, so that it is mutually exclusive with the other OpenID Connect ones.
