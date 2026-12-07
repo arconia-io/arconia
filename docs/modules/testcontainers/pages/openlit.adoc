@@ -1,4 +1,4 @@
-= OpenLIT Testcontainers
+= OpenLIT Testcontainers Module
 :module-name: openlit
 
 A Testcontainers module providing `OpenLitContainer`, which runs https://openlit.io[OpenLIT], an AI engineering platform based on OpenTelemetry, together with the ClickHouse database it stores the telemetry in.

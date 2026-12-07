@@ -85,9 +85,42 @@ Want to verify which Dev Services are running? When running the application in d
 
 image::dev-ui:dev-services.png[The Dev Services page of the Arconia Dev UI, with a card for each Dev Service]
 
+== Supported Services
+
+* Data Stores
+** JDBC
+*** xref:mariadb.adoc[MariaDB]
+*** xref:mysql.adoc[MySQL]
+*** xref:oracle.adoc[Oracle]
+*** xref:oracle-xe.adoc[Oracle XE]
+*** xref:postgresql.adoc[PostgreSQL]
+** xref:elasticsearch.adoc[Elasticsearch]
+** xref:mongodb.adoc[MongoDB]
+** xref:mongodb-atlas.adoc[MongoDB Atlas]
+** xref:neo4j.adoc[Neo4j]
+** xref:redis.adoc[Redis]
+* Event Brokers
+** xref:artemis.adoc[Artemis]
+** xref:kafka.adoc[Kafka]
+** xref:pulsar.adoc[Pulsar]
+** xref:rabbitmq.adoc[RabbitMQ]
+* Observability
+** xref:lgtm.adoc[Grafana LGTM]
+** xref:langfuse.adoc[Langfuse]
+** xref:openlit.adoc[OpenLIT]
+** xref:otel-collector.adoc[OpenTelemetry Collector]
+** xref:phoenix.adoc[Phoenix]
+* xref:docling.adoc[Docling]
+* xref:floci-aws.adoc[Floci AWS]
+* xref:keycloak.adoc[Keycloak]
+* xref:lldap.adoc[LLDAP]
+* xref:ollama.adoc[Ollama]
+
+Is the service you need not in the list? You can xref:custom-dev-services.adoc[build your own Dev Service].
+
 == Using Dev Services
 
-Dev Services are available as separate modules for each supported service. You can find the complete list in the xref:_supported_services[Supported Services] section below.
+Dev Services are available as separate modules for each supported service. You can find the complete list in the xref:_supported_services[Supported Services] section above.
 
 Dev Services providing the same capability (e.g. JDBC databases) are mutually exclusive: if more than one is active at the same time, the application fails at startup with a clear error message pointing at the conflict.
 
@@ -531,39 +564,6 @@ The messages are written by the `io.arconia.dev.services.startup` logger. To kee
 Dev Services are a dev and test time feature. Spring AOT processing of an application and native images imply the prod mode, in which Dev Services are not active at all.
 
 In AOT-processed tests (`spring.aot.enabled=true`), Dev Services are excluded from the generated code and are not available: their beans are created at startup from the state of the container runtime, which cannot be decided ahead of time. This is the same limitation Spring Boot has for `@ServiceConnection` on `@Bean` methods, `@ImportTestcontainers`, and Docker Compose in AOT-processed tests. Run tests that rely on Dev Services without AOT.
-
-== Supported Services
-
-* Data Stores
-** JDBC
-*** xref:mariadb.adoc[MariaDB]
-*** xref:mysql.adoc[MySQL]
-*** xref:oracle.adoc[Oracle]
-*** xref:oracle-xe.adoc[Oracle XE]
-*** xref:postgresql.adoc[PostgreSQL]
-** xref:elasticsearch.adoc[Elasticsearch]
-** xref:mongodb.adoc[MongoDB]
-** xref:mongodb-atlas.adoc[MongoDB Atlas]
-** xref:neo4j.adoc[Neo4j]
-** xref:redis.adoc[Redis]
-* Event Brokers
-** xref:artemis.adoc[Artemis]
-** xref:kafka.adoc[Kafka]
-** xref:pulsar.adoc[Pulsar]
-** xref:rabbitmq.adoc[RabbitMQ]
-* Observability
-** xref:lgtm.adoc[Grafana LGTM]
-** xref:langfuse.adoc[Langfuse]
-** xref:openlit.adoc[OpenLIT]
-** xref:otel-collector.adoc[OpenTelemetry Collector]
-** xref:phoenix.adoc[Phoenix]
-* xref:docling.adoc[Docling]
-* xref:floci-aws.adoc[Floci AWS]
-* xref:keycloak.adoc[Keycloak]
-* xref:lldap.adoc[LLDAP]
-* xref:ollama.adoc[Ollama]
-
-Is the service you need not in the list? You can xref:custom-dev-services.adoc[build your own Dev Service].
 
 == Actuator
 

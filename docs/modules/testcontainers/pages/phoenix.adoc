@@ -1,4 +1,4 @@
-= Phoenix Testcontainers
+= Phoenix Testcontainers Module
 :module-name: phoenix
 
 A Testcontainers module providing `PhoenixContainer`, which runs https://arize.com/docs/phoenix[Arize Phoenix], an AI observability and evaluation platform based on OpenTelemetry and OpenInference.

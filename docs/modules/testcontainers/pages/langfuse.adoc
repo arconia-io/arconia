@@ -1,4 +1,4 @@
-= Langfuse Testcontainers
+= Langfuse Testcontainers Module
 :module-name: langfuse
 
 A Testcontainers module providing `LangfuseContainer`, which runs https://langfuse.com[Langfuse], an LLM engineering platform for tracing, evaluating, and debugging AI applications, together with the containers it needs.

@@ -1,4 +1,4 @@
-= Redis Testcontainers
+= Redis Testcontainers Module
 :module-name: redis
 
 A Testcontainers module providing `RedisContainer`, which runs https://redis.io[Redis], an in-memory data store.

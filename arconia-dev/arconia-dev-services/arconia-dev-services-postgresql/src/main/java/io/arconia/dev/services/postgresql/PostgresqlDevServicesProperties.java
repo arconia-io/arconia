@@ -29,7 +29,8 @@ public class PostgresqlDevServicesProperties implements JdbcDevServicesPropertie
     private boolean enabled = true;
 
     /**
-     * Full name of the container image used in the dev service.
+     * Full name of the container image used in the dev service. When Spring AI PGVector is
+     * detected in the project, it defaults to `pgvector/pgvector` instead.
      */
     private String imageName = "postgres:19.0-alpine";
 

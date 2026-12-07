@@ -55,8 +55,8 @@ public final class KeycloakOAuth2ClientDevServicesAutoConfiguration {
                 .scope("openid", "profile", "email")
                 .build();
 
-        logger.info("Keycloak Dev Service: registered the OAuth2 client '{}' with Spring Security. Log in at /oauth2/authorization/{}.",
-                client.getId(), client.getRegistrationId());
+        logger.info("Dev Service '{}': registered the OAuth2 client '{}' with Spring Security. Log in at /oauth2/authorization/{}.",
+                KeycloakDevServicesAutoConfiguration.SERVICE_NAME, client.getId(), client.getRegistrationId());
 
         return new InMemoryClientRegistrationRepository(registration);
     }
@@ -88,8 +88,8 @@ public final class KeycloakOAuth2ClientDevServicesAutoConfiguration {
                 return;
             }
             replaced.forEach(registry::removeBeanDefinition);
-            logger.info("Keycloak Dev Service: replaced the ClientRegistrationRepository bean(s) {} with its own. Set '{}.client.enabled=false' to keep them.",
-                    replaced, KeycloakDevServicesProperties.CONFIG_PREFIX);
+            logger.info("Dev Service '{}': replaced the ClientRegistrationRepository bean(s) {} with its own. Set '{}.client.enabled=false' to keep them.",
+                    KeycloakDevServicesAutoConfiguration.SERVICE_NAME, replaced, KeycloakDevServicesProperties.CONFIG_PREFIX);
         }
 
         @Override
