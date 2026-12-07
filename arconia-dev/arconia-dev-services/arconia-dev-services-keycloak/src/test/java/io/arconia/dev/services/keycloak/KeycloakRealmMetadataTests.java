@@ -172,6 +172,44 @@ class KeycloakRealmMetadataTests {
         }
 
         @Test
+        void shouldFailWhenAFileDoesNotEndInJson(@TempDir Path tempDir) throws IOException {
+            // Keycloak ignores such a file without saying so, and the application then finds no realm.
+            Path realmFile = Files.writeString(tempDir.resolve("realm.JSON"), """
+                {"realm":"test-realm"}""");
+
+            assertThatThrownBy(() -> KeycloakRealmMetadata.readRealmNames(realmFile.toString(), "arconia"))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("ending in '.json'")
+                    .hasMessageContaining("realm.JSON");
+        }
+
+        @Test
+        void shouldFailWhenAUsersFileComesWithoutItsRealmFile(@TempDir Path tempDir) throws IOException {
+            // Keycloak skips such a file without saying so.
+            Path realmFile = Files.writeString(tempDir.resolve("acme-users-dev.json"), """
+                {"realm":"acme"}""");
+
+            assertThatThrownBy(() -> KeycloakRealmMetadata.resolveRealmNames(importing(realmFile.toString())))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("'acme-users-dev.json'")
+                    .hasMessageContaining("'<realm>-realm.json'");
+        }
+
+        @Test
+        void shouldImportTheUsersFilesOfARealmExportedToADirectory(@TempDir Path tempDir) throws IOException {
+            Path realmFile = Files.writeString(tempDir.resolve("acme-realm.json"), """
+                {"realm":"acme"}""");
+            Path usersFile = Files.writeString(tempDir.resolve("acme-users-0.json"), """
+                {"realm":"acme","users":[]}""");
+            Path federatedUsersFile = Files.writeString(tempDir.resolve("acme-federated-users-0.json"), """
+                {"realm":"acme","users":[]}""");
+
+            assertThat(KeycloakRealmMetadata.resolveRealmNames(
+                    importing(realmFile.toString(), usersFile.toString(), federatedUsersFile.toString())))
+                    .containsExactly("acme");
+        }
+
+        @Test
         void shouldFailWhenImportFileHasNoRealmField(@TempDir Path tempDir) throws IOException {
             Path realmFile = Files.writeString(tempDir.resolve("realm.json"), """
                 {"enabled": true}""");

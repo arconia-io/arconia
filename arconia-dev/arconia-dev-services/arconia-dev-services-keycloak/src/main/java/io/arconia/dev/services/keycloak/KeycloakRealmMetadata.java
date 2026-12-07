@@ -5,7 +5,9 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -34,6 +36,12 @@ final class KeycloakRealmMetadata {
      * or a list of realms.
      */
     static final String REALM_FILE_SUFFIX = "-realm.json";
+
+    private static final String JSON_FILE_SUFFIX = ".json";
+
+    private static final String USERS_FILE_MARKER = "-users-";
+
+    private static final String USERS_FILE_SUFFIX_PATTERN = "-(federated-)?users-[0-9]+\\.json";
 
     private KeycloakRealmMetadata() {}
 
@@ -72,6 +80,7 @@ final class KeycloakRealmMetadata {
         if (importPaths.isEmpty()) {
             return List.of(resolveRealmName(properties));
         }
+        assertUsersFilesComeWithTheirRealm(importPaths);
         Set<String> names = new LinkedHashSet<>();
         for (String importPath : importPaths) {
             names.addAll(readRealmNames(importPath, properties.getAdminUsername()));
@@ -81,13 +90,18 @@ final class KeycloakRealmMetadata {
 
     /**
      * The names of the realms declared by the given realm file, which holds either a single
-     * realm or a list of realms. Fails when Keycloak would refuse to start with that file:
+     * realm or a list of realms. Fails when Keycloak would ignore the file, which it does
+     * for any file not ending in {@code .json}, or would refuse to start with it:
      * a file named after a realm must declare that realm only, and an imported
      * {@value MASTER_REALM} realm must not already have a user named like the administrator
      * the dev service creates there.
      */
     static List<String> readRealmNames(String sourcePath, String adminUsername) {
         Resource resource = ContainerConfigurer.resolveResource(sourcePath);
+        String fileName = resource.getFilename();
+        Assert.state(fileName == null || fileName.endsWith(JSON_FILE_SUFFIX),
+                () -> "Keycloak only imports files ending in '.json', so it would ignore the realm file '%s'. Rename the file."
+                        .formatted(sourcePath));
 
         JsonNode json;
         try (InputStream inputStream = resource.getInputStream()) {
@@ -113,7 +127,6 @@ final class KeycloakRealmMetadata {
             names.add(name);
         }
 
-        String fileName = resource.getFilename();
         if (fileName != null && fileName.endsWith(REALM_FILE_SUFFIX)) {
             String expected = fileName.substring(0, fileName.length() - REALM_FILE_SUFFIX.length());
             Assert.state(names.equals(List.of(expected)),
@@ -122,6 +135,31 @@ final class KeycloakRealmMetadata {
         }
 
         return names;
+    }
+
+    /**
+     * Keycloak takes a file with {@code -users-} in its name for the users of a realm exported
+     * to a directory. It imports such a file together with the {@code <realm>-realm.json} file
+     * of that realm, and skips it otherwise, without saying so.
+     */
+    private static void assertUsersFilesComeWithTheirRealm(List<String> importPaths) {
+        List<String> fileNames = importPaths.stream()
+                .map(importPath -> ContainerConfigurer.resolveResource(importPath).getFilename())
+                .filter(Objects::nonNull)
+                .toList();
+        List<String> realms = fileNames.stream()
+                .filter(fileName -> fileName.endsWith(REALM_FILE_SUFFIX))
+                .map(fileName -> fileName.substring(0, fileName.length() - REALM_FILE_SUFFIX.length()))
+                .toList();
+        for (String fileName : fileNames) {
+            if (!fileName.contains(USERS_FILE_MARKER)) {
+                continue;
+            }
+            Assert.state(realms.stream().anyMatch(realm -> fileName.matches(Pattern.quote(realm) + USERS_FILE_SUFFIX_PATTERN)),
+                    () -> ("Keycloak reads a file with '-users-' in its name as the users of a realm exported to a directory, "
+                            + "and only imports it together with the '<realm>-realm.json' file of that realm, so it would skip '%s'. "
+                            + "Rename the file, or import the realm file it belongs to as well.").formatted(fileName));
+        }
     }
 
     /**

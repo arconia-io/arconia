@@ -143,7 +143,7 @@ arconia:
 
 The realm name is read from the file, which must also declare the client configured in `+client.*+`. Imported realms take precedence: `realm.users` only applies to the generated realm.
 
-A realm file holds either a single realm or a list of realms, in the formats https://www.keycloak.org/server/importExport[Keycloak exports]. Keycloak reads a file named `<realm>-realm.json` as that single realm, so name a file that way only if it declares that realm. Import several files by listing them:
+A realm file holds either a single realm or a list of realms, in the formats https://www.keycloak.org/server/importExport[Keycloak exports]. Keycloak reads a file named `<realm>-realm.json` as that single realm, so name a file that way only if it declares that realm. It ignores files not ending in `.json`, and it reads a file with `-users-` in its name as the users of a realm exported to a directory, so import such a file together with the `<realm>-realm.json` file of its realm. The Dev Service checks these names when the application starts. Import several files by listing them:
 
 [source,yaml]
 ----
