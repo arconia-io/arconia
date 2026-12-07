@@ -1,5 +1,6 @@
 package io.arconia.dev.services.keycloak;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -36,6 +37,9 @@ final class ArconiaKeycloakContainer extends KeycloakContainer {
         this.properties = properties;
         this.realm = KeycloakRealmMetadata.resolveRealmName(properties);
 
+        // The container library sends the whole Keycloak log to the application log. Like for any
+        // other dev service, the log is left out unless a customizer adds a log consumer.
+        this.setLogConsumers(new ArrayList<>());
         this.withImagePullPolicy(PullPolicy.defaultPolicy());
         this.withAdminUsername(properties.getAdminUsername());
         this.withAdminPassword(properties.getAdminPassword());
@@ -60,6 +64,9 @@ final class ArconiaKeycloakContainer extends KeycloakContainer {
     @Override
     protected void configure() {
         super.configure();
+        // The container library sets some environment variables of its own at this point, such
+        // as the heap settings, so the configured ones are applied again to take precedence.
+        this.withEnv(properties.getEnvironment());
         for (Integer hostPort : properties.getHostAccessiblePorts()) {
             Testcontainers.exposeHostPorts(hostPort);
         }

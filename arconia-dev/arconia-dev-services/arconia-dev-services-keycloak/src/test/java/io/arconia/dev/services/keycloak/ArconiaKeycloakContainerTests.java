@@ -170,6 +170,27 @@ class ArconiaKeycloakContainerTests {
     }
 
     @Test
+    void shouldNotSendTheContainerLogToTheApplicationLog() {
+        var container = container(new KeycloakDevServicesProperties());
+
+        assertThat(container.getLogConsumers()).isEmpty();
+    }
+
+    @Test
+    void shouldKeepConfiguredEnvironmentVariablesOverTheOnesOfTheContainerLibrary() {
+        var properties = new KeycloakDevServicesProperties();
+        properties.setEnvironment(Map.of("JAVA_OPTS_KC_HEAP", "-XX:MaxRAMPercentage=50", "KC_METRICS_ENABLED", "true"));
+
+        var container = container(properties);
+        container.configure();
+
+        assertThat(container.getEnvMap())
+                .containsEntry("JAVA_OPTS_KC_HEAP", "-XX:MaxRAMPercentage=50")
+                .containsEntry("KC_METRICS_ENABLED", "true")
+                .containsEntry("KC_HEALTH_ENABLED", "true");
+    }
+
+    @Test
     void exposesTheHttpPort() {
         var container = container(new KeycloakDevServicesProperties());
 

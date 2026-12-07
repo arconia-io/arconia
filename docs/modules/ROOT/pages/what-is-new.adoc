@@ -51,6 +51,8 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 * The name of the generated realm (`realm.name`) is now checked when the application starts: it must consist of letters, digits, `.`, `_` or `-`, since it becomes part of the URLs of the realm.
 * When the Keycloak Dev Service configures the OAuth2 Resource Server, Spring Boot now reads the signature algorithms from the realm instead of expecting `RS256`. Tokens from a realm signing with another algorithm, such as ES256, are now accepted. For that, the Dev Service sets `spring.security.oauth2.resourceserver.jwt.jwk-set-uri` to empty instead of the key set URL of the realm, and no longer sets `jws-algorithms`. `OidcConnectionDetails` and `KeycloakConnectionDetails` no longer have a `getJwkSetUri()` method. Learn more about xref:dev-services:keycloak.adoc#_protecting_a_resource_server[Protecting a Resource Server].
+* Environment variables set through the `environment` property now take precedence over the ones the Dev Service sets itself, such as `JAVA_OPTS_KC_HEAP` for the heap size.
+* The Keycloak log is no longer written to the application log, as for the other Dev Services. To get it back, attach a log consumer to the container. Learn more about xref:dev-services:index.adoc#_showing_the_logs_of_a_container[Showing the Logs of a Container].
 
 === Langfuse
 
