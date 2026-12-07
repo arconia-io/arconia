@@ -17,6 +17,7 @@ dependencies {
     optional "org.springframework.boot:spring-boot-ldap"
 
     testImplementation testFixtures(project(":arconia-dev-services-core"))
+    testImplementation "org.springframework.boot:spring-boot-data-ldap-test"
     testImplementation "org.springframework.boot:spring-boot-starter-test"
     testImplementation "org.testcontainers:testcontainers-junit-jupiter"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"

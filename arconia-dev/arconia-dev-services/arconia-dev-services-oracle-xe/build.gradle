@@ -17,6 +17,8 @@ dependencies {
     optional "org.springframework.boot:spring-boot-jdbc"
 
     testImplementation testFixtures(project(":arconia-dev-services-core"))
+    testImplementation "org.springframework.boot:spring-boot-jdbc-test"
+    testImplementation "org.springframework.boot:spring-boot-jooq-test"
     testImplementation "org.springframework.boot:spring-boot-starter-test"
     testImplementation "org.testcontainers:testcontainers-junit-jupiter"
     testRuntimeOnly "com.oracle.database.jdbc:ojdbc11"

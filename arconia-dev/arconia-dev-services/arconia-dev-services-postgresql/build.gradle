@@ -19,9 +19,10 @@ dependencies {
     testImplementation testFixtures(project(":arconia-dev-services-core"))
     testImplementation "org.springframework.ai:spring-ai-pgvector-store"
     testImplementation "org.springframework.boot:spring-boot-flyway"
+    testImplementation "org.springframework.boot:spring-boot-jooq-test"
     testImplementation "org.springframework.boot:spring-boot-liquibase"
-    testImplementation "org.springframework.boot:spring-boot-starter-test"
     testImplementation "org.springframework.boot:spring-boot-starter-data-jdbc-test"
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
     testImplementation "org.testcontainers:testcontainers-junit-jupiter"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
     testRuntimeOnly "org.postgresql:postgresql"

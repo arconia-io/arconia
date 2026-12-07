@@ -1,5 +1,7 @@
 package io.arconia.dev.services.tests;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -10,12 +12,16 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.assertj.AssertableApplicationContext;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.testcontainers.lifecycle.TestcontainersLifecycleApplicationContextInitializer;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.util.Assert;
+import org.springframework.util.ClassUtils;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.TestcontainersConfiguration;
 
@@ -36,6 +42,10 @@ public abstract class BaseDevServicesAutoConfigurationTests {
     @TempDir
     protected static Path testMountDir;
 
+    private static final String IMPORTS_FILE_SUFFIX = ".imports";
+
+    private final Class<?> autoConfiguration;
+
     private final ApplicationContextRunner contextRunner;
 
     private final String serviceName;
@@ -53,6 +63,7 @@ public abstract class BaseDevServicesAutoConfigurationTests {
         Assert.notNull(autoConfiguration, "autoConfiguration cannot be null");
         Assert.hasText(serviceName, "serviceName cannot be null or empty");
         Assert.notNull(containerClass, "containerClass cannot be null");
+        this.autoConfiguration = autoConfiguration;
         this.contextRunner = new ApplicationContextRunner().withConfiguration(AutoConfigurations.of(autoConfiguration));
         this.serviceName = serviceName;
         this.containerClass = containerClass;
@@ -121,6 +132,32 @@ public abstract class BaseDevServicesAutoConfigurationTests {
      * match the ones an application starting the container would get. Default no-op.
      */
     protected void assertDiscoveredConnectionDetails(AssertableApplicationContext context, GenericContainer<?> discoveredContainer) {
+    }
+
+    /**
+     * A dev service joins a Spring Boot test slice through a file in {@code META-INF/spring}
+     * named after the annotation of the slice. Spring Boot ignores a file named after an
+     * annotation that no longer exists, for example after a rename, and the slice then runs
+     * without the dev service, without any failure. So each of those names must be an
+     * annotation on the test classpath of the module.
+     */
+    @Test
+    void testSliceRegistrationsNameExistingAnnotations() throws IOException {
+        String autoConfigurationImports = AutoConfiguration.class.getName() + IMPORTS_FILE_SUFFIX;
+        for (Resource resource : new PathMatchingResourcePatternResolver().getResources("classpath*:META-INF/spring/*" + IMPORTS_FILE_SUFFIX)) {
+            String fileName = resource.getFilename();
+            if (fileName == null || fileName.equals(autoConfigurationImports)
+                    || !resource.getContentAsString(StandardCharsets.UTF_8).contains(autoConfiguration.getName())) {
+                continue;
+            }
+            String annotationName = fileName.substring(0, fileName.length() - IMPORTS_FILE_SUFFIX.length());
+            assertThat(ClassUtils.isPresent(annotationName, getClass().getClassLoader()))
+                    .as("'%s' registers %s with a test slice annotation that doesn't exist", fileName, autoConfiguration.getSimpleName())
+                    .isTrue();
+            assertThat(ClassUtils.resolveClassName(annotationName, getClass().getClassLoader()).isAnnotation())
+                    .as("'%s' is named after an annotation", fileName)
+                    .isTrue();
+        }
     }
 
     @Test

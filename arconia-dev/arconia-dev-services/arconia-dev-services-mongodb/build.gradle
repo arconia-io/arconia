@@ -18,8 +18,9 @@ dependencies {
     optional "org.springframework.boot:spring-boot-mongodb"
 
     testImplementation testFixtures(project(":arconia-dev-services-core"))
-    testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testImplementation "org.springframework.boot:spring-boot-data-mongodb-test"
     testImplementation "org.springframework.boot:spring-boot-starter-mongodb"
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
     testImplementation "org.testcontainers:testcontainers-junit-jupiter"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
