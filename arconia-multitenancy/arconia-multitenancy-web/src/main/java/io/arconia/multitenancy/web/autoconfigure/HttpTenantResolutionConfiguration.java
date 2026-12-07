@@ -133,7 +133,7 @@ final class HttpTenantResolutionConfiguration {
         @Bean
         @ConditionalOnMissingBean
         TenantResolutionFailureHandler tenantResolutionFailureHandler() {
-            return new ProblemDetailTenantResolutionFailureHandler();
+            return ProblemDetailTenantResolutionFailureHandler.builder().build();
         }
 
         /**

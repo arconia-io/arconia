@@ -307,7 +307,7 @@ public final class TenantContextFilter extends OncePerRequestFilter implements O
         @Nullable
         private TenantObservationFilter tenantObservationFilter;
 
-        private TenantResolutionFailureHandler failureHandler = new ProblemDetailTenantResolutionFailureHandler();
+        private TenantResolutionFailureHandler failureHandler = ProblemDetailTenantResolutionFailureHandler.builder().build();
 
         private Builder() {}
 
