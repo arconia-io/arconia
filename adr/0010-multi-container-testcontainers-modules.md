@@ -1,4 +1,4 @@
-# 14. Multi-container Testcontainers modules
+# 10. Multi-container Testcontainers modules
 
 Date: 2026-05-09
 
@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-Some of the services Arconia provides a Testcontainers module for (see [13. Testcontainers modules](0013-testcontainers-modules.md)) need other services to run. OpenLIT stores the telemetry in ClickHouse. Langfuse runs as a web application and a worker, and needs PostgreSQL, ClickHouse, Redis, and S3-compatible storage.
+Some of the services Arconia provides a Testcontainers module for (see [9. Testcontainers modules](0009-testcontainers-modules.md)) need other services to run. OpenLIT stores the telemetry in ClickHouse. Langfuse runs as a web application and a worker, and needs PostgreSQL, ClickHouse, Redis, and S3-compatible storage.
 
 Testcontainers can run such a setup from a Docker Compose file, but a Compose setup is not a container the application can connect to: Dev Services and Spring Boot service connections expect one container per service. Asking users to define each supporting container and wire them together would repeat the same setup in every project, and every change in the requirements of the service would break it.
 

@@ -1,4 +1,4 @@
-# 3. Dev Services
+# 5. Dev Services
 
 Date: 2025-04-11
 
@@ -16,7 +16,7 @@ Spring Boot already has a strategy for removing this kind of repeated setup: sta
 
 ## Decision
 
-Arconia applies the Spring Boot strategy of starter dependencies and auto-configuration to Spring Boot's Testcontainers support. A Dev Service is a module for one service: when it is on the class path and the application runs in dev or test mode (see [1. Bootstrap mode](0001-bootstrap-mode.md)), it starts a container for the service and connects the application to it. One dependency per service, and no code.
+Arconia applies the Spring Boot strategy of starter dependencies and auto-configuration to Spring Boot's Testcontainers support. A Dev Service is a module for one service: when it is on the class path and the application runs in dev or test mode (see [3. Bootstrap mode](0003-bootstrap-mode.md)), it starts a container for the service and connects the application to it. One dependency per service, and no code.
 
 Dev Services build on Spring Boot's Testcontainers support instead of replacing it. Containers are registered as beans with a service connection, so that Spring Boot provides the connection details to the application as for a container the application defines itself. Testcontainers provides the containers, in the version Spring Boot manages.
 

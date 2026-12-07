@@ -1,4 +1,4 @@
-# 2. Bootstrap mode profiles
+# 4. Bootstrap mode profiles
 
 Date: 2025-04-11
 
@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-The bootstrap mode (see [1. Bootstrap mode](0001-bootstrap-mode.md)) tells Arconia whether the application runs during development, in tests, or in production. The main use of that information is the one that motivated the mode: activating the profiles that hold the development and test settings, so that no launcher needs to be configured for them. Spring Boot users have asked for the same: a profile active only when running the application locally ([spring-boot#42066](https://github.com/spring-projects/spring-boot/issues/42066)), and configuration that applies to all tests without activating a profile in each of them ([spring-boot#38098](https://github.com/spring-projects/spring-boot/issues/38098)).
+The bootstrap mode (see [3. Bootstrap mode](0003-bootstrap-mode.md)) tells Arconia whether the application runs during development, in tests, or in production. The main use of that information is the one that motivated the mode: activating the profiles that hold the development and test settings, so that no launcher needs to be configured for them. Spring Boot users have asked for the same: a profile active only when running the application locally ([spring-boot#42066](https://github.com/spring-projects/spring-boot/issues/42066)), and configuration that applies to all tests without activating a profile in each of them ([spring-boot#38098](https://github.com/spring-projects/spring-boot/issues/38098)).
 
 The idea is inspired by Quarkus, where each launch mode activates a profile of the same name, so that development and test settings apply without configuring any launcher.
 

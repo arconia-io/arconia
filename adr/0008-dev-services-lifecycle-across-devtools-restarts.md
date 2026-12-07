@@ -1,4 +1,4 @@
-# 5. Dev Services lifecycle across DevTools restarts
+# 8. Dev Services lifecycle across DevTools restarts
 
 Date: 2026-10-21
 
@@ -16,7 +16,7 @@ What Spring Boot doesn't provide is the rest of the lifecycle of such a containe
 
 Arconia keeps the containers of the Dev Services across DevTools restarts, as Spring Boot does, and manages the lifecycle Spring Boot leaves out: a kept container doesn't outlive the application.
 
-When the application stops, it stops the containers it kept, so that no other application discovers a container about to disappear. After a restart, a kept container that is no longer running, for example because it was removed by hand, is replaced with a new one. Otherwise, the application uses the container it kept, before looking for a container started by another application (see [4. Dev Services reuse and discovery](0004-dev-services-reuse-and-discovery.md)).
+When the application stops, it stops the containers it kept, so that no other application discovers a container about to disappear. After a restart, a kept container that is no longer running, for example because it was removed by hand, is replaced with a new one. Otherwise, the application uses the container it kept, before looking for a container started by another application (see [7. Dev Services reuse and discovery](0007-dev-services-reuse-and-discovery.md)).
 
 Three cases are left out on purpose. A container reused through the `testcontainers` strategy is not stopped with the application, since it is meant to outlive it. A kept container is not replaced when the configuration of its Dev Service changes: the change takes effect once the application is stopped and started again, as with Spring Boot's `@RestartScope`, since the setup of a container also depends on customizer code and on the files copied into it, which cannot be compared reliably. Disabling a Dev Service through its `enabled` property also takes effect only on the next start: after a restart, a disabled Dev Service is skipped entirely, so its container keeps running until the application stops.
 

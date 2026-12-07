@@ -1,4 +1,4 @@
-# 22. Dev UI modules
+# 21. Dev UI modules
 
 Date: 2026-10-27
 
@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-The Dev UI (see [16. Dev UI](0016-dev-ui.md)) shows what is about the application as a whole on pages listed in its navigation: its configuration, its loggers, its Dev Services. Much of what a developer wants to see is about one technology the application uses instead: the migrations of its database, its caches, its scheduled tasks. A page in the navigation for each of them doesn't scale: an application uses many technologies, and each has several things to show.
+The Dev UI (see [15. Dev UI](0015-dev-ui.md)) shows what is about the application as a whole on pages listed in its navigation: its configuration, its loggers, its Dev Services. Much of what a developer wants to see is about one technology the application uses instead: the migrations of its database, its caches, its scheduled tasks. A page in the navigation for each of them doesn't scale: an application uses many technologies, and each has several things to show.
 
 Quarkus, which inspired the Dev UI, shows a card for every extension of the application. It can, because an extension is described when it is built: its name, its description, its guide, the prefix of its configuration. Extensions with nothing to show in the Dev UI are listed too, as inactive.
 
@@ -52,4 +52,4 @@ A card that always takes longer than the page waits never shows its content ther
 
 A card is not loaded as part of a request to the application, so a module finds nothing there that the application binds to its requests, such as the security context of a user or a tenant.
 
-Everything a module lets the developer do goes through the actions of the Dev UI and their checks (see [19. Dev UI access](0019-dev-ui-access.md)), and its pages are the same kinds of pages as any other, so a module adds no frontend code and no new way into the application.
+Everything a module lets the developer do goes through the actions of the Dev UI and their checks (see [18. Dev UI access](0018-dev-ui-access.md)), and its pages are the same kinds of pages as any other, so a module adds no frontend code and no new way into the application.

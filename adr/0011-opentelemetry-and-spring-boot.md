@@ -1,4 +1,4 @@
-# 15. OpenTelemetry and Spring Boot
+# 11. OpenTelemetry and Spring Boot
 
 Date: 2026-11-19
 

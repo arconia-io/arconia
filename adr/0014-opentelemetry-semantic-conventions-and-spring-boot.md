@@ -1,4 +1,4 @@
-# 23. OpenTelemetry semantic conventions and Spring Boot
+# 14. OpenTelemetry semantic conventions and Spring Boot
 
 Date: 2026-12-01
 
@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-Arconia applies the stable OpenTelemetry Semantic Conventions for the JVM, HTTP, and errors through a module that is active as soon as it's added, with a property to turn off each area (see [7. Semantic conventions](0007-semantic-conventions.md)).
+Arconia applies the stable OpenTelemetry Semantic Conventions for the JVM, HTTP, and errors through a module that is active as soon as it's added, with a property to turn off each area (see [12. Semantic conventions](0012-semantic-conventions.md)).
 
 Since version 4.2, Spring Boot can apply the stable OpenTelemetry conventions itself, when the `management.observations.conventions` property is set to `open-telemetry`. The default is still the Micrometer conventions. The property covers part of what Arconia does: the JVM metrics except garbage collection, and the HTTP server requests. It doesn't cover the garbage collection metrics, the HTTP client requests, or errors, and it switches all its areas at once.
 

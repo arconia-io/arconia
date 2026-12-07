@@ -1,4 +1,4 @@
-# 7. Semantic conventions
+# 12. Semantic conventions
 
 Date: 2025-09-09
 

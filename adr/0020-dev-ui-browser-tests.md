@@ -1,4 +1,4 @@
-# 21. Dev UI browser tests
+# 20. Dev UI browser tests
 
 Date: 2026-10-24
 
@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-The Dev UI frontend is written in JavaScript with no build in front of it (see [17. Dev UI frontend](0017-dev-ui-frontend.md)), and some of its behavior exists only in the browser: routing between pages, filtering a table and keeping the filter in the address, following a log. The tests of the server check what it sends, not what the browser does with it. A mistake in a script shows up only when a person opens the page.
+The Dev UI frontend is written in JavaScript with no build in front of it (see [16. Dev UI frontend](0016-dev-ui-frontend.md)), and some of its behavior exists only in the browser: routing between pages, filtering a table and keeping the filter in the address, following a log. The tests of the server check what it sends, not what the browser does with it. A mistake in a script shows up only when a person opens the page.
 
 Testing in a browser has to fit the choices behind the frontend. The tests are written and run by Java developers, in the Gradle build and in continuous integration, with no JavaScript toolchain next to it. And the pages are made of web components, Vaadin components and Lit elements, most of whose structure lives in shadow roots.
 

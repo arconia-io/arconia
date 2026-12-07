@@ -1,4 +1,4 @@
-# 11. SQLite support for Spring Data JDBC
+# 23. SQLite support for Spring Data JDBC
 
 Date: 2026-05-31
 

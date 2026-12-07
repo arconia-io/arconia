@@ -1,4 +1,4 @@
-# 4. Dev Services reuse and discovery
+# 7. Dev Services reuse and discovery
 
 Date: 2026-10-03
 
@@ -16,7 +16,7 @@ The idea of sharing containers between applications is inspired by Quarkus Dev S
 
 ## Decision
 
-Each Dev Service (see [3. Dev Services](0003-dev-services.md)) has a reuse strategy, configurable per Dev Service, among three. The `framework` strategy makes the container started by an application discoverable by the other applications using the same Dev Service, which connect to it instead of starting their own, whatever their configuration. The container is stopped with the application that started it. The `testcontainers` strategy reuses the container across runs through the Testcontainers feature, with its requirements: the developer enables the feature and removes the container when no longer needed, since it keeps running when the application stops. With the `none` strategy, every application starts its own container.
+Each Dev Service (see [5. Dev Services](0005-dev-services.md)) has a reuse strategy, configurable per Dev Service, among three. The `framework` strategy makes the container started by an application discoverable by the other applications using the same Dev Service, which connect to it instead of starting their own, whatever their configuration. The container is stopped with the application that started it. The `testcontainers` strategy reuses the container across runs through the Testcontainers feature, with its requirements: the developer enables the feature and removes the container when no longer needed, since it keeps running when the application stops. With the `none` strategy, every application starts its own container.
 
 The defaults follow one rule: `framework` for the services applications interact through or that are heavy to run, such as message brokers, Keycloak and observability platforms, and `none` for the services whose state belongs to one application, such as data stores, the LLDAP directory and the AWS services emulated by Floci. Reuse only applies in dev mode, so that tests stay isolated. A configured strategy that cannot be applied falls back to `none`, and the startup message reports it with the reason.
 

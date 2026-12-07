@@ -1,4 +1,4 @@
-# 18. Dev UI server
+# 17. Dev UI server
 
 Date: 2026-01-09
 
@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-The Dev UI (see [16. Dev UI](0016-dev-ui.md)) is served by the application it describes. The obvious way to do that is the way the application serves its own pages: Spring MVC controllers, behind the filters of the application.
+The Dev UI (see [15. Dev UI](0015-dev-ui.md)) is served by the application it describes. The obvious way to do that is the way the application serves its own pages: Spring MVC controllers, behind the filters of the application.
 
 That web layer belongs to the application, which can move Spring MVC to another path, change how JSON is written, replace the handling of errors, and more. A Dev UI built on it would behave differently from one application to the next, and its own controllers would become part of what the application has to live with.
 
@@ -16,7 +16,7 @@ The filters belong to the application too. With Spring Security, every path requ
 
 ## Decision
 
-The Dev UI has its own servlet, at a fixed path under the context path of the application: `/a/dev`. Arconia keeps the `/a` prefix for what it serves itself, which already sets the path apart from the paths of the application, so the rest is kept short. The servlet doesn't use Spring MVC. It handles its requests and serves its files and the frontend libraries (see [17. Dev UI frontend](0017-dev-ui-frontend.md)) by itself, so nothing the application configures for its own web layer changes the Dev UI, and the Dev UI adds nothing to it.
+The Dev UI has its own servlet, at a fixed path under the context path of the application: `/a/dev`. Arconia keeps the `/a` prefix for what it serves itself, which already sets the path apart from the paths of the application, so the rest is kept short. The servlet doesn't use Spring MVC. It handles its requests and serves its files and the frontend libraries (see [16. Dev UI frontend](0016-dev-ui-frontend.md)) by itself, so nothing the application configures for its own web layer changes the Dev UI, and the Dev UI adds nothing to it.
 
 Its requests are handled ahead of Spring Security and the other filters of the application, and never reach them. The security of the application stays exactly as the application defined it, for all its own paths. The Dev UI decides by itself which requests it accepts.
 

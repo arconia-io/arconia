@@ -1,4 +1,4 @@
-# 17. Dev UI frontend
+# 16. Dev UI frontend
 
 Date: 2026-01-09
 
@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-The Dev UI (see [16. Dev UI](0016-dev-ui.md)) is a web interface shipped inside a Java library. That sets it apart from the frontend of an application in three ways.
+The Dev UI (see [15. Dev UI](0015-dev-ui.md)) is a web interface shipped inside a Java library. That sets it apart from the frontend of an application in three ways.
 
 It is built and maintained by Java developers, as part of a Gradle build. A JavaScript toolchain next to it (Node.js, a package manager, a bundler) would be a second build to keep working, in the project and in its continuous integration, for a feature that is a small part of Arconia.
 
@@ -49,7 +49,7 @@ The welcome page and the error pages are the exception: they are plain HTML and 
 
 Building Arconia takes a JDK and nothing else. Upgrading a frontend library is a version change in the Java build, and tools that watch Maven dependencies cover the frontend too.
 
-The Dev UI is written in JavaScript without a compiler or a type checker in front of it, and the browser is the first to see a mistake. The tests of the Java build check what they can, such as that every import in the scripts and in the libraries leads to a file that exists. Browser tests cover what happens on the page (see [21. Dev UI browser tests](0021-dev-ui-browser-tests.md)).
+The Dev UI is written in JavaScript without a compiler or a type checker in front of it, and the browser is the first to see a mistake. The tests of the Java build check what they can, such as that every import in the scripts and in the libraries leads to a file that exists. Browser tests cover what happens on the page (see [20. Dev UI browser tests](0020-dev-ui-browser-tests.md)).
 
 The browser loads each module as a separate file, which means many requests for a page. They come from the local machine and the library files are cached, so the page still opens quickly, but the approach would not suit a public website.
 

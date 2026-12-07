@@ -1,4 +1,4 @@
-# 8. Semantic conventions conformance
+# 13. Semantic conventions conformance
 
 Date: 2026-10-26
 
@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-The semantic conventions Arconia applies (see [7. Semantic conventions](0007-semantic-conventions.md)) are defined by specifications, but following a specification in practice involves choices it doesn't make for you. The reference instrumentations, such as the OpenTelemetry Java instrumentation, don't always match the text of the specification. Specifications in development change between releases, and their upcoming changes are visible well before they are released. The Spring observations don't always expose the data a convention requires, and the libraries Arconia builds on, such as Micrometer and Spring AI, have gaps of their own. The Spring observations also record attributes that the specifications don't define.
+The semantic conventions Arconia applies (see [12. Semantic conventions](0012-semantic-conventions.md)) are defined by specifications, but following a specification in practice involves choices it doesn't make for you. The reference instrumentations, such as the OpenTelemetry Java instrumentation, don't always match the text of the specification. Specifications in development change between releases, and their upcoming changes are visible well before they are released. The Spring observations don't always expose the data a convention requires, and the libraries Arconia builds on, such as Micrometer and Spring AI, have gaps of their own. The Spring observations also record attributes that the specifications don't define.
 
 ## Decision
 

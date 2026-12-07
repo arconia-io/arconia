@@ -1,4 +1,4 @@
-# 6. Reactive stack
+# 2. Reactive stack
 
 Date: 2026-08-24
 

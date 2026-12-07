@@ -1,4 +1,4 @@
-# 12. SQLite date and time storage
+# 24. SQLite date and time storage
 
 Date: 2026-11-01
 
@@ -10,7 +10,7 @@ Accepted
 
 SQLite has no storage class for dates and times. Its date and time functions work with values stored as ISO-8601 text, as Julian day numbers, or as Unix time, and leave the choice to the application ([Date and Time Datatype](https://www.sqlite.org/datatype3.html#date_and_time_datatype)). SQLite treats every date and time as UTC, and compares text values character by character.
 
-The SQLite dialect for Spring Data JDBC (see [11. SQLite support for Spring Data JDBC](0011-sqlite-support-for-spring-data-jdbc.md)) initially relied on the defaults of Spring Data JDBC and of the SQLite JDBC driver. Values were stored in different formats depending on their type, some as Unix time in milliseconds, and most types couldn't be read back.
+The SQLite dialect for Spring Data JDBC (see [23. SQLite support for Spring Data JDBC](0023-sqlite-support-for-spring-data-jdbc.md)) initially relied on the defaults of Spring Data JDBC and of the SQLite JDBC driver. Values were stored in different formats depending on their type, some as Unix time in milliseconds, and most types couldn't be read back.
 
 The format is a contract with the data that applications store. Changing it once applications depend on it means migrating their databases.
 

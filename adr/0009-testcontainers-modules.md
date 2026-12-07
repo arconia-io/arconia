@@ -1,4 +1,4 @@
-# 13. Testcontainers modules
+# 9. Testcontainers modules
 
 Date: 2026-01-10
 
@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-Dev Services (see [3. Dev Services](0003-dev-services.md)) and Spring Boot service connections run their services with Testcontainers, which needs a container type for each service: one that knows its image, its ports, when it's ready, and how to configure it for development and testing. The Testcontainers project provides modules for many services, and the community provides more, often maintained by the vendor of the service.
+Dev Services (see [5. Dev Services](0005-dev-services.md)) and Spring Boot service connections run their services with Testcontainers, which needs a container type for each service: one that knows its image, its ports, when it's ready, and how to configure it for development and testing. The Testcontainers project provides modules for many services, and the community provides more, often maintained by the vendor of the service.
 
 Some services have no module at all, such as OpenLIT, Arize Phoenix, and Langfuse. Others have one that isn't maintained reliably. The Redis module from Redis Inc. went from February 2025 to October 2026 without a release, and the version Spring Boot 4.2 manages is the last one before that silence. A module that falls behind the releases of Testcontainers or of the service blocks every upgrade of the projects depending on it.
 

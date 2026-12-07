@@ -1,4 +1,4 @@
-# 24. Dev Services connections and configuration
+# 6. Dev Services connections and configuration
 
 Date: 2026-12-04
 
@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-A Dev Service starts a container for a service and connects the application to it (see [3. Dev Services](0003-dev-services.md)). That leaves several questions open, which come up for every Dev Service and need the same answer in all of them.
+A Dev Service starts a container for a service and connects the application to it (see [5. Dev Services](0005-dev-services.md)). That leaves several questions open, which come up for every Dev Service and need the same answer in all of them.
 
 The application usually has a connection to the service configured already, for production. It may also get one elsewhere during development: from Spring Boot's Docker Compose support, from a container it defines itself, or from connection details of its own. Several libraries can connect to the same service, and the application has only some of them. Several Dev Services can provide the same kind of connection, such as two relational databases. And developers need to adjust a Dev Service, from the image it runs to the port it listens on, without writing code.
 

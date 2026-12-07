@@ -1,4 +1,4 @@
-# 20. Dev UI icons and product logos
+# 19. Dev UI icons and product logos
 
 Date: 2026-04-15
 
@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-Many cards of the Dev UI (see [16. Dev UI](0016-dev-ui.md)) are about a product that is not Arconia's: each Dev Service runs one (a database, a message broker, an observability platform), and the modules of an application integrate others. The logo of a product is the quickest way to recognize its card.
+Many cards of the Dev UI (see [15. Dev UI](0015-dev-ui.md)) are about a product that is not Arconia's: each Dev Service runs one (a database, a message broker, an observability platform), and the modules of an application integrate others. The logo of a product is the quickest way to recognize its card.
 
 A logo is a trademark, and usually also an artwork under copyright. Whether a third party may show it is up to its owner. The trademark and brand policies of the products behind the current Arconia Dev Services fall into four groups:
 
@@ -27,7 +27,7 @@ Several ways forward were considered. Bundling every logo, as files owned by eac
 
 Arconia bundles no logo of a product it doesn't own, in the Dev UI or anywhere else in its artifacts.
 
-Every card is identified by the name of its product, in text, and by an icon from the Lucide icon set, which the Dev UI already uses for everything else (see [17. Dev UI frontend](0017-dev-ui-frontend.md)). The icon is chosen for what the product is, such as a database or a message broker, or for what its name evokes, such as a rabbit or a telescope. It is always the icon as the icon set draws it, in the colors of the Dev UI: it is never given the colors of a brand or redrawn to look like the mark of an owner.
+Every card is identified by the name of its product, in text, and by an icon from the Lucide icon set, which the Dev UI already uses for everything else (see [16. Dev UI frontend](0016-dev-ui-frontend.md)). The icon is chosen for what the product is, such as a database or a message broker, or for what its name evokes, such as a rabbit or a telescope. It is always the icon as the icon set draws it, in the colors of the Dev UI: it is never given the colors of a brand or redrawn to look like the mark of an owner.
 
 ## Consequences
 

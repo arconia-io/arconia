@@ -1,4 +1,4 @@
-# 19. Dev UI access
+# 18. Dev UI access
 
 Date: 2026-03-31
 
@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-The Dev UI shows what should not leave the machine of the developer: configuration, logs, stack traces. It can also change the running application, for example by restarting it. Its requests never reach the security of the application (see [18. Dev UI server](0018-dev-ui-server.md)), so nothing protects it unless the Dev UI does.
+The Dev UI shows what should not leave the machine of the developer: configuration, logs, stack traces. It can also change the running application, for example by restarting it. Its requests never reach the security of the application (see [17. Dev UI server](0017-dev-ui-server.md)), so nothing protects it unless the Dev UI does.
 
 A web server listens on every network interface by default, so any machine on the same network can reach an application running on a development machine. So can any web page open in the browser of the developer, with requests sent across sites or through a host name that the page points at the local machine (DNS rebinding).
 

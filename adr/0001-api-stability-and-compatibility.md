@@ -1,4 +1,4 @@
-# 9. API stability and compatibility
+# 1. API stability and compatibility
 
 Date: 2025-02-23
 
