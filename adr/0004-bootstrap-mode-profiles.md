@@ -18,16 +18,18 @@ Spring Boot applications often activate profiles of their own in production, for
 
 ## Decision
 
-Arconia activates a profile in dev and test mode only: `dev` in dev mode and `test` in test mode, by default. No profile is activated in prod mode, so production keeps the profiles its deployment activates. 
+Arconia activates a profile in dev and test mode only: `dev` in dev mode and `test` in test mode, by default. No profile is activated in prod mode, so production keeps the profiles its deployment activates.
 
-The profiles of each mode can be customized as a list, with the `arconia.bootstrap.profiles.dev` and `arconia.bootstrap.profiles.test` properties, which replace the default. The mode profiles can be turned off entirely with the `arconia.bootstrap.profiles.enabled` property.
+The profiles of each mode can be customized as a list, which replaces the default. The mode profiles can also be turned off entirely.
 
-The mode profiles are activated before the profiles the user activates, so the profile-specific configuration of the user's profiles takes precedence over the one of the mode profiles. A mode profile that is already active is not activated again.
+The mode profiles are activated before the profiles the user activates, so the profile-specific configuration of the user's profiles takes precedence over the one of the mode profiles.
 
-The mode profiles are activated by the `arconia-core-bootstrap-profiles` module, separate from the detection of the mode. The Arconia starters bring it, and so do the Dev Services since they configure the application for development and tests and are on the development and test class paths alike, built-in and custom ones the same.
+The mode profiles are activated by a module separate from the detection of the mode, so that a library can rely on the mode without activating any profile.
 
-The profiles are activated before Spring Boot loads the application configuration, so that the profile-specific files are loaded by its regular import. For the same reason, these properties are only read from the sources available at that point: the `META-INF/arconia-bootstrap.properties` file, JVM system properties, environment variables, and command line arguments. Setting them in the application configuration has no effect and is reported with a warning.
+The profiles are activated before Spring Boot loads the application configuration, so that the profile-specific files are loaded by its regular import. For the same reason, the profile settings are only read from the sources available at that point: a bootstrap properties file on the class path, JVM system properties, environment variables, and command line arguments. Setting them in the application configuration has no effect and is reported with a warning.
 
 ## Consequences
 
-Development and test settings go into `application-dev.yml` and `application-test.yml` and apply wherever the application or its tests run, with no launcher configuration. Teams with other profile names keep them by configuring the lists once, in the bootstrap properties file of the project, and applications that manage profiles themselves turn the feature off. Production profiles are never touched. Unlike the rest of the configuration, these properties cannot live in `application.yml`, which the warning makes visible.
+Development and test settings go into `application-dev.yml` and `application-test.yml` and apply wherever the application or its tests run, with no launcher configuration. Teams with other profile names keep them by configuring the lists once, in the bootstrap properties file of the project, and applications that manage profiles themselves turn the feature off. Production profiles are never touched. Unlike the rest of the configuration, the profile settings cannot live in `application.yml`, which the warning makes visible.
+
+The mode profiles are active profiles, so the default profiles of Spring Boot no longer apply in dev and test mode. An application that already uses the `dev` or `test` profile for something else, such as a deployed development environment, gets that configuration on every local run and in its tests until it chooses other profiles or turns the feature off.
