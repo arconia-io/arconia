@@ -32,19 +32,21 @@ Three options were considered:
 The bootstrap mode is detected at runtime, building on the DevTools heuristics. When it is not set explicitly, the first matching rule decides:
 
 1. `prod` when Spring AOT processes the application, so that the production behavior is baked into the AOT artifacts.
-2. `test` when the call stack contains a test framework: the DevTools list (JUnit, Spring Boot Test, Cucumber), extended with TestNG, the current Cucumber packages, and JUnit Jupiter, which runs some tests on threads of its own, such as the ones with a preemptive timeout.
+2. `test` when the call stack contains a test framework: the ones DevTools looks for (JUnit, Spring Boot Test, Cucumber), plus TestNG.
 3. `prod` in a GraalVM native image.
 4. `dev` when DevTools is on the class path, or when the application class loader is the one Java uses at development time and the class path contains the output directory of a build tool or IDE (Gradle, Maven, IntelliJ IDEA, Eclipse).
 5. `prod` otherwise.
 
 The output directories are matched by their conventional paths rather than by any directory on the class path, as DevTools does. DevTools never reaches production, since the build plugins leave it out of the packaged application, so it can afford a loose rule. The bootstrap mode is detected in the packaged application too, where a loose rule would detect an exploded class path, as in container images, as `dev`. A wrong `prod` during development is visible and fixed by setting the mode explicitly; a wrong `dev` in production is silent. The rule favors the former.
 
-The mode can be set explicitly with the `arconia.bootstrap.mode` JVM system property or the `ARCONIA_BOOTSTRAP_MODE` environment variable, the JVM system property taking precedence. It is never read from the application configuration: the mode describes how the application is launched, the configuration is packaged with the application and ships to production, and the mode is needed before the configuration is loaded to activate the mode profiles. An invalid explicit value falls back to `prod`, with a warning where the mode profiles are activated.
+The mode can be set explicitly with a JVM system property or an environment variable, the JVM system property taking precedence. It is never read from the application configuration: the mode describes how the application is launched, the configuration is packaged with the application and ships to production, and the mode is needed before the configuration is loaded to activate the mode profiles. An invalid explicit value falls back to `prod`, with a warning.
 
-The mode determined by the rules above is detected once and cached for the lifetime of the JVM, so that it stays the same across DevTools restarts. An explicit mode is not cached: it is read each time, so that it takes effect whenever it is set, including in a test that sets it after the mode has already been detected.
+The mode determined by the rules above stays the same for the lifetime of the JVM, and so across DevTools restarts. An explicit mode takes effect whenever it is set.
 
-The mode is detected by a module of its own, `arconia-core-bootstrap`, which registers nothing with Spring Boot and has no effect on the application, so that libraries and development tools can rely on the mode without changing anything. What Arconia does with the mode, such as activating profiles (see [4. Bootstrap mode profiles](0004-bootstrap-mode-profiles.md)), lives in the modules that need it.
+The mode is detected by a module of its own, which registers nothing with Spring Boot and has no effect on the application, so that libraries and development tools can rely on the mode without changing anything. What Arconia does with the mode, such as activating profiles (see [4. Bootstrap mode profiles](0004-bootstrap-mode-profiles.md)), lives in the modules that need it.
 
 ## Consequences
 
 Running the application from an IDE or a build tool, running the tests, and running the packaged application work with no configuration. The Arconia CLI sets the mode explicitly for the processes it launches. The mode alone decides which profiles are activated and which beans are registered only for a given mode, including in the packaged application, so the detection errs toward `prod`: a launch the heuristics don't recognize runs in `prod` mode and can set the mode explicitly.
+
+The heuristics rest on the conventions of build tools, IDEs, and test frameworks, so they need to follow those as they change. A launch that is not recognized gets `prod` without any notice, and it is up to the user to find out and set the mode.
