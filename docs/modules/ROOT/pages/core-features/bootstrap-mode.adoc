@@ -26,7 +26,7 @@ When the bootstrap mode is not set explicitly, Arconia determines it using the f
 2. `test` when a test framework (JUnit, TestNG, Cucumber, Spring Boot Test) is found in the call stack.
 3. `prod` when the application is running as a GraalVM native image.
 4. `dev` when Spring Boot DevTools is on the classpath, or when the application is running from the output directories of a build tool or IDE (Gradle, Maven, IntelliJ IDEA, Eclipse), which only happens at development time.
-5. `prod` in all other cases, including packaged applications (JAR, exploded classpath, container image).
+5. `prod` in all other cases, including packaged applications (JAR, extracted JAR, container image).
 
 If the heuristics don't recognize your setup (for example, a custom launcher or build tool), the application runs in prod mode, which is the safest default. In that case, you can set the bootstrap mode explicitly.
 

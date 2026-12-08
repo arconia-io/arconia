@@ -9,7 +9,7 @@ include::ROOT:partial$incubating.adoc[]
 
 == Dependencies
 
-Add the Arconia Spring Boot Starter dependency to your project. The other Arconia starters already include it.
+The other Arconia starters, the Dev Services, and the Dev UI already come with the core features. To use the core features on their own, add the Arconia Spring Boot Starter dependency to your project.
 
 [tabs]
 ======
