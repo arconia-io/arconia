@@ -24,4 +24,4 @@ Maven::
 ----
 ======
 
-The module brings Testcontainers with it. It needs no other Arconia module, and no Spring Boot (see xref:index.adoc#_requirements[Requirements]). If your project uses the xref:ROOT:getting-started.adoc#_dependency_management[Arconia BOM], leave the version out.
+The module brings Testcontainers with it. It needs no other Arconia module, and no Spring Boot (see xref:index.adoc#_requirements[Requirements]). If your project uses the xref:ROOT:getting-started.adoc#_add_arconia[Arconia BOM], leave the version out.

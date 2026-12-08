@@ -1,7 +1,7 @@
 .Manage the versions of the Arconia dependencies with the Arconia BOM
 [%collapsible]
 ====
-Arconia publishes a BOM (Bill of Materials) to manage compatible versions across all its libraries. Add it to your project once, before adding any Arconia dependency (see xref:ROOT:getting-started.adoc#_dependency_management[Getting Started]).
+Arconia publishes a BOM (Bill of Materials) to manage compatible versions across all its libraries. Add it to your project once, before adding any Arconia dependency (see xref:ROOT:getting-started.adoc#_add_arconia[Getting Started]).
 
 include::ROOT:partial$bom-dependency.adoc[]
 ====

@@ -1,48 +1,119 @@
 = Getting Started
+:description: From a new Spring Boot project to an application with a database you didn't set up and a Dev UI, in a few minutes.
 
-This guide walks you through adding Arconia to an existing Spring Boot application.
+This guide takes you from a new Spring Boot project to an application that greets you with a welcome page, connects to a PostgreSQL database you didn't have to set up, and runs its tests against it. You add two dependencies and write no code or configuration.
 
-== Requirements
+== Before You Begin
 
-Ensure your environment meets the xref:system-requirements.adoc[System Requirements] before you begin.
+You need:
 
-== Dependency Management
+* Java and Spring Boot in the versions listed in xref:system-requirements.adoc[System Requirements].
+* A container runtime, such as https://podman-desktop.io[Podman] or https://www.docker.com[Docker], installed and running. The database runs in a container.
 
-Arconia publishes a BOM (Bill of Materials) to manage compatible versions across all its libraries. Add it to your project before adding any Arconia module dependency.
+== Create a Project
+
+Generate a project on https://start.spring.io[start.spring.io] with Gradle or Maven and these dependencies:
+
+* Spring Web
+* JDBC API
+* PostgreSQL Driver
+
+Download it, unpack it, and open it in your IDE. If you run it now, it fails to start, since no database is configured.
+
+== Add Arconia
+
+First, add the Arconia BOM, which manages the versions of all Arconia dependencies:
 
 include::partial$bom-dependency.adoc[]
 
-== Explore by Feature
+Then add two Arconia dependencies:
 
-Arconia is modular: you only add what you need on top of your standard Spring Boot application. Follow each module's own guide to get started.
+* Arconia Dev, which brings the xref:dev-ui:index.adoc[Dev UI] and the other development tools of Arconia.
+* The PostgreSQL xref:dev-services:index.adoc[Dev Service], which runs PostgreSQL in a container while you develop and test.
 
-|===
-| Module | Description
+[tabs]
+======
+Gradle::
++
+[source,groovy]
+----
+dependencies {
+    developmentOnly 'io.arconia:arconia-dev'
+    testAndDevelopmentOnly 'io.arconia:arconia-dev-services-postgresql'
+}
+----
 
-| xref:core-features/index.adoc[Core Features]
-| Detects whether the application runs during development, in tests, or in production, and activates the matching profiles and features.
+Maven::
++
+[source,xml]
+----
+<dependency>
+    <groupId>io.arconia</groupId>
+    <artifactId>arconia-dev</artifactId>
+    <scope>runtime</scope>
+    <optional>true</optional>
+</dependency>
+<dependency>
+    <groupId>io.arconia</groupId>
+    <artifactId>arconia-dev-services-postgresql</artifactId>
+    <scope>runtime</scope>
+    <optional>true</optional>
+</dependency>
+----
+======
 
-| xref:dev-services:index.adoc[Dev Services]
-| Automatic provisioning of containerized services for development and testing.
+Both are development and test tools, so they are left out of the packaged application.
 
-| xref:dev-ui:index.adoc[Dev UI]
-| A web interface for the application you are developing, served by the application itself in dev mode.
+== Run the Application
 
-| xref:multitenancy:index.adoc[Multitenancy]
-| Built-in support for multitenant applications.
+Run your application as usual, from your IDE or with your build tool:
 
-| xref:opentelemetry:index.adoc[OpenTelemetry]
-| Unified observability combining OpenTelemetry and Micrometer for logs, metrics, and traces.
+include::partial$app-run.adoc[]
 
-| xref:observability:semantic-conventions/index.adoc[Semantic Conventions]
-| OpenTelemetry Semantic Conventions for Spring Boot telemetry, and conventions and integrations for AI observability platforms.
+Arconia recognizes that you're developing, starts PostgreSQL, and connects your application to it. The log tells you where the database runs:
 
-| xref:generative-ai:docling-document-reader.adoc[Docling]
-| AI-powered document processing with the Docling document reader.
+[source,log]
+----
+...i.a.d.s.startup  : Dev Service 'postgresql' is ready in container 9b1c4e7a2d60 (postgres, localhost:<port>)
+----
 
-| xref:data:index.adoc[Data]
-| Extend Spring Data with additional databases and data access scenarios.
+Open http://localhost:8080 in your browser. Instead of an error page, a welcome page confirms that your application is running and shows how to add a first endpoint.
 
-| xref:testcontainers:index.adoc[Testcontainers]
-| Testcontainers modules for services that have no actively maintained one, usable in any Java project.
-|===
+image::dev-ui:welcome-page.png[The welcome page of a new application]
+
+Then open the Dev UI at http://localhost:8080/a/dev. It shows your application, its configuration, its logs, and the PostgreSQL Dev Service with its container logs.
+
+== Run the Tests
+
+Run the test that start.spring.io generated:
+
+[tabs]
+======
+Gradle::
++
+[source,shell]
+----
+./gradlew test
+----
+
+Maven::
++
+[source,shell]
+----
+./mvnw test
+----
+======
+
+Your tests get their own PostgreSQL container, with no test configuration to write.
+
+== What Just Happened
+
+Arconia detected the xref:core-features/bootstrap-mode.adoc[bootstrap mode] of your application: dev mode when you ran it, test mode when you tested it. In both modes, the Dev Service started a container and connected your application to it through a Spring Boot service connection. When you package the application and run it with `java -jar`, it runs in prod mode: no container starts, and you configure the database connection as in any Spring Boot application.
+
+== Next Steps
+
+* Learn how xref:core-features/profiles.adoc[Profiles] are activated for you in dev and test mode.
+* Find the xref:dev-services:index.adoc#_supported_services[Dev Services] for your other services, such as Kafka, Redis, or Ollama.
+* Explore the xref:dev-ui:index.adoc[Dev UI] pages.
+* Add xref:opentelemetry:index.adoc[OpenTelemetry] observability and see your telemetry in the xref:dev-services:lgtm.adoc[Grafana LGTM Dev Service].
+* See all the features on the xref:index.adoc#_key_features[Introduction] page.

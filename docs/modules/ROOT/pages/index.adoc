@@ -16,19 +16,19 @@ NOTE: Arconia is heading towards its first GA release. Most features are already
 
 == Getting Started
 
-New to Arconia? Follow the xref:getting-started.adoc[Getting Started] guide to add Arconia to your Spring Boot application and explore its features.
+New to Arconia? The xref:getting-started.adoc[Getting Started] guide takes you from a new Spring Boot project to an application with a database you didn't set up and a Dev UI, in a few minutes.
 
 == Key Features
 
-* *xref:core-features/index.adoc[Bootstrap Mode and Profiles]*. Arconia detects whether your application is running during development, in tests, or in production, activates the matching Spring profiles, and enables development features like Dev Services only where they belong, with no configuration.
+* *xref:core-features/index.adoc[Bootstrap Mode and Profiles]*. Arconia knows whether your application runs during development, in tests, or in production, and activates the matching profiles and features, with no configuration.
 * *xref:dev-services:index.adoc[Dev Services]*. The databases, brokers, and other services your application needs, started in containers and connected for you while you develop and test. Zero code, zero configuration.
-* *xref:dev-ui:index.adoc[Dev UI]*. A web interface for the application you are developing, served by the application itself in xref:core-features/bootstrap-mode.adoc[dev mode]. Explore its configuration, environment, logs, and Dev Services, see what the technologies it uses set up, such as its beans, its request mappings, and its database migrations, restart it with Spring Boot DevTools, and let libraries contribute their own pages and modules.
+* *xref:dev-ui:index.adoc[Dev UI]*. A web interface served by your application in dev mode, to explore its configuration, logs, building blocks, and Dev Services.
 * *xref:opentelemetry:index.adoc[OpenTelemetry]*. Unified observability for logs, metrics, and traces with one dependency, built on Spring's Micrometer observability foundation.
-* *xref:observability:semantic-conventions/index.adoc[Semantic Conventions]*. Telemetry that follows the xref:observability:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions], applied by default with Arconia OpenTelemetry, and pluggable conventions for AI observability, including xref:observability:semantic-conventions/opentelemetry-ai.adoc[OpenTelemetry for Generative AI], xref:observability:semantic-conventions/openinference.adoc[OpenInference], xref:observability:semantic-conventions/openlit.adoc[OpenLIT], xref:observability:semantic-conventions/openllmetry.adoc[OpenLLMetry], xref:observability:semantic-conventions/langsmith.adoc[LangSmith], and xref:observability:semantic-conventions/langfuse.adoc[Langfuse], with integrations for platforms like xref:dev-services:phoenix.adoc[Arize Phoenix], xref:dev-services:lgtm.adoc[Grafana LGTM], xref:dev-services:openlit.adoc[OpenLIT], and xref:dev-services:langfuse.adoc[Langfuse].
-* *xref:generative-ai:docling-document-reader.adoc[Docling]*. AI-powered document processing, enabling structured content extraction from PDFs, Office files, and HTML documents for use in AI pipelines.
-* *xref:multitenancy:index.adoc[Multitenancy]*. Multitenancy without the boilerplate, covering the web, data, security, and configuration sides of an application that serves several tenants.
-* *xref:data:index.adoc[Data]*. Support for additional databases and data access scenarios that Spring Data doesn't cover out of the box.
-* *xref:testcontainers:index.adoc[Testcontainers]*. Testcontainers modules for services that have no actively maintained one, such as Langfuse, OpenLIT, Arize Phoenix, and Redis. They work in any Java project using Testcontainers.
+* *xref:observability:semantic-conventions/index.adoc[Semantic Conventions]*. Telemetry that means the same on any platform that understands OpenTelemetry, with first-class observability for generative AI applications.
+* *xref:generative-ai:docling-document-reader.adoc[Docling]*. Structured content from PDFs, Office files, and HTML documents, ready for your AI pipelines.
+* *xref:multitenancy:index.adoc[Multitenancy]*. The web, data, security, and configuration sides of an application that serves several tenants, without the boilerplate.
+* *xref:data:index.adoc[Data]*. Databases and data access scenarios that Spring Data doesn't cover out of the box.
+* *xref:testcontainers:index.adoc[Testcontainers]*. Testcontainers modules for services that have no actively maintained one, usable in any Java project.
 
 == Community
 
