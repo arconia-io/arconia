@@ -1,6 +1,7 @@
 package io.arconia.core.bootstrap;
 
 import java.io.File;
+import java.time.Duration;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
@@ -16,6 +17,7 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.mockito.Mockito.mockStatic;
 
 /**
@@ -121,6 +123,13 @@ class BootstrapModeDetectorTests {
                     "buildTestContext", "SpringBootTestContextBootstrapper.java", 99)
         };
         assertThat(BootstrapModeDetector.detect(testStackTrace)).isEqualTo(BootstrapMode.TEST);
+    }
+
+    @Test
+    void testModeWhenDetectedOnThreadStartedByJUnitJupiter() {
+        // The assertion runs its body on another thread, whose call stack has only JUnit Jupiter frames.
+        BootstrapMode mode = assertTimeoutPreemptively(Duration.ofSeconds(10), () -> BootstrapModeDetector.detect());
+        assertThat(mode).isEqualTo(BootstrapMode.TEST);
     }
 
     @Test

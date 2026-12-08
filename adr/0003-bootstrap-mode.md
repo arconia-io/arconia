@@ -32,7 +32,7 @@ Three options were considered:
 The bootstrap mode is detected at runtime, building on the DevTools heuristics. When it is not set explicitly, the first matching rule decides:
 
 1. `prod` when Spring AOT processes the application, so that the production behavior is baked into the AOT artifacts.
-2. `test` when the call stack contains a test framework: the DevTools list (JUnit, Spring Boot Test, Cucumber), extended with TestNG and the current Cucumber packages.
+2. `test` when the call stack contains a test framework: the DevTools list (JUnit, Spring Boot Test, Cucumber), extended with TestNG, the current Cucumber packages, and JUnit Jupiter, which runs some tests on threads of its own, such as the ones with a preemptive timeout.
 3. `prod` in a GraalVM native image.
 4. `dev` when DevTools is on the class path, or when the application class loader is the one Java uses at development time and the class path contains the output directory of a build tool or IDE (Gradle, Maven, IntelliJ IDEA, Eclipse).
 5. `prod` otherwise.

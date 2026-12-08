@@ -28,6 +28,7 @@ public final class BootstrapModeDetector {
     private static final Set<String> TEST_CLASS_PREFIXES = Set.of(
         "org.junit.runners.",
         "org.junit.platform.",
+        "org.junit.jupiter.",
         "org.springframework.boot.test.",
         "org.testng.",
         "io.cucumber.",
