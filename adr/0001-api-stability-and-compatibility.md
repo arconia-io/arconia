@@ -10,7 +10,7 @@ Accepted
 
 A Java library makes a type or a method public for two different reasons: because applications are meant to use it, or because another package or module of the library itself needs it. Without the Java module system, which Spring Boot applications rarely use, the language cannot tell the two apart. Everything public looks like API, and whatever applications start using becomes hard to change.
 
-Arconia is made of many modules that build on each other, so a good part of what is public is only there for other Arconia modules. Arconia also ships features early to gather feedback, such as the bootstrap mode, Dev Services, and multitenancy, whose API is expected to change as they mature. Users need to know which parts they can build on, which parts may still change, and which parts are not for them at all.
+Arconia is made of many modules that build on each other, so a good part of what is public is only there for other Arconia modules. Arconia also ships features early to gather feedback, such as the bootstrap mode and multitenancy, whose API is expected to change as they mature. Users need to know which parts they can build on, which parts may still change, and which parts are not for them at all.
 
 The modules mature at different paces. With the first GA release, some of them are ready for a compatibility promise, such as Dev Services, while others keep changing as they gather feedback, such as the Dev UI. A single version number can't describe both, and a version alone doesn't tell users what an upgrade may change.
 

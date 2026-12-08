@@ -26,6 +26,8 @@ logging:
 
 The profiles activated by Arconia come before the ones you activate yourself, for example with `spring.profiles.active`, so your own profile-specific configuration files still take precedence.
 
+NOTE: If your project already uses the `dev` or `test` profile for something else, such as the configuration of a deployed development environment, that configuration would now apply whenever you run the application locally or run its tests. In that case, <<Customizing the Profiles,choose other profiles>> for the two modes or <<Disabling the Automatic Activation,disable the automatic activation>>.
+
 == How Profiles Are Activated
 
 The profiles are activated by the `arconia-core-bootstrap-profiles` module, which the Arconia starters and the Arconia Dev Services bring.
