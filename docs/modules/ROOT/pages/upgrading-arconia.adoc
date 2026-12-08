@@ -18,7 +18,7 @@ If your application is still on Spring Boot 4.0/4.1, upgrade it first by applyin
 
 === Arconia CLI
 
-Using the https://arconia.io/docs/arconia-cli/latest/[Arconia CLI], you can upgrade your project to the latest version of Arconia:
+Using the https://docs.arconia.io/arconia-cli/latest/index.html[Arconia CLI], you can upgrade your project to the latest version of Arconia:
 
 [source,shell]
 ----

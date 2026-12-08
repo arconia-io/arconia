@@ -15,11 +15,6 @@ The Dev Service brings the core of https://awspring.io[Spring Cloud AWS] with it
 Floci exposes a single HTTP endpoint for all emulated AWS services. When using Spring Cloud AWS S3, the Dev Service enables path-style access for you, unless you set `spring.cloud.aws.s3.path-style-access-enabled` yourself.
 ====
 
-[NOTE]
-====
-This Dev Service is mutually exclusive with other AWS Dev Services. If more than one is enabled, the application fails at startup with a message naming them. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
-====
-
 == Dependencies
 
 include::partial$dependencies.adoc[]

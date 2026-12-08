@@ -9,11 +9,6 @@ It works with Spring Boot libraries that support RESP or Redis, including:
 * https://spring.io/projects/spring-data-redis[Spring Data Redis]
 * https://spring.io/projects/spring-session[Spring Session for Redis]
 
-[NOTE]
-====
-This Dev Service is mutually exclusive with other Redis Dev Services. If more than one is enabled, the application fails at startup with a message naming them. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
-====
-
 == Dependencies
 
 include::partial$dependencies.adoc[]

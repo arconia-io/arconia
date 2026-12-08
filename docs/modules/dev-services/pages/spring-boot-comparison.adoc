@@ -39,7 +39,7 @@ Create a test configuration class:
 [source,java]
 ----
 @TestConfiguration(proxyBeanMethods = false)
-public class TestContainersConfiguration {
+public class TestcontainersConfiguration {
 
     @Bean
     @ServiceConnection
@@ -58,7 +58,7 @@ public class TestApplication {
 
     public static void main(String[] args) {
         SpringApplication.from(Application::main)
-            .with(TestContainersConfiguration.class)
+            .with(TestcontainersConfiguration.class)
             .run(args);
     }
 }
@@ -76,7 +76,7 @@ Import the Testcontainers configuration in each test class needing the service:
 [source,java]
 ----
 @SpringBootTest
-@Import(TestContainersConfiguration.class)
+@Import(TestcontainersConfiguration.class)
 class ApplicationTests {
 }
 ----
@@ -133,7 +133,7 @@ Example: `arconia.dev.services.postgresql.startup-timeout=30s`.
 
 | Integration Testing
 | Active in every test with no imports or annotations, including test slices such as `@DataJpaTest`.
-| Requires `@Import(TestContainersConfiguration.class)` on each test class, or a similar mechanism.
+| Requires `@Import(TestcontainersConfiguration.class)` on each test class, or a similar mechanism.
 
 | DevTools Live Restart
 | Containers are kept across restarts in dev mode with no configuration, and stopped when the application exits.

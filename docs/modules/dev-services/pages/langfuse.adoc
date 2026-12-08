@@ -31,7 +31,7 @@ include::partial$running-application.adoc[]
 
 The Dev Service only starts when the application exports traces via OTLP, since it would receive nothing otherwise. The xref:opentelemetry:index.adoc#_testing[Arconia OpenTelemetry Spring Boot Starter for testing] turns off the export of telemetry in tests, so the Dev Service is skipped there. For the tests that verify the telemetry the application exports, turn the export back on with the `spring.test.tracing.export` property, preferably in a configuration shared by those tests, such as a dedicated profile, so that they share one application context and one container (see xref:connections-and-lifecycle.adoc#_dev_services_in_test_mode[Dev Services in Test Mode]).
 
-By default, when running the application in dev mode, multiple applications running simultaneously use the same Langfuse Dev Service: the application connects to a running Langfuse Dev Service started by another application if available, or else starts its own that other applications can discover in turn. To always start a set of containers for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
+By default, when running the application in dev mode, multiple applications running simultaneously use the same Langfuse Dev Service: the application connects to a running Langfuse Dev Service started by another application if available, or else starts its own that other applications can discover in turn. The applications using the same Dev Service must use the same `public-key` and `secret-key`. To always start a set of containers for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
 
 Starting Langfuse takes longer than most Dev Services, since it runs six containers and applies its database migrations at startup.
 
@@ -107,7 +107,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `120s`
-| Maximum waiting time for the service to start, counted from the container start. It applies to each part of the service in turn: the containers Langfuse needs, Langfuse, and its worker.
+| Maximum waiting time for the service to start, counted from the container start. It applies to each part of the service in turn: the containers Langfuse needs, Langfuse, and its worker. The default accounts for the Langfuse database migrations.
 
 | `arconia.dev.services.{service-name}.volumes`
 | `[]`

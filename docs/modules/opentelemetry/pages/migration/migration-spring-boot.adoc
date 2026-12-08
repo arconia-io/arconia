@@ -51,7 +51,7 @@ There are three ways you can run the migration recipe: Arconia CLI, Gradle OpenR
 
 === Arconia CLI
 
-Using the https://arconia.io/docs/arconia-cli/latest/[Arconia CLI], you can run the migration recipe as follows:
+Using the https://docs.arconia.io/arconia-cli/latest/index.html[Arconia CLI], you can run the migration recipe as follows:
 
 [source,shell]
 ----

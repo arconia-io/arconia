@@ -8,11 +8,6 @@ It configures the Spring Security libraries on the classpath automatically so th
 * https://docs.spring.io/spring-security/reference/servlet/oauth2/login/index.html[Spring Security OAuth2 Client], to log users in.
 * https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/index.html[Spring Security OAuth2 Resource Server], to validate access tokens.
 
-[NOTE]
-====
-This Dev Service is mutually exclusive with other OIDC Dev Services. If more than one is enabled, the application fails at startup with a message naming them. Disable all but one by setting `arconia.dev.services.<name>.enabled=false`.
-====
-
 == Dependencies
 
 include::partial$dependencies.adoc[]
@@ -254,7 +249,7 @@ You can configure the Dev Service via configuration properties.
 | Password of the Keycloak administrator, used to access the Admin Console.
 
 | `arconia.dev.services.{service-name}.realm.name`
-| `arconia`
+|
 | Name of the generated realm, `arconia` by default. When realms are imported, the realm the application connects to among them: by default, the first one other than `master`.
 
 | `arconia.dev.services.{service-name}.realm.import-paths`
