@@ -9,7 +9,6 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Unit tests for {@link BootstrapConfigurationFile}.
@@ -30,13 +29,6 @@ class BootstrapConfigurationFileTests {
     @Test
     void shouldReturnEmptyPropertiesWhenFileAbsent() throws IOException {
         assertThat(BootstrapConfigurationFile.load(getClass().getClassLoader())).isEmpty();
-    }
-
-    @Test
-    void shouldThrowWhenClassLoaderIsNull() {
-        assertThatThrownBy(() -> BootstrapConfigurationFile.load(null))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("classLoader cannot be null");
     }
 
     static ClassLoader classLoaderWithBootstrapFile(String content) {

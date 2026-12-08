@@ -21,7 +21,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
-import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
 import io.arconia.core.bootstrap.BootstrapMode;
@@ -57,9 +56,6 @@ class BootstrapProfilesEnvironmentPostProcessor implements EnvironmentPostProces
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
-        Assert.notNull(environment, "environment cannot be null");
-        Assert.notNull(application, "application cannot be null");
-
         BootstrapMode mode = BootstrapMode.detect();
         logBootstrapMode(mode);
 

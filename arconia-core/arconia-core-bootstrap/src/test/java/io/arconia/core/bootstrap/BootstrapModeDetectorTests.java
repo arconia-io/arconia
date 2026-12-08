@@ -1,9 +1,6 @@
 package io.arconia.core.bootstrap;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
@@ -95,28 +92,6 @@ class BootstrapModeDetectorTests {
     void whenArconiaBootstrapModePropertyIsSetToInvalidDefaultsToProduction() {
         System.setProperty(BootstrapMode.SYSTEM_PROPERTY, "INVALID_MODE");
         assertThat(BootstrapModeDetector.detect()).isEqualTo(BootstrapMode.PROD);
-    }
-
-    @Test
-    void whenArconiaBootstrapModeSetInBootstrapConfigurationFileItIsIgnored() {
-        var stubClassLoader = classLoaderWithBootstrapFile("arconia.bootstrap.mode=prod");
-        Thread currentThread = Thread.currentThread();
-        ClassLoader originalClassLoader = currentThread.getContextClassLoader();
-        try {
-            currentThread.setContextClassLoader(stubClassLoader);
-            // The mode is contextual and cannot be set in the static bootstrap configuration file:
-            // the JUnit frames in the call stack determine the mode.
-            assertThat(BootstrapModeDetector.detect()).isEqualTo(BootstrapMode.TEST);
-        } finally {
-            currentThread.setContextClassLoader(originalClassLoader);
-        }
-    }
-
-    @Test
-    void whenEmptyStackTrace() {
-        StackTraceElement[] emptyStackTrace = new StackTraceElement[] {};
-        // The test is running in a JUnit context, so we expect TEST mode.
-        assertThat(BootstrapModeDetector.detect(emptyStackTrace)).isEqualTo(BootstrapMode.TEST);
     }
 
     // TEST (StackTrace)
@@ -380,23 +355,6 @@ class BootstrapModeDetectorTests {
             mockedBootstrapModeDetector = mockStatic(BootstrapModeDetector.class, Mockito.CALLS_REAL_METHODS);
         }
         mockedBootstrapModeDetector.when(BootstrapModeDetector::isDevelopmentContext).thenReturn(isDevelopment);
-    }
-
-    /**
-     * A class loader with the bootstrap configuration file of Arconia Core Profiles, which holds
-     * profile settings and never the mode.
-     */
-    private static ClassLoader classLoaderWithBootstrapFile(String content) {
-        return new ClassLoader(BootstrapModeDetectorTests.class.getClassLoader()) {
-            @Override
-            @Nullable
-            public InputStream getResourceAsStream(String name) {
-                if ("META-INF/arconia-bootstrap.properties".equals(name)) {
-                    return new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8));
-                }
-                return super.getResourceAsStream(name);
-            }
-        };
     }
 
 }

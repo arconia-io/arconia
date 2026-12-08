@@ -12,7 +12,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.PropertySource;
 import org.springframework.core.env.StandardEnvironment;
-import org.springframework.util.Assert;
 
 import io.arconia.core.bootstrap.BootstrapMode;
 
@@ -47,9 +46,6 @@ class MisplacedBootstrapPropertiesEnvironmentPostProcessor implements Environmen
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
-        Assert.notNull(environment, "environment cannot be null");
-        Assert.notNull(application, "application cannot be null");
-
         warnIfBootstrapModeMisplaced(environment);
 
         for (PropertySource<?> propertySource : environment.getPropertySources()) {

@@ -32,8 +32,6 @@ import org.springframework.test.context.ActiveProfiles;
 import io.arconia.core.bootstrap.BootstrapMode;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
 
 /**
  * Unit tests for {@link BootstrapProfilesEnvironmentPostProcessor}.
@@ -43,20 +41,6 @@ import static org.mockito.Mockito.mock;
 class BootstrapProfilesEnvironmentPostProcessorTests {
 
     private final BootstrapProfilesEnvironmentPostProcessor processor = new BootstrapProfilesEnvironmentPostProcessor(Supplier::get);
-
-    @Test
-    void shouldThrowExceptionWhenEnvironmentIsNull() {
-        assertThatThrownBy(() -> processor.postProcessEnvironment(null, new SpringApplication()))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("environment cannot be null");
-    }
-
-    @Test
-    void shouldThrowExceptionWhenApplicationIsNull() {
-        assertThatThrownBy(() -> processor.postProcessEnvironment(mock(ConfigurableEnvironment.class), null))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("application cannot be null");
-    }
 
     // BOOTSTRAP MODE
 

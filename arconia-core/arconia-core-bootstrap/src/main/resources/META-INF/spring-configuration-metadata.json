@@ -5,6 +5,5 @@
       "type": "io.arconia.core.bootstrap.BootstrapMode",
       "description": "The mode used to bootstrap the application (dev, test, prod). It describes the launch context, so it only takes effect as a JVM system property (-Darconia.bootstrap.mode) or as the ARCONIA_BOOTSTRAP_MODE environment variable. When not set, the mode is auto-detected."
     }
-  ],
-  "hints": []
+  ]
 }

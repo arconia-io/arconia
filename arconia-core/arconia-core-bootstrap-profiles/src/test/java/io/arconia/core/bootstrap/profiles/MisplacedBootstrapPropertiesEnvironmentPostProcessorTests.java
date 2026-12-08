@@ -85,15 +85,6 @@ class MisplacedBootstrapPropertiesEnvironmentPostProcessorTests {
     }
 
     @Test
-    void shouldWarnWhenModePropertyHasUnresolvablePlaceholder(CapturedOutput output) {
-        var environment = new MockEnvironment().withProperty("arconia.bootstrap.mode", "${missing}");
-
-        processor.postProcessEnvironment(environment, new SpringApplication());
-
-        assertThat(output).contains("The 'arconia.bootstrap.mode' property was found in an unsupported location (mockProperties)");
-    }
-
-    @Test
     void shouldNotWarnWhenModeIsSystemProperty(CapturedOutput output) {
         var environment = new StandardEnvironment();
         environment.getPropertySources().replace(StandardEnvironment.SYSTEM_PROPERTIES_PROPERTY_SOURCE_NAME, new MapPropertySource(

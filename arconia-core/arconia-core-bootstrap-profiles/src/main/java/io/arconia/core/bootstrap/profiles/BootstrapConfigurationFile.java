@@ -5,7 +5,6 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Properties;
 
-import org.springframework.util.Assert;
 
 /**
  * Loads the Arconia bootstrap configuration file, holding the few properties that must be
@@ -49,7 +48,6 @@ final class BootstrapConfigurationFile {
      * Returns empty properties when the file is not present.
      */
     static Properties load(ClassLoader classLoader) throws IOException {
-        Assert.notNull(classLoader, "classLoader cannot be null");
         Properties properties = new Properties();
         try (InputStream inputStream = classLoader.getResourceAsStream(LOCATION)) {
             if (inputStream != null) {

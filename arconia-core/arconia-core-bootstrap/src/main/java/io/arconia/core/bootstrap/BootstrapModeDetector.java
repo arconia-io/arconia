@@ -34,14 +34,13 @@ public final class BootstrapModeDetector {
         "cucumber.runtime.");
 
     @Nullable
-    private static volatile BootstrapMode cachedMode;
-    private static final Object LOCK = new Object();
+    private static BootstrapMode cachedMode;
 
     static BootstrapMode detect() {
         return detect(null);
     }
 
-    static BootstrapMode detect(StackTraceElement @Nullable [] stackTraceElements) {
+    static synchronized BootstrapMode detect(StackTraceElement @Nullable [] stackTraceElements) {
         // An explicit mode is read on each call rather than cached: it's cheap to resolve, and it
         // takes effect whenever it's set, even after the mode has already been detected.
         String explicitMode = getExplicitValue();
@@ -51,21 +50,13 @@ public final class BootstrapModeDetector {
             return mode != null ? mode : BootstrapMode.PROD;
         }
 
-        // Read the volatile field once, so that a concurrent clearCache() cannot make this method return null.
-        BootstrapMode mode = cachedMode;
-        if (mode == null) {
-            synchronized (LOCK) {
-                mode = cachedMode;
-                if (mode == null) {
-                    mode = doDetect(stackTraceElements);
-                    cachedMode = mode;
-                }
-            }
+        if (cachedMode == null) {
+            cachedMode = doDetect(stackTraceElements);
         }
-        return mode;
+        return cachedMode;
     }
 
-    static void clearCache() {
+    static synchronized void clearCache() {
         cachedMode = null;
     }
 
@@ -99,8 +90,7 @@ public final class BootstrapModeDetector {
     }
 
     private static BootstrapMode doDetect(StackTraceElement @Nullable [] stackTraceElements) {
-        StackTraceElement[] stackTrace = (stackTraceElements == null || stackTraceElements.length == 0)
-                ? Thread.currentThread().getStackTrace() : stackTraceElements;
+        StackTraceElement[] stackTrace = (stackTraceElements != null) ? stackTraceElements : Thread.currentThread().getStackTrace();
 
         // 1. Check the stack trace for known class prefixes that indicate a certain mode.
         if (containsAotProcessor(stackTrace)) {
