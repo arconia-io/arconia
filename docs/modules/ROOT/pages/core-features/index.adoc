@@ -18,7 +18,7 @@ Gradle::
 [source,groovy]
 ----
 dependencies {
-  implementation 'io.arconia:arconia-spring-boot-starter'
+    implementation 'io.arconia:arconia-spring-boot-starter'
 }
 ----
 
@@ -34,3 +34,7 @@ Maven::
 ======
 
 include::ROOT:partial$bom.adoc[]
+
+== Checking the Arconia Version
+
+To find out which version of Arconia your application runs on, call `ArconiaVersion.getVersion()` from the `io.arconia.core` package. It returns `null` when the version can't be determined, as when the Arconia classes aren't loaded from a JAR.

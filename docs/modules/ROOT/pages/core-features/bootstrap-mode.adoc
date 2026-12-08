@@ -4,19 +4,22 @@ Arconia detects whether your Spring Boot application is running during developme
 
 The bootstrap mode is the single switch that every Arconia feature relies on:
 
-* `dev` when you run the application during development, for example from your IDE or with `./gradlew bootRun`. Arconia activates the `dev` profile and starts the Dev Services your application needs, keeping their containers across Spring Boot DevTools restarts.
+* `dev` when you run the application during development, for example from your IDE or with `./gradlew bootRun`. Arconia activates the `dev` profile, starts the Dev Services your application needs, and serves the Dev UI if your project includes it.
 * `test` when you run tests. Arconia activates the `test` profile and starts the Dev Services your tests need.
 * `prod` in all other cases, including the packaged application. No development or test feature is active, so nothing meant for your machine ends up running in production.
 
-Learn more about the profiles activated in each mode in xref:core-features/profiles.adoc[Profiles], and about the services started for you in xref:dev-services:index.adoc[Dev Services].
+Learn more about the profiles activated in each mode in xref:core-features/profiles.adoc[Profiles], about the services started for you in xref:dev-services:index.adoc[Dev Services], and about the web interface of your application in xref:dev-ui:index.adoc[Dev UI].
 
-== Setting the Bootstrap Mode
+== Checking the Active Bootstrap Mode
 
-Usually, you don't need to set the bootstrap mode, since Arconia determines it as described in the next section. If your setup isn't recognized, set it explicitly with the `arconia.bootstrap.mode` JVM system property (`-Darconia.bootstrap.mode=dev`) or the `ARCONIA_BOOTSTRAP_MODE` environment variable. If both are set, the JVM system property takes precedence, as in the Spring Boot externalized configuration. The value can be `dev`, `test`, or `prod`, in upper or lower case. With any other value, Arconia logs a warning and the application runs in prod mode. When you use the https://arconia.io/docs/arconia-cli/latest/index.html[Arconia CLI], it sets the bootstrap mode for you when running (`arconia dev`) or testing (`arconia test`) your application.
+When running in dev or test mode, Arconia logs the active mode at startup:
 
-NOTE: The bootstrap mode describes how the application is launched, so it's read before the application configuration. Setting it anywhere else, such as in `application.yml`, in the `META-INF/arconia-bootstrap.properties` file, or as a command line argument, has no effect. Arconia logs a warning when it finds the mode in one of those places. The only exception is the `META-INF/arconia-bootstrap.properties` file when the application runs in prod mode, since the file isn't read then.
+[source,log]
+----
+The application is running in dev mode
+----
 
-CAUTION: A bootstrap mode you set explicitly always wins over the detection, also when you run the tests and during Spring AOT processing. If you export `ARCONIA_BOOTSTRAP_MODE=dev` in your shell, your tests run in dev mode too. Set the mode for the launch that needs it rather than for your whole environment.
+To check the mode in your code, use `BootstrapMode.detect()`, or the `BootstrapMode.isDev()` and `BootstrapMode.isTest()` shortcuts, from the `io.arconia.core.bootstrap` package.
 
 == How the Bootstrap Mode Is Determined
 
@@ -28,18 +31,22 @@ When the bootstrap mode is not set explicitly, Arconia determines it using the f
 4. `dev` when Spring Boot DevTools is on the classpath, or when the application is running from the output directories of a build tool or IDE (Gradle, Maven, IntelliJ IDEA, Eclipse), which only happens at development time.
 5. `prod` in all other cases, including packaged applications (JAR, extracted JAR, container image).
 
-If the heuristics don't recognize your setup (for example, a custom launcher or build tool), the application runs in prod mode, which is the safest default. In that case, you can set the bootstrap mode explicitly.
+If the heuristics don't recognize your setup (for example, a custom launcher or build tool), the application runs in prod mode, which is the safest default. In that case, you can <<Setting the Bootstrap Mode,set the bootstrap mode explicitly>>.
 
-== Checking the Active Bootstrap Mode
+== Setting the Bootstrap Mode
 
-When running in dev or test mode, Arconia logs the active mode at startup:
+Usually, you don't need to set the bootstrap mode, since Arconia determines it for you. If your setup isn't recognized, set it explicitly in one of two ways:
 
-[source,log]
-----
-The application is running in dev mode
-----
+* the `arconia.bootstrap.mode` JVM system property, for example `-Darconia.bootstrap.mode=dev`;
+* the `ARCONIA_BOOTSTRAP_MODE` environment variable.
 
-To check the mode in your code, use `BootstrapMode.detect()`, or the `BootstrapMode.isDev()` and `BootstrapMode.isTest()` shortcuts, from the `io.arconia.core.bootstrap` package. When the mode is not set explicitly, it's detected once and cached for the lifetime of the JVM.
+If both are set, the JVM system property takes precedence, as in the Spring Boot externalized configuration. The value can be `dev`, `test`, or `prod`, in upper or lower case. With any other value, Arconia logs a warning and the application runs in prod mode.
+
+When you use the https://arconia.io/docs/arconia-cli/latest/index.html[Arconia CLI], it sets the bootstrap mode for you when running (`arconia dev`) or testing (`arconia test`) your application.
+
+NOTE: The bootstrap mode describes how the application is launched, so it's read before the application configuration. Setting it anywhere else, such as in `application.yml`, in the `META-INF/arconia-bootstrap.properties` file, or as a command line argument, has no effect. Arconia logs a warning when it finds the mode in one of those places. The only exception is the `META-INF/arconia-bootstrap.properties` file when the application runs in prod mode, since the file isn't read then.
+
+CAUTION: A bootstrap mode you set explicitly always wins over the detection, also when you run the tests and during Spring AOT processing. If you export `ARCONIA_BOOTSTRAP_MODE=dev` in your shell, your tests run in dev mode too. Set the mode for the launch that needs it rather than for your whole environment.
 
 == Registering Beans Based on the Bootstrap Mode
 

@@ -7,7 +7,7 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 == Core
 
-* The new `ArconiaVersion` class tells which version of Arconia the application runs on.
+* The new `ArconiaVersion` class tells which version of Arconia the application runs on. Learn more about xref:core-features/index.adoc#_checking_the_arconia_version[checking the Arconia version].
 * The properties that choose the xref:core-features/profiles.adoc[profiles] of each bootstrap mode now share the `arconia.bootstrap.profiles` prefix of the switch that turns them off: `arconia.dev.profiles` is now `arconia.bootstrap.profiles.dev`, and `arconia.test.profiles` is now `arconia.bootstrap.profiles.test`.
 * The `arconia-core-annotations` module is now `arconia-core`, the base module every other Arconia module builds on. The `@Incubating` and `@Internal` annotations keep their package. The automated upgrade changes the dependency in your build.
 * Every Arconia JAR now declares its name for the Java module path, built from its artifact ID in reverse-DNS form, such as `io.arconia.testcontainers.redis` for `arconia-testcontainers-redis`.
