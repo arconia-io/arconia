@@ -1,25 +1,35 @@
 [[what-is-new]]
 = What's New in Arconia {page-component-version}
 
-Arconia {page-component-version} provides a number of new features and enhancements. This page includes the highlights of the release, but you can also check out the full https://github.com/arconia-io/arconia/releases[release notes] for more details about each new feature and bug fix.
+This page describes the highlights of Arconia {page-component-version}, grouped by area. When a change needs something from you, its entry says what to do. The xref:upgrading-arconia.adoc[automated upgrade] takes care of many changes for you, such as renamed modules and properties.
 
-We provide an automated way to upgrade your project to the latest version of Arconia, which is described in the xref:upgrading-arconia.adoc[Upgrading Arconia] documentation.
+== Highlights
+
+* *Neo4j Dev Service.* A Neo4j graph database for Spring Data Neo4j and Spring AI, with no setup.
+* *Observability Dev Services for any OpenTelemetry setup.* The Grafana LGTM and OpenTelemetry Collector Dev Services now work with Spring Boot's OpenTelemetry support and any OTLP exporter.
+* *Shared Grafana dashboards.* Every application sharing a Grafana LGTM Dev Service now adds its own dashboards to Grafana.
+* *AWS resources at startup.* The Floci AWS Dev Service runs your scripts to create buckets, tables, and other resources.
+* *RabbitMQ virtual hosts.* The RabbitMQ Dev Service creates the virtual hosts your application connects to.
+* *Neo4j in the Dev UI.* New modules show the Neo4j server and your Spring Data Neo4j nodes and repositories.
 
 == Core
 
-* The new `ArconiaVersion` class tells which version of Arconia the application runs on. Learn more about xref:core-features/index.adoc#_checking_the_arconia_version[checking the Arconia version].
 * The properties that choose the xref:core-features/profiles.adoc[profiles] of each bootstrap mode now share the `arconia.bootstrap.profiles` prefix of the switch that turns them off: `arconia.dev.profiles` is now `arconia.bootstrap.profiles.dev`, and `arconia.test.profiles` is now `arconia.bootstrap.profiles.test`.
-* The `arconia-core-annotations` module is now `arconia-core`, the base module every other Arconia module builds on. The `@Incubating` and `@Internal` annotations keep their package. The automated upgrade changes the dependency in your build.
+* The new `ArconiaVersion` class reports which version of Arconia the application runs on. Learn more about xref:core-features/index.adoc#_checking_the_arconia_version[checking the Arconia version].
 * Every Arconia JAR now declares its name for the Java module path, built from its artifact ID in reverse-DNS form, such as `io.arconia.testcontainers.redis` for `arconia-testcontainers-redis`.
 
 == Dev Services
 
-=== Core
+=== General
 
-* Dev Services no longer bring the library your application connects to them with, such as `spring-boot-jdbc` for the database Dev Services, `spring-boot-rabbitmq` for RabbitMQ, or `arconia-docling` for Docling. Your application declares it as a regular dependency, since it needs it in production too, and a missing one now shows up in development already. If your application relied on a Dev Service for that dependency, add the Spring Boot starter of the library you use. Learn more about xref:dev-services:connections-and-lifecycle.adoc#_service_connections[Service Connections].
+* Dev Services no longer bring the library your application uses to connect to them, such as `spring-boot-jdbc` for the database Dev Services, `spring-boot-rabbitmq` for RabbitMQ, or `arconia-docling` for Docling. Your application declares it as a regular dependency, since it needs it in production too, and a missing one now shows up during development already. If your application relied on a Dev Service for that dependency, add the Spring Boot starter of the library you use. Learn more about xref:dev-services:connections-and-lifecycle.adoc#_service_connections[Service Connections].
 * An enabled Dev Service now always runs, also when your application defines its own `ConnectionDetails` bean for the service or Spring Boot Docker Compose provides one. Your application keeps connecting with its own connection details. To stop the Dev Service from running, set its `enabled` property to `false`. When the application doesn't connect to a Dev Service, a message at startup says so and names that property.
-* The Dev Services no longer serve SSL, and their `ssl.*` properties are gone. This affects the Elasticsearch, Grafana LGTM, Kafka, MongoDB, OpenTelemetry Collector, Phoenix, RabbitMQ, and Redis Dev Services. Your application now always connects to them over plain connections. If you set these properties, remove them: they're no longer read. To test the SSL setup of your application against a container, declare the container in your tests with the `@Ssl`, `@PemKeyStore`, or `@PemTrustStore` annotations of Spring Boot, and configure the service in the container to serve SSL. Learn more about https://docs.spring.io/spring-boot/reference/testing/testcontainers.html#testing.testcontainers.service-connections.ssl[SSL with Service Connections] in the Spring Boot documentation.
+* The Dev Services no longer serve SSL, and their `ssl.*` properties are gone. This affects the Elasticsearch, Grafana LGTM, Kafka, MongoDB, OpenTelemetry Collector, Phoenix, RabbitMQ, and Redis Dev Services. Your application now always connects to them over plain connections. If you set these properties, remove them, since they're no longer read. To test the SSL setup of your application against a container, declare the container in your tests with Spring Boot's `@Ssl`, `@PemKeyStore`, or `@PemTrustStore` annotations, and configure the service in the container to serve SSL. Learn more about https://docs.spring.io/spring-boot/reference/testing/testcontainers.html#testing.testcontainers.service-connections.ssl[SSL with Service Connections] in the Spring Boot documentation.
 * The `devservices` actuator endpoint now returns the Dev Services under a `services` field, instead of at the top level of the response. If a tool of yours reads `/actuator/devservices`, look them up under `services`. The response for a single Dev Service (`/actuator/devservices/\{name}`) is unchanged. Learn more about the xref:dev-services:inspecting.adoc#_actuator[Actuator] endpoint.
+
+=== Neo4j
+
+* A new Neo4j Dev Service runs a Neo4j graph database for Spring Data Neo4j and the Neo4j vector store of Spring AI, with `@DataNeo4jTest` test slices supported too. The database runs without authentication, and the Dev Service links to Neo4j Browser, which connects to it with no setup. Learn more about the xref:dev-services:neo4j.adoc[Neo4j Dev Service].
 
 === Artemis
 
@@ -40,8 +50,7 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 === Grafana LGTM
 
-* The Grafana LGTM Dev Service no longer requires Arconia OpenTelemetry. It connects the OpenTelemetry support of Spring Boot as well, both to a container the application starts and to one started by another application, and it can receive the data of any other OTLP exporter, such as the OpenTelemetry Java agent, through its fixed OTLP ports. Without Arconia OpenTelemetry, it starts whenever it is enabled. Learn more about the xref:dev-services:lgtm.adoc[Grafana LGTM] Dev Service.
-
+* The Grafana LGTM Dev Service no longer requires Arconia OpenTelemetry. It connects Spring Boot's OpenTelemetry support as well, both to a container the application starts and to one started by another application. It can also receive data from any other OTLP exporter, such as the OpenTelemetry Java agent, through its fixed OTLP ports. Without Arconia OpenTelemetry, it starts whenever it is enabled. Learn more about the xref:dev-services:lgtm.adoc[Grafana LGTM] Dev Service.
 * When the application connects to a Grafana LGTM Dev Service started by another application, it now adds its own dashboards that Grafana doesn't have yet, and Grafana shows them within a few seconds. Before, only the dashboards of the application that started the container were there. Learn more about xref:dev-services:lgtm.adoc#_contributing_dashboards[Contributing Dashboards].
 
 === JDBC
@@ -50,38 +59,30 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 === Keycloak
 
-* The name of the generated realm (`realm.name`) is now checked when the application starts: it must consist of letters, digits, `.`, `_` or `-`, since it becomes part of the URLs of the realm.
-* When the Keycloak Dev Service configures the OAuth2 Resource Server, Spring Boot now reads the signature algorithms from the realm instead of expecting `RS256`. Tokens from a realm signing with another algorithm, such as ES256, are now accepted. For that, the Dev Service sets `spring.security.oauth2.resourceserver.jwt.jwk-set-uri` to empty instead of the key set URL of the realm, and no longer sets `jws-algorithms`. `OidcConnectionDetails` and `KeycloakConnectionDetails` no longer have a `getJwkSetUri()` method. Learn more about xref:dev-services:keycloak.adoc#_protecting_a_resource_server[Protecting a Resource Server].
-* Environment variables set through the `environment` property now take precedence over the ones the Dev Service sets itself, such as `JAVA_OPTS_KC_HEAP` for the heap size.
+* When the Dev Service configures the OAuth2 Resource Server, Spring Boot now reads the signature algorithms from the realm instead of expecting `RS256`, so tokens signed with another algorithm, such as ES256, are now accepted. For that, the Dev Service sets `spring.security.oauth2.resourceserver.jwt.jwk-set-uri` to empty instead of the key set URL of the realm, and no longer sets `jws-algorithms`. `OidcConnectionDetails` and `KeycloakConnectionDetails` no longer have a `getJwkSetUri()` method. Learn more about xref:dev-services:keycloak.adoc#_protecting_a_resource_server[Protecting a Resource Server].
+* The name of the generated realm (`realm.name`) is now checked when the application starts. It must consist of letters, digits, `.`, `_` or `-`, since it becomes part of the URLs of the realm.
 * The Keycloak log is no longer written to the application log, as for the other Dev Services. To get it back, attach a log consumer to the container. Learn more about xref:dev-services:troubleshooting.adoc#_showing_the_logs_of_a_container[Showing the Logs of a Container].
+* Environment variables set through the `environment` property now take precedence over the ones the Dev Service sets itself, such as `JAVA_OPTS_KC_HEAP` for the heap size.
 
 === Langfuse
 
 * The Langfuse worker now runs the same version as Langfuse unless you set `worker-image-name`, so changing `image-name` is enough to switch versions. Before, `worker-image-name` had its own default, and changing only `image-name` ran Langfuse and its worker with different versions. Learn more about the xref:dev-services:langfuse.adoc[Langfuse Dev Service].
 
-=== MariaDB
+=== MariaDB and MySQL
 
-* The MariaDB Dev Service now waits for the database to log that it's ready, instead of opening a JDBC connection. It now starts when your application has no JDBC driver for it, and the startup message says that the application doesn't connect to it. Before, the application failed to start with a `NoDriverFoundException`.
-
-=== MySQL
-
-* The MySQL Dev Service now waits for the database to log that it's ready, instead of opening a JDBC connection. It now starts when your application has no JDBC driver for it, and the startup message says that the application doesn't connect to it. Before, the application failed to start with a `NoDriverFoundException`.
-
-=== Neo4j
-
-* A new Neo4j Dev Service runs a Neo4j graph database for Spring Data Neo4j and the Neo4j vector store of Spring AI, with `@DataNeo4jTest` test slices supported too. The database runs without authentication, and the Dev Service links to Neo4j Browser, which connects to it with no setup. Learn more about the xref:dev-services:neo4j.adoc[Neo4j Dev Service].
+* The MariaDB and MySQL Dev Services now wait for the database to log that it's ready, instead of opening a JDBC connection. They now start when your application has no JDBC driver for them, and the startup message says that the application doesn't connect to them. Before, the application failed to start with a `NoDriverFoundException`.
 
 === Ollama
 
 * The `arconia.dev.services.ollama.openai-compatibility` property is now `arconia.dev.services.ollama.openai-compatibility.enabled`. The automated upgrade renames it in your configuration.
 * Applications using only the Spring AI OpenAI module now share the Ollama Dev Service with other applications too: they connect to an Ollama Dev Service started by another application, and the one they start can be discovered in turn. Before, this required the Spring AI Ollama module.
-* The Ollama Dev Service no longer pulls the models listed in the `models` property again when the container already has them, as with a reused container or a mounted model store. So it now also starts offline, and faster. A new `pull-timeout` property (default `5m`) limits how long each pull can take, where before a pull could block the startup indefinitely. The models are now pulled into whichever Ollama service the application uses: also into an Ollama Dev Service started by another application, so applications using the Spring AI OpenAI module can share one, and into a native Ollama service. Learn more about xref:dev-services:ollama.adoc#_pulling_models[Pulling Models].
+* The Ollama Dev Service no longer pulls the models listed in the `models` property again when the container already has them, as with a reused container or a mounted model store. So it now also starts offline, and faster. A new `pull-timeout` property (default `5m`) limits how long each pull can take, where before a pull could block the startup indefinitely. The models are now pulled into whichever Ollama service the application uses: also into an Ollama Dev Service started by another application, and into a native Ollama service. Learn more about xref:dev-services:ollama.adoc#_pulling_models[Pulling Models].
 * The Ollama Dev Service now sets `spring.ai.ollama.init.pull-model-strategy` to `when_missing` in dev mode and in tests, so the Spring AI Ollama module pulls the models your application is configured with when Ollama doesn't have them, also into a native Ollama service. Set the property yourself to change it.
 * The Ollama Dev Service now connects the Spring AI OpenAI client to Ollama by providing `OpenAiConnectionDetails`, which Spring AI 2.1 introduces, instead of setting the `spring.ai.openai.base-url` and `spring.ai.openai.api-key` properties. The connection details still take precedence over those properties. If your application defines its own `OpenAiConnectionDetails` bean, that one is now used instead. Learn more about xref:dev-services:ollama.adoc#_spring_ai_openai_compatibility[Spring AI OpenAI Compatibility].
 
 === OpenTelemetry Collector
 
-* The OpenTelemetry Collector Dev Service no longer requires Arconia OpenTelemetry. It connects the OpenTelemetry support of Spring Boot as well, both to a container the application starts and to one started by another application, and it can receive the data of any other OTLP exporter, such as the OpenTelemetry Java agent, through its fixed OTLP ports. Without Arconia OpenTelemetry, it starts whenever it is enabled. Learn more about the xref:dev-services:otel-collector.adoc[OpenTelemetry Collector] Dev Service.
+* The OpenTelemetry Collector Dev Service no longer requires Arconia OpenTelemetry. It connects Spring Boot's OpenTelemetry support as well, both to a container the application starts and to one started by another application. It can also receive data from any other OTLP exporter, such as the OpenTelemetry Java agent, through its fixed OTLP ports. Without Arconia OpenTelemetry, it starts whenever it is enabled. Learn more about the xref:dev-services:otel-collector.adoc[OpenTelemetry Collector] Dev Service.
 
 === RabbitMQ
 
@@ -90,13 +91,12 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 === Building Your Own Dev Service
 
-* For custom Dev Services, `discovery(...)` and `serviceConnection(false)` are removed from `DevServiceSpec`. Connecting to a container started by another application now goes through a `DiscoveredContainerConnectionDetailsFactory` for each `ConnectionDetails` type, registered in `META-INF/spring.factories`, and a container without connection details from Spring Boot no longer makes the application fail at startup. Learn more in xref:dev-services:custom-dev-services.adoc#_supporting_discovery[Building Your Own Dev Service].
-* For custom Dev Services, the new `initializer(...)` method of `DevServiceSpec` brings a container to the state the application needs, such as creating virtual hosts or pulling models, also in a container started by another application. When that container is still starting, the initializer is tried again until the container is ready. Learn more in xref:dev-services:custom-dev-services.adoc#_initializing_the_container[Building Your Own Dev Service].
-* For custom Dev Services, `ssl(...)` in `DevServiceSpec`, `SslDevServicesProperties`, `SslConfig`, `DevServiceSslConfigurer`, `SslBundleFiles`, `SslKeyStoreRequirement`, and `DiscoveredContainer.sslBundle()` and `copyFileFromContainer(...)` are removed. `DevServiceRegistration` no longer has `getSslBundleName()`, and the `devservices` actuator endpoint no longer reports an `ssl` field.
+* `discovery(...)` and `serviceConnection(false)` are removed from `DevServiceSpec`. Connecting to a container started by another application now goes through a `DiscoveredContainerConnectionDetailsFactory` for each `ConnectionDetails` type, registered in `META-INF/spring.factories`. Learn more in xref:dev-services:custom-dev-services.adoc#_supporting_discovery[Building Your Own Dev Service].
+* The SSL support is removed, including `ssl(...)` in `DevServiceSpec`, `SslDevServicesProperties`, `DevServiceSslConfigurer`, and `DevServiceRegistration.getSslBundleName()`. The `devservices` actuator endpoint no longer reports an `ssl` field.
+* A container without connection details from Spring Boot no longer makes the application fail at startup.
+* The new `initializer(...)` method of `DevServiceSpec` brings a container to the state the application needs, such as creating virtual hosts or pulling models, also in a container started by another application. When that container is still starting, the initializer is tried again until the container is ready. Learn more in xref:dev-services:custom-dev-services.adoc#_initializing_the_container[Building Your Own Dev Service].
 
 == Dev UI
-
-=== Neo4j
 
 * A new Neo4j module shows the server your application connects to with the Neo4j Java Driver, as Spring Boot resolved it, and whether the connection is encrypted. Learn more about the xref:dev-ui:modules.adoc#_neo4j[Neo4j module].
 * A new Spring Data Neo4j module lists the nodes your application maps, with their labels, properties, and relationships, and your Neo4j repositories with their query methods. Learn more about the xref:dev-ui:modules.adoc#_spring_data_neo4j[Spring Data Neo4j module].
@@ -107,9 +107,11 @@ We provide an automated way to upgrade your project to the latest version of Arc
 
 == Testcontainers
 
-=== Langfuse
-
 * `LangfuseContainer` now derives the image of the worker from the image of Langfuse, with `-worker` appended to its name and the same version, such as `langfuse/langfuse-worker:4.92` for `langfuse/langfuse:4.92`. Before, the worker used the `latest` image unless set via `withWorkerImage()`. Set it explicitly when the image of Langfuse is pinned by digest. Learn more about the xref:testcontainers:langfuse.adoc[Langfuse module].
+* The default credentials of `LangfuseContainer` are no longer public constants. `DEFAULT_PUBLIC_KEY`, `DEFAULT_SECRET_KEY`, `DEFAULT_USER_EMAIL`, and `DEFAULT_USER_PASSWORD` are removed from its API. Use `getPublicKey()` and `getSecretKey()` for the API keys, which also reflect the keys you set through the environment, and the user credentials listed in the documentation to sign in. The automated upgrade replaces the constants with their values in your code. Learn more about the xref:testcontainers:langfuse.adoc[Langfuse Testcontainers module].
 * `LangfuseContainer` provides the `x-langfuse-ingestion-version` header that Langfuse requires from OpenTelemetry exporters as the `OTLP_INGESTION_VERSION_HEADER` and `OTLP_INGESTION_VERSION` constants, so that you don't need to copy its name and value from the docs.
-* The default credentials of `LangfuseContainer` are no longer public constants: `DEFAULT_PUBLIC_KEY`, `DEFAULT_SECRET_KEY`, `DEFAULT_USER_EMAIL`, and `DEFAULT_USER_PASSWORD` are removed from its API. Use `getPublicKey()` and `getSecretKey()` for the API keys, which also reflect the keys you set through the environment, and the user credentials listed in the documentation to sign in. The automated upgrade replaces the constants with their values in your code. Learn more about the xref:testcontainers:langfuse.adoc[Langfuse Testcontainers module].
-* `LangfuseContainer` now accepts the image from the registry of Langfuse, `docker.langfuse.com/langfuse/langfuse`, next to `langfuse/langfuse`.
+* `LangfuseContainer` now accepts the image from the Langfuse registry, `docker.langfuse.com/langfuse/langfuse`, next to `langfuse/langfuse`.
+
+== Full Changelog
+
+The https://github.com/arconia-io/arconia/releases[release notes] on GitHub list every change and bug fix of this release.

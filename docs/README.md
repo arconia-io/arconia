@@ -47,7 +47,7 @@ Write shared content once, as a partial, and include it.
 
 ## Release Information
 
-- **What's New** (`ROOT/pages/what-is-new.adoc`) covers the current release only. It is grouped by feature area, with breaking changes listed separately from new features. Each entry says what changed, what the reader has to do, if anything, and links to the page that explains it. A complete list of removed classes or methods belongs in the release notes.
+- **What's New** (`ROOT/pages/what-is-new.adoc`) covers the current release only. It opens with a short Highlights list, one line per item and without links. Then come the changes grouped by feature area, each described once. Each entry says what changed, what the reader has to do, if anything, and links to the page that explains it. The page ends with a link to the release notes. A complete list of removed classes or methods belongs in the release notes.
 - **Release notes** on GitHub hold every change.
 - **Upgrading Arconia** (`ROOT/pages/upgrading-arconia.adoc`) holds the procedure and the baseline of the current version.
 
