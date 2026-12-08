@@ -22,11 +22,11 @@ Three options were considered:
 
 ## Decision
 
-Arconia marks the stability of its public types and methods with two annotations of its own, `@Incubating` and `@Internal`, provided by a module with no dependencies that every other module can use.
+Arconia marks the stability of its public types and methods with two annotations of its own, an incubating marker and an internal marker, provided by the base module every other module builds on.
 
-`@Incubating` marks API that applications can use, but that may change or be removed in any release, without notice or a deprecation period. A feature is incubating until its API has proven itself in use. Removing the marker is a deliberate decision made for each API, never a side effect of a release.
+The incubating marker is for API that applications can use, but that may change or be removed in any release, without notice or a deprecation period. A feature is incubating until its API has proven itself in use. Removing the marker is a deliberate decision made for each API, never a side effect of a release.
 
-`@Internal` marks types and methods that are public only because other parts of Arconia need them. They are not API: applications must not use them, and they may change or disappear in any release.
+The internal marker is for types and methods that are public only because other parts of Arconia need them. They are not API: applications must not use them, and they may change or disappear in any release. Test-only hooks don't get an internal marker to justify being public. The behavior is made testable through the regular API instead.
 
 Everything public that carries neither marker is API meant for applications. A marker on a type applies to all its members, and a marker on a method applies to that method alone, so a public type can expose a single internal method without becoming internal itself.
 
@@ -36,14 +36,16 @@ Each module is either stable or incubating, independently of the version of the 
 
 The compatibility promise applies to the stable modules and covers their whole public surface: the types and methods carrying neither marker, the configuration properties with their names and meaning, the actuator endpoints with the JSON they return, and the labels of the Dev Service containers, which applications on different Arconia versions use to find the Dev Services they share.
 
-Versions have the form `MAJOR.MINOR.PATCH`. As with Spring Boot, the version tells users how much effort an upgrade takes. A patch release is a drop-in replacement: it fixes bugs, upgrades dependencies to their latest patch versions, and can bring small improvements that don't change existing behavior, but it never breaks the public surface of a stable module. A minor release brings new features and can change that surface only after a deprecation period. A major release is reserved for large breaking changes: it comes with a new major version of Spring Boot, or with changes to Arconia that need a noteworthy migration. Each minor version is built on a minor version of Spring Boot, its baseline, and works with every patch release of it. The minor version goes up when the baseline moves to a new minor version of Spring Boot, but several minor versions can share a baseline, so that Arconia can bring new features without requiring a Spring Boot upgrade.
+Versions have the form `MAJOR.MINOR.PATCH`. As with Spring Boot, the version tells users how much effort an upgrade takes. A patch release is a drop-in replacement: it fixes bugs, upgrades dependencies to their latest patch versions, and can bring small improvements that don't change existing behavior, but it never breaks the public surface of a stable module. A minor release brings new features and can change that surface only after a deprecation period. A major release is reserved for large breaking changes: it comes with a new major version of Spring Boot, or with changes to Arconia that need a noteworthy migration.
 
-A change that breaks the public surface of a stable module is announced with a deprecation that stays for at least one minor release: deprecated in one minor release, the change can happen in the next one at the earliest. Deprecated types and methods name their replacement, deprecated configuration properties are marked in the configuration metadata, and the release documentation lists the deprecations. When a library Arconia builds on removes a feature, Arconia follows the same process where possible. Only the latest minor version receives patch releases. OpenRewrite recipes automate the upgrades, as far as the OpenRewrite releases available on Maven Central allow, which support projects up to Java 25.
+Each minor version is built on a minor version of Spring Boot, its baseline, and works with every patch release of it. The minor version goes up when the baseline moves to a new minor version of Spring Boot, but several minor versions can share a baseline, so that Arconia can bring new features without requiring a Spring Boot upgrade.
+
+A change that breaks the public surface of a stable module is announced with a deprecation that stays for at least one minor release: deprecated in one minor release, the change can happen in the next one at the earliest. Deprecated types and methods name their replacement, deprecated configuration properties are marked in the configuration metadata, and the release documentation lists the deprecations. When a library Arconia builds on removes a feature, Arconia follows the same process where possible. Only the latest minor version receives patch releases. OpenRewrite recipes automate the upgrades where possible.
 
 ## Consequences
 
 Users can tell from the Javadoc or the source what they can rely on, and Arconia can share code between its modules and release features early without committing to their API.
 
-The markers inform but don't enforce: nothing stops an application from using an internal type, and nothing fails the build when an incubating API changes. Test-only hooks don't get an internal marker to justify being public. The behavior is made testable through the regular API instead.
+The markers inform but don't enforce: nothing stops an application from using an internal type, and nothing fails the build when an incubating API changes.
 
 Users can tell from the version of a release, the status of each module, and the markers what an upgrade may change, and they get one minor release to adapt to a deprecation. Maintaining a single release line keeps the effort sustainable, at the cost of fixes reaching only the users of the latest minor version, who may need a Spring Boot upgrade to get there. Incubating modules can keep evolving after the first GA release without holding back a promise they can't make yet.
