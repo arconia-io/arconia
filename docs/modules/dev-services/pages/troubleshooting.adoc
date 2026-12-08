@@ -2,6 +2,10 @@
 
 This page covers what to check when a Dev Service doesn't start, how to see what its container is doing, and how to find and remove the containers Dev Services leave on your machine.
 
+== When No Dev Service Starts
+
+Dev Services only run in dev and test mode. When the application starts without any of them and without an error, it's most likely running in prod mode. Learn how to check the mode and fix it in xref:ROOT:core-features/bootstrap-mode.adoc#_troubleshooting[Bootstrap Mode].
+
 == When a Container Fails to Start
 
 When a container fails to start, Testcontainers writes the container's logs to the application log at error level, followed by the exception that stops the application. The common causes are:

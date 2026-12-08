@@ -60,3 +60,17 @@ public class GreetingConfiguration {
 ----
 
 NOTE: During Spring AOT processing and in GraalVM native images, the application runs in prod mode unless you set the bootstrap mode explicitly, so the condition doesn't match and the beans are excluded from the AOT artifacts.
+
+== Troubleshooting
+
+If the Dev Services don't start or the Dev UI isn't available, your application is most likely running in prod mode. You can tell from the startup log: in prod mode, it has no "The application is running in dev mode" line. Arconia logs the prod mode at debug level only, which you can turn on with `logging.level.io.arconia.core.bootstrap=debug`.
+
+The common causes are:
+
+* You're running the packaged application, for example with `java -jar`. That's prod mode by design.
+* The application is launched in a way that the heuristics don't recognize, such as a custom launcher or a build tool that uses other output directories.
+* The bootstrap mode is set in your environment to another value, or to an invalid one, which Arconia reports with a warning. Check the `ARCONIA_BOOTSTRAP_MODE` environment variable.
+
+To run in dev mode anyway, set the mode for that launch, for example with `-Darconia.bootstrap.mode=dev`.
+
+If your tests run in dev mode instead, the bootstrap mode is set in the environment they run in. Check the `ARCONIA_BOOTSTRAP_MODE` environment variable there too.

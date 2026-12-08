@@ -45,7 +45,7 @@ include::ROOT:partial$bom.adoc[]
 +
 include::ROOT:partial$app-run.adoc[]
 
-3. Open http://localhost:8080/a/dev in your browser. Your application logs the address of the Dev UI when it has started, with its real port and context path.
+3. Open http://localhost:8080/a/dev in your browser. Your application logs the address of the Dev UI when it has started, with its real port and context path. If it doesn't, the application is most likely not running in dev mode: see xref:ROOT:core-features/bootstrap-mode.adoc#_troubleshooting[how to check the bootstrap mode].
 
 The Dev UI is available in Servlet web applications. It is served under the context path of your application: with `server.servlet.context-path=/shop`, it is at `/shop/a/dev`.
 
