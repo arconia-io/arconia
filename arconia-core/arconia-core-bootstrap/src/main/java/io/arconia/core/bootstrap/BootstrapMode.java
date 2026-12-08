@@ -1,11 +1,8 @@
 package io.arconia.core.bootstrap;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * The mode used to bootstrap the application.
  */
-@Incubating
 public enum BootstrapMode {
 
     DEV,

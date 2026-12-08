@@ -8,8 +8,6 @@ import java.lang.annotation.Target;
 
 import org.springframework.context.annotation.Conditional;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Whether the application is running in dev mode.
  */
@@ -17,5 +15,4 @@ import io.arconia.core.annotations.Incubating;
 @Target({ ElementType.TYPE, ElementType.METHOD })
 @Documented
 @Conditional(OnDevModeCondition.class)
-@Incubating
 public @interface ConditionalOnDevMode {}
