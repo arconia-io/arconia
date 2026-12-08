@@ -1,0 +1,76 @@
+= Philosophy
+:description: Why Arconia exists, what it focuses on, and how it works with the Spring ecosystem and the open source community.
+
+This page explains why Arconia exists, what it focuses on, and how it works with the Spring ecosystem and the wider open source community.
+
+== Our Mission
+
+Our mission fits in three words: boosting Spring Boot.
+
+When https://spring.io/projects/spring-boot[Spring Boot] arrived, it let developers delete code. Starter dependencies replaced long lists of dependencies, auto-configuration replaced hand-written beans, and an embedded server replaced the deployment setup. What remained was a production-ready foundation and your business logic.
+
+Since then, the way we build software has changed. Applications are distributed systems, cloud native patterns are the norm, and generative AI is part of the toolkit. Each of these brings more to set up, to learn, and to keep in mind. The foundation is production ready. The experience of developing on it deserves the same care, and production itself now asks for more, such as observability built on open standards and applications that serve many tenants.
+
+Arconia takes the idea that made Spring Boot great and applies it to what has come since: whatever many applications need, you should get out of the box instead of writing and maintaining it yourself. The friction it removes is common across the Java community and beyond, so the answers belong in a shared open source project rather than in every team's codebase.
+
+Arconia is a modular toolkit for Spring Boot, not a replacement for it. You pick what you need and add it one dependency at a time, to the applications you build and to the ones you already have. Everything you know about Spring Boot keeps working the same way.
+
+A project as widely used as Spring Boot has many priorities to balance, and not all of these ideas can be at the top of its list. Arconia is where we give them the attention they deserve: we build them here, prove their value in real applications, and then offer them upstream.
+
+== What We Focus On
+
+=== Developer Experience
+
+The time you spend developing should go into your application, not into setting things up around it.
+
+Think of the first minutes with a new project. You generate it on https://start.spring.io[start.spring.io], run it, open it in your browser, and get the whitelabel error page. That makes sense: the application has no endpoint yet, and the page is made for production, so it gives nothing away. But when you are new to Spring Boot, your first application greets you with an error, and nothing tells you that it works.
+
+The setup grows with the project. Development and test settings go into profiles, and each profile has to be activated in the build, again in the IDE, and again for the tests. A database for development means a Compose file to maintain, or a Testcontainers configuration with a second main class and a different command to run your application.
+
+Arconia takes that setup away, in the Spring Boot way: you add a dependency and run your application as usual. It takes inspiration from the development mode of Quarkus and brings that experience to Spring Boot:
+
+* xref:core-features/index.adoc[Bootstrap Mode and Profiles] tell development, tests, and production apart, and activate the matching profiles, with no configuration.
+* xref:dev-services:index.adoc[Dev Services] start the databases, brokers, and other services your application needs while you develop and test, and connect your application to them, with zero code and zero configuration.
+* The xref:dev-ui:index.adoc[Dev UI] greets you with a welcome page that confirms your new application is running and shows what to do next. As your application grows, it shows you its configuration, its logs, and its building blocks.
+
+=== Cloud Native Development
+
+OpenTelemetry is the standard for observability in cloud native systems. Arconia gives Spring Boot applications unified observability with it:
+
+* xref:opentelemetry:index.adoc[OpenTelemetry] for logs, metrics, and traces with one dependency, built on Spring's Micrometer observability foundation and configured the way the OpenTelemetry specification describes.
+* xref:observability:semantic-conventions/index.adoc[Semantic Conventions], so that the telemetry of your application means the same on any platform that understands OpenTelemetry, with first-class observability for generative AI applications.
+
+=== Enterprise Features
+
+Some needs come up again and again in enterprise applications, and each team ends up solving them on its own. xref:multitenancy:index.adoc[Multitenancy] is the first one Arconia takes on: it covers the web, data, security, and configuration sides of an application that serves several tenants, without the boilerplate.
+
+== Working with the Open Source Community
+
+Arconia is built on open source, and we contribute to the projects it builds on. When a feature has proven itself in Arconia and belongs in one of those projects, we offer it there, and we will keep doing so.
+
+Some features that started in Arconia have already moved upstream:
+
+* The declarative https://docs.spring.io/spring-ai/reference/api/tools.html[tool calling] of Spring AI was first implemented in Arconia.
+* https://github.com/docling-project/docling-java[Docling Java] began when we joined forces with the developers bringing Docling to Quarkus. Together we created the official Java project of Docling, starting from the integration that Arconia provided. Arconia now builds on it.
+
+Others are next. We hope to contribute the xref:generative-ai:docling-document-reader.adoc[Docling support] and the xref:observability:semantic-conventions/opentelemetry-ai.adoc[AI conventions] to Spring AI.
+
+Some have been proposed to Spring Boot and are waiting for a decision:
+
+* Dev Services, as https://github.com/spring-projects/spring-boot/issues/46367[zero-code Dev Services with Testcontainers].
+* The bootstrap mode, as a way of https://github.com/spring-projects/spring-boot/issues/46368[identifying the bootstrap mode of a Spring Boot application].
+
+Not every idea finds its home upstream, and that's fine. For some of the OpenTelemetry features we proposed, the Spring Boot team chose a different direction. We think they are valuable to the people building cloud native applications, so they continue in Arconia, ready for anyone who needs them.
+
+When Spring Boot gains a feature that Arconia provides, Arconia aligns with it, and the xref:upgrading-arconia.adoc[automated upgrade] makes the move for you.
+
+== How We Build
+
+A few principles apply to every Arconia feature:
+
+* *The best code is the one you're not responsible for.* Code that you write, generate, or have an agent write ends up in your codebase, and then it's yours to maintain. What a library provides out of the box is the library's to maintain.
+* *It works with no configuration.* A feature does the sensible thing as soon as you add its dependency, and you configure only what you want to change.
+* *It builds on Spring Boot.* Arconia uses the extension points of Spring Boot, such as starters, auto-configuration, and service connections, instead of mechanisms of its own.
+* *It follows open standards.* Where a standard exists, such as OpenTelemetry, Arconia implements it as specified rather than inventing its own.
+* *Production ready stays production ready.* Spring Boot is secure by default, and the conveniences of development should never undo that. Whatever is meant for your machine is active only in dev and test mode, and is never packaged into production.
+* *Stability is stated, not implied.* Each module is either stable or incubating, and xref:stability.adoc[Stability and Versioning] tells you what you can rely on.

@@ -1,16 +1,18 @@
 = Arconia Framework
-:description: Welcome to the documentation about the Arconia Framework for Java and Spring Boot applications.
+:description: Arconia is a modular toolkit for Spring Boot: a great developer experience, cloud native patterns out of the box, and enterprise features.
 
 [.hero]
-Welcome to Arconia Framework! This documentation will help you get started with the framework and explore its features.
+Boosting Spring Boot. A modular toolkit for a great developer experience, cloud native patterns that work out of the box, and the features that enterprise applications need.
 
 image::arconia-logo.png[Arconia, width=500]
 
-== What is Arconia?
+== What Is Arconia?
 
-Arconia is a framework that acts as an add-on for Spring Boot, designed to enhance modern enterprise applications built with Java. You can add Arconia to an existing Spring Boot application to boost developer experience, reduce boilerplate, and seamlessly adopt cloud native patterns.
+Arconia is a modular toolkit for https://spring.io/projects/spring-boot[Spring Boot]. You pick what you need and add it one dependency at a time, to the applications you build and to the ones you already have. Everything you know about Spring Boot keeps working the same way.
 
-NOTE: The project is currently under active development and is working towards its first GA release. Many of the core features are already available. We're working hard to improve it and appreciate your patience as we continue to refine the tool. Feel free to try it out and share your feedback!
+Spring Boot made production readiness the default. Arconia does the same for development, and takes production further with cloud native and enterprise features such as observability and multitenancy. Whatever many applications need, you get out of the box instead of writing and maintaining it yourself. See the xref:philosophy.adoc[Philosophy] page for why Arconia exists, what it focuses on, and how it works with the Spring ecosystem.
+
+NOTE: Arconia is heading towards its first GA release. Most features are already available and ready to try. Your feedback helps shape them, so try it out and tell us what you think!
 
 == Getting Started
 
@@ -19,13 +21,13 @@ New to Arconia? Follow the xref:getting-started.adoc[Getting Started] guide to a
 == Key Features
 
 * *xref:core-features/index.adoc[Bootstrap Mode and Profiles]*. Arconia detects whether your application is running during development, in tests, or in production, activates the matching Spring profiles, and enables development features like Dev Services only where they belong, with no configuration.
-* *xref:dev-services:index.adoc[Dev Services]*. First-class support for development and testing modes in Spring Boot applications. Dev Services automatically provision external services using containers, making local development and testing easier, more productive, and more fun.
+* *xref:dev-services:index.adoc[Dev Services]*. The databases, brokers, and other services your application needs, started in containers and connected for you while you develop and test. Zero code, zero configuration.
 * *xref:dev-ui:index.adoc[Dev UI]*. A web interface for the application you are developing, served by the application itself in xref:core-features/bootstrap-mode.adoc[dev mode]. Explore its configuration, environment, logs, and Dev Services, see what the technologies it uses set up, such as its beans, its request mappings, and its database migrations, restart it with Spring Boot DevTools, and let libraries contribute their own pages and modules.
-* *xref:opentelemetry:index.adoc[OpenTelemetry]*. Providing unified observability for Spring Boot applications, combining full support for OpenTelemetry and Micrometer for logs, metrics, and traces.
+* *xref:opentelemetry:index.adoc[OpenTelemetry]*. Unified observability for logs, metrics, and traces with one dependency, built on Spring's Micrometer observability foundation.
 * *xref:observability:semantic-conventions/index.adoc[Semantic Conventions]*. Telemetry that follows the xref:observability:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions], applied by default with Arconia OpenTelemetry, and pluggable conventions for AI observability, including xref:observability:semantic-conventions/opentelemetry-ai.adoc[OpenTelemetry for Generative AI], xref:observability:semantic-conventions/openinference.adoc[OpenInference], xref:observability:semantic-conventions/openlit.adoc[OpenLIT], xref:observability:semantic-conventions/openllmetry.adoc[OpenLLMetry], xref:observability:semantic-conventions/langsmith.adoc[LangSmith], and xref:observability:semantic-conventions/langfuse.adoc[Langfuse], with integrations for platforms like xref:dev-services:phoenix.adoc[Arize Phoenix], xref:dev-services:lgtm.adoc[Grafana LGTM], xref:dev-services:openlit.adoc[OpenLIT], and xref:dev-services:langfuse.adoc[Langfuse].
 * *xref:generative-ai:docling-document-reader.adoc[Docling]*. AI-powered document processing, enabling structured content extraction from PDFs, Office files, and HTML documents for use in AI pipelines.
-* *xref:multitenancy:index.adoc[Multitenancy]*. Offering built-in support for multitenant applications, including web, data, security, and configuration aspects.
-* *xref:data:index.adoc[Data]*. Extending Spring Data with support for additional databases and data access scenarios not covered out of the box.
+* *xref:multitenancy:index.adoc[Multitenancy]*. Multitenancy without the boilerplate, covering the web, data, security, and configuration sides of an application that serves several tenants.
+* *xref:data:index.adoc[Data]*. Support for additional databases and data access scenarios that Spring Data doesn't cover out of the box.
 * *xref:testcontainers:index.adoc[Testcontainers]*. Testcontainers modules for services that have no actively maintained one, such as Langfuse, OpenLIT, Arize Phoenix, and Redis. They work in any Java project using Testcontainers.
 
 == Community

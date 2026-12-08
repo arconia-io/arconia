@@ -5,8 +5,13 @@
 <h1 align="center">Arconia Framework</h1>
 
 <p align="center">
-  An add-on framework for <a href="https://spring.io/projects/spring-boot">Spring Boot</a>, designed to enhance modern enterprise applications built with <a href="https://dev.java">Java</a>.<br/>
-  Add Arconia to an existing Spring Boot application to boost developer experience, reduce boilerplate, and seamlessly adopt cloud native patterns.
+  <strong>Boosting Spring Boot</strong>
+</p>
+
+<p align="center">
+  Arconia is a modular toolkit for <a href="https://spring.io/projects/spring-boot">Spring Boot</a>. Pick what you need and add it one dependency at a time,<br/>
+  to the applications you build and to the ones you already have. Get a great developer experience,<br/>
+  cloud native patterns that work out of the box, and the features that enterprise applications need.
 </p>
 
 <p align="center">
@@ -20,23 +25,57 @@
 
 ---
 
+## 💡&nbsp; Why Arconia
+
+Spring Boot made production readiness the default. Arconia does the same for development, and takes production further with cloud native and enterprise features such as observability and multitenancy. Whatever many applications need, you get out of the box instead of writing and maintaining it yourself. Features that prove themselves in Arconia are offered upstream. Learn more about our [philosophy](https://docs.arconia.io/arconia/latest/philosophy/).
+
+## ⚡&nbsp; Quick Start
+
+Add one dependency to your Spring Boot application. For example, the PostgreSQL Dev Service:
+
+```groovy
+dependencies {
+    testAndDevelopmentOnly 'io.arconia:arconia-dev-services-postgresql'
+}
+```
+
+Run your application as usual. Arconia starts a PostgreSQL container and connects your application to it, with zero code and zero configuration. The same happens when you run your tests.
+
+```shell
+./gradlew bootRun
+```
+
+The version of the dependency comes from the Arconia BOM. See [Getting Started](https://docs.arconia.io/arconia/latest/getting-started/) for how to add it, for Maven, and for the other features.
+
 ## ✨&nbsp; Features
 
-- **Dev Services.** First-class support for development and testing modes in Spring Boot applications. Dev Services automatically provision external services using containers, making local development and testing easier, more productive, and more fun.
-- **Dev UI.** A web interface for the application you are developing, served by the application itself in dev mode. Explore its configuration, environment, logs, and Dev Services, see what the technologies it uses set up, such as its beans, its request mappings, and its database migrations, restart it with Spring Boot DevTools, and let libraries contribute their own pages and modules.
-- **OpenTelemetry.** Unified observability for Spring Boot applications, combining full support for OpenTelemetry and Micrometer for logs, metrics, and traces.
-- **AI Observability.** Pluggable semantic conventions for AI observability, including OpenTelemetry, OpenInference, OpenLIT, OpenLLMetry, and LangSmith, with integrations for platforms like Arize Phoenix, Grafana LGTM, and OpenLIT.
-- **Docling.** AI-powered document processing, enabling structured content extraction from PDFs, Office files, and HTML documents for use in AI pipelines.
-- **Multitenancy.** Built-in support for multitenant applications, covering web, data, security, and configuration aspects.
-- **Data.** Extending Spring Data with support for additional databases and data access scenarios not covered out of the box.
+### Developer Experience
+
+- **Bootstrap Mode and Profiles.** Your application knows whether it's running during development, in tests, or in production, and activates the matching profiles, so you don't have to configure each IDE, build tool, and test class.
+- **Dev Services.** The databases, brokers, and other services your application needs, started in containers and connected for you while you develop and test. Zero code, zero configuration.
+- **Dev UI.** A web interface for the application you are developing, served by the application itself in dev mode. A welcome page greets a new application, and you can explore its configuration, logs, Dev Services, and building blocks as it grows. Never packaged into production.
+
+### Cloud Native Development
+
+- **OpenTelemetry.** Unified observability for logs, metrics, and traces with one dependency, built on Spring's Micrometer observability foundation.
+- **Semantic Conventions.** Telemetry that follows the OpenTelemetry Semantic Conventions, with first-class observability for generative AI: OpenTelemetry, OpenInference, OpenLIT, OpenLLMetry, LangSmith, and Langfuse flavors, and integrations for platforms like Arize Phoenix, Grafana LGTM, OpenLIT, and Langfuse.
+
+### Enterprise Features
+
+- **Multitenancy.** Multitenancy without the boilerplate, covering the web, data, security, and configuration sides of an application that serves several tenants.
+
+### And More
+
+- **Docling.** AI-powered document processing, extracting structured content from PDFs, Office files, and HTML documents for use in AI pipelines.
+- **Data.** Support for additional databases and data access scenarios that Spring Data doesn't cover out of the box.
 - **Testcontainers.** Testcontainers modules for services that have no actively maintained one, such as Langfuse, OpenLIT, Arize Phoenix, and Redis. They work in any Java project using Testcontainers.
 
 > [!NOTE]
-> The Arconia Framework is currently under active development, working towards its first stable release. Many of the core features are already available. We're working hard to improve it and appreciate your patience as we continue to refine the framework. Feel free to try it out and share your feedback!
+> Arconia is heading towards its first stable release. Most features are already available and ready to try. Your feedback helps shape them, so try it out and tell us what you think!
 
 ## 📙&nbsp; Documentation
 
-The [Arconia Framework documentation](https://arconia.io/docs/arconia/latest/index.html) covers all available modules, configuration options, and guides in detail.
+The [Arconia Framework documentation](https://docs.arconia.io/arconia/latest/) covers all available modules, configuration options, and guides in detail.
 
 ## 🌟&nbsp; Examples
 
