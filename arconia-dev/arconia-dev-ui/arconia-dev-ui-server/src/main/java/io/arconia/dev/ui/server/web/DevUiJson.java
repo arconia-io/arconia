@@ -348,12 +348,13 @@ final class DevUiJson {
      */
     record CardItemJson(String type, String label, @Nullable List<String> values, @Nullable String url, @Nullable String icon,
             @Nullable Boolean code, @Nullable String action, @Nullable String message, @Nullable String description,
-            @Nullable List<MappingJson> mappings, @Nullable String confirmation, @Nullable String confirmationTitle) {
+            @Nullable List<MappingJson> mappings, @Nullable String confirmation, @Nullable String confirmationTitle,
+            @Nullable Integer collapseAfter) {
 
         CardItemJson(String type, String label, @Nullable List<String> values, @Nullable String url, @Nullable String icon,
                 @Nullable Boolean code, @Nullable String action, @Nullable String message, @Nullable String description,
                 @Nullable List<MappingJson> mappings) {
-            this(type, label, values, url, icon, code, action, message, description, mappings, null, null);
+            this(type, label, values, url, icon, code, action, message, description, mappings, null, null, null);
         }
 
         static CardItemJson of(CardItem item, String contextPath, ItemIcons icons, @Nullable Set<String> moduleActions) {
@@ -369,7 +370,7 @@ final class DevUiJson {
                         icons.find(linkItem.getIcon()), null, null, null, null, null);
                 case MappingItem mappingItem -> new CardItemJson("mapping", mappingItem.getLabel(), null, null,
                         icons.find(mappingItem.getIcon()), null, null, null, mappingItem.getDescription(),
-                        mappingItem.getMappings().stream().map(MappingJson::of).toList());
+                        mappingItem.getMappings().stream().map(MappingJson::of).toList(), null, null, mappingItem.getCollapseAfter());
                 case LogItem logItem -> {
                     Assert.state(moduleActions == null,
                             () -> "The item '%s' is a log, which only a card of a page can have".formatted(logItem.getLabel()));
@@ -383,7 +384,7 @@ final class DevUiJson {
                                     .formatted(actionItem.getLabel(), actionItem.getAction()));
                     yield new CardItemJson("action", actionItem.getLabel(), null, null, icons.find(actionItem.getIcon()), null,
                             actionItem.getAction(), actionItem.getMessage(), null, null, actionItem.getConfirmation(),
-                            actionItem.getConfirmationTitle());
+                            actionItem.getConfirmationTitle(), null);
                 }
             };
         }

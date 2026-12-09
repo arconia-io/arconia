@@ -25,13 +25,20 @@ const LONG = 60;
  * A piece of information can hold mappings instead of values, such as the ports of a
  * container and the ports of this machine they are published to. Each mapping is a chip with
  * the source, toned down, and the target, which is what the developer needs. A mapping to the
- * same value is shown once.
+ * same value is shown once. When an item has more mappings than it shows at first, a button
+ * after the chips shows the others, and then shows fewer again.
  */
 class ArconiaInfoList extends ArconiaElement {
 
     static properties = {
         items: { attribute: false },
+        expanded: { state: true },
     };
+
+    constructor() {
+        super();
+        this.expanded = new Set();
+    }
 
     render() {
         const items = this.items ?? [];
@@ -44,7 +51,7 @@ class ArconiaInfoList extends ArconiaElement {
                         ${item.description ? html`<span class="visually-hidden">: ${item.description}</span>` : nothing}
                     </dt>
                     ${item.mappings
-                        ? html`<dd class="mappings">${item.mappings.map((mapping) => this.renderMapping(mapping))}</dd>`
+                        ? html`<dd class="mappings">${this.renderMappings(item)}</dd>`
                         : html`<dd class=${item.code ? 'code' : nothing}>${this.renderValues(item.values)}</dd>`}
                 `)}
             </dl>
@@ -56,6 +63,29 @@ class ArconiaInfoList extends ArconiaElement {
             return html`<vaadin-icon src=${iconPath(item.icon)} aria-hidden="true"></vaadin-icon>`;
         }
         return icons ? html`<span class="no-icon"></span>` : nothing;
+    }
+
+    renderMappings(item) {
+        const shown = item.collapseAfter;
+        if (!shown || item.mappings.length <= shown) {
+            return item.mappings.map((mapping) => this.renderMapping(mapping));
+        }
+        const expanded = this.expanded.has(item.label);
+        const mappings = expanded ? item.mappings : item.mappings.slice(0, shown);
+        return html`
+            ${mappings.map((mapping) => this.renderMapping(mapping))}
+            <button type="button" class="mapping more" aria-expanded=${expanded} @click=${() => this.toggle(item.label)}>
+                ${expanded ? 'Show fewer' : `+${item.mappings.length - shown} more`}
+            </button>
+        `;
+    }
+
+    toggle(label) {
+        const expanded = new Set(this.expanded);
+        if (!expanded.delete(label)) {
+            expanded.add(label);
+        }
+        this.expanded = expanded;
     }
 
     renderMapping(mapping) {

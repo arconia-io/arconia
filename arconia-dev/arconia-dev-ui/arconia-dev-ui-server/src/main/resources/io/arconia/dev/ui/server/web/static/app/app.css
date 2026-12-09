@@ -1018,6 +1018,26 @@ arconia-info-list .mapping > .to {
     font-weight: 600;
 }
 
+/* The button that shows the mappings an item doesn't show at first, and then fewer again: a
+   chip like the others, toned down, and tinted when the pointer is over it. */
+
+arconia-info-list button.mapping {
+    background: none;
+    color: var(--vaadin-text-color-secondary);
+    font: inherit;
+    cursor: pointer;
+}
+
+arconia-info-list button.mapping:hover {
+    background: color-mix(in srgb, var(--arconia-chrome-accent-color) 10%, transparent);
+    color: var(--aura-accent-text-color);
+}
+
+arconia-info-list button.mapping:focus-visible {
+    outline: 2px solid var(--aura-accent-color);
+    outline-offset: 2px;
+}
+
 /* The console, docked at the bottom of every page. When closed, it is a bar with its title.
    When open, it is a log view with the title and the level selector at the start of its
    toolbar, and an edge at the top to drag. */

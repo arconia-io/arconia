@@ -73,7 +73,8 @@ class DevServicesDevUiPageTests {
                 InfoItem.builder().label("Container").values(List.of("tender_chaplygin", "62ff144e1f53")).icon("container").code(true).build(),
                 InfoItem.builder().label("Image").value("grafana/otel-lgtm").icon("layers").code(true).build(),
                 MappingItem.builder().label("Ports").mapping("3000", "53000").mapping("4318", "54318").icon("network")
-                        .description("The ports of the container, each with the port of this machine it is published to.").build(),
+                        .description("The ports of the container, each with the port of this machine it is published to.")
+                        .collapseAfter(6).build(),
                 LinkItem.of("Grafana", "http://localhost:53000"));
         assertThat(card.getItems().getLast()).isInstanceOfSatisfying(LogItem.class,
                 logs -> assertThat(logs.getLabel()).isEqualTo("Container logs"));

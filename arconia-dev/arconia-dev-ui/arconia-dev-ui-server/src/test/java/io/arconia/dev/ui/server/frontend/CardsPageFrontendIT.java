@@ -111,7 +111,31 @@ class CardsPageFrontendIT extends BaseFrontendIT {
 
             Locator ports = page.getByTitle("The ports of the catalog, each with the port of this machine.");
             assertThat(ports).containsText("Ports");
-            assertThat(page.locator("vaadin-card .mapping")).hasText(new String[] { "5432 to 54321", "8080" });
+            assertThat(page.locator("vaadin-card dd.mappings").first().locator("span.mapping")).hasText(new String[] { "5432 to 54321", "8080" });
+        }
+
+        /**
+         * An item with more mappings than it shows at first has a button after its chips, which
+         * shows the others and then fewer again.
+         */
+        @Test
+        void manyMappingsShowTheOthersOnRequest(Page page) {
+            page.navigate(pageUrl("services"));
+
+            Locator listeners = page.locator("vaadin-card dd.mappings").nth(1);
+            assertThat(listeners.locator("span.mapping")).hasCount(3);
+            Locator more = listeners.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("+5 more"));
+            assertThat(more).hasAttribute("aria-expanded", "false");
+
+            more.click();
+
+            assertThat(listeners.locator("span.mapping")).hasCount(8);
+            Locator fewer = listeners.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Show fewer"));
+            assertThat(fewer).hasAttribute("aria-expanded", "true");
+
+            fewer.click();
+
+            assertThat(listeners.locator("span.mapping")).hasCount(3);
         }
 
     }

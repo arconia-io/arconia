@@ -24,6 +24,14 @@ class MappingItemTests {
     }
 
     @Test
+    void itemShowsAllItsMappingsUnlessToldOtherwise() {
+        MappingItem item = MappingItem.builder().label("Ports").mapping("5432", "54321").build();
+
+        assertThat(item.getCollapseAfter()).isNull();
+        assertThat(MappingItem.builder().label("Ports").mapping("5432", "54321").collapseAfter(6).build().getCollapseAfter()).isEqualTo(6);
+    }
+
+    @Test
     void blankIconAndDescriptionAreLeftOut() {
         MappingItem item = MappingItem.builder().label("Ports").mapping("5432", "54321").icon(" ").description("").build();
 
@@ -39,7 +47,8 @@ class MappingItemTests {
                 .hasSameHashCodeAs(MappingItem.builder().label("Ports").mapping("5432", "54321").build());
         assertThat(item).isNotEqualTo(MappingItem.builder().label("Ports").mapping("5432", "5432").build())
                 .isNotEqualTo(MappingItem.builder().label("Other").mapping("5432", "54321").build())
-                .isNotEqualTo(MappingItem.builder().label("Ports").mapping("5432", "54321").icon("network").build());
+                .isNotEqualTo(MappingItem.builder().label("Ports").mapping("5432", "54321").icon("network").build())
+                .isNotEqualTo(MappingItem.builder().label("Ports").mapping("5432", "54321").collapseAfter(6).build());
     }
 
     @Test
@@ -54,6 +63,8 @@ class MappingItemTests {
                 .withMessage("to cannot be null or empty");
         assertThatIllegalArgumentException().isThrownBy(() -> MappingItem.builder().label("Ports").mapping("5432", "54321").icon("Net Work").build())
                 .withMessage("icon 'Net Work' can only contain lowercase letters, digits, and single hyphens between them");
+        assertThatIllegalArgumentException().isThrownBy(() -> MappingItem.builder().label("Ports").mapping("5432", "54321").collapseAfter(0).build())
+                .withMessage("collapseAfter of the item 'Ports' must be greater than 0");
     }
 
 }

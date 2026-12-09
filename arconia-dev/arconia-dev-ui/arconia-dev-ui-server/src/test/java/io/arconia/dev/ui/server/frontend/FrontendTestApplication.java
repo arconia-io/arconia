@@ -53,6 +53,10 @@ class FrontendTestApplication {
                                 InfoItem.builder().label("Cache manager").values(List.of("cacheManager", "ConcurrentMapCacheManagerOfTheCatalog")).code(true).build(),
                                 MappingItem.builder().label("Ports").mapping("5432", "54321").mapping("8080", "8080")
                                         .description("The ports of the catalog, each with the port of this machine.").build(),
+                                MappingItem.builder().label("Listeners").mapping("9001", "59001").mapping("9002", "59002")
+                                        .mapping("9003", "59003").mapping("9004", "59004").mapping("9005", "59005")
+                                        .mapping("9006", "59006").mapping("9007", "59007").mapping("9008", "59008")
+                                        .collapseAfter(3).build(),
                                 LinkItem.of("Console", "https://catalog.example.com"),
                                 LinkItem.of("Dashboards", "https://catalog.example.com/dashboards", "chart-spline"),
                                 LogItem.of("Access log", FrontendTestApplication::accessLog),

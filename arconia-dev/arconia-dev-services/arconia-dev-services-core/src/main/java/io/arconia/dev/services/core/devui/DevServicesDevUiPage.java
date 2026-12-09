@@ -39,6 +39,13 @@ public final class DevServicesDevUiPage {
 
     private static final int SHORT_ID_LENGTH = 12;
 
+    /**
+     * How many ports a card shows at first: two rows, which is enough for most dev services.
+     * A container with more, such as an emulator of many cloud services, shows the others on
+     * request.
+     */
+    static final int VISIBLE_PORTS = 6;
+
     private static final Tag DISCOVERED = new Tag("Discovered", "Another application started this container. This one only connects to it.");
 
     private static final Tag SHARED = new Tag("Shared", "This application started this container, and other applications can connect to it.");
@@ -83,7 +90,8 @@ public final class DevServicesDevUiPage {
                 MappingItem.Builder mappings = MappingItem.builder()
                         .label("Ports")
                         .icon("network")
-                        .description("The ports of the container, each with the port of this machine it is published to.");
+                        .description("The ports of the container, each with the port of this machine it is published to.")
+                        .collapseAfter(VISIBLE_PORTS);
                 ports.forEach((containerPort, localPort) -> mappings.mapping(String.valueOf(containerPort), String.valueOf(localPort)));
                 items.add(mappings.build());
             }

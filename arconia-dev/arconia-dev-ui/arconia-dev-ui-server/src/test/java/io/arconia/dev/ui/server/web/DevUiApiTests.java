@@ -641,7 +641,7 @@ class DevUiApiTests {
                 .title("Services")
                 .cards(() -> List.of(Card.builder().id("redis").title("Redis")
                         .items(MappingItem.builder().label("Ports").mapping("6379", "56379").mapping("8001", "8001").icon("network")
-                                .description("The ports of the container.").build(),
+                                .description("The ports of the container.").collapseAfter(6).build(),
                                 MappingItem.builder().label("Volumes").mapping("/data", "/tmp/redis").build())
                         .build()))
                 .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
@@ -669,7 +669,8 @@ class DevUiApiTests {
                           "mappings": [
                             { "from": "6379", "to": "56379" },
                             { "from": "8001", "to": "8001" }
-                          ]
+                          ],
+                          "collapseAfter": 6
                         },
                         {
                           "type": "mapping",
