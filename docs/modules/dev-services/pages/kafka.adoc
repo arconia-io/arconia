@@ -23,7 +23,7 @@ In dev mode, applications running at the same time share one Kafka Dev Service b
 
 == Reaching Kafka from Other Containers
 
-When the xref:guides/configuration.adoc#_shared_network[shared network] is enabled, other containers can't use Kafka at `kafka:9092`: the broker answers on that port with the address it advertises to the application, on the host, which is not reachable from inside a container. Add a listener for the other containers with a `DevServiceContainerCustomizer` (see xref:guides/configuration.adoc#_programmatic_customization[Programmatic Customization]), and point them at it:
+On the xref:guides/configuration.adoc#_shared_network[shared network], a container can't use Kafka at `kafka:9092`. Kafka tells every client to connect back through the address meant for your application, `localhost` with a published port, which doesn't work from inside a container. To let other containers use Kafka, open a second address for them with a `DevServiceContainerCustomizer` (see xref:guides/configuration.adoc#_programmatic_customization[Programmatic Customization]), and point them at it, here `kafka:19092`:
 
 [source,java]
 ----
