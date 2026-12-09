@@ -85,7 +85,7 @@ class ReuseDecisionTests {
         enableDevMode();
 
         // A reusable container on the shared network would never be found again by Testcontainers
-        // (the reuse hash includes the network, created anew with every run) and would be left running.
+        // (the reuse hash includes the network, and a new one is created with every run) and would be left running.
         var decision = ReuseDecision.decide(serviceSpec(TestDevServicesProperties.TESTCONTAINERS), () -> true, true);
 
         assertThat(decision.effective()).isEqualTo(ReuseStrategy.NONE);

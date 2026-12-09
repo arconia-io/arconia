@@ -445,7 +445,7 @@ class DevServicesRegistryTests {
             var container = beanFactory.getBean(BeanName.CONTAINER.of("postgres"), GenericContainer.class);
 
             // A reusable container on the shared network would be left running after every run,
-            // since the Testcontainers reuse hash includes the network, created anew with every run.
+            // since the Testcontainers reuse hash includes the network, and a new one is created with every run.
             assertThat(container.isShouldBeReused()).isFalse();
             assertThat(container.getNetwork()).isNotNull();
         }
