@@ -46,7 +46,9 @@ Declare the bean in the module holding your Dev Service customizations (see xref
 
 == Quieting the Testcontainers Logs
 
-Testcontainers logs its own progress (connecting to the container runtime, pulling images, starting containers) at info level, next to the startup message of each Dev Service. To keep only the Arconia messages, set `logging.level.org.testcontainers=WARN` and `logging.level.tc=WARN`.
+In dev mode, the Dev Services set `logging.level.org.testcontainers` to `WARN` by default, so Testcontainers doesn't log its own setup, such as connecting to the container runtime. It still logs a few lines for each container it creates and starts, under the `tc` loggers, which show the progress while an image is pulled. To keep only the Arconia messages, set `logging.level.tc=WARN` too.
+
+To see everything Testcontainers logs again, for example when it can't connect to your container runtime, set `logging.level.org.testcontainers=INFO`. Your own setting always takes precedence over the default. In tests, Testcontainers logs at the level your configuration sets, at `INFO` unless you change it.
 
 == Podman Closing Idle Connections
 

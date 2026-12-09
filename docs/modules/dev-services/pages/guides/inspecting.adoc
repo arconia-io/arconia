@@ -30,7 +30,7 @@ The following lines show a container started by another application, a container
 
 The links are declared by each Dev Service and resolved against the container it runs in, whether the application started it or discovered it. They point to the endpoints you use yourself, from a browser or a tool. The endpoints the application is connected to automatically, such as the ones receiving its telemetry, are not among them. The same information is available programmatically through the `devservices` actuator endpoint (see xref:guides/inspecting.adoc#_actuator[Actuator]), for each service under a `links` list of `label` and `url`, together with all the host ports the container publishes.
 
-The messages are written by the `io.arconia.dev.services.startup` logger. To keep only them, quiet the logging of Testcontainers (see xref:guides/troubleshooting.adoc[Troubleshooting]).
+The messages are written by the `io.arconia.dev.services.startup` logger. In dev mode, Testcontainers only adds a few lines about each container next to them. To keep only the Arconia messages, see xref:guides/troubleshooting.adoc#_quieting_the_testcontainers_logs[Quieting the Testcontainers Logs].
 
 == Dev UI
 
