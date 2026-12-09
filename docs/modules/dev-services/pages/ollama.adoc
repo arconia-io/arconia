@@ -104,7 +104,7 @@ If you want your application to use a real OpenAI endpoint in dev or test mode, 
 
 The Ollama container uses the GPUs of the host when Docker has the NVIDIA runtime, as on Linux with the https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/index.html[NVIDIA Container Toolkit]. On macOS, containers can't use the GPU: for faster inference, run the Ollama application on your machine, which the Dev Service detects and uses instead of a container.
 
-On Windows, the container starts without GPU access. Docker Desktop declares the NVIDIA runtime even on machines without an NVIDIA GPU, and the container would then fail to start (see https://github.com/testcontainers/testcontainers-java/issues/9287[testcontainers-java#9287]). For GPU inference on Windows, run the Ollama application, or, if your machine has an NVIDIA GPU, give the container access to it with a customizer (see xref:guides/configuration.adoc#_programmatic_customization[Programmatic Customization]):
+On Windows, and whenever Docker runs on WSL2, such as for an application in a WSL2 distribution, the container starts without GPU access. Docker Desktop declares the NVIDIA runtime even on machines without an NVIDIA GPU, and the container would then fail to start (see https://github.com/testcontainers/testcontainers-java/issues/9287[testcontainers-java#9287]). For GPU inference on Windows, run the Ollama application, or, if your machine has an NVIDIA GPU, give the container access to it with a customizer (see xref:guides/configuration.adoc#_programmatic_customization[Programmatic Customization]):
 
 [source,java]
 ----
