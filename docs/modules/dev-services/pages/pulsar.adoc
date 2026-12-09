@@ -8,10 +8,10 @@ A service providing an https://pulsar.apache.org[Apache Pulsar] messaging and st
 This Dev Service is incubating, and its future is open. Spring Boot is handing its Apache Pulsar support over to the https://github.com/apache/pulsar-spring[Apache Pulsar project] and removes its own in Spring Boot 4.4. Whether this Dev Service will follow it there hasn't been decided yet. If you use it and would like it to stay, https://github.com/arconia-io/arconia/issues[let us know]. Until then, its features and configuration may change in any release, without a deprecation period (see xref:ROOT:stability.adoc[Stability and Versioning]).
 ====
 
-It works with Spring Boot libraries that support Apache Pulsar, including:
+It works with the following libraries. Add the starter of each one your application uses:
 
-* https://spring.io/projects/spring-pulsar[Spring for Apache Pulsar]
-* https://spring.io/projects/spring-cloud-stream[Spring Cloud Stream]
+* https://spring.io/projects/spring-pulsar[Spring for Apache Pulsar] (`spring-boot-starter-pulsar`)
+* https://spring.io/projects/spring-cloud-stream[Spring Cloud Stream] (`spring-cloud-stream-binder-pulsar`)
 
 == Dependencies
 
@@ -23,17 +23,19 @@ include::partial$running-application.adoc[]
 
 Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration.
 
-By default, when running the application in dev mode, multiple applications running simultaneously use the same Pulsar Dev Service: the application connects to a running Pulsar Dev Service started by another application if available, or else starts its own that other applications can discover in turn. To always start a container for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
+In dev mode, applications running at the same time share one Pulsar Dev Service by default (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]). To start a Dev Service for the application alone, set `arconia.dev.services.{service-name}.reuse-strategy` to `none`.
 
 == Accessing the Admin API
 
 The application logs show a link to the Pulsar HTTP admin API, which lists the tenants of the Pulsar instance.
 
-[source,logs]
+[source,log]
 ----
 ...i.a.d.s.startup  : Dev Service 'pulsar' is ready in container <container-id> (apachepulsar/pulsar, localhost:<port>, reuse-strategy: framework)
 ...i.a.d.s.startup  : Dev Service 'pulsar' links: Pulsar Admin API: http://localhost:<port>/admin/v2/tenants
 ----
+
+include::partial$dev-ui-links.adoc[]
 
 To manage the instance with the `pulsar-admin` CLI, pass the part of the link before `/admin` as the admin URL: `pulsar-admin --admin-url http://localhost:<port> topics list public/default`.
 
@@ -70,7 +72,7 @@ You can configure the Dev Service via configuration properties. Broker settings 
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `framework`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:guides/reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `120s`

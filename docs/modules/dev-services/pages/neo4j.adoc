@@ -3,10 +3,12 @@
 
 A service providing a https://neo4j.com[Neo4j] graph database for development and testing purposes. It runs the Community edition of Neo4j.
 
-It works with Spring Boot libraries that support Neo4j, including:
+It works with the following libraries. Add the starter of each one your application uses:
 
-* https://spring.io/projects/spring-ai[Spring AI] (Vector Store)
-* https://spring.io/projects/spring-data-neo4j[Spring Data Neo4j]
+* https://docs.spring.io/spring-boot/reference/data/nosql.html#data.nosql.neo4j[Neo4j Java Driver] (`spring-boot-starter-neo4j`)
+* https://spring.io/projects/spring-data-neo4j[Spring Data Neo4j] (`spring-boot-starter-data-neo4j`)
+* https://docs.spring.io/spring-ai/reference/api/vectordbs/neo4j.html[Spring AI Neo4j Vector Store] (`spring-ai-starter-vector-store-neo4j`)
+* https://docs.spring.io/spring-ai/reference/api/chat-memory.html[Spring AI Neo4j Chat Memory] (`spring-ai-starter-model-chat-memory-repository-neo4j`)
 
 == Dependencies
 
@@ -18,17 +20,19 @@ include::partial$running-application.adoc[]
 
 Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration, and so do `@DataNeo4jTest` test slices.
 
-By default, each application starts its own Neo4j Dev Service. To let multiple applications running simultaneously in dev mode use the same one, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `framework`: the application connects to a running Neo4j Dev Service started by another application if available, or else starts its own that other applications can discover in turn. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
+Each application starts its own Neo4j Dev Service. To share one between applications running at the same time in dev mode, set `arconia.dev.services.{service-name}.reuse-strategy` to `framework` (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]).
 
 == Accessing Neo4j Browser
 
 Neo4j Browser lets you run Cypher queries and explore your graph. The application logs show its URL.
 
-[source,logs]
+[source,log]
 ----
 ...i.a.d.s.startup  : Dev Service 'neo4j' is ready in container <container-id> (neo4j, localhost:<port>)
 ...i.a.d.s.startup  : Dev Service 'neo4j' links: Neo4j Browser: http://localhost:<port>/browser/
 ----
+
+include::partial$dev-ui-links.adoc[]
 
 Neo4j Browser fills in the address of the database for you. The database runs without authentication, so leave the password empty and select *Connect*.
 
@@ -65,7 +69,7 @@ You can configure the Dev Service via configuration properties. The database run
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `none`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:guides/reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `120s`

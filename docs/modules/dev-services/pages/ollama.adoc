@@ -3,9 +3,10 @@
 
 A service providing an https://ollama.com[Ollama] model inference service for development and testing purposes.
 
-It works with Spring Boot libraries that support Ollama, including:
+It works with the following libraries. Add the starter of each one your application uses:
 
-* https://spring.io/projects/spring-ai[Spring AI] (Ollama, OpenAI)
+* https://docs.spring.io/spring-ai/reference/api/chat/ollama-chat.html[Spring AI Ollama] (`spring-ai-starter-model-ollama`)
+* https://docs.spring.io/spring-ai/reference/api/chat/openai-chat.html[Spring AI OpenAI], through the OpenAI-compatible API of Ollama (`spring-ai-starter-model-openai`)
 
 [NOTE]
 ====
@@ -22,7 +23,7 @@ include::partial$running-application.adoc[]
 
 Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration.
 
-By default, when running the application in dev mode, multiple applications running simultaneously use the same Ollama Dev Service: the application connects to a running Ollama Dev Service started by another application if available, or else starts its own that other applications can discover in turn. This works for applications using the Spring AI Ollama module, the OpenAI-compatible integration, or both. To always start a container for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
+In dev mode, applications running at the same time share one Ollama Dev Service by default (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]). This works for applications using the Spring AI Ollama module, the OpenAI-compatible integration, or both. To start a Dev Service for the application alone, set `arconia.dev.services.{service-name}.reuse-strategy` to `none`.
 
 == Pulling Models
 
@@ -32,6 +33,10 @@ With the Spring AI Ollama module, Spring AI pulls the models your application is
 
 The Spring AI OpenAI module, which connects to Ollama through the xref:_spring_ai_openai_compatibility[OpenAI-compatible integration], can't pull models. List the models it needs in the `models` property instead, and the Dev Service pulls them before the application connects to Ollama. They are pulled in the order they are declared. A model Ollama already has, as with a reused container, a mounted model store, or a native service, is not pulled again, so the application then starts without reaching the model registry, even offline. In a container started by another application, the other models are left as they are.
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -39,9 +44,17 @@ arconia:
     services:
       ollama:
         models:
-          - qwen3:0.6b
-          - nomic-embed-text:v1.5
+          - granite4.2:3b
+          - granite-embedding:30m
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.ollama.models=granite4.2:3b,granite-embedding:30m
+----
+======
 
 If a pull takes longer than 5 minutes, the application fails to start. For larger models or slower connections, increase the `pull-timeout` property.
 
@@ -49,6 +62,10 @@ If a pull takes longer than 5 minutes, the application fails to start. For large
 ====
 The first pull downloads the entire model and can take a long time. To keep the downloaded models across application runs and tests, mount a host directory as the model store of Ollama. Mount only the `models` directory: the rest of the `.ollama` directory holds the private key of your Ollama installation.
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -59,6 +76,15 @@ arconia:
           - host-path: ${user.home}/.ollama/models
             container-path: /root/.ollama/models
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.ollama.volumes[0].host-path=${user.home}/.ollama/models
+arconia.dev.services.ollama.volumes[0].container-path=/root/.ollama/models
+----
+======
 
 Setting the `reuse-strategy` property to `testcontainers` also avoids the cost at every application restart in dev mode, but the container is then no longer discoverable by other applications, and it doesn't apply to tests.
 ====
@@ -78,7 +104,7 @@ If you want your application to use a real OpenAI endpoint in dev or test mode, 
 
 The Ollama container uses the GPUs of the host when Docker has the NVIDIA runtime, as on Linux with the https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/index.html[NVIDIA Container Toolkit]. On macOS, containers can't use the GPU: for faster inference, run the Ollama application on your machine, which the Dev Service detects and uses instead of a container.
 
-On Windows, the container starts without GPU access. Docker Desktop declares the NVIDIA runtime even on machines without an NVIDIA GPU, and the container would then fail to start (see https://github.com/testcontainers/testcontainers-java/issues/9287[testcontainers-java#9287]). For GPU inference on Windows, run the Ollama application, or, if your machine has an NVIDIA GPU, give the container access to it with a customizer (see xref:configuration.adoc#_programmatic_customization[Programmatic Customization]):
+On Windows, the container starts without GPU access. Docker Desktop declares the NVIDIA runtime even on machines without an NVIDIA GPU, and the container would then fail to start (see https://github.com/testcontainers/testcontainers-java/issues/9287[testcontainers-java#9287]). For GPU inference on Windows, run the Ollama application, or, if your machine has an NVIDIA GPU, give the container access to it with a customizer (see xref:guides/configuration.adoc#_programmatic_customization[Programmatic Customization]):
 
 [source,java]
 ----
@@ -129,7 +155,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `framework`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:guides/reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `120s`

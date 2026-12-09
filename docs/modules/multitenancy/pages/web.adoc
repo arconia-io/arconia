@@ -128,6 +128,10 @@ Anything that runs during authentication and reads the tenant context requires t
 
 In these modes the tenant comes from the request itself, so nothing is gained by waiting for authentication. When authentication needs the tenant, bind it before the security filter chain. The simplest way is to lower the filter order, since Spring Security registers its filter chain at order `-100`:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -137,6 +141,14 @@ arconia:
         filter:
           order: -101
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.resolution.http.filter.order=-101
+----
+======
 
 The filter stays registered as a standard servlet filter, so no further configuration is needed. The tenant is then resolved for every request reaching the filter, including the login and OAuth2 redirect endpoints. Those are part of the ignored paths by default, so authentication keeps working, but any other endpoint that must be reachable before a tenant is known has to be added to the ignored paths as well.
 
@@ -232,6 +244,10 @@ Patterns are matched against the path within the application, so they keep worki
 
 You can add additional paths to ignore without replacing the defaults:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -244,8 +260,20 @@ arconia:
             - /public/**
 ----
 
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.resolution.http.filter.additional-ignore-paths=/health,/public/**
+----
+======
+
 You can also replace the default ignored paths entirely:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -258,10 +286,22 @@ arconia:
             - /public/**
 ----
 
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.resolution.http.filter.ignore-paths=/actuator/**,/public/**
+----
+======
+
 === Disabling the Filter
 
 You can disable the tenant context filter while keeping the rest of the multitenancy configuration active, including the resolver beans, which you can then use from your own filter:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -271,6 +311,14 @@ arconia:
         filter:
           enabled: false
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.resolution.http.filter.enabled=false
+----
+======
 
 To remove the resolvers as well, disable HTTP tenant resolution altogether with `arconia.multitenancy.resolution.http.enabled=false`.
 

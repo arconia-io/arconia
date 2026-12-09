@@ -3,7 +3,11 @@
 
 A service providing https://arize.com/docs/phoenix[Arize Phoenix], an AI Observability and Evaluation platform based on OpenTelemetry and OpenInference, for development and testing purposes.
 
-It works with xref:opentelemetry:index.adoc[Arconia OpenTelemetry] (`arconia-opentelemetry-spring-boot-starter`).
+It works with the following library. Add its starter to your application:
+
+* xref:opentelemetry:index.adoc[Arconia OpenTelemetry] (`arconia-opentelemetry-spring-boot-starter`)
+
+For Spring AI applications, use it together with the xref:observability:semantic-conventions/openinference.adoc[OpenInference Semantic Conventions].
 
 [NOTE]
 ====
@@ -23,9 +27,9 @@ include::partial$dependencies.adoc[]
 
 include::partial$running-application.adoc[]
 
-The Dev Service only starts when the application exports traces via OTLP, since it would receive nothing otherwise. The xref:opentelemetry:index.adoc#_testing[Arconia OpenTelemetry Spring Boot Starter for testing] turns off the export of telemetry in tests, so the Dev Service is skipped there. For the tests that verify the telemetry the application exports, turn the export back on with the `spring.test.tracing.export` property, preferably in a configuration shared by those tests, such as a dedicated profile, so that they share one application context and one container (see xref:connections-and-lifecycle.adoc#_dev_services_in_test_mode[Dev Services in Test Mode]).
+The Dev Service only starts when the application exports traces via OTLP, since it would receive nothing otherwise. The xref:opentelemetry:index.adoc#_testing[Arconia OpenTelemetry Spring Boot Starter for testing] turns off the export of telemetry in tests, so the Dev Service is skipped there. For the tests that verify the telemetry the application exports, turn the export back on with the `spring.test.tracing.export` property, preferably in a configuration shared by those tests, such as a dedicated profile, so that they share one application context and one container (see xref:guides/testing.adoc#_observability_dev_services_in_tests[Observability Dev Services in Tests]).
 
-By default, when running the application in dev mode, multiple applications running simultaneously use the same Phoenix Dev Service: the application connects to a running Phoenix Dev Service started by another application if available, or else starts its own that other applications can discover in turn. To always start a container for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
+In dev mode, applications running at the same time share one Phoenix Dev Service by default (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]). To start a Dev Service for the application alone, set `arconia.dev.services.{service-name}.reuse-strategy` to `none`.
 
 By default, traces are exported via OTLP using the HTTP/Protobuf format.
 
@@ -33,11 +37,13 @@ By default, traces are exported via OTLP using the HTTP/Protobuf format.
 
 The application logs show the URL of the Arize Phoenix UI.
 
-[source,logs]
+[source,log]
 ----
 ...i.a.d.s.startup  : Dev Service 'phoenix' is ready in container <container-id> (arizephoenix/phoenix, localhost:<port>, reuse-strategy: framework)
 ...i.a.d.s.startup  : Dev Service 'phoenix' links: Phoenix UI: http://localhost:<port>
 ----
+
+include::partial$dev-ui-links.adoc[]
 
 == Configuring the Dev Service
 
@@ -72,7 +78,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `framework`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:guides/reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `120s`

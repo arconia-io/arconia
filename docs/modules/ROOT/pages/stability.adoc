@@ -60,7 +60,7 @@ The compatibility of a stable module covers its whole public surface:
 
 == Versioning
 
-Arconia versions have the form `MAJOR.MINOR.PATCH`. Like the ones of Spring Boot, they tell you how much effort an upgrade takes.
+Arconia versions have the form `MAJOR.MINOR.PATCH`. Like Spring Boot versions, they tell you how much effort an upgrade takes.
 
 * A patch release, such as 1.0.1, is a drop-in replacement for the previous patch releases of its minor version. It fixes bugs, upgrades dependencies to their latest patch versions, and can bring small improvements that don't change existing behavior. It never breaks the public surface of a stable module, so you can always upgrade to the latest patch release of your minor version.
 * A minor release, such as 1.1.0, brings new features. Upgrading to it takes little effort as long as your application doesn't use deprecated APIs, since it can change the public surface of a stable module only after a deprecation period (see <<_deprecations>>).

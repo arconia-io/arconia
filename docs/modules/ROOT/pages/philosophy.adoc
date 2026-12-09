@@ -68,7 +68,7 @@ When Spring Boot gains a feature that Arconia provides, Arconia aligns with it, 
 
 A few principles apply to every Arconia feature:
 
-* *The best code is the one you're not responsible for.* Code that you write, generate, or have an agent write ends up in your codebase, and then it's yours to maintain. What a library provides out of the box is the library's to maintain.
+* *The best code is the code you're not responsible for.* Code that you write, generate, or have an agent write ends up in your codebase, and then it's yours to maintain. What a library provides out of the box is the library's to maintain.
 * *It works with no configuration.* A feature does the sensible thing as soon as you add its dependency, and you configure only what you want to change.
 * *It builds on Spring Boot.* Arconia uses the extension points of Spring Boot, such as starters, auto-configuration, and service connections, instead of mechanisms of its own.
 * *It follows open standards.* Where a standard exists, such as OpenTelemetry, Arconia implements it as specified rather than inventing its own.

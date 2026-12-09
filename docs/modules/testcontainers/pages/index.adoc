@@ -102,7 +102,7 @@ Langfuse and OpenLIT need other services to run, such as a database. Their conta
 * The images of the supporting containers are set on the main container, via methods such as `withPostgresImage()`, and can have any name.
 * The startup timeout set via `withStartupTimeout()` applies to each of the containers in turn.
 * All the containers join the network set via `withNetwork()`. Without one, the main container creates a network for them and removes it when it stops. The supporting containers have fixed network aliases, so run one such container per network.
-* The containers are started and removed as one. If any of them fails to start, all of them are removed, so that the next run starts them anew.
+* The containers are started and removed as one. If any of them fails to start, all of them are removed, so that the next run starts fresh containers.
 
 With `withReuse(true)`, and reuse enabled in the Testcontainers configuration (`testcontainers.reuse.enable=true` in `~/.testcontainers.properties`), the supporting containers are reused too, and keep running after your tests end. Unless you set a network, they join a named one that stays after they stop, so that they find it again on the next run. A failed start still removes all of them, the reused ones and their data included. When you change the image of the service, the next run starts it in a new container next to the previous one, with the same supporting containers: remove the containers of the previous version, and the network once you no longer need it.
 
@@ -124,7 +124,3 @@ public class TestcontainersConfiguration {
 ----
 
 TIP: The xref:dev-services:index.adoc[Arconia Dev Services] run the same containers in a Spring Boot application with no code, both in dev mode and in tests, and connect the application to them.
-
-== Getting Help
-
-If a container doesn't work with a newer image of its service, or you miss a service, https://github.com/arconia-io/arconia/issues[open an issue].

@@ -36,6 +36,10 @@ include::ROOT:partial$bom.adoc[]
 
 2. Point the data source to a database file, and have Spring Boot run the schema script at startup, which it doesn't do by default for SQLite:
 +
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 spring:
@@ -45,6 +49,15 @@ spring:
     init:
       mode: always
 ----
+
+Properties::
++
+[source,properties]
+----
+spring.datasource.url=jdbc:sqlite:books.db
+spring.sql.init.mode=always
+----
+======
 +
 SQLite creates the `books.db` file in the working directory at the first connection. A file in another directory, such as `./data/books.db`, needs that directory to exist (see <<_configuration>>).
 
@@ -79,12 +92,24 @@ The data is stored in the `books.db` file and kept across application runs. Befo
 
 Configure the data source to point at an SQLite database file. The SQLite JDBC driver applies the https://www.sqlite.org/pragma.html[pragmas] set as parameters of the JDBC URL to each connection it opens.
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 spring:
   datasource:
     url: "jdbc:sqlite:./data/app.db?journal_mode=WAL&synchronous=NORMAL&busy_timeout=5000&foreign_keys=true"
 ----
+
+Properties::
++
+[source,properties]
+----
+spring.datasource.url=jdbc:sqlite:./data/app.db?journal_mode=WAL&synchronous=NORMAL&busy_timeout=5000&foreign_keys=true
+----
+======
 
 SQLite creates the database file when it doesn't exist, but not the directory containing it. Opening a connection fails with an `SQLITE_CANTOPEN` error when the directory is missing.
 
@@ -111,6 +136,10 @@ Spring Boot configures a pool of up to 10 connections. In write-ahead logging mo
 
 SQLite creates a separate https://www.sqlite.org/inmemorydb.html[in-memory database] for each connection, so the connections of a pool don't see each other's data. To use an in-memory database, limit the pool to a single connection and keep that connection open for the lifetime of the application.
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 spring:
@@ -121,12 +150,26 @@ spring:
       max-lifetime: 0
 ----
 
+Properties::
++
+[source,properties]
+----
+spring.datasource.url=jdbc:sqlite::memory:
+spring.datasource.hikari.maximum-pool-size=1
+spring.datasource.hikari.max-lifetime=0
+----
+======
+
 For tests, consider a database file in a temporary directory instead, as described in <<_testing>>.
 
 === Schema Initialization
 
 Spring Boot doesn't consider SQLite an embedded database, so it doesn't run the `schema.sql` and `data.sql` scripts by default. Enable them explicitly, or manage the schema with a database migration tool such as https://docs.spring.io/spring-boot/how-to/data-initialization.html#howto.data-initialization.migration-tool.flyway[Flyway].
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 spring:
@@ -134,6 +177,14 @@ spring:
     init:
       mode: always
 ----
+
+Properties::
++
+[source,properties]
+----
+spring.sql.init.mode=always
+----
+======
 
 === Testing
 

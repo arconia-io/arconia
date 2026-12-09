@@ -9,10 +9,10 @@ A service providing a Grafana LGTM observability platform based on OpenTelemetry
 * https://prometheus.io[Prometheus] for storing and querying metrics.
 * https://grafana.com/oss/tempo[Grafana Tempo] for storing and querying traces.
 
-It works with the libraries that export OpenTelemetry data over OTLP, including:
+It works with the following libraries, which export OpenTelemetry data over OTLP. Add the starter of the one your application uses:
 
-* xref:opentelemetry:index.adoc[Arconia OpenTelemetry] (`arconia-opentelemetry-spring-boot-starter`).
-* The OpenTelemetry support of Spring Boot (`spring-boot-starter-opentelemetry`).
+* xref:opentelemetry:index.adoc[Arconia OpenTelemetry] (`arconia-opentelemetry-spring-boot-starter`)
+* https://docs.spring.io/spring-boot/reference/actuator/observability.html#actuator.observability.opentelemetry[Spring Boot OpenTelemetry] (`spring-boot-starter-opentelemetry`)
 
 The Dev Service provides the connection details of the library your application uses, both when the application starts the container and when it connects to a Grafana LGTM Dev Service started by another application. For a library without Spring Boot connection details, such as the https://opentelemetry.io/docs/zero-code/java/agent/[OpenTelemetry Java agent], bind the OTLP ports of the Dev Service to fixed ports on the host with the `otlp-http-port` and `otlp-grpc-port` properties, and point the library to them. For example, with `arconia.dev.services.{service-name}.otlp-http-port=4318`, the OpenTelemetry Java agent sends its data to the Dev Service with its default configuration.
 
@@ -29,19 +29,21 @@ include::partial$dependencies.adoc[]
 
 include::partial$running-application.adoc[]
 
-With Arconia OpenTelemetry, the Dev Service only starts when the application exports logs, metrics, or traces via OTLP, since it would receive nothing otherwise. With another library, the Dev Service always starts, in tests too, since how the application exports its telemetry is not known: disable it with the `arconia.dev.services.{service-name}.enabled` property when the application doesn't use it, for example in the configuration of your tests. The xref:opentelemetry:index.adoc#_testing[Arconia OpenTelemetry Spring Boot Starter for testing] turns off the export of telemetry in tests, so the Dev Service is skipped there. For the tests that verify the telemetry the application exports, turn the export back on with the `spring.test.logging.export`, `spring.test.metrics.export`, and `spring.test.tracing.export` properties, preferably in a configuration shared by those tests, such as a dedicated profile, so that they share one application context and one container (see xref:connections-and-lifecycle.adoc#_dev_services_in_test_mode[Dev Services in Test Mode]).
+With Arconia OpenTelemetry, the Dev Service only starts when the application exports logs, metrics, or traces via OTLP, since it would receive nothing otherwise. With another library, the Dev Service always starts, in tests too, since how the application exports its telemetry is not known: disable it with the `arconia.dev.services.{service-name}.enabled` property when the application doesn't use it, for example in the configuration of your tests. The xref:opentelemetry:index.adoc#_testing[Arconia OpenTelemetry Spring Boot Starter for testing] turns off the export of telemetry in tests, so the Dev Service is skipped there. For the tests that verify the telemetry the application exports, turn the export back on with the `spring.test.logging.export`, `spring.test.metrics.export`, and `spring.test.tracing.export` properties, preferably in a configuration shared by those tests, such as a dedicated profile, so that they share one application context and one container (see xref:guides/testing.adoc#_observability_dev_services_in_tests[Observability Dev Services in Tests]).
 
-By default, when running the application in dev mode, multiple applications running simultaneously use the same Grafana LGTM Dev Service: the application connects to a running Grafana LGTM Dev Service started by another application if available, or else starts its own that other applications can discover in turn. To always start a container for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
+In dev mode, applications running at the same time share one Grafana LGTM Dev Service by default (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]). To start a Dev Service for the application alone, set `arconia.dev.services.{service-name}.reuse-strategy` to `none`.
 
 == Accessing Grafana
 
 The application logs show the URL of the Grafana UI.
 
-[source,logs]
+[source,log]
 ----
 ...i.a.d.s.startup  : Dev Service 'lgtm' is ready in container <container-id> (grafana/otel-lgtm, localhost:<port>, reuse-strategy: framework)
 ...i.a.d.s.startup  : Dev Service 'lgtm' links: Grafana: http://localhost:<port>, Prometheus: http://localhost:<port>, Tempo MCP: http://localhost:<port>/api/mcp
 ----
+
+include::partial$dev-ui-links.adoc[]
 
 The application exports logs, metrics, and traces to the OpenTelemetry Collector of the Dev Service via OTLP, using the HTTP/Protobuf format by default. The collector stores them in Loki, Prometheus, and Tempo, and Grafana comes with a data source for each of them.
 
@@ -73,61 +75,47 @@ The data sources are linked with each other: a log record links to its trace, an
 
 == Grafana Dashboards
 
-The Dev Service provisions Grafana with dashboards for Spring Boot applications, replacing the ones bundled with the `grafana/otel-lgtm` image. The dashboards are picked for the application:
+The Dev Service sets up Grafana with dashboards made for Spring Boot applications, in place of the ones that come with the `grafana/otel-lgtm` image. You only get the dashboards that fit your application.
 
+Metrics can follow the Micrometer conventions, the Spring Boot default, or the OpenTelemetry semantic conventions. Most dashboards come in a version for each, and the Dev Service picks the one your metrics follow:
+
+* The OpenTelemetry version when `management.observations.conventions` is `open-telemetry`, which the xref:observability:semantic-conventions/opentelemetry.adoc[Arconia OpenTelemetry Semantic Conventions] module sets by default.
+* The Micrometer version otherwise.
+
+[cols="2,4,3"]
 |===
-|Dashboard |Content |Provisioned
+|Dashboard |What it shows |Provisioned for
 
-| JVM (`jvm-micrometer.json`)
+| JVM (`jvm-micrometer.json`, `jvm-opentelemetry.json`)
 | CPU, system load, memory, garbage collection, threads, classes, and buffers.
-| When the JVM metrics follow the Micrometer conventions, the Spring Boot default.
+| All applications.
 
-| JVM (`jvm-opentelemetry.json`)
-| Same as above.
-| When the JVM metrics follow the OpenTelemetry semantic conventions, that is when `management.observations.conventions` is `open-telemetry`, which the xref:observability:semantic-conventions/opentelemetry.adoc[Arconia OpenTelemetry Semantic Conventions] module sets by default.
+| HTTP Server (`http-server-micrometer.json`, `http-server-opentelemetry.json`)
+| Incoming requests: traffic, errors, and duration by route and status code, and the latest failed requests with links to their traces.
+| Spring MVC and Spring WebFlux applications.
 
-| HTTP Server (`http-server-micrometer.json`)
-| Requests handled by the application: traffic, error rate, and duration by route and status code, and the most recent failed requests with links to their traces.
-| For Spring MVC and Spring WebFlux applications whose HTTP metrics follow the Micrometer conventions, the Spring Boot default.
+| HTTP Client (`http-client-micrometer.json`, `http-client-opentelemetry.json`)
+| Outgoing requests: traffic, failures, and duration by server and status code, and the latest failed requests with links to their traces.
+| Applications using `RestClient`, `RestTemplate`, or `WebClient`. `WebClient` always follows the Micrometer conventions, so the OpenTelemetry version doesn't show its requests.
 
-| HTTP Server (`http-server-opentelemetry.json`)
-| Same as above.
-| For Spring MVC and Spring WebFlux applications whose HTTP metrics follow the OpenTelemetry semantic conventions, that is when `management.observations.conventions` is `open-telemetry`, which the xref:observability:semantic-conventions/opentelemetry.adoc#_http[Arconia OpenTelemetry Semantic Conventions] module sets by default.
+| gRPC Server (`grpc-server-micrometer.json`, `grpc-server-opentelemetry.json`)
+| Incoming calls: traffic, errors, and duration by method and status code, and the latest failed calls with links to their traces.
+| Spring gRPC server applications.
 
-| HTTP Client (`http-client-micrometer.json`)
-| Requests sent by the application to other services: traffic, failure rate, and duration by server and status code, and the most recent failed requests with links to their traces.
-| For applications using `RestClient`, `RestTemplate`, or `WebClient` whose HTTP metrics follow the Micrometer conventions, the Spring Boot default.
-
-| HTTP Client (`http-client-opentelemetry.json`)
-| Same as above.
-| For applications using `RestClient` or `RestTemplate` whose HTTP metrics follow the OpenTelemetry semantic conventions, that is when the xref:observability:semantic-conventions/opentelemetry.adoc#_http[Arconia OpenTelemetry Semantic Conventions] module is on the classpath and `management.observations.conventions` is `open-telemetry`, its default with the module. `WebClient` keeps the Micrometer conventions, so its requests don't appear in this dashboard.
-
-| gRPC Server (`grpc-server-micrometer.json`)
-| Calls handled by the application: traffic, error rate, and duration by method and status code, and the most recent failed calls with links to their traces.
-| For Spring gRPC server applications whose gRPC metrics follow the Micrometer conventions, the Spring Boot default.
-
-| gRPC Server (`grpc-server-opentelemetry.json`)
-| Same as above.
-| For Spring gRPC server applications whose gRPC metrics follow the OpenTelemetry semantic conventions, that is when the xref:observability:semantic-conventions/opentelemetry.adoc#_grpc[Arconia OpenTelemetry Semantic Conventions] module is on the classpath and `management.observations.conventions` is `open-telemetry`, its default with the module.
-
-| gRPC Client (`grpc-client-micrometer.json`)
-| Calls sent by the application to other services: traffic, failure rate, and duration by method and status code, and the most recent failed calls with links to their traces.
-| For Spring gRPC client applications whose gRPC metrics follow the Micrometer conventions, the Spring Boot default.
-
-| gRPC Client (`grpc-client-opentelemetry.json`)
-| Same as above.
-| For Spring gRPC client applications whose gRPC metrics follow the OpenTelemetry semantic conventions, that is when the xref:observability:semantic-conventions/opentelemetry.adoc#_grpc[Arconia OpenTelemetry Semantic Conventions] module is on the classpath and `management.observations.conventions` is `open-telemetry`, its default with the module.
+| gRPC Client (`grpc-client-micrometer.json`, `grpc-client-opentelemetry.json`)
+| Outgoing calls: traffic, failures, and duration by method and status code, and the latest failed calls with links to their traces.
+| Spring gRPC client applications.
 
 | Logging (`logging.json`)
 | Log events by level, and the application logs with links to their traces.
-| When Logback is on the classpath, the Spring Boot default.
+| Applications using Logback, the Spring Boot default.
 
 | GenAI (`genai-opentelemetry.json`)
-| Calls to chat and embedding models, failures, durations, token usage, tool executions, ChatClient requests, and the most recent model calls with links to their traces.
-| When the Spring AI telemetry follows the OpenTelemetry GenAI semantic conventions, that is when the xref:observability:semantic-conventions/opentelemetry-ai.adoc[Arconia OpenTelemetry AI Semantic Conventions] module is on the classpath and enabled, whatever the flavor. Failed calls are identified by their `error.type` attribute, so they appear only when the xref:observability:semantic-conventions/opentelemetry.adoc#_errors[error conventions] of the Arconia OpenTelemetry Semantic Conventions module apply too.
+| Chat and embedding model calls with their duration, token usage, and failures, tool executions, `ChatClient` requests, and the latest model calls with links to their traces.
+| Applications using the xref:observability:semantic-conventions/opentelemetry-ai.adoc[Arconia OpenTelemetry AI Semantic Conventions] module, in any flavor.
 |===
 
-Each dashboard lets you select the application and its instance, listing the most recently started instance first. The "Dashboards" menu next to the selectors switches between them, keeping the selection and the time range.
+On every dashboard, you can pick the application and its instance, with the most recently started instance first. The "Dashboards" menu next to these selectors switches to another dashboard and keeps your selection and time range.
 
 === Contributing Dashboards
 
@@ -149,6 +137,10 @@ Set `arconia.dev.services.{service-name}.dashboards.built-in.enabled` to `false`
 
 To open one of the provisioned dashboards as the Grafana home page, set `arconia.dev.services.{service-name}.dashboards.home` to its file name. It must be one of the provisioned dashboards, otherwise the application fails to start.
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -159,7 +151,15 @@ arconia:
           home: orders.json
 ----
 
-NOTE: The dashboards are copied into the container when it starts. When the container is reused across application restarts (see xref:reusing-dev-services.adoc[Reusing Dev Services]), changes to a dashboard file take effect the next time the container is started. When the application connects to a Grafana LGTM Dev Service started by another application, it adds the dashboards that container doesn't have yet, and Grafana shows them within a few seconds. A dashboard with the same file name as one already there is left as that application provisioned it, and so is the home dashboard. Nothing is added when that application turned dashboard provisioning off.
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.lgtm.dashboards.home=orders.json
+----
+======
+
+NOTE: The dashboards are copied into the container when it starts. When the container is reused across application restarts (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]), changes to a dashboard file take effect the next time the container is started. When the application connects to a Grafana LGTM Dev Service started by another application, it adds the dashboards that container doesn't have yet, and Grafana shows them within a few seconds. A dashboard with the same file name as one already there is left as that application provisioned it, and so is the home dashboard. Nothing is added when that application turned dashboard provisioning off.
 
 == Using AI Tools
 
@@ -193,6 +193,10 @@ The `grafana/otel-lgtm` image is configured through environment variables and co
 
 The components of the stack don't write logs by default, so the logs of a failing container say little. Turn on the logs of each component separately, or all of them with `ENABLE_LOGS_ALL`.
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -204,12 +208,25 @@ arconia:
           ENABLE_LOGS_GRAFANA: "true"
 ----
 
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.lgtm.environment.ENABLE_LOGS_OTELCOL=true
+arconia.dev.services.lgtm.environment.ENABLE_LOGS_GRAFANA=true
+----
+======
+
 === Component Configuration
 
 Each component accepts additional command line arguments from an environment variable: `PROMETHEUS_EXTRA_ARGS`, `LOKI_EXTRA_ARGS`, `TEMPO_EXTRA_ARGS`, and `OTELCOL_EXTRA_ARGS`. For deeper changes, replace the configuration file of a component with your own, copied into the container from the classpath or the host filesystem.
 
 The Dev Service already sets `PROMETHEUS_EXTRA_ARGS` to `--enable-feature=created-timestamp-zero-ingestion` and `TEMPO_EXTRA_ARGS` to `--query-frontend.mcp-server.enabled=true`. The arguments you set in either variable are added after these, so a later argument of yours, such as `--query-frontend.mcp-server.enabled=false`, still takes precedence.
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -222,6 +239,16 @@ arconia:
           - source-path: otelcol-config.yaml
             container-path: /otel-lgtm/otelcol-config.yaml
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.lgtm.environment.PROMETHEUS_EXTRA_ARGS=--storage.tsdb.retention.time=7d
+arconia.dev.services.lgtm.resources[0].source-path=otelcol-config.yaml
+arconia.dev.services.lgtm.resources[0].container-path=/otel-lgtm/otelcol-config.yaml
+----
+======
 
 |===
 |Component |Configuration file in the container
@@ -243,6 +270,10 @@ arconia:
 
 The OpenTelemetry Collector of the Dev Service can forward the telemetry it receives to another OTLP/HTTP endpoint, next to storing it locally, which lets you compare the local stack with a hosted observability platform. The per-signal variables `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT`, and `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` take precedence over the general one.
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -254,12 +285,25 @@ arconia:
           OTEL_EXPORTER_OTLP_HEADERS: Authorization=Basic ${OTLP_CREDENTIALS}
 ----
 
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.lgtm.environment.OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.example.com
+arconia.dev.services.lgtm.environment.OTEL_EXPORTER_OTLP_HEADERS=Authorization=Basic ${OTLP_CREDENTIALS}
+----
+======
+
 Keep credentials out of the configuration files you commit, for example by referencing an environment variable as above.
 
 === Grafana
 
 Grafana is configured through its `+GF_*+` environment variables. For example, to pre-install plugins:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -269,6 +313,14 @@ arconia:
         environment:
           GF_PLUGINS_PREINSTALL: grafana-clock-panel
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.lgtm.environment.GF_PLUGINS_PREINSTALL=grafana-clock-panel
+----
+======
 
 == Configuring the Dev Service
 
@@ -303,7 +355,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `framework`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:guides/reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `120s`

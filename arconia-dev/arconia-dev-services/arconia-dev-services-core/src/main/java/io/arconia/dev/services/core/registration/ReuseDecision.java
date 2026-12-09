@@ -17,7 +17,7 @@ record ReuseDecision(ReuseStrategy effective, @Nullable String reason) {
      * Decide the reuse strategy in effect for the given dev service. Reuse only applies in
      * dev mode. The {@code testcontainers} strategy requires reuse to be enabled in the
      * Testcontainers configuration, which the given check reports, and doesn't combine with
-     * the shared network: the network is created anew with every run and the Testcontainers
+     * the shared network: a new network is created with every run and the Testcontainers
      * reuse hash includes it, so a reusable container on the shared network would never be
      * found again and would be left running after every run.
      */

@@ -5,9 +5,11 @@ A service providing https://langfuse.com[Langfuse], an open-source LLM engineeri
 
 * https://langfuse.com[Langfuse] for exploring the traces of AI applications, with the worker processing the ingested data.
 * https://www.postgresql.org[PostgreSQL], https://clickhouse.com[ClickHouse], and https://redis.io[Redis] as the Langfuse backends.
-* xref:floci-aws.adoc[Floci] as the S3-compatible storage for the ingested events and media.
+* https://floci.io[Floci] as the S3-compatible storage for the ingested events and media.
 
-It works with xref:opentelemetry:index.adoc[Arconia OpenTelemetry] (`arconia-opentelemetry-spring-boot-starter`).
+It works with the following library. Add its starter to your application:
+
+* xref:opentelemetry:index.adoc[Arconia OpenTelemetry] (`arconia-opentelemetry-spring-boot-starter`)
 
 For Spring AI applications, use it together with the xref:observability:semantic-conventions/langfuse.adoc[Langfuse Semantic Conventions].
 
@@ -29,9 +31,9 @@ include::partial$dependencies.adoc[]
 
 include::partial$running-application.adoc[]
 
-The Dev Service only starts when the application exports traces via OTLP, since it would receive nothing otherwise. The xref:opentelemetry:index.adoc#_testing[Arconia OpenTelemetry Spring Boot Starter for testing] turns off the export of telemetry in tests, so the Dev Service is skipped there. For the tests that verify the telemetry the application exports, turn the export back on with the `spring.test.tracing.export` property, preferably in a configuration shared by those tests, such as a dedicated profile, so that they share one application context and one container (see xref:connections-and-lifecycle.adoc#_dev_services_in_test_mode[Dev Services in Test Mode]).
+The Dev Service only starts when the application exports traces via OTLP, since it would receive nothing otherwise. The xref:opentelemetry:index.adoc#_testing[Arconia OpenTelemetry Spring Boot Starter for testing] turns off the export of telemetry in tests, so the Dev Service is skipped there. For the tests that verify the telemetry the application exports, turn the export back on with the `spring.test.tracing.export` property, preferably in a configuration shared by those tests, such as a dedicated profile, so that they share one application context and one container (see xref:guides/testing.adoc#_observability_dev_services_in_tests[Observability Dev Services in Tests]).
 
-By default, when running the application in dev mode, multiple applications running simultaneously use the same Langfuse Dev Service: the application connects to a running Langfuse Dev Service started by another application if available, or else starts its own that other applications can discover in turn. The applications using the same Dev Service must use the same `public-key` and `secret-key`. To always start a set of containers for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
+In dev mode, applications running at the same time share one Langfuse Dev Service by default (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]). They must use the same credentials. To start a Dev Service for the application alone, set `arconia.dev.services.{service-name}.reuse-strategy` to `none`.
 
 Starting Langfuse takes longer than most Dev Services, since it runs six containers and applies its database migrations at startup.
 
@@ -39,11 +41,13 @@ Starting Langfuse takes longer than most Dev Services, since it runs six contain
 
 The application logs show the URL of the Langfuse UI.
 
-[source,logs]
+[source,log]
 ----
 ...i.a.d.s.startup  : Dev Service 'langfuse' is ready in container <container-id> (langfuse/langfuse, localhost:<port>, reuse-strategy: framework)
 ...i.a.d.s.startup  : Dev Service 'langfuse' links: Langfuse UI: http://localhost:<port>
 ----
+
+include::partial$dev-ui-links.adoc[]
 
 Sign in with the user created when Langfuse starts: `arconia@example.com` (email) and `password` (password). The traces of the application are in the `Arconia` project.
 
@@ -51,12 +55,16 @@ Langfuse redirects to the URL in its `NEXTAUTH_URL` environment variable, such a
 
 The application sends its traces to Langfuse authenticated with the API keys of the project, `pk-lf-arconia` (public key) and `sk-lf-arconia` (secret key). Use the `public-key` and `secret-key` properties to change them.
 
-NOTE: The Langfuse server closes plaintext HTTP connections that request an upgrade to HTTP/2. The OTLP exporters of Arconia OpenTelemetry send the traces over HTTP/1.1, so no configuration is needed on your side. If you replace the Arconia sender, use one that doesn't request the upgrade, such as the one based on OkHttp. Learn more about xref:opentelemetry:index.adoc#_http[HTTP].
+NOTE: The Langfuse server closes plaintext HTTP connections that request an upgrade to HTTP/2. The OTLP exporters of Arconia OpenTelemetry send the traces over HTTP/1.1, so no configuration is needed on your side. If you replace the Arconia sender, use one that doesn't request the upgrade. Learn more about xref:opentelemetry:index.adoc#_http[HTTP].
 
 == Customizing Langfuse
 
 The organization, project, and user created when Langfuse starts are configured via the Langfuse environment variables, which you can override with the `environment` property. For example, to sign in with a different user:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -67,6 +75,15 @@ arconia:
           LANGFUSE_INIT_USER_EMAIL: me@example.com
           LANGFUSE_INIT_USER_PASSWORD: my-password
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.langfuse.environment.LANGFUSE_INIT_USER_EMAIL=me@example.com
+arconia.dev.services.langfuse.environment.LANGFUSE_INIT_USER_PASSWORD=my-password
+----
+======
 
 Langfuse processes the ingested traces after a delay, which the Dev Service shortens from 15 seconds to 1 second, so that the traces are visible right away. Set the `LANGFUSE_INGESTION_QUEUE_DELAY_MS` environment variable to change it.
 
@@ -103,7 +120,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `framework`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:guides/reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `120s`

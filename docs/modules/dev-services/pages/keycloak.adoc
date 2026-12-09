@@ -3,10 +3,10 @@
 
 A service providing a https://www.keycloak.org[Keycloak] identity and access management server for development and testing purposes.
 
-It configures the Spring Security libraries on the classpath automatically so that a Spring Boot application needs no OAuth2 configuration to get started:
+It works with the following libraries, and configures them so that your application needs no OAuth2 configuration to get started. Add the starter of each one your application uses:
 
-* https://docs.spring.io/spring-security/reference/servlet/oauth2/login/index.html[Spring Security OAuth2 Client], to log users in.
-* https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/index.html[Spring Security OAuth2 Resource Server], to validate access tokens.
+* https://docs.spring.io/spring-security/reference/servlet/oauth2/login/index.html[Spring Security OAuth2 Client], to log users in (`spring-boot-starter-security-oauth2-client`)
+* https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/index.html[Spring Security OAuth2 Resource Server], to validate access tokens (`spring-boot-starter-security-oauth2-resource-server`)
 
 == Dependencies
 
@@ -18,7 +18,7 @@ include::partial$running-application.adoc[]
 
 Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration.
 
-By default, in dev mode, an application connects to a Keycloak Dev Service started by another application if available, or else starts its own. The realm, its client, and the administrator come from the application that starts the container, while each application logs users in with its own `+client.*+` properties. So give every application sharing it the same `+realm.*+` and `+client.*+` configuration, as well as the same `admin-username` and `admin-password`. Otherwise, logins fail with `invalid_client`, or the administrator credentials don't work. To always start a container for the application alone, set `arconia.dev.services.{service-name}.reuse-strategy` to `none`. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
+In dev mode, applications running at the same time share one Keycloak Dev Service by default (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]). With the default settings, this works with no further setup. If you change the `+realm.*+` or `+client.*+` settings, the `admin-username`, or the `admin-password`, change them the same way in every application sharing the Dev Service. The realm, its client, and the administrator come from the application that starts the container, while each application logs users in with its own `+client.*+` properties, so different settings make logins fail with `invalid_client` and the administrator credentials not work. To start a Dev Service for the application alone, set `arconia.dev.services.{service-name}.reuse-strategy` to `none`.
 
 == Accessing Keycloak
 
@@ -39,11 +39,13 @@ The Dev Service imports a realm named `arconia` with a confidential client (id `
 
 The application logs show the URLs of the Keycloak Admin Console, where you can log in as `arconia`/`arconia`, and of the realm's OpenID Connect issuer.
 
-[source,logs]
+[source,log]
 ----
 ...i.a.d.s.startup  : Dev Service 'keycloak' is ready in container <container-id> (quay.io/keycloak/keycloak, localhost:<port>, reuse-strategy: framework)
 ...i.a.d.s.startup  : Dev Service 'keycloak' links: Keycloak Admin Console: http://localhost:<port>/admin, OpenID Connect Issuer: http://localhost:<port>/realms/arconia
 ----
+
+include::partial$dev-ui-links.adoc[]
 
 To reach the server from your own code, inject the `KeycloakConnectionDetails` bean, which provides the server URL, the realm, and the issuer URI.
 
@@ -94,6 +96,10 @@ Send the `access_token` from the response as `Authorization: Bearer <token>`.
 
 The users of the generated realm, with their passwords and realm roles, are set with the `realm.users` property:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -102,13 +108,24 @@ arconia:
       keycloak:
         realm:
           users:
-            alice:
-              password: alice-password
+            daniel:
+              password: daniel-password
               roles: [editor, reader]
-            bob:
-              password: bob-password
+            emma:
+              password: emma-password
               roles: [reader]
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.keycloak.realm.users.daniel.password=daniel-password
+arconia.dev.services.keycloak.realm.users.daniel.roles=editor,reader
+arconia.dev.services.keycloak.realm.users.emma.password=emma-password
+arconia.dev.services.keycloak.realm.users.emma.roles=reader
+----
+======
 
 Usernames must be lowercase, and each user gets the email address `<username>@arconia.io` and its capitalized username as first and last name, since Keycloak requires them to issue tokens. The realm roles are the ones the users hold.
 
@@ -123,6 +140,10 @@ The realm is created when the container starts. With Spring Boot DevTools, the c
 
 For anything the generated realm doesn't cover, import your own realm files from the classpath or the filesystem:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -136,10 +157,24 @@ arconia:
           secret: my-secret
 ----
 
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.keycloak.realm.import-paths=classpath:keycloak/realm.json
+arconia.dev.services.keycloak.client.id=my-app
+arconia.dev.services.keycloak.client.secret=my-secret
+----
+======
+
 The realm name is read from the file, which must also declare the client configured in `+client.*+`. Imported realms take precedence: `realm.users` only applies to the generated realm.
 
 A realm file holds either a single realm or a list of realms, in the formats https://www.keycloak.org/server/importExport[Keycloak exports]. Keycloak reads a file named `<realm>-realm.json` as that single realm, so name a file that way only if it declares that realm. It ignores files not ending in `.json`, and it reads a file with `-users-` in its name as the users of a realm exported to a directory, so import such a file together with the `<realm>-realm.json` file of its realm. The Dev Service checks these names when the application starts. Import several files by listing them:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -153,12 +188,25 @@ arconia:
           name: beans
 ----
 
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.keycloak.realm.import-paths=classpath:keycloak/dukes-realm.json,classpath:keycloak/beans-realm.json
+arconia.dev.services.keycloak.realm.name=beans
+----
+======
+
 When the files declare several realms, `realm.name` selects the one the application connects to and that the `KeycloakConnectionDetails` describe. It defaults to the first realm declared, skipping `master`. The application logs list the OpenID Connect issuer of every imported realm.
 
 An export of all realms also includes `master`. Importing it is fine: Keycloak still creates the Dev Service administrator in it, so the imported `master` realm must not already have a user named like `admin-username`. That happens with an export taken from the Dev Service container itself: either set another `admin-username` or drop `master` from the file.
 
 A multitenant application, with a realm for each tenant, typically configures Spring Security itself to pick the realm from the request. Keep its own configuration by disabling the `client` and `resource-server` wiring of the Dev Service, and give the Dev Service a fixed `port` if the issuer URIs the application resolves are fixed too:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -174,6 +222,17 @@ arconia:
           enabled: false
 ----
 
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.keycloak.port=8180
+arconia.dev.services.keycloak.realm.import-paths=file:../keycloak/realms.json
+arconia.dev.services.keycloak.client.enabled=false
+arconia.dev.services.keycloak.resource-server.enabled=false
+----
+======
+
 [WARNING]
 ====
 The generated realm is meant for a throwaway container: it doesn't require SSL, accepts any redirect URI, and its credentials are published in this documentation. Don't use a realm exported from it anywhere else.
@@ -183,6 +242,10 @@ The generated realm is meant for a throwaway container: it doesn't require SSL, 
 
 The login flow needs no special networking, since the browser performs the redirects, and your application is the one calling Keycloak. Some features need Keycloak to call your application instead, such as https://openid.net/specs/openid-connect-backchannel-1_0.html[OpenID Connect Back-Channel Logout], or client authentication with a private key JWT when Keycloak reads the public keys of the client from a JWKS URL. For those, list the port of your application under `host-accessible-ports`, and use `http://host.testcontainers.internal:<port>` as its URL in the realm you import.
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -192,6 +255,14 @@ arconia:
         host-accessible-ports:
           - 8080
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.keycloak.host-accessible-ports=8080
+----
+======
 
 The port must be known before Keycloak starts, so this works with a fixed port, as your application has in dev mode. It doesn't work for tests on a random port, such as `@SpringBootTest(webEnvironment = RANDOM_PORT)`, since the server picks the port after the Dev Service has started: use `DEFINED_PORT` for those tests.
 
@@ -230,7 +301,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `framework`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:guides/reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `120s`

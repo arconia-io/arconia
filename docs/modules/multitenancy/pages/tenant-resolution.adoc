@@ -8,6 +8,10 @@ The resolvers of the chain are consulted in order until one finds a tenant ident
 
 The `arconia.multitenancy.resolution.http.resolution-mode` property lists the built-in resolvers to use, in the order they are consulted. By default, only the `header` mode is used.
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -16,6 +20,14 @@ arconia:
       http:
         resolution-mode: subdomain, header
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.resolution.http.resolution-mode=subdomain, header
+----
+======
 
 With this configuration, the tenant is read from the subdomain when the host matches the configured pattern, and from the `X-TenantId` header otherwise.
 
@@ -73,6 +85,10 @@ curl -H "X-TenantId: acme" http://localhost:8080/api/resource
 
 You can customize the header name:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -83,12 +99,24 @@ arconia:
           name: X-Custom-Tenant
 ----
 
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.resolution.http.header.name=X-Custom-Tenant
+----
+======
+
 A request carrying the header more than once is rejected rather than resolved from the first value, since conflicting values are a sign of a misbehaving or malicious client.
 
 === Cookie-Based Resolution
 
 Alternatively, you can resolve the tenant from an HTTP cookie by using the `cookie` mode.
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -98,8 +126,20 @@ arconia:
         resolution-mode: cookie
 ----
 
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.resolution.http.resolution-mode=cookie
+----
+======
+
 By default, the cookie name is `TENANT-ID`. You can customize it:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -111,12 +151,25 @@ arconia:
           name: MY-TENANT
 ----
 
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.resolution.http.resolution-mode=cookie
+arconia.multitenancy.resolution.http.cookie.name=MY-TENANT
+----
+======
+
 A request carrying several cookies with that name is rejected, for the same reason as duplicate headers.
 
 === Path-Based Resolution
 
 The tenant can be resolved from a segment of the request path, so that `/tenants/acme/products` serves the tenant `acme`. Use the `path` mode and configure a pattern for the request path, where the `\{tenant}` variable captures the tenant identifier.
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -128,6 +181,15 @@ arconia:
           pattern: /tenants/{tenant}/**
 ----
 
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.resolution.http.resolution-mode=path
+arconia.multitenancy.resolution.http.path.pattern=/tenants/{tenant}/**
+----
+======
+
 The pattern follows the same syntax as Spring MVC request mappings and is matched against the path within the application, so it keeps working when the application is deployed under a context path. The variable may carry an inline regular expression such as `++/tenants/{tenant:[a-z]+}/**++`. A request whose path does not match the pattern resolves no tenant.
 
 The resolver only extracts the identifier. It does not rewrite the path, so your handler mappings must still include the tenant segment, for example `@GetMapping("/tenants/\{tenant}/products")`, or a gateway in front of the application must strip it.
@@ -136,6 +198,10 @@ The resolver only extracts the identifier. It does not rewrite the path, so your
 
 The tenant can also be resolved from the subdomain of the request, so that `acme.example.com` serves the tenant `acme`. Use the `subdomain` mode and configure a pattern for the request host, where the `\{tenant}` variable captures the tenant identifier.
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -146,6 +212,15 @@ arconia:
         subdomain:
           pattern: "{tenant}.example.com"
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.resolution.http.resolution-mode=subdomain
+arconia.multitenancy.resolution.http.subdomain.pattern={tenant}.example.com
+----
+======
 
 The pattern follows the same syntax as Spring MVC request mappings, with the dot as the separator, and is matched case-insensitively against the whole host. The variable may be embedded in a label, so `\{tenant}-admin.example.com` serves the tenant `acme` at `acme-admin.example.com`, and it may carry an inline regular expression such as `{tenant:[a-z0-9-]+}.example.com`. A request whose host does not match the pattern resolves no tenant. The variable matches a single label, so nested subdomains such as `api.acme.example.com` never match the `\{tenant}.example.com` pattern.
 
@@ -162,6 +237,10 @@ The host is read from the request as seen by the application. When the applicati
 
 When the application is secured with OAuth2, the tenant can be resolved from a claim in the token that authenticated the request.
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -171,12 +250,24 @@ arconia:
         resolution-mode: oauth2
 ----
 
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.resolution.http.resolution-mode=oauth2
+----
+======
+
 This works both for OAuth2 client applications, where the claim is read from the ID token and the UserInfo response, and for OAuth2 resource servers, where it is read from the access token, whether it is a JWT or an opaque token resolved via introspection. Because the claim is read from the authenticated principal rather than from the raw `Authorization` header, it also works for client applications that carry a session instead of a bearer token. The mode is named after what it reads, an OAuth2 principal, rather than one token format.
 
 It requires Spring Security OAuth2 on the classpath, for example, via the `spring-boot-starter-security-oauth2-resource-server` or `spring-boot-starter-security-oauth2-client` dependency. The application fails to start otherwise.
 
 By default, the claim name is `tenant_id`. You can customize it:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -187,6 +278,15 @@ arconia:
         oauth2:
           claim-name: tid
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.resolution.http.resolution-mode=oauth2
+arconia.multitenancy.resolution.http.oauth2.claim-name=tid
+----
+======
 
 In a chain, this mode hands over to the next resolver when the request is not authenticated, which lets a login page be served by tenant from the subdomain while authenticated requests take the tenant from the token. Once a request is authenticated with an OAuth2 token, a missing claim rejects the request instead of handing over, so that a client can never make the application fall back to a header it controls.
 
@@ -199,6 +299,10 @@ This mode requires the request to be authenticated before the tenant is resolved
 
 The `fixed` mode resolves the tenant configured in `arconia.multitenancy.resolution.fixed.tenant-identifier`, regardless of the request. On its own, it turns the application into a single-tenant deployment:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -210,8 +314,21 @@ arconia:
         tenant-identifier: acme
 ----
 
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.resolution.http.resolution-mode=fixed
+arconia.multitenancy.resolution.fixed.tenant-identifier=acme
+----
+======
+
 As the last mode of a chain, it acts as the default tenant, used only when no other resolver found a tenant in the request:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -222,6 +339,15 @@ arconia:
       fixed:
         tenant-identifier: public
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.resolution.http.resolution-mode=header, fixed
+arconia.multitenancy.resolution.fixed.tenant-identifier=public
+----
+======
 
 A request rejected by an earlier resolver, for example, because it carries two `X-TenantId` headers, never reaches the fixed tenant. Without a `fixed` mode, a request without a tenant is rejected, which is the safe default for an application that must never serve data without knowing the tenant.
 

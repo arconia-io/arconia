@@ -3,11 +3,11 @@
 
 A service providing an https://kafka.apache.org[Apache Kafka] event broker for development and testing purposes.
 
-It works with Spring Boot libraries that support Kafka, including:
+It works with the following libraries. Add the starter of each one your application uses:
 
-* https://spring.io/projects/spring-kafka[Spring for Apache Kafka]
-* https://spring.io/projects/spring-cloud-stream[Spring Cloud Stream]
-* https://spring.io/projects/spring-modulith[Spring Modulith]
+* https://spring.io/projects/spring-kafka[Spring for Apache Kafka] (`spring-boot-starter-kafka`)
+* https://spring.io/projects/spring-cloud-stream[Spring Cloud Stream] (`spring-cloud-starter-stream-kafka`)
+* https://docs.spring.io/spring-modulith/reference/events.html[Spring Modulith event externalization] (`spring-modulith-events-kafka`)
 
 == Dependencies
 
@@ -19,11 +19,11 @@ include::partial$running-application.adoc[]
 
 Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration.
 
-By default, when running the application in dev mode, multiple applications running simultaneously use the same Kafka Dev Service: the application connects to a running Kafka Dev Service started by another application if available, or else starts its own that other applications can discover in turn. To always start a container for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
+In dev mode, applications running at the same time share one Kafka Dev Service by default (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]). To start a Dev Service for the application alone, set `arconia.dev.services.{service-name}.reuse-strategy` to `none`.
 
 == Reaching Kafka from Other Containers
 
-When the xref:configuration.adoc#_shared_network[shared network] is enabled, other containers can't use Kafka at `kafka:9092`: the broker answers on that port with the address it advertises to the application, on the host, which is not reachable from inside a container. Add a listener for the other containers with a `DevServiceContainerCustomizer` (see xref:configuration.adoc#_programmatic_customization[Programmatic Customization]), and point them at it:
+When the xref:guides/configuration.adoc#_shared_network[shared network] is enabled, other containers can't use Kafka at `kafka:9092`: the broker answers on that port with the address it advertises to the application, on the host, which is not reachable from inside a container. Add a listener for the other containers with a `DevServiceContainerCustomizer` (see xref:guides/configuration.adoc#_programmatic_customization[Programmatic Customization]), and point them at it:
 
 [source,java]
 ----
@@ -66,7 +66,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `framework`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:guides/reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `60s`

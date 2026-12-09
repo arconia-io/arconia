@@ -3,10 +3,10 @@
 
 A service providing an https://opentelemetry.io/docs/collector[OpenTelemetry Collector] for development and testing purposes.
 
-It works with the libraries that export OpenTelemetry data over OTLP, including:
+It works with the following libraries, which export OpenTelemetry data over OTLP. Add the starter of the one your application uses:
 
-* xref:opentelemetry:index.adoc[Arconia OpenTelemetry] (`arconia-opentelemetry-spring-boot-starter`).
-* The OpenTelemetry support of Spring Boot (`spring-boot-starter-opentelemetry`).
+* xref:opentelemetry:index.adoc[Arconia OpenTelemetry] (`arconia-opentelemetry-spring-boot-starter`)
+* https://docs.spring.io/spring-boot/reference/actuator/observability.html#actuator.observability.opentelemetry[Spring Boot OpenTelemetry] (`spring-boot-starter-opentelemetry`)
 
 The Dev Service provides the connection details of the library your application uses, both when the application starts the container and when it connects to an OpenTelemetry Collector Dev Service started by another application. For a library without Spring Boot connection details, such as the https://opentelemetry.io/docs/zero-code/java/agent/[OpenTelemetry Java agent], bind the OTLP ports of the Dev Service to fixed ports on the host with the `port` (OTLP over HTTP) and `otlp-grpc-port` properties, and point the library to them. For example, with `arconia.dev.services.{service-name}.port=4318`, the OpenTelemetry Java agent sends its data to the Dev Service with its default configuration.
 
@@ -23,15 +23,15 @@ include::partial$dependencies.adoc[]
 
 include::partial$running-application.adoc[]
 
-With Arconia OpenTelemetry, the Dev Service only starts when the application exports logs, metrics, or traces via OTLP, since it would receive nothing otherwise. With another library, the Dev Service always starts, in tests too, since how the application exports its telemetry is not known: disable it with the `arconia.dev.services.{service-name}.enabled` property when the application doesn't use it, for example in the configuration of your tests. The xref:opentelemetry:index.adoc#_testing[Arconia OpenTelemetry Spring Boot Starter for testing] turns off the export of telemetry in tests, so the Dev Service is skipped there. For the tests that verify the telemetry the application exports, turn the export back on with the `spring.test.logging.export`, `spring.test.metrics.export`, and `spring.test.tracing.export` properties, preferably in a configuration shared by those tests, such as a dedicated profile, so that they share one application context and one container (see xref:connections-and-lifecycle.adoc#_dev_services_in_test_mode[Dev Services in Test Mode]).
+With Arconia OpenTelemetry, the Dev Service only starts when the application exports logs, metrics, or traces via OTLP, since it would receive nothing otherwise. With another library, the Dev Service always starts, in tests too, since how the application exports its telemetry is not known: disable it with the `arconia.dev.services.{service-name}.enabled` property when the application doesn't use it, for example in the configuration of your tests. The xref:opentelemetry:index.adoc#_testing[Arconia OpenTelemetry Spring Boot Starter for testing] turns off the export of telemetry in tests, so the Dev Service is skipped there. For the tests that verify the telemetry the application exports, turn the export back on with the `spring.test.logging.export`, `spring.test.metrics.export`, and `spring.test.tracing.export` properties, preferably in a configuration shared by those tests, such as a dedicated profile, so that they share one application context and one container (see xref:guides/testing.adoc#_observability_dev_services_in_tests[Observability Dev Services in Tests]).
 
-By default, when running the application in dev mode, multiple applications running simultaneously use the same OpenTelemetry Collector Dev Service: the application connects to a running OpenTelemetry Collector Dev Service started by another application if available, or else starts its own that other applications can discover in turn. To always start a container for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
+In dev mode, applications running at the same time share one OpenTelemetry Collector Dev Service by default (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]). To start a Dev Service for the application alone, set `arconia.dev.services.{service-name}.reuse-strategy` to `none`.
 
-== Exploring the Telemetry
+== Exploring Telemetry
 
 The application logs show the container the OpenTelemetry Collector runs in, with the address where it accepts logs, metrics, and traces via OTLP over HTTP.
 
-[source,logs]
+[source,log]
 ----
 ...i.a.d.s.startup  : Dev Service 'otel-collector' is ready in container <container-id> (otel/opentelemetry-collector-contrib, localhost:<port>, reuse-strategy: framework)
 ----
@@ -40,15 +40,19 @@ By default, logs, metrics, and traces are exported via OTLP using the HTTP/Proto
 
 [NOTE]
 ====
-The Dev Service runs the image's built-in default configuration, whose pipeline only exports the received telemetry to the collector's own debug exporter, visible in the collector container logs (see xref:troubleshooting.adoc[Troubleshooting] to stream them into the application log). It is meant for locally inspecting what your application emits, not for forwarding telemetry to another backend. To route telemetry elsewhere, supply a custom collector configuration as described in the next section.
+The Dev Service runs the image's built-in default configuration, whose pipeline only exports the received telemetry to the collector's own debug exporter, visible in the collector container logs (see xref:guides/troubleshooting.adoc[Troubleshooting] to stream them into the application log). It is meant for locally inspecting what your application emits, not for forwarding telemetry to another backend. To route telemetry elsewhere, supply a custom collector configuration as described in the next section.
 ====
 
 == Customizing the Collector Configuration
 
-To go beyond the built-in default configuration, for example to forward telemetry to another backend, you can supply your own collector configuration file and copy it into the container via the `resources` property (see xref:configuration.adoc#_resource_mappings[Resource Mappings]).
+To go beyond the built-in default configuration, for example to forward telemetry to another backend, you can supply your own collector configuration file and copy it into the container via the `resources` property (see xref:guides/configuration.adoc#_resource_mappings[Resource Mappings]).
 
 The OpenTelemetry Collector reads its configuration from `/etc/otelcol-contrib/config.yaml`, so copying your file to that path replaces the default configuration.
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -60,11 +64,18 @@ arconia:
             container-path: /etc/otelcol-contrib/config.yaml
 ----
 
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.otel-collector.resources[0].source-path=otel-collector-config.yml
+arconia.dev.services.otel-collector.resources[0].container-path=/etc/otelcol-contrib/config.yaml
+----
+======
+
 [NOTE]
 ====
 Make sure your configuration keeps the OTLP receiver listening on the default ports (`4317` for gRPC and `4318` for HTTP), since those are the ports the Dev Service exposes to the host and wires into your application.
-
-Also keep the log level of the collector itself at `info`, the default (`service.telemetry.logs.level`). The Dev Service knows the collector is ready from a line the collector logs at that level, so with a higher level the Dev Service would wait until its startup timeout and fail.
 ====
 
 == Configuring the Dev Service
@@ -100,7 +111,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `framework`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:guides/reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `60s`

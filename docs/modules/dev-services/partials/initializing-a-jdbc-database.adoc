@@ -7,12 +7,29 @@ If you need to create the database schema or apply other changes that are requir
 
 The scripts must be available in the application classpath, and you can specify their location using the `arconia.dev.services.{service-name}.init-script-paths` property, which accepts a list of classpath locations. The `classpath:` prefix is optional, and paths on the host filesystem (`file:`) are not supported. A script that can't be found stops the application before the database container starts.
 
-For example, if you have a script named `init.sql` located in the `src/main/resources/data` directory of your project, you can configure the Dev Service to execute it when the database is started by adding the following property to your `application.yml` or `application.properties` file:
+For example, if you have a script named `init.sql` located in the `src/main/resources/data` directory of your project, you can configure the Dev Service to execute it when the database is started with the following property:
 
+[tabs]
+======
+YAML::
++
+[source,yaml,subs="attributes"]
+----
+arconia:
+  dev:
+    services:
+      {service-name}:
+        init-script-paths:
+          - data/init.sql
+----
+
+Properties::
++
 [source,properties,subs="attributes"]
 ----
 arconia.dev.services.{service-name}.init-script-paths=data/init.sql
 ----
+======
 
 [TIP]
 ====

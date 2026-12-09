@@ -102,6 +102,13 @@ Maven::
 ----
 ./mvnw test
 ----
+
+CLI::
++
+[source,shell]
+----
+arconia test
+----
 ======
 
 Your tests get their own PostgreSQL container, with no test configuration to write.

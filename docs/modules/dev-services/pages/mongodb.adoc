@@ -3,9 +3,11 @@
 
 A service providing a https://www.mongodb.com[MongoDB] database for development and testing purposes. The database runs as a single-node replica set, so transactions and change streams work as they do in production.
 
-It works with Spring Boot libraries that support MongoDB, including:
+It works with the following libraries. Add the starter of each one your application uses:
 
-* https://spring.io/projects/spring-data-mongodb[Spring Data MongoDB]
+* https://docs.spring.io/spring-boot/reference/data/nosql.html#data.nosql.mongodb[MongoDB Java driver] (`spring-boot-starter-mongodb`)
+* https://spring.io/projects/spring-data-mongodb[Spring Data MongoDB] (`spring-boot-starter-data-mongodb`)
+* https://docs.spring.io/spring-ai/reference/api/chat-memory.html[Spring AI MongoDB Chat Memory] (`spring-ai-starter-model-chat-memory-repository-mongodb`)
 
 [NOTE]
 ====
@@ -22,7 +24,7 @@ include::partial$running-application.adoc[]
 
 Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration, and so do `@DataMongoTest` test slices.
 
-By default, each application starts its own MongoDB Dev Service. To let multiple applications running simultaneously in dev mode use the same one, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `framework`: the application connects to a running MongoDB Dev Service started by another application if available, or else starts its own that other applications can discover in turn. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
+Each application starts its own MongoDB Dev Service. To share one between applications running at the same time in dev mode, set `arconia.dev.services.{service-name}.reuse-strategy` to `framework` (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]).
 
 [NOTE]
 ====
@@ -62,7 +64,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `none`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:guides/reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `60s`

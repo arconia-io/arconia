@@ -3,10 +3,10 @@
 
 A service providing an https://activemq.apache.org/components/artemis/[ActiveMQ Artemis] event broker for development and testing purposes.
 
-It works with the Spring Boot libraries that connect to ActiveMQ Artemis, whichever your application uses:
+It works with the following libraries. Add the starter of each one your application uses:
 
 * https://docs.spring.io/spring-framework/reference/integration/jms.html[Spring JMS] with the https://docs.spring.io/spring-boot/reference/messaging/jms.html#messaging.jms.artemis[Artemis client] (`spring-boot-starter-artemis`)
-* Spring AMQP with a generic AMQP 1.0 client (`spring-boot-starter-amqp`)
+* https://spring.io/projects/spring-amqp[Spring AMQP] with a generic AMQP 1.0 client (`spring-boot-starter-amqp`)
 
 The Dev Service connects each of the libraries your application has, both when the application starts the container and when it connects to an Artemis Dev Service started by another application.
 
@@ -20,17 +20,19 @@ include::partial$running-application.adoc[]
 
 Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration.
 
-By default, when running the application in dev mode, multiple applications running simultaneously use the same Artemis Dev Service: the application connects to a running Artemis Dev Service started by another application if available, or else starts its own that other applications can discover in turn. The applications using the same Dev Service must use the same credentials. To always start a container for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
+In dev mode, applications running at the same time share one Artemis Dev Service by default (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]). They must use the same credentials. To start a Dev Service for the application alone, set `arconia.dev.services.{service-name}.reuse-strategy` to `none`.
 
 == Accessing the Management Console
 
 The application logs show the URL of the ActiveMQ Artemis Management Console.
 
-[source,logs]
+[source,log]
 ----
 ...i.a.d.s.startup  : Dev Service 'artemis' is ready in container <container-id> (apache/activemq-artemis, localhost:<port>, reuse-strategy: framework)
 ...i.a.d.s.startup  : Dev Service 'artemis' links: Artemis Management Console: http://localhost:<port>/console
 ----
+
+include::partial$dev-ui-links.adoc[]
 
 By default, you can log in with username `arconia` and password `arconia`.
 
@@ -67,7 +69,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `framework`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:guides/reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `60s`

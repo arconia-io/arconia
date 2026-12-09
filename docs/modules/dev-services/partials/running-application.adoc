@@ -1,1 +1,3 @@
-Run your application as usual, from your IDE or with your build tool, and the Dev Service starts with it (see xref:index.adoc#_quick_start[Quick Start]).
+Run your application as usual, from your IDE or with your build tool, and the Dev Service starts with it:
+
+include::ROOT:partial$app-run.adoc[]

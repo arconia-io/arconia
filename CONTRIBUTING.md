@@ -69,7 +69,7 @@ The documentation lives in [docs](docs) and changes in the same pull request as 
 
 ### Adding a Dev Service
 
-Start with a **"Request: Dev Service"** issue. A Dev Service is a module under `arconia-dev/arconia-dev-services`, and an existing module, such as the Redis one, is a good starting point. The [custom Dev Services guide](docs/modules/dev-services/pages/custom-dev-services.adoc) explains the building blocks, and [ADR 5](adr/0005-dev-services.md) and [ADR 6](adr/0006-dev-services-connections-and-configuration.md) explain the main design choices. A new module needs:
+Start with a **"Request: Dev Service"** issue. A Dev Service is a module under `arconia-dev/arconia-dev-services`, and an existing module, such as the Redis one, is a good starting point. The [custom Dev Services guide](docs/modules/dev-services/pages/guides/custom-dev-services.adoc) explains the building blocks, and [ADR 5](adr/0005-dev-services.md) and [ADR 6](adr/0006-dev-services-connections-and-configuration.md) explain the main design choices. A new module needs:
 
 * An entry in `settings.gradle` and in `arconia-bom/build.gradle`.
 * The client libraries it supports as `optional` dependencies, since the application brings its own.

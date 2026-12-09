@@ -6,7 +6,11 @@ A service providing https://openlit.io[OpenLIT], an AI Observability and Evaluat
 * https://openlit.io[OpenLIT] for visualizing and exploring telemetry data from AI applications.
 * https://clickhouse.com[ClickHouse] as the backend database for storing telemetry data.
 
-It works with xref:opentelemetry:index.adoc[Arconia OpenTelemetry] (`arconia-opentelemetry-spring-boot-starter`).
+It works with the following library. Add its starter to your application:
+
+* xref:opentelemetry:index.adoc[Arconia OpenTelemetry] (`arconia-opentelemetry-spring-boot-starter`)
+
+For Spring AI applications, use it together with the xref:observability:semantic-conventions/openlit.adoc[OpenLIT Semantic Conventions].
 
 [NOTE]
 ====
@@ -21,9 +25,9 @@ include::partial$dependencies.adoc[]
 
 include::partial$running-application.adoc[]
 
-The Dev Service only starts when the application exports logs, metrics, or traces via OTLP, since it would receive nothing otherwise. The xref:opentelemetry:index.adoc#_testing[Arconia OpenTelemetry Spring Boot Starter for testing] turns off the export of telemetry in tests, so the Dev Service is skipped there. For the tests that verify the telemetry the application exports, turn the export back on with the `spring.test.logging.export`, `spring.test.metrics.export`, and `spring.test.tracing.export` properties, preferably in a configuration shared by those tests, such as a dedicated profile, so that they share one application context and one container (see xref:connections-and-lifecycle.adoc#_dev_services_in_test_mode[Dev Services in Test Mode]).
+The Dev Service only starts when the application exports logs, metrics, or traces via OTLP, since it would receive nothing otherwise. The xref:opentelemetry:index.adoc#_testing[Arconia OpenTelemetry Spring Boot Starter for testing] turns off the export of telemetry in tests, so the Dev Service is skipped there. For the tests that verify the telemetry the application exports, turn the export back on with the `spring.test.logging.export`, `spring.test.metrics.export`, and `spring.test.tracing.export` properties, preferably in a configuration shared by those tests, such as a dedicated profile, so that they share one application context and one container (see xref:guides/testing.adoc#_observability_dev_services_in_tests[Observability Dev Services in Tests]).
 
-By default, when running the application in dev mode, multiple applications running simultaneously use the same OpenLIT Dev Service: the application connects to a running OpenLIT Dev Service started by another application if available, or else starts its own that other applications can discover in turn. To always start a container for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
+In dev mode, applications running at the same time share one OpenLIT Dev Service by default (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]). To start a Dev Service for the application alone, set `arconia.dev.services.{service-name}.reuse-strategy` to `none`.
 
 By default, logs, metrics, and traces are exported via OTLP using the HTTP/Protobuf format.
 
@@ -31,16 +35,22 @@ By default, logs, metrics, and traces are exported via OTLP using the HTTP/Proto
 
 The application logs show the URL of the OpenLIT UI.
 
-[source,logs]
+[source,log]
 ----
 ...i.a.d.s.startup  : Dev Service 'openlit' is ready in container <container-id> (ghcr.io/openlit/openlit, localhost:<port>, reuse-strategy: framework)
 ...i.a.d.s.startup  : Dev Service 'openlit' links: OpenLIT UI: http://localhost:<port>
 ----
 
+include::partial$dev-ui-links.adoc[]
+
 OpenLIT signs you in automatically with its demo account: `user@openlit.io` (email) and `openlituser` (password).
 
 OpenLIT restricts a few operations for the demo account, such as changing the database configuration and deleting API keys or prompts. If you need them, disable the automatic sign-in by setting the `DEMO_ACCOUNT_EMAIL` environment variable to an empty value, and sign in with the same credentials from the OpenLIT login page: the restrictions only apply while the account is configured as the demo account.
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -50,6 +60,14 @@ arconia:
         environment:
           DEMO_ACCOUNT_EMAIL: ""
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.openlit.environment.DEMO_ACCOUNT_EMAIL=
+----
+======
 
 == Configuring the Dev Service
 
@@ -84,7 +102,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `framework`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:guides/reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `120s`

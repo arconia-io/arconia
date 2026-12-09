@@ -1,12 +1,13 @@
 .xref:index.adoc[Dev Services]
 * Guides
-** xref:configuration.adoc[Configuration]
-** xref:connections-and-lifecycle.adoc[Connections and Lifecycle]
-** xref:reusing-dev-services.adoc[Reusing Dev Services]
-** xref:inspecting.adoc[Inspecting Dev Services]
-** xref:troubleshooting.adoc[Troubleshooting]
-** xref:spring-boot-comparison.adoc[Comparison with Spring Boot]
-** xref:custom-dev-services.adoc[Building Your Own Dev Service]
+** xref:guides/configuration.adoc[Configuration]
+** xref:guides/connections-and-lifecycle.adoc[Connections and Lifecycle]
+** xref:guides/testing.adoc[Dev Services in Tests]
+** xref:guides/reusing-dev-services.adoc[Reusing Dev Services]
+** xref:guides/inspecting.adoc[Inspecting Dev Services]
+** xref:guides/troubleshooting.adoc[Troubleshooting]
+** xref:guides/spring-boot-comparison.adoc[Dev Services vs. Spring Boot]
+** xref:guides/custom-dev-services.adoc[Building Your Own Dev Service]
 * Services
 ** Data Stores
 *** JDBC

@@ -44,7 +44,7 @@ If both are set, the JVM system property takes precedence, as in the Spring Boot
 
 When you use the https://docs.arconia.io/arconia-cli/latest/index.html[Arconia CLI], it sets the bootstrap mode for you when running (`arconia dev`) or testing (`arconia test`) your application.
 
-NOTE: The bootstrap mode describes how the application is launched, so it's read before the application configuration. Setting it anywhere else, such as in `application.yml`, in the `META-INF/arconia-bootstrap.properties` file, or as a command line argument, has no effect. Arconia logs a warning when it finds the mode in one of those places. The only exception is the `META-INF/arconia-bootstrap.properties` file when the application runs in prod mode, since the file isn't read then.
+NOTE: The bootstrap mode describes how the application is launched, so Arconia reads it before the application configuration. Setting it anywhere else has no effect, such as in `application.yml`, as a command line argument, or in the `META-INF/arconia-bootstrap.properties` file. Arconia logs a warning when it finds the mode in one of those places, except for the `META-INF/arconia-bootstrap.properties` file in prod mode, since that file isn't read then.
 
 CAUTION: A bootstrap mode you set explicitly always wins over the detection, also when you run the tests and during Spring AOT processing. If you export `ARCONIA_BOOTSTRAP_MODE=dev` in your shell, your tests run in dev mode too. Set the mode for the launch that needs it rather than for your whole environment.
 

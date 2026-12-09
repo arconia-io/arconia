@@ -1,0 +1,267 @@
+= Dev Services vs. Spring Boot
+
+Arconia Dev Services build on Spring Boot's Testcontainers support. Both run your services with Testcontainers and connect your application through service connections. Dev Services add the setup on top, so that you need no code or configuration.
+
+If you know how Spring Boot builds on Spring Framework, you know how Dev Services build on Spring Boot's Testcontainers support. Spring Boot gives you starters, auto-configuration, externalized configuration, and sensible defaults on top of Spring Framework. Dev Services do the same for the containers your application needs: one dependency per service, containers registered and connected for you, configuration through properties instead of code, and defaults you can change when you need to. And just as you can still use Spring Framework directly, you can still declare your own containers next to the Dev Services (see <<Migration Path>>).
+
+This page shows what Dev Services add on top of Spring Boot. We believe they belong in Spring Boot itself, and we have proposed them upstream in https://github.com/spring-projects/spring-boot/issues/46367[spring-boot#46367] (see xref:ROOT:philosophy.adoc#_working_with_the_open_source_community[Philosophy]).
+
+== Key Differences
+
+The difference shows in what it takes to run an application with a PostgreSQL container, in development and in its tests:
+
+[tabs]
+========
+Arconia Dev Services::
++
+[tabs]
+======
+Gradle::
++
+[source,groovy]
+----
+dependencies {
+    testAndDevelopmentOnly 'io.arconia:arconia-dev-services-postgresql'
+}
+----
+
+Maven::
++
+[source,xml]
+----
+<dependency>
+    <groupId>io.arconia</groupId>
+    <artifactId>arconia-dev-services-postgresql</artifactId>
+    <scope>runtime</scope>
+    <optional>true</optional>
+</dependency>
+----
+======
++
+Run your application as usual:
++
+[tabs]
+======
+Gradle::
++
+[source,shell]
+----
+./gradlew bootRun
+----
+
+Maven::
++
+[source,shell]
+----
+./mvnw spring-boot:run
+----
+
+CLI::
++
+[source,shell]
+----
+arconia dev
+----
+======
+
+Spring Boot Testcontainers::
++
+[tabs]
+======
+Gradle::
++
+[source,groovy]
+----
+dependencies {
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
+}
+----
+
+Maven::
++
+[source,xml]
+----
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-testcontainers</artifactId>
+    <scope>test</scope>
+</dependency>
+<dependency>
+    <groupId>org.testcontainers</groupId>
+    <artifactId>testcontainers-postgresql</artifactId>
+    <scope>test</scope>
+</dependency>
+----
+======
++
+Create a test configuration class:
++
+[source,java]
+----
+@TestConfiguration(proxyBeanMethods = false)
+public class TestcontainersConfiguration {
+
+    @Bean
+    @ServiceConnection
+    @RestartScope // with DevTools
+    PostgreSQLContainer postgresContainer() {
+        return new PostgreSQLContainer("postgres:latest");
+    }
+}
+----
++
+Create a test main class:
++
+[source,java]
+----
+public class TestApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.from(Application::main)
+            .with(TestcontainersConfiguration.class)
+            .run(args);
+    }
+}
+----
++
+Run from the test classpath:
++
+[tabs]
+======
+Gradle::
++
+[source,shell]
+----
+./gradlew bootTestRun
+----
+
+Maven::
++
+[source,shell]
+----
+./mvnw spring-boot:test-run
+----
+
+CLI::
++
+[source,shell]
+----
+arconia dev --test
+----
+======
++
+Import the Testcontainers configuration in each test class needing the service:
++
+[source,java]
+----
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+class ApplicationTests {
+}
+----
+========
+
+== Migration Path
+
+If your project already uses Spring Boot's Testcontainers support, you can adopt Arconia Dev Services incrementally:
+
+1. Add Arconia dependencies for services you want to manage automatically.
+2. Keep existing Testcontainers configuration for custom or unsupported services.
+3. Gradually migrate more services to Arconia as needed.
+
+Both approaches work alongside each other, allowing smooth transitions without disrupting your workflow.
+
+[NOTE]
+====
+Coexistence is per service. While you keep your own `@ServiceConnection` container or `ConnectionDetails` bean for a service, as in the example above, disable the corresponding Arconia Dev Service with its `enabled` property (see xref:guides/connections-and-lifecycle.adoc#_service_connections[Service Connections]). Once you adopt the Arconia Dev Service for a given service, remove your own container definition for that same service.
+====
+
+== Feature Comparison
+
+[cols="1,2,2", options="header"]
+|===
+| Aspect | Arconia Dev Services | Spring Boot Testcontainers
+
+| Dependencies
+| One dependency per service, which brings Testcontainers with it. +
+Example: `arconia-dev-services-postgresql`.
+| `spring-boot-testcontainers` once, plus the Testcontainers module of each service. +
+Example: `spring-boot-testcontainers` + `testcontainers-postgresql`.
+
+| Code Requirements
+| Zero additional code required
+| Requires: +
+• `@TestConfiguration` class with `@Bean` methods, or a class or interface of static `@Container` fields imported with `@ImportTestcontainers`; +
+• Test main class with `SpringApplication.from()`; +
+• `@ServiceConnection` annotations, or `DynamicPropertyRegistrar` beans for services without connection details; +
+• `@RestartScope` on each container bean, when using DevTools.
+
+| Configuration
+| Declarative via `application.yml` properties. +
+Example: `arconia.dev.services.postgresql.startup-timeout=30s`.
+| Programmatic configuration in Java code when defining container beans.
+
+| Application Startup
+| The usual ways: +
+• the main class, from your IDE +
+• `./gradlew bootRun` +
+• `./mvnw spring-boot:run` +
+• `arconia dev`
+| From the test classpath: +
+• the test main class, from your IDE +
+• `./gradlew bootTestRun` +
+• `./mvnw spring-boot:test-run` +
+• `arconia dev --test`
+
+| Integration Testing
+| Active in `@SpringBootTest` tests and the matching test slices, such as `@DataJpaTest`, with no imports or annotations (see xref:guides/testing.adoc[Dev Services in Tests]).
+| Each test class imports the containers, such as with `@Import(TestcontainersConfiguration.class)` or `@ImportTestcontainers`, or declares its own.
+
+| DevTools Live Restart
+| Containers are kept across restarts in dev mode with no configuration, and stopped when the application exits, unless the `testcontainers` reuse strategy keeps them.
+| Requires `@RestartScope` on each container bean definition and, with Gradle, DevTools declared as `testAndDevelopmentOnly` so that `bootTestRun` picks up code changes. The containers are not stopped when the application exits: Testcontainers removes them a few seconds later through its resource reaper.
+
+| Container Reuse
+| Declarative via properties: +
+`arconia.dev.services.<service-name>.reuse-strategy`. +
+With `framework`, applications running at the same time use the same container. It's the default for the services applications typically share, such as message brokers, Keycloak, and observability platforms. With `testcontainers`, a container is kept across application runs. +
+Reuse only applies in dev mode, so tests stay isolated.
+| `withReuse(true)` on each container bean definition, the equivalent of the `testcontainers` strategy. Both need reuse enabled in the Testcontainers configuration of your machine. +
+The same container definitions serve your tests, so reuse applies there too: tests then share containers, and their data, across test runs. To keep tests isolated, you need your own condition to turn reuse off in tests, such as separate container definitions for development and tests. +
+No equivalent of the `framework` strategy.
+
+| Customization
+| Configuration properties for common scenarios. +
+Example: `image-name`, `port`, `environment`, `resources`. +
+Programmatic control via `DevServiceContainerCustomizer` beans for advanced scenarios.
+| Full programmatic control. Direct access to Testcontainers API in bean definitions.
+
+| Service Setup
+| Configuration properties for what a service needs before the application uses it: init scripts for databases and AWS resources, Keycloak realms with their users and client, Ollama models, and RabbitMQ virtual hosts. Grafana comes with dashboards for Spring Boot applications.
+| The methods of each Testcontainers module, such as `withInitScript(...)` for databases, called on each container definition, or a setup you run yourself.
+
+| Visibility
+| A startup message for each service, with its image, its address, and the links to its consoles. The `devservices` actuator endpoint describes the running services, and the xref:dev-ui:index.adoc[Arconia Dev UI] shows them together with their container logs.
+| The log output of Testcontainers.
+
+| Container Networking
+| One property, `arconia.dev.services.network.enabled`, puts the containers on a shared network where they reach each other by service name.
+| A `Network` you define and attach to each container, together with its aliases.
+
+| Conflicting Services
+| Two Dev Services providing the same connection, such as two JDBC databases, stop the application at startup with a message naming them and the property that disables each.
+| No dedicated check. Two containers providing the same connection details usually make the application fail with Spring's generic error about two beans of the same type.
+
+| SSL
+| Not provided: the application connects to the Dev Services over plain connections.
+| `@Ssl`, `@PemKeyStore`, `@PemTrustStore`, `@JksKeyStore`, and `@JksTrustStore` annotations on the container definition, with SSL enabled in the service yourself.
+
+| Flexibility
+| Opinionated with sensible defaults, for the supported services and the ones you xref:guides/custom-dev-services.adoc[build a Dev Service] for.
+| Maximum flexibility. Works with any Testcontainers container, with full control over its lifecycle and configuration.
+|===
+
+== Spring Boot Docker Compose
+
+Arconia Dev Services and https://docs.spring.io/spring-boot/reference/features/dev-services.html#features.dev-services.docker-compose[Spring Boot Docker Compose] can be used in the same application. Spring Boot starts the services of the Compose file and provides their `ConnectionDetails` before the Dev Services are registered, so for a service that the Compose file also provides, the application connects to the Compose one. The Dev Service for that service still runs, and the startup message says that the application doesn't connect to it (see xref:guides/connections-and-lifecycle.adoc#_service_connections[Service Connections]). In tests, Spring Boot skips Docker Compose by default, so the Dev Services provide every service. To settle on one of the two for a given service, disable the Dev Service with its `enabled` property, or disable Spring Boot Docker Compose with `spring.docker.compose.enabled=false`.

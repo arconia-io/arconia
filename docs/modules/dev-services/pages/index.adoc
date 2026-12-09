@@ -2,7 +2,7 @@
 
 Arconia Dev Services start the external services your application depends on, such as a database or a message broker, as OCI containers when you run the application or its tests. Add the dependency of a Dev Service to your project, and your application connects to the service with no code or configuration.
 
-Dev Services build on https://testcontainers.com[Testcontainers] and https://docs.spring.io/spring-boot/reference/features/dev-services.html#features.dev-services.testcontainers[Spring Boot's Testcontainers support]. With Dev Services, there is no container configuration to write, no second main class, and no special task to run your application with (see xref:spring-boot-comparison.adoc[Comparison with Spring Boot]).
+Dev Services build on https://testcontainers.com[Testcontainers] and https://docs.spring.io/spring-boot/reference/features/dev-services.html#features.dev-services.testcontainers[Spring Boot's Testcontainers support]. With Dev Services, there is no container configuration to write, no second main class, and no special task to run your application with (see xref:guides/spring-boot-comparison.adoc[Dev Services vs. Spring Boot]).
 
 [NOTE]
 ====
@@ -15,15 +15,15 @@ include::ROOT:partial$incubating.adoc[]
 
 When your application starts in xref:ROOT:core-features/bootstrap-mode.adoc[dev or test mode], each Dev Service among its dependencies:
 
-1. Starts a container for its service with Testcontainers, or uses one that is already running (see xref:reusing-dev-services.adoc[Reusing Dev Services]).
-2. Connects your application to it through Spring Boot's service connections, which take precedence over the connection configured in your properties (see xref:connections-and-lifecycle.adoc[Connections and Lifecycle]).
+1. Starts a container for its service with Testcontainers, or uses one that is already running (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]).
+2. Connects your application to it through Spring Boot's service connections, which take precedence over the connection configured in your properties (see xref:guides/connections-and-lifecycle.adoc[Connections and Lifecycle]).
 3. Stops the container when your application stops.
 
 == Quick Start
 
 You need a container runtime, such as https://podman-desktop.io[Podman] or https://www.docker.com[Docker], installed and running. Then get started with Arconia Dev Services in three steps, here with PostgreSQL:
 
-1. Add the Dev Service, next to the libraries your application uses to connect to the service. The Dev Service runs PostgreSQL, while the JDBC starter and the PostgreSQL driver connect your application to it, in production too:
+1. Add the Dev Service next to the libraries your application uses for PostgreSQL:
 +
 [tabs]
 ======
@@ -68,16 +68,16 @@ include::ROOT:partial$app-run.adoc[]
 
 3. That's it! The PostgreSQL container starts automatically, and your application connects to it. No configuration files, no code changes needed. The application log says where the database is:
 +
-[source,logs]
+[source,log]
 ----
 ...i.a.d.s.startup  : Dev Service 'postgresql' is ready in container 9b1c4e7a2d60 (postgres, localhost:<port>)
 ----
 +
-Your `@SpringBootTest` tests use the same Dev Service, with no further setup.
+Your `@SpringBootTest` tests use the same Dev Service, with no further setup (see xref:guides/testing.adoc[Dev Services in Tests]).
 
 [TIP]
 ====
-Want to verify which Dev Services are running? When running the application in dev mode with Spring Boot Actuator in your classpath, check the `/actuator/devservices` endpoint (see xref:inspecting.adoc#_actuator[Actuator]). With the xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI], you can see them in your browser instead, together with their links and their logs.
+Want to see which Dev Services are running? The xref:guides/inspecting.adoc#_dev_ui[Arconia Dev UI] shows them in your browser, with their links and their logs. For tools, the `/actuator/devservices` endpoint describes them in dev mode when Spring Boot Actuator is on the classpath (see xref:guides/inspecting.adoc#_actuator[Actuator]).
 ====
 
 image::dev-ui:dev-services.png[The Dev Services page of the Arconia Dev UI, with a card for each Dev Service]
@@ -116,18 +116,15 @@ image::dev-ui:dev-services.png[The Dev Services page of the Arconia Dev UI, with
 ** xref:keycloak.adoc[Keycloak]
 ** xref:lldap.adoc[LLDAP]
 
-Is the service you need not in the list? You can xref:custom-dev-services.adoc[build your own Dev Service].
+Is the service you need not in the list? https://github.com/arconia-io/arconia/issues/new?template=10-dev-service-request.yml[Request it], or xref:guides/custom-dev-services.adoc[build your own Dev Service].
 
 == Learn More
 
-* xref:configuration.adoc[Configuring Dev Services]: the common properties, container customizers, files and volumes, ports, and the shared network.
-* xref:connections-and-lifecycle.adoc[Connections and Lifecycle]: how your application is connected to a Dev Service, when its container starts and stops, and how it behaves in tests and with Spring Boot DevTools.
-* xref:reusing-dev-services.adoc[Reusing Dev Services]: sharing one container between the applications you run together, or keeping it across runs.
-* xref:inspecting.adoc[Inspecting Dev Services]: the startup messages, the Arconia Dev UI, and the actuator endpoint.
-* xref:troubleshooting.adoc[Troubleshooting]: what to check when a container doesn't start, and how to find and clean up containers.
-* xref:spring-boot-comparison.adoc[Comparison with Spring Boot]: how Dev Services differ from Spring Boot's Testcontainers and Docker Compose support, and how to adopt them step by step.
-* xref:custom-dev-services.adoc[Building Your Own Dev Service]: for a service Arconia doesn't cover.
-
-== Getting Help
-
-If something doesn't work as described, or you miss a service, https://github.com/arconia-io/arconia/issues[open an issue].
+* xref:guides/configuration.adoc[Configuring Dev Services]: the common properties, container customizers, files and volumes, ports, and the shared network.
+* xref:guides/connections-and-lifecycle.adoc[Connections and Lifecycle]: how your application is connected to a Dev Service, when its container starts and stops, and how it behaves with Spring Boot DevTools.
+* xref:guides/testing.adoc[Dev Services in Tests]: how your tests use the Dev Services, the supported test slices, and how to keep the test suite fast.
+* xref:guides/reusing-dev-services.adoc[Reusing Dev Services]: sharing one container between the applications you run together, or keeping it across runs.
+* xref:guides/inspecting.adoc[Inspecting Dev Services]: the startup messages, the Arconia Dev UI, and the actuator endpoint.
+* xref:guides/troubleshooting.adoc[Troubleshooting]: what to check when a container doesn't start, and how to find and clean up containers.
+* xref:guides/spring-boot-comparison.adoc[Dev Services vs. Spring Boot]: how Dev Services differ from Spring Boot's Testcontainers and Docker Compose support, and how to adopt them step by step.
+* xref:guides/custom-dev-services.adoc[Building Your Own Dev Service]: for a service Arconia doesn't cover.

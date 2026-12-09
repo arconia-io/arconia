@@ -1,14 +1,3 @@
 == Disabling the Dev Service
 
-Set the `arconia.dev.services.{service-name}.enabled` property to `false` to disable the Dev Service. To disable it in one mode only, use the profile Arconia activates for that mode (see xref:ROOT:core-features/profiles.adoc[Profiles]), for example in an `application-test.yml` file to disable it in tests:
-
-[source,yaml,subs="attributes"]
-----
-arconia:
-  dev:
-    services:
-      {service-name}:
-        enabled: false
-----
-
-To disable it for a single test class, set the property with `@SpringBootTest(properties = ...)` or `@TestPropertySource`. To disable all the Dev Services at once, set `arconia.dev.services.enabled` to `false`.
+Set `arconia.dev.services.{service-name}.enabled` to `false` to disable the Dev Service. To disable it only in dev mode or only in tests, set the property in `application-dev.yml` or `application-test.yml` (see xref:guides/configuration.adoc#_global_properties[Configuring Dev Services] and xref:guides/testing.adoc#_configuring_dev_services_for_tests[Dev Services in Tests]).

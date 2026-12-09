@@ -8,7 +8,7 @@ Many readers don't speak English as their first language, and many arrive on a s
 
 - Address the reader directly ("you", "your application"). Contractions are welcome.
 - Keep sentences short, with one idea each. Split a paragraph that holds more than three or four rules, or turn it into a list.
-- Say it the way you would to a colleague. Prefer "shows", "reports", "must be", "can't reach" over formal or literal constructions.
+- Say it the way you would to a colleague. Prefer "shows", "reports", "must be", "can't reach" over formal or literal constructions. Avoid words that are rare in everyday English, such as "anew" (write "a new …" or "again").
 - Avoid "the one of" and "the ones of". Write "Spring Boot's versions" or "the Spring Boot versions", not "the ones of Spring Boot". Prefer the possessive where it reads naturally: "Spring Boot's OpenTelemetry support", not "the OpenTelemetry support of Spring Boot".
 - Write "for example", not "e.g." or "i.e.".
 - No em dashes. Use a period or a colon instead.
@@ -33,6 +33,8 @@ Each feature area has:
 - **A landing page** (`index.adoc`). It covers what the area gives you, how it builds on Spring Boot, a quick start that ends in a working result, and links to the guides. It includes the incubating warning while the area is incubating.
 - **Guides.** These are pages for tasks and concepts that apply across the area, such as configuration, troubleshooting, or building your own extension.
 - **Reference pages.** There is one per service or integration, all with the same sections in the same order.
+
+In a module with reference pages, the guides go in a `guides` folder, and the reference pages stay at the top level of `pages`. For Dev Services, this is required: the code builds the documentation link of each Dev Service as `dev-services/<name>/`, which the Dev UI and the actuator endpoint show.
 
 A Dev Service page has these sections, in this order:
 
@@ -61,7 +63,10 @@ Write shared content once, as a partial, and include it.
 
 ## Examples
 
-- Show build snippets as `Gradle` and `Maven` tabs. Show configuration in YAML, with a `Properties` tab where both are useful.
+- Show build snippets and build commands, such as `./gradlew bootRun` and `./mvnw spring-boot:run`, as `Gradle` and `Maven` tabs, `Gradle` first. For commands, add a `CLI` tab with the Arconia CLI equivalent, such as `arconia dev` or `arconia test`, whenever there is one. When the steps differ between the two, such as running an OpenRewrite recipe, give each its own section instead. Inside other tabs, nest the `Gradle` and `Maven` tabs and give the outer tabs a longer delimiter (`========`).
+- Show configuration in YAML, with a `Properties` tab where both are useful. Every Spring Boot configuration snippet has both tabs, `YAML` first. Two kinds of snippet keep a single format: files that aren't Spring Boot configuration, such as `~/.testcontainers.properties`, and settings that only work outside the application configuration, such as the bootstrap profile properties (command line, environment, or `META-INF/arconia-bootstrap.properties`).
+- Don't name the file in a comment inside a snippet. When the file matters, such as a profile-specific file, name it in the text.
+- Show HTTP requests as `HTTPie` and `curl` tabs, `HTTPie` first, both with `[source,bash]`.
 - Use `[source,log]` for log output.
 - For things the reader builds themselves, use fictional names such as Acme and FancyDB, not real products.
 - Don't write fully qualified class names in code samples. Name the package in the text if the reader needs it.

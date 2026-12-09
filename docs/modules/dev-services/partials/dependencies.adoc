@@ -26,6 +26,4 @@ Maven::
 
 include::ROOT:partial$bom.adoc[]
 
-The Dev Service runs the service, and it doesn't add the library your application connects to it with. Add that library as a regular dependency of your application, since the application needs it in production too. The Dev Service provides the connection details of each supported library it finds (see xref:connections-and-lifecycle.adoc#_service_connections[Service Connections]).
-
-You can optionally add https://docs.spring.io/spring-boot/reference/using/devtools.html[Spring Boot DevTools] to restart the application when its code changes. The Dev Services keep running across those restarts (see xref:connections-and-lifecycle.adoc#_lifecycle_management[Lifecycle Management]).
+You can optionally add https://docs.spring.io/spring-boot/reference/using/devtools.html[Spring Boot DevTools] to restart the application when its code changes. The Dev Services keep running across those restarts (see xref:guides/connections-and-lifecycle.adoc#_lifecycle_management[Lifecycle Management]).

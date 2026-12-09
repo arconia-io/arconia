@@ -4,14 +4,41 @@ Arconia provides Dev Services for many popular services out of the box, but you 
 
 include::ROOT:partial$incubating.adoc[]
 
-== Module Structure
+== Your Dev Service Module
 
-The Dev Services infrastructure is split into two modules:
+A Dev Service lives in a module of its own: a module of your build, for a service only your project uses, or a library you publish for others to use. It brings Testcontainers and the Arconia Dev Services infrastructure with it, which must stay out of your production build. So applications add it as a development and test dependency, as they do with the built-in Dev Services:
 
-* `arconia-dev-services-api`: lightweight contracts with no Docker/Testcontainers dependencies, such as the configuration property interfaces (`DevServicesProperties`, `JdbcDevServicesProperties`), the runtime descriptors (`DevServiceRegistration`, `ContainerInfo`), and the container labels Dev Services are identified and described by (`DevServiceLabels`). It's designed to be safely usable in contexts where Testcontainers should not be on the classpath, such as tooling or user interfaces built around Dev Services.
-* `arconia-dev-services-core`: the machinery for registering and configuring Dev Services, including `DevServicesRegistrar`, `DevServicesRegistry`, and `@ConditionalOnDevServicesEnabled`. This is the module to build your own Dev Service on.
+[tabs]
+======
+Gradle::
++
+[source,groovy]
+----
+dependencies {
+    testAndDevelopmentOnly 'com.example.acme:fancydb-dev-service'
+}
+----
 
-First, add the `arconia-dev-services-core` dependency to your Dev Service module, together with the Testcontainers module for your service (or the plain `org.testcontainers:testcontainers` dependency if none exists):
+Maven::
++
+[source,xml]
+----
+<dependency>
+    <groupId>com.example.acme</groupId>
+    <artifactId>fancydb-dev-service</artifactId>
+    <scope>runtime</scope>
+    <optional>true</optional>
+</dependency>
+----
+======
+
+The module registers its auto-configuration, so the Dev Service activates on its own when the module is on the classpath (see <<Auto-Configuration and Registration>>). It's the same setup as for xref:guides/configuration.adoc#_programmatic_customization[container customizers].
+
+== Dependencies
+
+Build your Dev Service on `arconia-dev-services-core`. Its contracts, such as the configuration property interfaces, live in `arconia-dev-services-api`, which has no Testcontainers dependency, for tooling such as user interfaces built around Dev Services.
+
+Add `arconia-dev-services-core` to your Dev Service module, together with the Testcontainers module for your service, or the plain `org.testcontainers:testcontainers` dependency if none exists:
 
 [tabs]
 ======
@@ -72,7 +99,7 @@ The configuration processor generates the metadata that gives your users complet
 
 == Configuration Properties
 
-Define a configuration properties class implementing `DevServicesProperties` (or `JdbcDevServicesProperties` for relational databases), using a prefix under your own namespace. Structure the prefix as `<namespace>.<service-name>` (e.g. `acme.dev.services.fancydb`), mirroring the built-in Dev Services (`arconia.dev.services.<service-name>`): the enablement condition used later in the auto-configuration relies on this structure.
+Define a configuration properties class implementing `DevServicesProperties` (or `JdbcDevServicesProperties` for relational databases), using a prefix under your own namespace. Structure the prefix as `<namespace>.<service-name>` (for example, `acme.dev.services.fancydb`), mirroring the built-in Dev Services (`arconia.dev.services.<service-name>`): the enablement condition used later in the auto-configuration relies on this structure.
 
 [IMPORTANT]
 ====
@@ -142,7 +169,7 @@ The common properties are `enabled`, `image-name`, `environment`, `network-alias
 
 == Container
 
-The Dev Service runs in a Testcontainers container, which you create when registering the Dev Service (see xref:custom-dev-services.adoc#_auto_configuration_and_registration[Auto-Configuration and Registration]). The container is configured from your properties when the framework creates it: the common properties (`environment`, `network-aliases`, `port`, `startup-timeout`, `resources`, `volumes`, `reuse-strategy`) are applied by Arconia, so your code must not apply them itself. What is left to you is the image from `image-name` and, optionally, the exposed ports and the wait strategy.
+The Dev Service runs in a Testcontainers container, which you create when registering the Dev Service (see xref:guides/custom-dev-services.adoc#_auto_configuration_and_registration[Auto-Configuration and Registration]). The container is configured from your properties when the framework creates it: the common properties (`environment`, `network-aliases`, `port`, `startup-timeout`, `resources`, `volumes`, `reuse-strategy`) are applied by Arconia, so your code must not apply them itself. What is left to you is the image from `image-name` and, optionally, the exposed ports and the wait strategy.
 
 If a Testcontainers module exists for your service, use its container class directly, with the image parsed from your properties. For example:
 
@@ -178,7 +205,7 @@ public final class FancyDbContainer extends GenericContainer<FancyDbContainer> {
 
 A subclass is also the place for behavior a module class doesn't offer, such as running a command once the container has started, by overriding the protected hooks of `GenericContainer`.
 
-Declare a wait strategy unless the container class already has one of its own, as in the example above. Testcontainers shares one default wait strategy instance across all containers that don't declare one, and the `startup-timeout` property is applied to it: without an explicit strategy, your timeout would change the one of every other such container.
+Declare a wait strategy unless the container class already has one of its own, as in the example above. Testcontainers shares one default wait strategy instance across all containers that don't declare one, and the `startup-timeout` property is applied to it: without an explicit strategy, your timeout would change the timeout of every other such container.
 
 For relational databases, use the service's `JdbcDatabaseContainer` and implement `JdbcDevServicesProperties`: credentials, database name, and init scripts are then applied by the framework as well.
 
@@ -227,7 +254,7 @@ Declare `before = ServiceConnectionAutoConfiguration.class` on the auto-configur
 
 The `container(...)` call declares the container type and how to create an instance, which the framework then configures and starts. The `port(...)` call declares the container port of the main service, which the common `port` property binds to a fixed port on the host when a user sets it. Each `additionalPort(...)` call declares another container port together with the host port a property of your own binds it to; a value of `0`, the default of such a property, binds nothing and the port is published on a random available port.
 
-FancyDB has no Spring Boot integration, so the example connects the application through a property of the FancyDB client, `acme.fancydb.url` (see xref:custom-dev-services.adoc#_wiring_the_application_to_the_service[Wiring the Application to the Service]). For a service Spring Boot supports, such as one running in a `PostgreSQLContainer`, leave the property out: Spring Boot connects the application through its service connection.
+FancyDB has no Spring Boot integration, so the example connects the application through a property of the FancyDB client, `acme.fancydb.url` (see xref:guides/custom-dev-services.adoc#_wiring_the_application_to_the_service[Wiring the Application to the Service]). For a service Spring Boot supports, such as one running in a `PostgreSQLContainer`, leave the property out: Spring Boot connects the application through its service connection.
 
 [IMPORTANT]
 ====
@@ -238,7 +265,7 @@ A few rules apply to the registration. Where they can be checked, the applicatio
 * The documentation and the icon are optional. Set `documentation` to the URL of the documentation of your Dev Service, and `icon` to the name of an icon of the https://lucide.dev/icons[Lucide] icon set, such as `database`. Developer tooling such as the Arconia Dev UI links to the first and shows the second. The Arconia Dev UI also links to the configuration properties of your Dev Service, which it finds from the prefix of your properties class.
 * The `port` property can only be set for a Dev Service declaring its container port with `port(...)`. Otherwise, the property would be silently ignored, so the application fails to start instead.
 * The common properties must return a value: a properties class returning `null` for one of them is reported by property name at startup.
-* Links (see xref:custom-dev-services.adoc#_exposing_links[Exposing Links]) are resolved as `http://` URLs.
+* Links (see xref:guides/custom-dev-services.adoc#_exposing_links[Exposing Links]) are resolved as `http://` URLs.
 ====
 
 Finally, register the auto-configuration in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`:
@@ -250,7 +277,7 @@ com.example.acme.FancyDbDevServicesAutoConfiguration
 
 For the Dev Service to be picked up by the Spring Boot test slice of its technology, register the auto-configuration for the slice too, in `META-INF/spring/<slice annotation>.imports`. For example, the PostgreSQL Dev Service registers `io.arconia.dev.services.core.autoconfigure.DevServicesAutoConfiguration` and its own auto-configuration in `META-INF/spring/org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.imports`, which `@DataJdbcTest` and `@DataJpaTest` load. The slice must also import Spring Boot's `ServiceConnectionAutoConfiguration`, which the data slices of Spring Boot already do.
 
-That's it. When your module is on the dev or test classpath, the container starts automatically with the application, lifecycle management (startup, shutdown, DevTools restarts) is handled by the framework, and users can configure the service via your `+acme.dev.services.fancydb.*+` properties or a xref:configuration.adoc#_programmatic_customization[`DevServiceContainerCustomizer` bean].
+That's it. When your module is on the dev or test classpath, the container starts automatically with the application, lifecycle management (startup, shutdown, DevTools restarts) is handled by the framework, and users can configure the service via your `+acme.dev.services.fancydb.*+` properties or a xref:guides/configuration.adoc#_programmatic_customization[`DevServiceContainerCustomizer` bean].
 
 == Exposing Links
 
@@ -264,7 +291,7 @@ registry.registerDevService(service -> service
         .link("FancyDB Console", FancyDbContainer.CONSOLE_PORT, "/console"));
 ----
 
-The links appear in the startup message and in the `devservices` actuator endpoint (see xref:inspecting.adoc#_startup_feedback[Startup Feedback]), both for a container the application started and for one it discovered from another application. Declare a port your container actually exposes: a link whose port can't be resolved is skipped with a warning, and the remaining links are still reported.
+The links appear in the startup message and in the `devservices` actuator endpoint (see xref:guides/inspecting.adoc#_startup_feedback[Startup Feedback]), both for a container the application started and for one it discovered from another application. Declare a port your container actually exposes: a link whose port can't be resolved is skipped with a warning, and the remaining links are still reported.
 
 == Wiring the Application to the Service
 
@@ -274,13 +301,13 @@ The container is registered with Spring Boot's https://docs.spring.io/spring-boo
 * By connection name: if the factory for your service matches by name rather than type, set it explicitly with `serviceConnectionName("<name>")` when registering the service. The name must match the one the factory requires, which is typically the container image name without registry and tag.
 * By dynamic properties: if no `ConnectionDetails` abstraction exists for your service, contribute configuration properties lazily from the registrar instead, as the FancyDB example does with `addDynamicProperty(...)`. The application is then considered connected to the Dev Services of that registrar, so the startup message never reports them as not connected.
 
-The property value is resolved lazily, every time the property is read, mirroring the semantics of Spring Boot's `@DynamicPropertySource`. Looking up the container bean from the supplier starts the container on demand if it isn't running yet, so the value is always the one of the running container.
+The property value is resolved lazily, every time the property is read, like the properties of a Spring `DynamicPropertyRegistrar` bean or a `@DynamicPropertySource` method. Looking up the container bean from the supplier starts the container on demand if it isn't running yet, so the value always comes from the running container.
 
 Your Dev Service runs the service, while the application brings the library it connects to it with. Declare the modules providing the `ConnectionDetails` types and the client classes your Dev Service refers to as optional dependencies of your module (`optional` with Maven, `compileOnly` with Gradle), so that they don't end up on the classpath of an application that doesn't use them. Spring Boot leaves out the factories whose types are missing. A Dev Service the application has no supported library for still starts, and the startup message says that the application doesn't connect to it.
 
 == Supporting Discovery
 
-To let multiple applications running simultaneously use the same container of your Dev Service through the `framework` reuse strategy (see xref:reusing-dev-services.adoc[Reusing Dev Services]), provide the connection details for a container started by another application. Spring Boot can't do that for you, since the application has no container bean for a discovered container. You do it with a `DiscoveredContainerConnectionDetailsFactory`, one for each `ConnectionDetails` type the application can connect to your service with, the same way Spring Boot has one `ContainerConnectionDetailsFactory` for each. The following example assumes the FancyDB integration provides a `FancyDbConnectionDetails` type, and that the properties of your Dev Service include the `username` and `password` the container is started with:
+To let multiple applications running simultaneously use the same container of your Dev Service through the `framework` reuse strategy (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]), provide the connection details for a container started by another application. Spring Boot can't do that for you, since the application has no container bean for a discovered container. You do it with a `DiscoveredContainerConnectionDetailsFactory`, one for each `ConnectionDetails` type the application can connect to your service with, the same way Spring Boot has one `ContainerConnectionDetailsFactory` for each. The following example assumes the FancyDB integration provides a `FancyDbConnectionDetails` type, and that the properties of your Dev Service include the `username` and `password` the container is started with:
 
 [source,java]
 ----
@@ -309,7 +336,7 @@ org.springframework.boot.autoconfigure.service.connection.ConnectionDetailsFacto
   com.example.acme.FancyDbDiscoveredContainerConnectionDetailsFactory
 ----
 
-With the `framework` reuse strategy, the container of your Dev Service is discoverable by other applications. An application connects to a discovered container when at least one of your factories provides connection details for it, which depends on the libraries the application has, and starts a container of its own otherwise. A factory failing for a container, for example because a port isn't published, makes the application try the next one. Connection details Spring Boot derives from the ones your factories provide are provided too, as are the ones of Flyway and Liquibase for a JDBC database. The application keeps its own `ConnectionDetails` beans over the ones of the discovered container, type by type.
+With the `framework` reuse strategy, the container of your Dev Service is discoverable by other applications. An application connects to a discovered container when at least one of your factories provides connection details for it, which depends on the libraries the application has, and starts a container of its own otherwise. A factory failing for a container, for example because a port isn't published, makes the application try the next one. Connection details Spring Boot derives from the ones your factories provide are provided too, such as the Flyway and Liquibase connection details for a JDBC database. For each `ConnectionDetails` type, the application keeps its own bean when it has one, rather than using the discovered container.
 
 The `testcontainers` reuse strategy needs no support from your Dev Service: it is applied by the framework when the container is created. The two strategies are mutually exclusive, so a container kept running by Testcontainers is never advertised for discovery.
 
@@ -350,15 +377,23 @@ protected void containerIsStarted(InspectContainerResponse containerInfo) {
 }
 ----
 
-An application runs the initializer once on each container it uses. After a restart of Spring Boot DevTools, a container the application has already initialized is left as it is, whether the application started it or discovered it: like any change to the configuration of a Dev Service, a change to what the initializer does takes effect once you stop and start the application again. Still, an initializer can run several times on the same container, also at once: from each application sharing it, and whenever a container is reused. So it must be idempotent, and it must only add what is missing, never change or remove what exists, since other applications may rely on it. When something it would add exists in a different form, skip it with a warning or fail with a message that tells the user how to solve it. A failure stops the startup of the application, also for a discovered container: starting a container of its own instead would split a service the applications share on purpose.
+An application runs the initializer once on each container it uses. After a Spring Boot DevTools restart, a container the application has already initialized is left as it is, whether the application started it or discovered it. Like any change to the configuration of a Dev Service, a change to what the initializer does takes effect once you stop and start the application again.
+
+Still, an initializer can run several times on the same container, even at the same time: once from each application sharing it, and again whenever a container is reused. So write it with these rules:
+
+* It must be idempotent.
+* It must only add what is missing, and never change or remove what exists, since other applications may rely on it.
+* When something it would add exists in a different form, it skips it with a warning, or fails with a message that tells the user how to solve it.
+
+A failure stops the startup of the application, also for a discovered container. Starting a container of its own instead would split a service that the applications share on purpose.
 
 A discovered container may still be starting, when the applications sharing it are started together. So when the initializer fails on a container created less than the `startup-timeout` of the Dev Service ago, the framework runs it again, with short pauses, until it succeeds or that time has passed. On an older container, a failure is reported right away. The time is counted with the `startup-timeout` of the application that discovers the container, one more reason to give the applications sharing a Dev Service the same configuration.
 
-Setup that can't follow these rules doesn't belong in an initializer. That's the case of scripts provided by the user, such as the `init-script-paths` of the database and Floci AWS Dev Services: they can't be assumed to be idempotent, so they apply only to the container the application starts, and a discovered container is used as it runs.
+Setup that can't follow these rules doesn't belong in an initializer. That's the case for scripts provided by the user, such as the `init-script-paths` of the database and Floci AWS Dev Services: they can't be assumed to be idempotent, so they apply only to the container the application starts, and a discovered container is used as it runs.
 
 == Supporting the Shared Network
 
-The shared network (see xref:configuration.adoc#_shared_network[Shared Network]) is a global feature: when the user sets `arconia.dev.services.network.enabled`, every Dev Service container joins the network automatically. Your Dev Service needs no special declaration to participate.
+The shared network (see xref:guides/configuration.adoc#_shared_network[Shared Network]) is a global feature: when the user sets `arconia.dev.services.network.enabled`, every Dev Service container joins the network automatically. Your Dev Service needs no special declaration to participate.
 
 The only requirement is that your container is reachable by a stable name. A networked container is reachable by its service name by default, and users can add aliases with the common `network-aliases` property, which the framework applies to the container. Aliases only resolve on the shared network: without it, containers sit on the default network of the container runtime, where they can't reach each other by name.
 

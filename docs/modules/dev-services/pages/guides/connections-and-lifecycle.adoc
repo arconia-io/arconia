@@ -1,0 +1,82 @@
+= Connections and Lifecycle
+
+This page describes how a Dev Service connects your application to the service it runs, and when its container starts and stops.
+
+== Service Connections
+
+A Dev Service connects your application through https://docs.spring.io/spring-boot/reference/testing/testcontainers.html#testing.testcontainers.service-connections[Spring Boot's service connections], with no properties to write. The connection takes precedence over the properties you configure yourself. For example, with the PostgreSQL Dev Service, your application connects to the container even if `spring.datasource.url`, `spring.datasource.username`, and `spring.datasource.password` are set.
+
+To change how the Dev Service is configured, such as its credentials, use its own properties (for example, `arconia.dev.services.postgresql.username`), not the `+spring.datasource.*+` ones.
+
+The Dev Service provides the connection details for each supported library your application has. For example, the RabbitMQ Dev Service connects Spring AMQP over AMQP 0.9.1, over AMQP 1.0, or both, depending on the starters your application uses.
+
+Dev Services that provide the same kind of service, such as two JDBC databases, can't be enabled together. If more than one is enabled, the application fails at startup with a message that names them and the property that disables each.
+
+=== When the Application Has Its Own Connection
+
+An enabled Dev Service runs whether or not the application connects to it. Your application may already have its own `ConnectionDetails` bean for a service, such as a `JdbcConnectionDetails` bean you define, or one that Spring Boot Docker Compose provides. In that case, the application keeps connecting with its own bean, and the Dev Service runs next to it.
+
+Disable the Dev Service with its `enabled` property in that case. Otherwise, some connections could still point to the Dev Service, such as the Flyway and Liquibase connections that Spring Boot derives from the JDBC one.
+
+When the application doesn't connect to a Dev Service, because it has none of the supported libraries or because it has its own connection details, a message says so at startup:
+
+[source,log]
+----
+...i.a.d.s.startup  : Dev Service 'postgresql' is running, but the application doesn't connect to it: none of the libraries it supports was found, or the application defines its own connection details. If the application doesn't use it, disable it with 'arconia.dev.services.postgresql.enabled=false'.
+----
+
+=== When a Dev Service Starts
+
+Most Dev Services start whenever they're enabled. Two kinds look at the application first:
+
+* The observability Dev Services (xref:lgtm.adoc[Grafana LGTM], xref:otel-collector.adoc[OpenTelemetry Collector], xref:phoenix.adoc[Phoenix], xref:openlit.adoc[OpenLIT], and xref:langfuse.adoc[Langfuse]) start only when the application exports the telemetry they receive via OTLP. Grafana LGTM and the OpenTelemetry Collector also work without Arconia OpenTelemetry. Arconia can't tell how the application exports its telemetry then, so they always start.
+* The xref:ollama.adoc[Ollama Dev Service] uses an Ollama service running natively on your machine when it finds one, instead of starting a container.
+
+== Lifecycle Management
+
+Arconia registers each Dev Service as a bean in the application context, so Spring Boot manages its lifecycle:
+
+* The container starts when the application context starts.
+* The container stops when the application stops.
+
+With https://docs.spring.io/spring-boot/reference/using/devtools.html[Spring Boot DevTools] in dev mode, the containers are kept when the application restarts. You don't wait for them, and they keep their data. They stop when the application process exits, unless the `testcontainers` reuse strategy keeps them (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]). If the process is killed, it can't stop them, and the container runtime removes them a few seconds later through the Testcontainers resource reaper.
+
+Since the containers are kept, a change to the configuration of a Dev Service takes effect after you stop and start the application. The same applies to disabling a Dev Service: its container runs until the application process exits. The only container replaced at a restart is one that is no longer running, for example because you removed it.
+
+A Dev Service can also use a container that is already running instead of starting a new one, which changes when the container stops. See xref:guides/reusing-dev-services.adoc[Reusing Dev Services].
+
+== Dev Services in Tests
+
+In tests, every test application context starts its own containers and stops them when it closes. Learn more in xref:guides/testing.adoc[Dev Services in Tests].
+
+== Startup Sequence
+
+Spring Boot's `spring.testcontainers.beans.startup` property controls whether containers start one after the other (`sequential`, the default) or at the same time (`parallel`). Sequentially, the startup takes as long as all the containers together. In parallel, it takes as long as the slowest one. That pays off as soon as an application uses two or more Dev Services that take a while to start, such as Keycloak and Elasticsearch, and also when images are pulled for the first time.
+
+The property applies to every Testcontainers container of the application, not only to Dev Services. Set it in `application.yml`, so that your tests benefit from it too:
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+spring:
+  testcontainers:
+    beans:
+      startup: parallel
+----
+
+Properties::
++
+[source,properties]
+----
+spring.testcontainers.beans.startup=parallel
+----
+======
+
+== Ahead-of-Time Processing and Native Images
+
+Dev Services are for development and tests. Spring AOT processing and native images imply prod mode, where Dev Services are not active at all.
+
+In AOT-processed tests (`spring.aot.enabled=true`), Dev Services are left out of the generated code and are not available. Their beans depend on the state of the container runtime at startup, which can't be known ahead of time. Spring Boot has the same limitation for `@ServiceConnection` on `@Bean` methods, `@ImportTestcontainers`, and Docker Compose in AOT-processed tests. Run the tests that rely on Dev Services without AOT.

@@ -10,12 +10,24 @@ When you bind a tenant yourself with `TenantContext.where()`, for example, in a 
 
 By default, the MDC key is `tenantId`. You can include it in your log pattern:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 logging:
   pattern:
     console: "%d{HH:mm:ss.SSS} [%thread] [%X{tenantId}] %-5level %logger{36} - %msg%n"
 ----
+
+Properties::
++
+[source,properties]
+----
+logging.pattern.console=%d{HH:mm:ss.SSS} [%thread] [%X{tenantId}] %-5level %logger{36} - %msg%n
+----
+======
 
 Log output will include the tenant identifier:
 
@@ -48,6 +60,10 @@ By default, the tenant identifier appears only in traces. This is the recommende
 
 If you have a small, bounded number of tenants and want the identifier in metrics as well, set the cardinality to `low`:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -55,6 +71,14 @@ arconia:
     observations:
       cardinality: low
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.observations.cardinality=low
+----
+======
 
 [WARNING]
 ====

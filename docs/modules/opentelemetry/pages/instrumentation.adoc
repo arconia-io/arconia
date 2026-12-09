@@ -38,6 +38,10 @@ The decision is made once, when the request starts, and applies to the whole req
 
 You can add additional paths to ignore without replacing the defaults:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -48,8 +52,20 @@ arconia:
           - /internal/**
 ----
 
+Properties::
++
+[source,properties]
+----
+arconia.observations.http.server.additional-ignore-paths=/internal/**
+----
+======
+
 You can also replace the default ignored paths entirely:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -61,8 +77,20 @@ arconia:
           - /healthz
 ----
 
+Properties::
++
+[source,properties]
+----
+arconia.observations.http.server.ignore-paths=/actuator/health/**,/healthz
+----
+======
+
 To observe every request again, set `ignore-paths` to an empty value:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -71,6 +99,14 @@ arconia:
       server:
         ignore-paths: ""
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.observations.http.server.ignore-paths=
+----
+======
 
 Ignoring requests is independent of the OpenTelemetry support, and still applies when it's disabled with `arconia.otel.enabled=false`.
 

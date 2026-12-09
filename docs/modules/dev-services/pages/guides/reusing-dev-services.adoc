@@ -28,23 +28,25 @@ The two reuse strategies are mutually exclusive. A container kept running by Tes
 
 [NOTE]
 ====
-Reuse is only applicable in dev mode (see xref:connections-and-lifecycle.adoc#_dev_services_in_test_mode[Dev Services in Test Mode]).
+Reuse is only applicable in dev mode (see xref:guides/testing.adoc[Dev Services in Tests]).
 ====
 
 == Framework Strategy
 
-The `framework` strategy lets multiple applications running simultaneously during development use the same containerized service instead of starting one container each. This is particularly useful for:
+With the `framework` strategy, the applications you run at the same time during development use one container for a service, instead of starting one each. That helps in two cases:
 
-* Distributed systems: Share a message broker (e.g., RabbitMQ, Kafka) or observability platform (e.g. Grafana LGTM) across multiple services.
-* Resource efficiency: Avoid running duplicate containers for the same service, especially for resource-intensive services (e.g., Docling, Ollama).
+* Applications that interact through a service, such as a message broker like RabbitMQ or Kafka, or an observability platform like Grafana LGTM, see the same messages and the same telemetry.
+* Services that need a lot of memory or disk, such as Docling and Ollama, run only once.
 
-It works out of the box, with no additional setup required. Every Dev Service container is labeled, and the application first looks for a running container that already provides the same Dev Service. If one is found, the application connects to it instead of starting a new container. Otherwise, the application starts its own container, which other applications can discover in turn.
+It works with no setup. Every Dev Service container carries labels, and the application first looks for a running container that provides the same Dev Service. If it finds one, it connects to it. Otherwise, it starts its own container, which other applications can find in turn.
 
-The xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI] shows which is the case for each Dev Service: its card is tagged __Discovered__ when another application started the container, and __Shared__ when other applications can connect to the one this application started.
+The xref:guides/inspecting.adoc#_dev_ui[Arconia Dev UI] shows which is the case for each Dev Service: its card is tagged __Discovered__ when another application started the container, and __Shared__ when other applications can connect to the one this application started.
 
 The application that started the container owns its lifecycle: the container is stopped when that application stops. Applications that were connected to it lose access to the service at that point. The next time they start, they look for a running container again and start their own if none is found.
 
 A discovered container is used as it runs, with the configuration of the application that started it. Application-specific customization (environment variables, resources, image name, `DevServiceContainerCustomizer` beans) doesn't apply to containers started by other applications. The application connects with its own configured settings, so any credentials must be the same across the applications using the service. For databases, that includes the username, the password, and the database name. If an application needs its own differently-configured service instance, set `arconia.dev.services.<service-name>.reuse-strategy=none` for that service.
+
+Some Dev Services still bring a discovered container to the state your application needs, by adding what's missing. For example, the xref:rabbitmq.adoc[RabbitMQ Dev Service] creates your virtual hosts, the xref:ollama.adoc[Ollama Dev Service] pulls your models, and the xref:lgtm.adoc[Grafana LGTM Dev Service] adds your dashboards. They never change or remove what's already there, since the other applications rely on it. The page of each Dev Service says what it adds to a discovered container, if anything.
 
 An application connected to a discovered container has no container bean for that Dev Service. Code that needs the connection to the service should inject its `ConnectionDetails` bean, which is available in both cases, rather than the container.
 
@@ -69,5 +71,5 @@ Testcontainers identifies a reusable container by its configuration. Changing th
 
 [WARNING]
 ====
-Reusable containers are never removed automatically. You are in charge of stopping and removing them with your container runtime (Docker/Podman) when they are no longer required (see xref:troubleshooting.adoc#_finding_and_cleaning_up_containers[Finding and Cleaning Up Containers] in Troubleshooting).
+Reusable containers are never removed automatically. You are in charge of stopping and removing them with your container runtime, such as Docker or Podman, when they are no longer required (see xref:guides/troubleshooting.adoc#_finding_and_cleaning_up_containers[Finding and Cleaning Up Containers] in Troubleshooting).
 ====

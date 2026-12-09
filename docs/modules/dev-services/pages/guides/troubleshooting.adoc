@@ -14,19 +14,19 @@ When a container fails to start, Testcontainers writes the container's logs to t
 * A fixed port is already in use: the container runtime refuses to publish the port. Free the port, or remove the `port` property of the Dev Service (or the additional port property involved) to use a random port.
 * The service exits during startup: the container logs written above the exception say why, such as an invalid configuration passed through the `environment` property.
 
-Spring Boot starts all the containers of the application together, so the exception may name the bean of another Dev Service than the one that failed. The image named in the cause of the exception identifies the container that failed.
+The exception doesn't always name the Dev Service that failed. Spring Boot starts all the containers of the application at once, as part of creating the first container bean, so a failure in any of them is reported as a failure to create that first bean. To find the container that failed, look at the image named in the cause of the exception.
 
-== Running Without a Container Runtime
+== When No Container Runtime Is Available
 
-To run the application or the tests without a container runtime, disable the Dev Services with `arconia.dev.services.enabled=false` and configure the connections yourself, for example with `spring.datasource.url`.
+Dev Services run in containers, so they can't run without a container runtime. To run the application anyway, disable the Dev Services with `arconia.dev.services.enabled=false` and connect it to services you provide, for example with `spring.datasource.url`. For tests, you can also skip the ones that need a container runtime (see xref:guides/testing.adoc#_when_no_container_runtime_is_available[Dev Services in Tests]).
 
 == Showing the Logs of a Container
 
-Dev Services don't forward the logs of their containers to the application log, except when a container fails to start. The quickest way to read them is the xref:dev-ui:index.adoc#_dev_services[Arconia Dev UI]: the card of each Dev Service opens the logs of its container and follows them live, with no code.
+Dev Services don't forward the logs of their containers to the application log, except when a container fails to start. With a database, a broker, and an observability platform all writing next to your application, the log would be long and hard to follow. Instead, each container keeps its own log, and the xref:guides/inspecting.adoc#_dev_ui[Arconia Dev UI] shows it separately: the card of each Dev Service opens the logs of its container and follows them live, with no code.
 
 image::dev-ui:dev-service-logs.png[The logs of the PostgreSQL container, in a dialog of the Arconia Dev UI]
 
-To have the logs of a container in the application log instead, attach a log consumer to it with a `DevServiceContainerCustomizer` (see xref:configuration.adoc#_programmatic_customization[Programmatic Customization]):
+To have the logs of a container in the application log instead, attach a log consumer to it with a `DevServiceContainerCustomizer` (see xref:guides/configuration.adoc#_programmatic_customization[Programmatic Customization]):
 
 [source,java]
 ----
@@ -42,7 +42,7 @@ class ContainerLogsConfiguration {
 }
 ----
 
-Declare the bean in the module holding your Dev Service customizations (see xref:configuration.adoc#_programmatic_customization[Programmatic Customization]). The logs are written at info level under the `dev-services` logger, each line prefixed with the image of the container.
+Declare the bean in the module holding your Dev Service customizations (see xref:guides/configuration.adoc#_programmatic_customization[Programmatic Customization]). The logs are written at info level under the `dev-services` logger, each line prefixed with the image of the container.
 
 == Quieting the Testcontainers Logs
 
@@ -62,7 +62,7 @@ On Linux without a Podman machine, set `service_timeout = 0` in the `[engine]` s
 
 == Finding and Cleaning Up Containers
 
-The startup message of each Dev Service reports the container it runs in, and the reuse strategy in effect (see xref:inspecting.adoc#_startup_feedback[Startup Feedback]). Every Dev Service container also carries the `io.arconia.dev-service.name` label, holding the name of the Dev Service, so you can list the containers with your container runtime:
+The startup message of each Dev Service reports the container it runs in, and the reuse strategy in effect (see xref:guides/inspecting.adoc#_startup_feedback[Startup Feedback]). Every Dev Service container also carries the `io.arconia.dev-service.name` label, holding the name of the Dev Service, so you can list the containers with your container runtime:
 
 [source,shell]
 ----

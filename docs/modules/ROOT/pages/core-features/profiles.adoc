@@ -16,13 +16,26 @@ Arconia activates the profile for you, based on the xref:core-features/bootstrap
 
 You only need to put your settings in `application-dev.yml` and `application-test.yml`. They apply wherever you run the application or its tests, from any IDE or build tool, with no further configuration. In prod mode, no profile is activated.
 
-.src/main/resources/application-dev.yml
+For example, to get more detailed logging during development, add this to `src/main/resources/application-dev.yml`:
+
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 logging:
   level:
     com.example: debug
 ----
+
+Properties::
++
+[source,properties]
+----
+logging.level.com.example=debug
+----
+======
 
 The profiles activated by Arconia come before the ones you activate yourself, for example with `spring.profiles.active`, so your own profile-specific configuration files still take precedence.
 
@@ -54,16 +67,16 @@ arconia.bootstrap.profiles.test=
 
 Since the profiles must be activated before the application configuration is loaded, the profile settings cannot be defined in regular application configuration files like `application.yml`. They are supported in the following locations, in decreasing order of precedence:
 
-* command line arguments (e.g. `--arconia.bootstrap.profiles.dev=local`);
-* JVM system properties (e.g. `-Darconia.bootstrap.profiles.dev=local`);
-* environment variables (e.g. `ARCONIA_BOOTSTRAP_PROFILES_DEV=local`);
+* command line arguments (for example, `--arconia.bootstrap.profiles.dev=local`);
+* JVM system properties (for example, `-Darconia.bootstrap.profiles.dev=local`);
+* environment variables (for example, `ARCONIA_BOOTSTRAP_PROFILES_DEV=local`);
 * the `META-INF/arconia-bootstrap.properties` file.
 
 If any of these properties is found in the application configuration, Arconia logs a warning at startup, since the value would otherwise be silently ignored.
 
 === The Bootstrap Configuration File
 
-For team conventions that should be checked in with the application, you can create a `META-INF/arconia-bootstrap.properties` file in your classpath (e.g. `src/main/resources/META-INF/arconia-bootstrap.properties`):
+For team conventions that should be checked in with the application, you can create a `META-INF/arconia-bootstrap.properties` file in your classpath (for example, `src/main/resources/META-INF/arconia-bootstrap.properties`):
 
 [source,properties]
 ----

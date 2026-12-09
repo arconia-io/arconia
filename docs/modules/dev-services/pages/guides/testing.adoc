@@ -1,0 +1,183 @@
+= Dev Services in Tests
+
+Your tests use the same Dev Services as your application in dev mode. When you run them, Arconia recognizes the xref:ROOT:core-features/bootstrap-mode.adoc[test mode], starts the containers your tests need, and connects the application to them. There is no Testcontainers configuration to write, no `@Import`, and no `@ServiceConnection`.
+
+[source,java]
+----
+@SpringBootTest
+class OrderServiceTests {
+
+    @Autowired
+    OrderService orderService;
+
+    @Test
+    void savesOrder() {
+        // The application is connected to the PostgreSQL Dev Service.
+    }
+
+}
+----
+
+== Integration Tests and Test Slices
+
+`@SpringBootTest` tests get every Dev Service of the application. The Spring Boot test slices get the Dev Services of their technology:
+
+[cols="1,2"]
+|===
+|Test slice |Dev Services
+
+| `@JdbcTest`, `@DataJdbcTest`, `@DataJpaTest`, `@JooqTest`
+| xref:mariadb.adoc[MariaDB], xref:mysql.adoc[MySQL], xref:oracle.adoc[Oracle], xref:oracle-xe.adoc[Oracle XE], xref:postgresql.adoc[PostgreSQL]
+
+| `@DataElasticsearchTest`
+| xref:elasticsearch.adoc[Elasticsearch]
+
+| `@DataLdapTest`
+| xref:lldap.adoc[LLDAP]
+
+| `@DataMongoTest`
+| xref:mongodb.adoc[MongoDB], xref:mongodb-atlas.adoc[MongoDB Atlas]
+
+| `@DataNeo4jTest`
+| xref:neo4j.adoc[Neo4j]
+
+| `@DataRedisTest`
+| xref:redis.adoc[Redis]
+|===
+
+Other test slices, such as `@WebMvcTest`, start no Dev Service.
+
+== Containers and Test Contexts
+
+Every test application context starts its own containers and stops them when it closes, so that tests stay isolated.
+
+Spring caches test application contexts, so the test classes that share a context also share its containers. A test class with a different configuration gets its own context, and so its own containers. Different properties, a different set of mocked beans (`@MockitoBean`), a test slice, or `@DirtiesContext` all lead to a new context.
+
+To keep your test suite fast:
+
+* Put the configuration your tests share in an `application-test.yml` file or a common base class, rather than on individual test classes.
+* Start the containers in parallel with `spring.testcontainers.beans.startup=parallel` (see xref:guides/connections-and-lifecycle.adoc#_startup_sequence[Startup Sequence]).
+* Limit how many contexts, and so how many sets of containers, are kept alive at once with the `spring.test.context.cache.maxSize` property.
+
+== Configuring Dev Services for Tests
+
+Arconia activates the `test` profile in test mode (see xref:ROOT:core-features/profiles.adoc[Profiles]). Put the Dev Service configuration that only applies to tests in an `application-test.yml` file, such as disabling a Dev Service your tests don't need:
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+arconia:
+  dev:
+    services:
+      ollama:
+        enabled: false
+----
+
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.ollama.enabled=false
+----
+======
+
+To change the configuration for a single test class, set the property with `@SpringBootTest(properties = ...)` or `@TestPropertySource`. That test class then gets its own context and its own containers.
+
+Some settings work differently in tests:
+
+* Fixed ports. Every test context starts its own container, and a second container can't bind the same port. Set fixed ports in `application-dev.yml`, so that they only apply in dev mode (see xref:guides/configuration.adoc#_fixed_ports[Fixed Ports]).
+* Reuse. The reuse strategies only apply in dev mode, so tests always start their own containers (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]).
+* Initialization scripts. To load test data only in tests, put the scripts of a database Dev Service in `src/test/resources` instead of `src/main/resources` (see, for example, xref:postgresql.adoc[PostgreSQL]).
+
+== Observability Dev Services in Tests
+
+The observability Dev Services (xref:lgtm.adoc[Grafana LGTM], xref:otel-collector.adoc[OpenTelemetry Collector], xref:phoenix.adoc[Phoenix], xref:openlit.adoc[OpenLIT], and xref:langfuse.adoc[Langfuse]) start only when the application exports the telemetry they receive (see xref:guides/connections-and-lifecycle.adoc#_when_a_dev_service_starts[When a Dev Service Starts]).
+
+The xref:opentelemetry:index.adoc#_testing[Arconia OpenTelemetry Spring Boot Starter for testing] turns off the export of telemetry in tests, since most tests have no use for a telemetry backend, so these Dev Services are skipped there. Without that starter, tests export telemetry the way the application does, and these Dev Services start in every test application context.
+
+For the tests that check the telemetry your application exports, turn the export back on, and the Dev Service starts with it. Use a configuration those tests share, such as a dedicated profile, rather than properties on each test class, which would start a new context and new containers for each of them. For example, put it in an `application-telemetry-test.yml` file and activate the profile on those tests:
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+spring:
+  test:
+    logging:
+      export: true
+    metrics:
+      export: true
+    tracing:
+      export: true
+----
+
+Properties::
++
+[source,properties]
+----
+spring.test.logging.export=true
+spring.test.metrics.export=true
+spring.test.tracing.export=true
+----
+======
+
+[source,java]
+----
+@SpringBootTest
+@ActiveProfiles("telemetry-test")
+class TelemetryTests {
+    ...
+}
+----
+
+== When No Container Runtime Is Available
+
+Dev Services run in containers, so they can't run on a machine without a container runtime, such as a CI agent without Docker or Podman. For the tests that use them, you have two options.
+
+To skip those tests where no container runtime is available, annotate them with `@EnabledIfDockerAvailable` from Testcontainers. It skips the test class when Testcontainers can't reach a container runtime, Podman included, and runs it otherwise:
+
+[source,java]
+----
+@SpringBootTest
+@EnabledIfDockerAvailable
+class OrderServiceTests {
+    ...
+}
+----
+
+The annotation comes with the Testcontainers JUnit Jupiter module, which you add as a test dependency. Spring Boot manages its version:
+
+[tabs]
+======
+Gradle::
++
+[source,groovy]
+----
+dependencies {
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+}
+----
+
+Maven::
++
+[source,xml]
+----
+<dependency>
+    <groupId>org.testcontainers</groupId>
+    <artifactId>testcontainers-junit-jupiter</artifactId>
+    <scope>test</scope>
+</dependency>
+----
+======
+
+To run those tests against services you provide instead, disable the Dev Services in that environment, for example with the `ARCONIA_DEV_SERVICES_ENABLED=false` environment variable on the CI agent, and configure the connections yourself, for example with `spring.datasource.url`.
+
+== Limitations
+
+* The `devservices` actuator endpoint and the Dev UI are only available in dev mode.
+* Dev Services are not available in AOT-processed tests (see xref:guides/connections-and-lifecycle.adoc#_ahead_of_time_processing_and_native_images[Ahead-of-Time Processing and Native Images]).

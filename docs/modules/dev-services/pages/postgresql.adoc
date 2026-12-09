@@ -3,11 +3,15 @@
 
 A service providing a https://www.postgresql.org[PostgreSQL] database for development and testing purposes.
 
-It works with Spring Boot libraries that support PostgreSQL via JDBC, including:
+It works with the following libraries. Add the starter of each one your application uses:
 
-* https://spring.io/projects/spring-ai[Spring AI] (Memory, Vector Store)
-* https://spring.io/projects/spring-data-jdbc[Spring Data JDBC]
-* https://spring.io/projects/spring-data-jpa[Spring Data JPA]
+* https://docs.spring.io/spring-framework/reference/data-access/jdbc.html[Spring JDBC] (`spring-boot-starter-jdbc`)
+* https://spring.io/projects/spring-data-jdbc[Spring Data JDBC] (`spring-boot-starter-data-jdbc`)
+* https://spring.io/projects/spring-data-jpa[Spring Data JPA] (`spring-boot-starter-data-jpa`)
+* https://docs.spring.io/spring-boot/reference/data/sql.html#data.sql.jooq[jOOQ] (`spring-boot-starter-jooq`)
+* https://docs.spring.io/spring-ai/reference/api/vectordbs/pgvector.html[Spring AI PGvector Vector Store] (`spring-ai-starter-vector-store-pgvector`)
+* https://docs.spring.io/spring-ai/reference/api/chat-memory.html[Spring AI JDBC Chat Memory] (`spring-ai-starter-model-chat-memory-repository-jdbc`)
+* https://docs.spring.io/spring-ai/reference/api/session/jdbc.html[Spring AI JDBC Session] (`spring-ai-starter-model-session-jdbc`)
 
 [NOTE]
 ====
@@ -24,7 +28,7 @@ include::partial$running-application.adoc[]
 
 Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration, and so do the test slices built on a JDBC data source: `@JdbcTest`, `@DataJdbcTest`, `@DataJpaTest`, and `@JooqTest`. To use Spring Boot's embedded database in a test slice instead, when one is on the classpath, disable the Dev Service for that test with `arconia.dev.services.{service-name}.enabled=false`.
 
-By default, each application starts its own PostgreSQL Dev Service. To let multiple applications running simultaneously in dev mode use the same one, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `framework`: the application connects to a running PostgreSQL Dev Service started by another application if available, or else starts its own that other applications can discover in turn. The applications using the same Dev Service must use the same username, password, and database name. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
+Each application starts its own PostgreSQL Dev Service. To share one between applications running at the same time in dev mode, set `arconia.dev.services.{service-name}.reuse-strategy` to `framework` (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]). They must then use the same credentials and database name.
 
 == Initializing the Database
 
@@ -63,7 +67,7 @@ You can configure the Dev Service via configuration properties. The credentials 
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `none`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:guides/reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `60s`

@@ -3,10 +3,10 @@
 
 A service providing a https://github.com/docling-project/docling-serve[Docling Serve] instance for development and testing purposes.
 
-It works with Spring Boot libraries that support Docling, including:
+It works with the following libraries. Add the starter of each one your application uses:
 
-* xref:integrations:docling.adoc[Arconia Docling]
-* xref:generative-ai:docling-document-reader.adoc[Arconia AI Docling Document Reader]
+* xref:integrations:docling.adoc[Arconia Docling] (`arconia-docling-spring-boot-starter`)
+* xref:generative-ai:docling-document-reader.adoc[Arconia AI Docling Document Reader] (`arconia-ai-docling-document-reader`)
 
 == Dependencies
 
@@ -18,17 +18,19 @@ include::partial$running-application.adoc[]
 
 Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration.
 
-By default, when running the application in dev mode, multiple applications running simultaneously use the same Docling Dev Service: the application connects to a running Docling Dev Service started by another application if available, or else starts its own that other applications can discover in turn. The applications using the same Dev Service must use the same API key, if any. To always start a container for the application alone, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `none`. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
+In dev mode, applications running at the same time share one Docling Dev Service by default (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]). They must use the same credentials, if any. To start a Dev Service for the application alone, set `arconia.dev.services.{service-name}.reuse-strategy` to `none`.
 
 == Accessing Docling
 
-The Dev Service enables the Docling UI. The application logs show its URL, next to the ones of the API documentation.
+The Dev Service enables the Docling UI. The application logs show its URL, next to the URLs of the API documentation.
 
-[source,logs]
+[source,log]
 ----
 ...i.a.d.s.startup  : Dev Service 'docling' is ready in container <container-id> (ghcr.io/docling-project/docling-serve-cpu, localhost:<port>, reuse-strategy: framework)
 ...i.a.d.s.startup  : Dev Service 'docling' links: Docling UI: http://localhost:<port>/ui, Docling OpenAPI: http://localhost:<port>/docs, Docling Scalar: http://localhost:<port>/scalar
 ----
+
+include::partial$dev-ui-links.adoc[]
 
 == Configuring the Dev Service
 
@@ -63,7 +65,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `framework`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:guides/reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `60s`

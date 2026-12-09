@@ -26,6 +26,10 @@ Arconia always auto-configures a `DefaultTenantIdentifierValidator`. It accepts 
 
 Both the maximum length and the pattern can be configured. A pattern that is not a valid regular expression fails when the application starts.
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -34,6 +38,15 @@ arconia:
       max-length: 128
       pattern: "[a-z0-9]+(\\.[a-z0-9]+)*"
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.identifier.max-length=128
+arconia.multitenancy.identifier.pattern=[a-z0-9]+(\\.[a-z0-9]+)*
+----
+======
 
 .Tenant Identifier Configuration Properties
 |===
@@ -125,6 +138,10 @@ Arconia ships three ways to provide it: <<_properties_based_tenant_details,confi
 
 For simple use cases, you can define tenants directly in your application configuration:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -143,6 +160,22 @@ arconia:
           attributes:
             onboarding: true
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.details.tenants[0].identifier=acme
+arconia.multitenancy.details.tenants[0].enabled=true
+arconia.multitenancy.details.tenants[0].attributes.plan=premium
+arconia.multitenancy.details.tenants[0].attributes.region=eu-north-1
+arconia.multitenancy.details.tenants[1].identifier=beans
+arconia.multitenancy.details.tenants[1].enabled=true
+arconia.multitenancy.details.tenants[2].identifier=pixie
+arconia.multitenancy.details.tenants[2].enabled=false
+arconia.multitenancy.details.tenants[2].attributes.onboarding=true
+----
+======
 
 As soon as at least one tenant is configured, Arconia auto-configures an `InMemoryTenantDetailsService` that loads tenant details from the configuration. Requests with a tenant identifier not in the list or for a disabled tenant will be rejected. Identifiers must be unique and must satisfy the tenant identifier validation policy (see <<_tenant_identifier_validation>>). The application fails to start when two tenants share an identifier, when a tenant has no identifier, or when an identifier is not valid.
 
@@ -237,6 +270,10 @@ The bundled scripts are applied to embedded databases only, following the same c
 
 Either let Arconia create them:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 arconia:
@@ -245,6 +282,14 @@ arconia:
       jdbc:
         initialize-schema: always
 ----
+
+Properties::
++
+[source,properties]
+----
+arconia.multitenancy.details.jdbc.initialize-schema=always
+----
+======
 
 or create them yourself, with the bundled script as a starting point, and set `initialize-schema` to `never` so that the two do not compete. That is the usual choice when the schema is managed by Flyway or Liquibase.
 ====
@@ -423,6 +468,10 @@ When https://docs.spring.io/spring-boot/reference/actuator/enabling.html[Spring 
 
 By default, Spring Boot exposes only the `health` endpoint over HTTP. To access the `tenants` endpoint, include it in the https://docs.spring.io/spring-boot/reference/actuator/endpoints.html#actuator.endpoints.exposing[web exposure configuration]:
 
+[tabs]
+======
+YAML::
++
 [source,yaml]
 ----
 management:
@@ -431,6 +480,14 @@ management:
       exposure:
         include: tenants
 ----
+
+Properties::
++
+[source,properties]
+----
+management.endpoints.web.exposure.include=tenants
+----
+======
 
 .Tenants Endpoint Configuration Properties
 |===
@@ -447,10 +504,22 @@ management:
 
 ==== List All Tenants
 
+[tabs]
+======
+HTTPie::
++
 [source,bash]
 ----
 http :8080/actuator/tenants
 ----
+
+curl::
++
+[source,bash]
+----
+curl http://localhost:8080/actuator/tenants
+----
+======
 
 Response example:
 
@@ -476,10 +545,22 @@ Response example:
 
 ==== Show a Single Tenant
 
+[tabs]
+======
+HTTPie::
++
 [source,bash]
 ----
 http :8080/actuator/tenants/acme
 ----
+
+curl::
++
+[source,bash]
+----
+curl http://localhost:8080/actuator/tenants/acme
+----
+======
 
 Response example:
 

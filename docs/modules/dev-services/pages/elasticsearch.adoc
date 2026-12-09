@@ -3,10 +3,11 @@
 
 A service providing an https://www.elastic.co/elasticsearch[Elasticsearch] search and analytics engine for development and testing purposes.
 
-It works with Spring Boot libraries that support Elasticsearch, including:
+It works with the following libraries. Add the starter of each one your application uses:
 
-* https://spring.io/projects/spring-ai[Spring AI] (Vector Store)
-* https://spring.io/projects/spring-data-elasticsearch[Spring Data Elasticsearch]
+* https://docs.spring.io/spring-boot/reference/data/nosql.html#data.nosql.elasticsearch[Elasticsearch Java client] (`spring-boot-starter-elasticsearch`)
+* https://spring.io/projects/spring-data-elasticsearch[Spring Data Elasticsearch] (`spring-boot-starter-data-elasticsearch`)
+* https://docs.spring.io/spring-ai/reference/api/vectordbs/elasticsearch.html[Spring AI Elasticsearch Vector Store] (`spring-ai-starter-vector-store-elasticsearch`)
 
 == Dependencies
 
@@ -18,7 +19,7 @@ include::partial$running-application.adoc[]
 
 Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration, and so do `@DataElasticsearchTest` test slices.
 
-By default, each application starts its own Elasticsearch Dev Service. To let multiple applications running simultaneously in dev mode use the same one, set the `arconia.dev.services.{service-name}.reuse-strategy` property to `framework`: the application connects to a running Elasticsearch Dev Service started by another application if available, or else starts its own that other applications can discover in turn. The applications using the same Dev Service must use the same password. Learn more about xref:reusing-dev-services.adoc[Reusing Dev Services].
+Each application starts its own Elasticsearch Dev Service. To share one between applications running at the same time in dev mode, set `arconia.dev.services.{service-name}.reuse-strategy` to `framework` (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]). They must then use the same credentials.
 
 == Connecting over HTTP
 
@@ -57,7 +58,7 @@ You can configure the Dev Service via configuration properties. The application 
 
 | `arconia.dev.services.{service-name}.reuse-strategy`
 | `none`
-| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:reusing-dev-services.adoc[Reusing Dev Services].
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:guides/reusing-dev-services.adoc[Reusing Dev Services].
 
 | `arconia.dev.services.{service-name}.startup-timeout`
 | `120s`
