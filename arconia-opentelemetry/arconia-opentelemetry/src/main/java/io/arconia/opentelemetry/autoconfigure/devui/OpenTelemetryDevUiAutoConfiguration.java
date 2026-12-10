@@ -4,7 +4,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.tracing.Tracer;
 import io.opentelemetry.sdk.OpenTelemetrySdk;
 
-import org.springframework.beans.factory.ListableBeanFactory;
+import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
@@ -22,7 +22,7 @@ import io.arconia.dev.ui.api.DevUiModule;
 public final class OpenTelemetryDevUiAutoConfiguration {
 
     @Bean
-    DevUiModule openTelemetryDevUiModule(ListableBeanFactory beanFactory) {
+    DevUiModule openTelemetryDevUiModule(ConfigurableListableBeanFactory beanFactory) {
         OpenTelemetryDevUi openTelemetry = new OpenTelemetryDevUi(beanFactory);
         return DevUiModule.builder()
                 .id("opentelemetry")

@@ -103,6 +103,7 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 
 * A new Neo4j module shows the server your application connects to with the Neo4j Java Driver, as Spring Boot resolved it, and whether the connection is encrypted. Learn more about the xref:dev-ui:modules.adoc#_neo4j[Neo4j module].
 * A new Spring Data Neo4j module lists the nodes your application maps, with their labels, properties, and relationships, and your Neo4j repositories with their query methods. Learn more about the xref:dev-ui:modules.adoc#_spring_data_neo4j[Spring Data Neo4j module].
+* The OpenTelemetry module no longer shows the endpoint and the settings from the configuration properties for an OTLP exporter your application defines itself, since they don't apply to it. It shows the protocol and the class of the exporter instead. Logs written to the console are now shown as Console, like traces and metrics.
 
 == Multitenancy
 

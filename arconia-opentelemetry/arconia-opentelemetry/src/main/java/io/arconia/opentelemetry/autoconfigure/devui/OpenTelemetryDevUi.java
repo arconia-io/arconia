@@ -20,7 +20,9 @@ import io.opentelemetry.sdk.trace.SdkTracerProvider;
 import io.opentelemetry.sdk.trace.export.SpanExporter;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.beans.factory.ListableBeanFactory;
+import org.springframework.beans.factory.annotation.AnnotatedBeanDefinition;
+import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
+import org.springframework.core.type.MethodMetadata;
 import org.springframework.util.ClassUtils;
 import org.springframework.util.StringUtils;
 
@@ -59,9 +61,11 @@ final class OpenTelemetryDevUi {
 
     private static final AttributeKey<String> SERVICE_NAME = AttributeKey.stringKey("service.name");
 
-    private final ListableBeanFactory beanFactory;
+    private static final String AUTO_CONFIGURATION_PACKAGE = OpenTelemetryProperties.class.getPackageName() + ".";
 
-    OpenTelemetryDevUi(ListableBeanFactory beanFactory) {
+    private final ConfigurableListableBeanFactory beanFactory;
+
+    OpenTelemetryDevUi(ConfigurableListableBeanFactory beanFactory) {
         this.beanFactory = beanFactory;
     }
 
@@ -193,16 +197,21 @@ final class OpenTelemetryDevUi {
 
     /**
      * What an exporter is, told by its class: the OTLP exporters of OpenTelemetry are named
-     * after their protocol, and the one that writes to the console is the logging exporter.
-     * The classes are not referred to directly, because their libraries are optional. Any
-     * other exporter is one the application defines, shown by the name of its class.
+     * after their protocol, and the ones that write to the console are the logging and
+     * system out exporters. The classes are not referred to directly, because their
+     * libraries are optional. Any other exporter is one the application defines, shown by
+     * the name of its class.
+     * <p>
+     * The endpoint and the settings come from the configuration properties, so they are
+     * only shown for the OTLP exporters that Arconia configures from them. An OTLP exporter
+     * the application defines has its own, which can't be read from it.
      */
     private <P, D extends OtlpConnectionDetails> Exporter exporter(String beanName, Class<?> type, Class<P> propertiesType,
             Function<P, OtlpExporterConfig> otlp, Class<D> connectionDetailsType, BiFunction<D, Protocol, String> url) {
         String typeName = type.getSimpleName();
         Protocol protocol = typeName.startsWith("OtlpHttp") ? Protocol.HTTP_PROTOBUF : typeName.startsWith("OtlpGrpc") ? Protocol.GRPC : null;
         if (protocol == null) {
-            return new Exporter(beanName, typeName.startsWith("Logging") ? CONSOLE : typeName, null,
+            return new Exporter(beanName, (typeName.startsWith("Logging") || typeName.startsWith("SystemOut")) ? CONSOLE : typeName, null,
                     List.of(InfoItem.code("Class", type.getName())));
         }
         List<InfoItem> details = new ArrayList<>();
@@ -211,7 +220,7 @@ final class OpenTelemetryDevUi {
         OpenTelemetryExporterProperties commonProperties = beanFactory.getBeanProvider(OpenTelemetryExporterProperties.class).getIfAvailable();
         D connectionDetails = beanFactory.getBeanProvider(connectionDetailsType).getIfAvailable();
         String endpoint = null;
-        if (properties != null && commonProperties != null && connectionDetails != null) {
+        if (isAutoConfigured(beanName) && properties != null && commonProperties != null && connectionDetails != null) {
             EffectiveOtlpExporterConfig config = new EffectiveOtlpExporterConfig(commonProperties, otlp.apply(properties));
             endpoint = EffectiveOtlpExporterConfig.toLoggableUrl(url.apply(connectionDetails, protocol));
             details.add(InfoItem.of("Compression", config.getCompression()));
@@ -229,6 +238,18 @@ final class OpenTelemetryDevUi {
         }
         details.add(InfoItem.code("Class", type.getName()));
         return new Exporter(beanName, "OTLP (%s)".formatted(readable(protocol)), endpoint, details);
+    }
+
+    /**
+     * Whether Arconia configures the bean, rather than the application defining it.
+     */
+    private boolean isAutoConfigured(String beanName) {
+        if (!beanFactory.containsBeanDefinition(beanName)
+                || !(beanFactory.getBeanDefinition(beanName) instanceof AnnotatedBeanDefinition beanDefinition)) {
+            return false;
+        }
+        MethodMetadata factoryMethod = beanDefinition.getFactoryMethodMetadata();
+        return factoryMethod != null && factoryMethod.getDeclaringClassName().startsWith(AUTO_CONFIGURATION_PACKAGE);
     }
 
     private static String readable(Protocol protocol) {

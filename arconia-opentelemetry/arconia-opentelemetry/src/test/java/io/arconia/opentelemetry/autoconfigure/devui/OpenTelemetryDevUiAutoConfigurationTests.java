@@ -2,6 +2,7 @@ package io.arconia.opentelemetry.autoconfigure.devui;
 
 import java.util.List;
 
+import io.opentelemetry.exporter.otlp.trace.OtlpGrpcSpanExporter;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.FilteredClassLoader;
@@ -101,6 +102,14 @@ class OpenTelemetryDevUiAutoConfigurationTests {
                 });
     }
 
+    @Test
+    void everySignalWrittenToTheConsoleIsShownAsConsole() {
+        contextRunner
+                .withPropertyValues("arconia.otel.exporter.type=console")
+                .run(context -> assertThat(context.getBean(DevUiModule.class).getItems().get()).contains(
+                        InfoItem.of("Traces", "Console"), InfoItem.of("Metrics", "Console"), InfoItem.of("Logs", "Console")));
+    }
+
     /**
      * A developer who sees no telemetry looks at the card for the reason.
      */
@@ -150,6 +159,26 @@ class OpenTelemetryDevUiAutoConfigurationTests {
                             InfoItem.of("Timeout", "3s"), InfoItem.code("Headers", List.of("Authorization")));
                     assertThat(rows).allSatisfy(row -> assertThat(row.getDetails().toString()).doesNotContain("s3cret"));
                     assertThat(module.getPages().get(1).count().get()).isEqualTo(3);
+                });
+    }
+
+    /**
+     * The properties say nothing about an exporter the application builds itself.
+     */
+    @Test
+    void exporterDefinedByTheApplicationIsShownWithoutTheSettingsFromTheProperties() {
+        contextRunner
+                .withPropertyValues("arconia.otel.exporter.otlp.headers.Authorization=Bearer s3cret")
+                .withBean(OtlpGrpcSpanExporter.class, () -> OtlpGrpcSpanExporter.builder().setEndpoint("http://tempo:4317").build())
+                .run(context -> {
+                    DevUiModule module = context.getBean(DevUiModule.class);
+
+                    assertThat(module.getItems().get()).contains(InfoItem.of("Traces", "OTLP (gRPC)"),
+                            InfoItem.of("Metrics", List.of("OTLP (HTTP/Protobuf)", "localhost:4318")));
+                    TableRow traces = rows(module, 1).getFirst();
+                    assertThat(texts(traces)).containsExactly("Traces", "OTLP (gRPC)", "");
+                    assertThat(traces.getDetails()).containsExactly(InfoItem.of("Protocol", "gRPC"),
+                            InfoItem.code("Class", OtlpGrpcSpanExporter.class.getName()));
                 });
     }
 

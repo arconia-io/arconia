@@ -101,7 +101,7 @@ Available when your application uses xref:opentelemetry:index.adoc[Arconia OpenT
 image::opentelemetry-card.png[The card of the OpenTelemetry module, width=380]
 
 * The Resource page lists the attributes that describe your application in its telemetry, such as the service name and version, which is what you search by in an observability platform.
-* The Exporters page lists the exporter of each signal with its whole endpoint. Open a row to see its protocol, compression, timeouts, and the names of its headers. The values of the headers are not shown, since they often hold credentials.
+* The Exporters page lists the exporter of each signal with its whole endpoint. Open a row to see its protocol, compression, timeouts, and the names of its headers. The values of the headers are not shown, since they often hold credentials. For an OTLP exporter your application defines itself, the page shows its protocol and class only, since the endpoint and the settings in the configuration properties don't apply to it.
 
 image::opentelemetry-exporters.png[The Exporters page of the OpenTelemetry module, with the settings of the exporter of traces]
 
