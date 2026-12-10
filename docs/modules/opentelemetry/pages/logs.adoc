@@ -130,7 +130,7 @@ NOTE: If a value is not provided specifically for logs, the value configured for
 | The type of OpenTelemetry exporter to use for observability signals. Options: `console`, `otlp`, `none`.
 
 | `arconia.otel.logs.exporter.type`
-| -
+| _(inherited from arconia.otel.exporter.type)_
 | The type of OpenTelemetry exporter to use for logs. Options: `console`, `otlp`, `none`.
 |===
 
@@ -156,7 +156,7 @@ NOTE: If a value is not provided specifically for logs, the value configured for
 
 | `arconia.otel.logs.exporter.otlp.endpoint`
 | `http://localhost:4317` (gRPC) or `http://localhost:4318/v1/logs` (HTTP)
-| The endpoint to which telemetry data will be sent.
+| The endpoint to which the telemetry data of this signal will be sent, used as it is. When not set, the common endpoint is used.
 
 | `arconia.otel.logs.exporter.otlp.headers`
 | -
@@ -330,7 +330,7 @@ The Logback OpenTelemetry Bridge can be configured via configuration properties.
 
 | `arconia.otel.logs.logback-bridge.num-logs-captured-before-otel-install`
 | `1000`
-| Log telemetry is emitted after the initialization of the OpenTelemetry Logback appender with an OpenTelemetry object. This setting allows you to modify the size of the cache used to replay the first logs. `thread.id` attribute is not captured.
+| Maximum number of log events kept while the application starts, before OpenTelemetry is ready. They are exported once it is, without the `thread.id` attribute.
 |===
 
 ==== Attribute Selectors

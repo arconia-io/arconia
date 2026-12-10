@@ -187,7 +187,7 @@ Configuration for the batch span processor.
 
 | `arconia.otel.traces.processor.schedule-delay`
 | `5s`
-| The interval between two consecutive exports.
+| The interval between two consecutive exports. With Spring Boot DevTools, the default is `3s`, so that you see the traces sooner while developing.
 |===
 
 === OpenTelemetry Environment Variables
@@ -242,7 +242,7 @@ NOTE: If a value is not provided specifically for traces, the value configured f
 | The type of OpenTelemetry exporter to use for observability signals. Options: `console`, `otlp`, `none`.
 
 | `arconia.otel.traces.exporter.type`
-| -
+| _(inherited from arconia.otel.exporter.type)_
 | The type of OpenTelemetry exporter to use for traces. Options: `console`, `otlp`, `none`.
 |===
 
@@ -268,7 +268,7 @@ NOTE: If a value is not provided specifically for traces, the value configured f
 
 | `arconia.otel.traces.exporter.otlp.endpoint`
 | `http://localhost:4317` (gRPC) or `http://localhost:4318/v1/traces` (HTTP)
-| The endpoint to which telemetry data will be sent.
+| The endpoint to which the telemetry data of this signal will be sent, used as it is. When not set, the common endpoint is used.
 
 | `arconia.otel.traces.exporter.otlp.headers`
 | -

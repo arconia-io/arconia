@@ -56,7 +56,7 @@ public class LogbackOpenTelemetryBridgeProperties {
     private final AttributeSelector loggerContextAttributes = new AttributeSelector();
 
     /**
-     * Log telemetry is emitted after the initialization of the OpenTelemetry Logback appender with an OpenTelemetry object. This setting allows you to modify the size of the cache used to replay the first logs. 'thread.id' attribute is not captured.
+     * Maximum number of log events kept while the application starts, before OpenTelemetry is ready. They are exported once it is, without the 'thread.id' attribute.
      */
     private int numLogsCapturedBeforeOtelInstall = 1000;
 

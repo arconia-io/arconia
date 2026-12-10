@@ -9,12 +9,13 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.boot.context.properties.NestedConfigurationProperty;
 
 /**
- * Configuration properties for exporting OpenTelemetry telemetry data using OTLP.
+ * Configuration properties for exporting the telemetry data of a signal using OTLP. A property
+ * that is not set takes the value of the property with the same name that is common to all signals.
  */
 public class OtlpExporterConfig {
 
     /**
-     * The endpoint to which telemetry data will be sent.
+     * The endpoint to which the telemetry data of this signal will be sent, used as it is. When not set, the common endpoint is used.
      */
     @Nullable
     private URI endpoint;

@@ -16,7 +16,7 @@ public class OpenTelemetryLoggingExporterProperties {
     public static final String CONFIG_PREFIX = "arconia.otel.logs.exporter";
 
     /**
-     * The type of OpenTelemetry exporter to use for logs.
+     * The type of OpenTelemetry exporter to use for logs. When not set, the type common to all signals is used.
      */
     @Nullable
     private ExporterType type;

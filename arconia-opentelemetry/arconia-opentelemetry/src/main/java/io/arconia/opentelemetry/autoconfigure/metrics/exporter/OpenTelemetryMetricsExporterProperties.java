@@ -28,7 +28,7 @@ public class OpenTelemetryMetricsExporterProperties {
     private Duration exportTimeout = Duration.ofSeconds(30);
 
     /**
-     * The type of OpenTelemetry exporter to use for metrics.
+     * The type of OpenTelemetry exporter to use for metrics. When not set, the type common to all signals is used.
      */
     @Nullable
     private ExporterType type;

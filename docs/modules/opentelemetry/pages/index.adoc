@@ -206,7 +206,7 @@ Global properties are available to configure the OTLP exporters for logs, metric
 
 | `arconia.otel.exporter.otlp.endpoint`
 | `http://localhost:4317` (gRPC) or `http://localhost:4318` (HTTP)
-| The endpoint to which telemetry data will be sent.
+| The endpoint to which telemetry data will be sent. With HTTP/Protobuf, the path of each signal is added to it, such as `/v1/traces`.
 
 | `arconia.otel.exporter.otlp.headers`
 | -
@@ -524,6 +524,37 @@ Outside of tests, the export of a signal follows the Spring Boot properties `man
 
 TIP: The xref:dev-services:guides/testing.adoc#_observability_dev_services_in_tests[observability Dev Services] only start when the application exports the telemetry they receive. They are skipped in the tests where the export is off, and start in the tests where you turn it on.
 
+=== Testcontainers Service Connections
+
+When you define the container of an observability platform yourself with https://testcontainers.com[Testcontainers], annotate it with `@ServiceConnection` and Arconia OpenTelemetry sends the logs, metrics, and traces of the application to it. No endpoint needs configuring. This requires the `org.springframework.boot:spring-boot-testcontainers` dependency.
+
+For Grafana LGTM, use the `LgtmStackContainer` from the `org.testcontainers:testcontainers-grafana` module:
+
+[source,java]
+----
+@Bean
+@ServiceConnection
+LgtmStackContainer lgtmContainer() {
+    return new LgtmStackContainer("grafana/otel-lgtm:latest");
+}
+----
+
+For the OpenTelemetry Collector, use a `GenericContainer` that exposes the OTLP ports, and name the connection `otel/opentelemetry-collector-contrib`, which tells Arconia that the container runs a Collector:
+
+[source,java]
+----
+@Bean
+@ServiceConnection("otel/opentelemetry-collector-contrib")
+GenericContainer<?> otelCollectorContainer() {
+    return new GenericContainer<>("otel/opentelemetry-collector-contrib:latest")
+            .withExposedPorts(4317, 4318);
+}
+----
+
+The same works for the Langfuse, OpenLIT, and Phoenix containers of the xref:testcontainers:index.adoc[Arconia Testcontainers] modules.
+
+TIP: The xref:dev-services:index.adoc[Dev Services] run these containers with no code and connect the application to them.
+
 == OpenTelemetry Environment Variables
 
 include::partial$opentelemetry-environment-variables.adoc[]
@@ -566,7 +597,7 @@ The main reason why Arconia OpenTelemetry exists is that no other option provide
 7+h| Development and Testing
 | Dev Services for Observability Backends | ✅ | ❌ | ❌ | ❌ | ❌ | ❌
 | Dev UI with OpenTelemetry Insights | ✅ | ❌ | ❌ | ❌ | ❌ | ❌
-| Testcontainers Service Connections | ✅ | ✅ | ✅ | ✅ | ✅ | ❌
+| <<_testcontainers_service_connections,Testcontainers Service Connections>> | ✅ | ✅ | ✅ | ✅ | ✅ | ❌
 | Docker Compose Service Connections | ❌ | ✅ | ✅ | ✅ | ✅ | ❌
 
 7+h| Project

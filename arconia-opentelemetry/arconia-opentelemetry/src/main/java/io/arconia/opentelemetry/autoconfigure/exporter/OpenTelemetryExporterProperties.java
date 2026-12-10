@@ -66,7 +66,7 @@ public class OpenTelemetryExporterProperties {
     public static class Otlp {
 
         /**
-         * The endpoint to which telemetry data will be sent.
+         * The endpoint to which telemetry data will be sent. With HTTP/Protobuf, the path of each signal is added to it, such as '/v1/traces'.
          */
         @Nullable
         private URI endpoint;
