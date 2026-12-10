@@ -18,9 +18,6 @@ def module(String path) {
 // BOM
 module 'arconia-bom'
 
-// AI
-module 'arconia-ai/arconia-ai-docling-document-reader'
-
 // Core
 module 'arconia-core/arconia-core'
 module 'arconia-core/arconia-core-bootstrap'
@@ -67,8 +64,9 @@ module 'arconia-dev/arconia-dev-ui/arconia-dev-ui-api'
 module 'arconia-dev/arconia-dev-ui/arconia-dev-ui-modules'
 module 'arconia-dev/arconia-dev-ui/arconia-dev-ui-server'
 
-// Integrations
-module 'arconia-integrations/arconia-docling'
+// Docling
+module 'arconia-docling/arconia-ai-docling-document-reader'
+module 'arconia-docling/arconia-docling'
 
 // Multitenancy
 module 'arconia-multitenancy/arconia-multitenancy-core'
