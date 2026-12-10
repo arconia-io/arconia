@@ -19,8 +19,6 @@ package io.arconia.opentelemetry.autoconfigure.traces.propagation;
 import java.util.List;
 
 import io.micrometer.tracing.otel.bridge.BaggageTaggingSpanProcessor;
-import io.micrometer.tracing.otel.bridge.OtelBaggageManager;
-import io.micrometer.tracing.otel.bridge.OtelCurrentTraceContext;
 import io.micrometer.tracing.otel.bridge.Slf4JBaggageEventListener;
 import io.micrometer.tracing.otel.propagation.BaggageTextMapPropagator;
 import io.opentelemetry.context.propagation.TextMapPropagator;
@@ -70,11 +68,9 @@ public class OpenTelemetryPropagationConfiguration {
     public static class PropagationWithBaggage {
 
 		@Bean
-		TextMapPropagator textMapPropagatorWithBaggage(OtelCurrentTraceContext otelCurrentTraceContext, TracingProperties tracingProperties) {
+		TextMapPropagator textMapPropagatorWithBaggage(TracingProperties tracingProperties) {
 			List<String> remoteFields = tracingProperties.getBaggage().getRemoteFields();
-			List<String> tagFields = tracingProperties.getBaggage().getTagFields();
-			BaggageTextMapPropagator baggagePropagator = new BaggageTextMapPropagator(remoteFields,
-					new OtelBaggageManager(otelCurrentTraceContext, remoteFields, tagFields));
+			BaggageTextMapPropagator baggagePropagator = new BaggageTextMapPropagator(remoteFields);
 			return CompositeTextMapPropagator.create(tracingProperties.getPropagation(), baggagePropagator);
 		}
 

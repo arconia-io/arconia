@@ -22,6 +22,8 @@ import io.opentelemetry.sdk.trace.export.BatchSpanProcessorBuilder;
 import io.opentelemetry.sdk.trace.export.SpanExporter;
 import io.opentelemetry.sdk.trace.samplers.Sampler;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.SpringBootVersion;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -33,6 +35,7 @@ import org.springframework.boot.micrometer.tracing.autoconfigure.NoopTracerAutoC
 import org.springframework.boot.micrometer.tracing.autoconfigure.TracingProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.util.CollectionUtils;
 
 import io.arconia.opentelemetry.autoconfigure.traces.bridge.MicrometerTracingOpenTelemetryBridgeConfiguration;
 import io.arconia.opentelemetry.autoconfigure.exporter.OpenTelemetryExporterAutoConfiguration;
@@ -54,6 +57,14 @@ import io.arconia.opentelemetry.autoconfigure.traces.propagation.OpenTelemetryPr
 public final class OpenTelemetryTracingAutoConfiguration {
 
     public static final String INSTRUMENTATION_SCOPE_NAME = "org.springframework.boot";
+
+    private static final Logger logger = LoggerFactory.getLogger(OpenTelemetryTracingAutoConfiguration.class);
+
+    OpenTelemetryTracingAutoConfiguration(TracingProperties tracingProperties) {
+        if (!CollectionUtils.isEmpty(tracingProperties.getBaggage().getLocalFields())) {
+            logger.warn("The 'management.tracing.baggage.local-fields' property has no effect with OpenTelemetry, which has no local baggage fields. You can remove it.");
+        }
+    }
 
     @Bean
     @ConditionalOnMissingBean

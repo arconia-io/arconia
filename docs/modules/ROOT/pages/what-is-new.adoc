@@ -117,6 +117,7 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 * You can now turn off the retries of an OTLP exporter by setting `arconia.otel.exporter.otlp.retry.max-attempts` to `1`, for all signals or for one of them.
 * Invalid settings of the OTLP exporters and of the metrics now stop the application at startup with a message that names the property to fix: retry settings out of range, a `arconia.otel.metrics.cardinality-limit` that isn't greater than 0, and a common OTLP endpoint with a query or a fragment. An SSL bundle that restricts the ciphers is rejected too, since the OpenTelemetry exporters can't apply them. Before, a cardinality limit of 0 was accepted and no metric kept its attributes, and the ciphers were ignored without notice.
 * Setting `arconia.otel.exporter.otlp.metrics` to `false` now always turns off the metrics of the OTLP exporters. Before, they were still recorded when a global OpenTelemetry instance was set, such as by the OpenTelemetry Java agent.
+* A warning at startup now tells you when `management.tracing.baggage.local-fields` is set, since OpenTelemetry has no local baggage fields and the property has no effect.
 
 == Testcontainers
 

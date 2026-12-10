@@ -20,9 +20,12 @@ import io.opentelemetry.sdk.trace.export.SpanExporter;
 import io.opentelemetry.sdk.trace.samplers.Sampler;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -32,6 +35,7 @@ import static org.mockito.Mockito.mock;
 /**
  * Unit tests for {@link OpenTelemetryTracingAutoConfiguration}.
  */
+@ExtendWith(OutputCaptureExtension.class)
 class OpenTelemetryTracingAutoConfigurationTests {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
@@ -221,6 +225,21 @@ class OpenTelemetryTracingAutoConfigurationTests {
                         .hasSize(2)
                         .containsExactly("customTextMapPropagator", "textMapPropagatorWithBaggage");
             });
+    }
+
+    @Test
+    void warnsWhenLocalBaggageFieldsAreConfigured(CapturedOutput output) {
+        contextRunner
+            .withPropertyValues("management.tracing.baggage.local-fields=tenant")
+            .run(context -> {
+                assertThat(context).hasNotFailed();
+                assertThat(output).contains("The 'management.tracing.baggage.local-fields' property has no effect with OpenTelemetry");
+            });
+    }
+
+    @Test
+    void doesNotWarnAboutLocalBaggageFieldsByDefault(CapturedOutput output) {
+        contextRunner.run(context -> assertThat(output).doesNotContain("management.tracing.baggage.local-fields"));
     }
 
     @Configuration(proxyBeanMethods = false)
