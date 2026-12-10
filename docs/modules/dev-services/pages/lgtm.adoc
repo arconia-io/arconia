@@ -35,7 +35,7 @@ In dev mode, applications running at the same time share one Grafana LGTM Dev Se
 
 == Accessing Grafana
 
-The application logs show the URL of the Grafana UI.
+The application logs show the URL of the Grafana UI. Grafana opens on a home dashboard that lists the dashboards provisioned for your application and links to the tools for exploring its logs and traces (see <<Grafana Dashboards>>).
 
 [source,log]
 ----
@@ -68,7 +68,7 @@ The Dev Service starts Prometheus with the `created-timestamp-zero-ingestion` fe
 
 Besides the dashboards, Grafana offers two ways to look at the telemetry of your application:
 
-* The "Drilldown" apps in the Grafana menu let you browse metrics, logs, and traces by service without writing any query.
+* The "Drilldown" apps in the Grafana menu let you browse logs and traces by service without writing any query.
 * The "Explore" page lets you query each data source directly, with PromQL for Prometheus, LogQL for Loki, and TraceQL for Tempo.
 
 The data sources are linked with each other: a log record links to its trace, and a trace links to its logs. Tempo also derives request rates, errors, and durations from the traces, and draws the calls between services as a service graph. These derived metrics appear about half a minute after the first requests reach the application.
@@ -85,6 +85,10 @@ Metrics can follow the Micrometer conventions, the Spring Boot default, or the O
 [cols="2,4,3"]
 |===
 |Dashboard |What it shows |Provisioned for
+
+| Home (`home.json`)
+| The provisioned dashboards, and links to the Drilldown apps and Explore. It's the Grafana home page.
+| All applications.
 
 | JVM (`jvm-micrometer.json`, `jvm-opentelemetry.json`)
 | CPU, system load, memory, garbage collection, threads, classes, and buffers.
@@ -135,7 +139,7 @@ A library can ship dashboards the same way, and they are provisioned whenever th
 
 Set `arconia.dev.services.{service-name}.dashboards.built-in.enabled` to `false` to provision only the contributed dashboards, or `arconia.dev.services.{service-name}.dashboards.enabled` to `false` to keep the dashboards bundled with the image.
 
-To open one of the provisioned dashboards as the Grafana home page, set `arconia.dev.services.{service-name}.dashboards.home` to its file name. It must be one of the provisioned dashboards, otherwise the application fails to start.
+Grafana opens on the built-in Home dashboard (`home.json`), which lists the provisioned dashboards and links to the Drilldown apps and Explore. To open another dashboard as the home page instead, set `arconia.dev.services.{service-name}.dashboards.home` to its file name. It must be one of the provisioned dashboards, otherwise the application fails to start. With the built-in dashboards turned off, Grafana opens its own home page.
 
 [tabs]
 ======
@@ -391,7 +395,7 @@ You can configure the Dev Service via configuration properties.
 
 | `arconia.dev.services.{service-name}.dashboards.home`
 |
-| File name of the provisioned dashboard to open as the Grafana home page, for example, `orders.json`. By default, Grafana opens its own home page.
+| File name of the provisioned dashboard to open as the Grafana home page, for example, "orders.json". By default, the built-in home dashboard, which lists the provisioned dashboards, or Grafana's own home page when the built-in dashboards are turned off.
 
 | `arconia.dev.services.{service-name}.dashboards.built-in.enabled`
 | `true`

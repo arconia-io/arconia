@@ -251,7 +251,9 @@ public class LgtmDevServicesProperties implements DevServicesProperties {
 
         /**
          * File name of the provisioned dashboard to open as the Grafana home page,
-         * for example, "orders.json". By default, Grafana opens its own home page.
+         * for example, "orders.json". By default, the built-in home dashboard, which lists the
+         * provisioned dashboards, or Grafana's own home page when the built-in dashboards are
+         * turned off.
          */
         @Nullable
         private String home;

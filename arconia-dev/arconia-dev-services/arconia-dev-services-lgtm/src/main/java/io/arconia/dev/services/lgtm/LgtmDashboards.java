@@ -106,7 +106,15 @@ final class LgtmDashboards {
 
     private static final String LOGBACK_CLASS = "ch.qos.logback.classic.LoggerContext";
 
+    /**
+     * File name of the built-in dashboard opened as the Grafana home page, unless the
+     * application sets its own: it lists the provisioned dashboards and links to the tools for
+     * exploring the telemetry.
+     */
+    static final String DEFAULT_HOME = "home.json";
+
     static final List<BuiltInDashboard> BUILT_IN = List.of(
+            new BuiltInDashboard(DEFAULT_HOME, (environment, classLoader) -> true),
             new BuiltInDashboard("jvm-micrometer.json", openTelemetryConventions().negate()),
             new BuiltInDashboard("jvm-opentelemetry.json", openTelemetryConventions()),
             new BuiltInDashboard("http-server-micrometer.json", openTelemetryConventions().negate().and(httpServer())),
@@ -145,7 +153,8 @@ final class LgtmDashboards {
      * Collect the dashboards to provision for the application: the built-in dashboards whose
      * condition holds, unless turned off, then the contributed ones. When two dashboards share
      * a file name, the first one wins and the other is ignored with a warning. The home dashboard,
-     * if configured and not empty, must be one of the collected dashboards. When provisioning is disabled,
+     * if configured and not empty, must be one of the collected dashboards. Otherwise, the built-in
+     * home dashboard is the home page, unless the built-in dashboards are turned off. When provisioning is disabled,
      * nothing is collected and the container is left as the image ships it.
      */
     static LgtmDashboards collect(Environment environment, ResourceLoader resourceLoader, LgtmDevServicesProperties.Dashboards options) {
@@ -177,7 +186,8 @@ final class LgtmDashboards {
                         fileName, resource, existing);
             }
         }
-        String home = StringUtils.hasText(options.getHome()) ? options.getHome() : null;
+        String home = StringUtils.hasText(options.getHome()) ? options.getHome()
+                : (options.getBuiltIn().isEnabled() ? DEFAULT_HOME : null);
         if (home != null) {
             Assert.state(dashboards.containsKey(home),
                     () -> "Grafana home dashboard '%s' is not among the provisioned dashboards: %s".formatted(home, dashboards.keySet()));

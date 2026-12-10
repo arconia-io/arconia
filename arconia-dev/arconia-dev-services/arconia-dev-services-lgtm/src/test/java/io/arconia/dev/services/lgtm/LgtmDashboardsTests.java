@@ -333,7 +333,22 @@ class LgtmDashboardsTests {
     class HomeDashboard {
 
         @Test
-        void noHomeDashboardByDefault() {
+        void builtInHomeDashboardByDefault() {
+            var dashboards = LgtmDashboards.collect(new MockEnvironment(), resourceLoader, options);
+
+            assertThat(dashboards.dashboards()).containsKey(LgtmDashboards.DEFAULT_HOME);
+            assertThat(dashboards.home()).isEqualTo(LgtmDashboards.DEFAULT_HOME);
+            try (var container = new LgtmStackContainer(IMAGE_NAME)) {
+                dashboards.applyTo(container);
+                assertThat(container.getEnvMap()).containsEntry(LgtmDashboards.HOME_DASHBOARD_ENV,
+                        LgtmDashboards.CONTAINER_DASHBOARDS_PATH + "/" + LgtmDashboards.DEFAULT_HOME);
+            }
+        }
+
+        @Test
+        void noHomeDashboardWhenBuiltInDisabled() {
+            options.getBuiltIn().setEnabled(false);
+
             var dashboards = LgtmDashboards.collect(new MockEnvironment(), resourceLoader, options);
 
             assertThat(dashboards.home()).isNull();
@@ -358,12 +373,12 @@ class LgtmDashboardsTests {
         }
 
         @Test
-        void emptyHomeDashboardMeansNone() {
+        void emptyHomeDashboardMeansTheBuiltInOne() {
             options.setHome("");
 
             var dashboards = LgtmDashboards.collect(new MockEnvironment(), resourceLoader, options);
 
-            assertThat(dashboards.home()).isNull();
+            assertThat(dashboards.home()).isEqualTo(LgtmDashboards.DEFAULT_HOME);
         }
 
         @Test

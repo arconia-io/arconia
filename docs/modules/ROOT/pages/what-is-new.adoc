@@ -53,6 +53,7 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 
 * The Grafana LGTM Dev Service no longer requires Arconia OpenTelemetry. It connects Spring Boot's OpenTelemetry support as well, both to a container the application starts and to one started by another application. It can also receive data from any other OTLP exporter, such as the OpenTelemetry Java agent, through its fixed OTLP ports. Without Arconia OpenTelemetry, it starts whenever it is enabled. Learn more about the xref:dev-services:lgtm.adoc[Grafana LGTM] Dev Service.
 * When the application connects to a Grafana LGTM Dev Service started by another application, it now adds its own dashboards that Grafana doesn't have yet, and Grafana shows them within a few seconds. Before, only the dashboards of the application that started the container were there. Learn more about xref:dev-services:lgtm.adoc#_contributing_dashboards[Contributing Dashboards].
+* Grafana now opens on a home dashboard that lists the provisioned dashboards and links to the Drilldown apps and Explore, instead of Grafana's own home page. Set `arconia.dev.services.lgtm.dashboards.home` to open another dashboard instead. Learn more about xref:dev-services:lgtm.adoc#_grafana_dashboards[Grafana Dashboards].
 
 === JDBC
 
