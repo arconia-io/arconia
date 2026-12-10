@@ -67,9 +67,14 @@ public final class OpenTelemetryResourceAutoConfiguration {
         return new DistroResourceContributor();
     }
 
+    /**
+     * Runs after the contributors that detect their attributes, so that the attributes
+     * set through the configuration properties and the OpenTelemetry environment variables
+     * take precedence over the detected ones, such as the service version from the build.
+     */
     @Bean
     @ConditionalOnOpenTelemetryResourceContributor(value = "environment", matchIfMissing = true)
-    @Order(Ordered.HIGHEST_PRECEDENCE)
+    @Order(DEFAULT_ORDER + 10)
     EnvironmentResourceContributor environmentResourceContributor(Environment environment, OpenTelemetryResourceProperties properties) {
         return new EnvironmentResourceContributor(environment, properties);
     }

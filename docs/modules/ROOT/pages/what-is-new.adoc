@@ -113,6 +113,7 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 
 * When your application defines its own OTLP exporter bean for a signal, Arconia no longer adds its own exporter for that signal, whichever protocol is configured. Before, defining a gRPC exporter such as `OtlpGrpcSpanExporter` without also setting the protocol to `grpc` left the HTTP exporter of Arconia in place, and the data was exported twice.
 * Observations started in a background task after its HTTP request completed no longer fail when the task carries the request attributes of that request, as with a `TaskDecorator` that copies them to `@Async` methods. Before, the check for the xref:opentelemetry:instrumentation.adoc#_ignoring_http_server_requests[ignored paths] read the completed request, and the exception reached your code.
+* The resource attributes you configure now take precedence over the ones Arconia detects. Before, an attribute such as `service.version` set through `arconia.otel.resource.attributes` or the `OTEL_RESOURCE_ATTRIBUTES` environment variable was replaced by the version from the build information. If you set an attribute that a resource contributor also detects, your value is now the one reported. Learn more about the xref:opentelemetry:resource.adoc#_configuration_properties[resource configuration].
 
 == Testcontainers
 

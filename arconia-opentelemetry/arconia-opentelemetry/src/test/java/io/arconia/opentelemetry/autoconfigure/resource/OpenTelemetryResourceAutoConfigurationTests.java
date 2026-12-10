@@ -9,6 +9,7 @@ import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.sdk.resources.Resource;
 import io.opentelemetry.sdk.resources.ResourceBuilder;
 import io.opentelemetry.semconv.SchemaUrls;
+import io.opentelemetry.semconv.ServiceAttributes;
 import io.opentelemetry.semconv.TelemetryAttributes;
 
 import org.junit.jupiter.api.Test;
@@ -71,6 +72,23 @@ class OpenTelemetryResourceAutoConfigurationTests {
                     assertThat(context).hasSingleBean(Resource.class);
                     assertThat(context).hasSingleBean(BuildResourceContributor.class);
                 });
+    }
+
+    @Test
+    void configuredAttributeTakesPrecedenceOverDetectedOne() {
+        contextRunner.withPropertyValues("arconia.otel.resource.attributes[service.version]=2.0.1")
+                .withUserConfiguration(BuildPropertiesConfiguration.class)
+                .run(context -> {
+                    assertThat(context).hasSingleBean(BuildResourceContributor.class);
+                    assertThat(context.getBean(Resource.class).getAttribute(ServiceAttributes.SERVICE_VERSION)).isEqualTo("2.0.1");
+                });
+    }
+
+    @Test
+    void detectedAttributeUsedWhenNotConfigured() {
+        contextRunner
+                .withUserConfiguration(BuildPropertiesConfiguration.class)
+                .run(context -> assertThat(context.getBean(Resource.class).getAttribute(ServiceAttributes.SERVICE_VERSION)).isEqualTo("1.0.0"));
     }
 
     @Test

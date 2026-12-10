@@ -94,7 +94,7 @@ TIP: Check the stability of each attribute in the https://opentelemetry.io/docs/
 
 == Configuration Properties
 
-You can add new attributes or override the default values via configuration properties.
+You can add new attributes or override the default values via configuration properties. The attributes you set this way take precedence over the ones Arconia detects, such as the service version from the build information.
 
 [tabs]
 ======
