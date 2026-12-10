@@ -6,6 +6,7 @@ import java.util.concurrent.TimeUnit;
 
 import io.micrometer.core.instrument.Clock;
 import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.composite.CompositeMeterRegistry;
 import io.micrometer.core.instrument.config.NamingConvention;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.opentelemetry.api.OpenTelemetry;
@@ -94,6 +95,28 @@ class MicrometerMetricsOpenTelemetryBridgeAutoConfigurationTests {
                 .run(context -> {
                     assertThat(context).hasSingleBean(SimpleMeterRegistry.class);
                     assertThat(context).hasSingleBean(OpenTelemetryMeterRegistry.class);
+                });
+    }
+
+    /**
+     * The Actuator /metrics endpoint reads from the first registry that has the meter, and
+     * the registries of the composite one come in no fixed order.
+     */
+    @Test
+    void metersAreOnlyFoundInTheRegistryTheirValuesCanBeReadFrom() {
+        contextRunner
+                .withConfiguration(AutoConfigurations.of(MetricsAutoConfiguration.class, CompositeMeterRegistryAutoConfiguration.class))
+                .run(context -> {
+                    CompositeMeterRegistry compositeMeterRegistry = context.getBean(CompositeMeterRegistry.class);
+                    assertThat(compositeMeterRegistry.getRegistries()).hasSize(2);
+
+                    compositeMeterRegistry.counter("orders").increment();
+
+                    assertThat(compositeMeterRegistry.getRegistries())
+                            .filteredOn(registry -> !registry.find("orders").meters().isEmpty())
+                            .singleElement()
+                            .isInstanceOf(SimpleMeterRegistry.class);
+                    assertThat(context.getBean(SimpleMeterRegistry.class).get("orders").counter().count()).isEqualTo(1);
                 });
     }
 

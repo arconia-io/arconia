@@ -9,6 +9,8 @@ import io.micrometer.core.instrument.simple.SimpleConfig;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.instrumentation.micrometer.v1_5.OpenTelemetryMeterRegistry;
+import io.opentelemetry.instrumentation.micrometer.v1_5.OpenTelemetryMeterRegistryBuilder;
+import io.opentelemetry.instrumentation.micrometer.v1_5.internal.Internal;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.AnyNestedCondition;
@@ -46,8 +48,7 @@ public final class MicrometerMetricsOpenTelemetryBridgeAutoConfiguration {
 
     // A MeterRegistry used exclusively for reading metrics, e.g. from the Actuator /metrics endpoint.
     // This is necessary because the OpenTelemetryMeterRegistry doesn't support reading metrics, but
-    // only bridging them to OpenTelemetry. We register this first so that it is the default
-    // MeterRegistry used by the Actuator.
+    // only bridging them to OpenTelemetry.
     @Bean
     SimpleMeterRegistry simpleMeterRegistry(Clock clock, OpenTelemetryMetricsExporterProperties properties) {
         return new SimpleMeterRegistry(new OpenTelemetrySimpleConfig(properties), clock);
@@ -55,12 +56,17 @@ public final class MicrometerMetricsOpenTelemetryBridgeAutoConfiguration {
 
     @Bean
     MeterRegistry meterRegistry(MicrometerMetricsOpenTelemetryBridgeProperties properties, Clock clock, OpenTelemetry openTelemetry) {
-        return OpenTelemetryMeterRegistry.builder(openTelemetry)
+        OpenTelemetryMeterRegistryBuilder builder = OpenTelemetryMeterRegistry.builder(openTelemetry)
                 .setBaseTimeUnit(properties.getBaseTimeUnit())
                 .setClock(clock)
                 .setMicrometerHistogramGaugesEnabled(properties.isHistogramGauges())
-                .setPrometheusMode(false)
-                .build();
+                .setPrometheusMode(false);
+        // The meters of this registry have no values to read. Hiding them from the searches
+        // makes the readers that take the first registry with a matching meter, such as the
+        // Actuator /metrics endpoint, read from the SimpleMeterRegistry, whatever the order
+        // of the registries is. OpenTelemetry Instrumentation only offers this in its internal API.
+        Internal.setMetersHiddenFromSearch(builder, true);
+        return builder.build();
     }
 
     static class MetricsExportEnabled extends AnyNestedCondition {
