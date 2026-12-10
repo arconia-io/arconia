@@ -71,6 +71,17 @@ class MicrometerMetricsOpenTelemetryBridgeAutoConfigurationTests {
                 .run(context -> assertThat(context).doesNotHaveBean(MeterRegistry.class));
     }
 
+    /**
+     * The property of the Micrometer Registry OTLP has no say here: setting it without
+     * adding that registry must not stop the export of the Micrometer metrics.
+     */
+    @Test
+    void autoConfigurationActivatedWhateverTheRegistryOtlpPropertyIs() {
+        contextRunner
+                .withPropertyValues("arconia.otel.exporter.otlp.micrometer.enabled=true")
+                .run(context -> assertThat(context).hasSingleBean(OpenTelemetryMeterRegistry.class));
+    }
+
     @Test
     void meterRegistryAvailableWithDefaultConfiguration() {
         contextRunner.run(context -> {

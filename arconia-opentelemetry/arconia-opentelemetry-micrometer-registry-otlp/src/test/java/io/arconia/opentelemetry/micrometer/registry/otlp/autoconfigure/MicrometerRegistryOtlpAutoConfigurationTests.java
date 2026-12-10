@@ -70,6 +70,18 @@ class MicrometerRegistryOtlpAutoConfigurationTests {
                 });
     }
 
+    /**
+     * The property of the bridge has no say here: setting it without adding the bridge
+     * must not stop the export of the Micrometer metrics.
+     */
+    @Test
+    void autoConfigurationActivatedWhateverTheBridgePropertyIs() {
+        contextRunner
+                .withPropertyValues("arconia.otel.metrics.micrometer-bridge.enabled=true")
+                .withBean(Resource.class, Resource::getDefault)
+                .run(context -> assertThat(context).hasSingleBean(OtlpMeterRegistry.class));
+    }
+
     @Test
     void autoConfigurationNotActivatedWhenOpenTelemetryDisabled() {
         contextRunner
