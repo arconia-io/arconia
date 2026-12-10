@@ -152,11 +152,21 @@ class OtlpTracingExporterConfigurationTests {
     @Test
     void existingGrpcExporterRespected() {
         contextRunner
-            .withPropertyValues("arconia.otel.traces.exporter.otlp.protocol=grpc")
             .withBean(OtlpGrpcSpanExporter.class, () -> OtlpGrpcSpanExporter.builder().build())
             .run(context -> {
                 assertThat(context).hasSingleBean(OtlpGrpcSpanExporter.class);
                 assertThat(context).doesNotHaveBean(OtlpHttpSpanExporter.class);
+            });
+    }
+
+    @Test
+    void existingHttpExporterRespectedWhenProtocolIsGrpc() {
+        contextRunner
+            .withPropertyValues("arconia.otel.traces.exporter.otlp.protocol=grpc")
+            .withBean(OtlpHttpSpanExporter.class, () -> OtlpHttpSpanExporter.builder().build())
+            .run(context -> {
+                assertThat(context).hasSingleBean(OtlpHttpSpanExporter.class);
+                assertThat(context).doesNotHaveBean(OtlpGrpcSpanExporter.class);
             });
     }
 

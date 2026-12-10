@@ -149,11 +149,21 @@ class OtlpLoggingExporterConfigurationTests {
     @Test
     void existingGrpcExporterRespected() {
         contextRunner
-            .withPropertyValues("arconia.otel.logs.exporter.otlp.protocol=grpc")
             .withBean(OtlpGrpcLogRecordExporter.class, () -> OtlpGrpcLogRecordExporter.builder().build())
             .run(context -> {
                 assertThat(context).hasSingleBean(OtlpGrpcLogRecordExporter.class);
                 assertThat(context).doesNotHaveBean(OtlpHttpLogRecordExporter.class);
+            });
+    }
+
+    @Test
+    void existingHttpExporterRespectedWhenProtocolIsGrpc() {
+        contextRunner
+            .withPropertyValues("arconia.otel.logs.exporter.otlp.protocol=grpc")
+            .withBean(OtlpHttpLogRecordExporter.class, () -> OtlpHttpLogRecordExporter.builder().build())
+            .run(context -> {
+                assertThat(context).hasSingleBean(OtlpHttpLogRecordExporter.class);
+                assertThat(context).doesNotHaveBean(OtlpGrpcLogRecordExporter.class);
             });
     }
 

@@ -233,11 +233,21 @@ class OtlpMetricsExporterConfigurationTests {
     @Test
     void existingGrpcExporterRespected() {
         contextRunner
-            .withPropertyValues("arconia.otel.metrics.exporter.otlp.protocol=grpc")
             .withBean(OtlpGrpcMetricExporter.class, () -> OtlpGrpcMetricExporter.builder().build())
             .run(context -> {
                 assertThat(context).hasSingleBean(OtlpGrpcMetricExporter.class);
                 assertThat(context).doesNotHaveBean(OtlpHttpMetricExporter.class);
+            });
+    }
+
+    @Test
+    void existingHttpExporterRespectedWhenProtocolIsGrpc() {
+        contextRunner
+            .withPropertyValues("arconia.otel.metrics.exporter.otlp.protocol=grpc")
+            .withBean(OtlpHttpMetricExporter.class, () -> OtlpHttpMetricExporter.builder().build())
+            .run(context -> {
+                assertThat(context).hasSingleBean(OtlpHttpMetricExporter.class);
+                assertThat(context).doesNotHaveBean(OtlpGrpcMetricExporter.class);
             });
     }
 

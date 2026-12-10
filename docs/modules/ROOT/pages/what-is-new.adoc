@@ -108,6 +108,10 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 
 * The `ProblemDetailTenantResolutionFailureHandler` now has a builder to choose the HTTP status of each tenant resolution failure, such as `403` for an unknown or disabled tenant. The builder replaces the constructor: if you create the handler yourself, use `ProblemDetailTenantResolutionFailureHandler.builder().build()`. Learn more about xref:multitenancy:web.adoc#_failure_responses[failure responses].
 
+== OpenTelemetry
+
+* When your application defines its own OTLP exporter bean for a signal, Arconia no longer adds its own exporter for that signal, whichever protocol is configured. Before, defining a gRPC exporter such as `OtlpGrpcSpanExporter` without also setting the protocol to `grpc` left the HTTP exporter of Arconia in place, and the data was exported twice.
+
 == Testcontainers
 
 * `LangfuseContainer` now derives the image of the worker from the image of Langfuse, with `-worker` appended to its name and the same version, such as `langfuse/langfuse-worker:4.92` for `langfuse/langfuse:4.92`. Before, the worker used the `latest` image unless set via `withWorkerImage()`. Set it explicitly when the image of Langfuse is pinned by digest. Learn more about the xref:testcontainers:langfuse.adoc[Langfuse module].
