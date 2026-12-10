@@ -6,17 +6,15 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-import org.springframework.context.annotation.Conditional;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 
 /**
- * Indicates when OpenTelemetry support is eligible for registration.
+ * Whether OpenTelemetry support is eligible for registration, which is the case unless it is disabled.
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ ElementType.TYPE, ElementType.METHOD })
 @Documented
-@Conditional(OnEnabledOpenTelemetryCondition.class)
+@ConditionalOnBooleanProperty(name = OpenTelemetryProperties.CONFIG_PREFIX + ".enabled", matchIfMissing = true)
 public @interface ConditionalOnOpenTelemetry {
-
-    boolean enabled() default true;
 
 }

@@ -9,6 +9,7 @@ import io.opentelemetry.semconv.SchemaUrls;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -53,7 +54,7 @@ public final class OpenTelemetryResourceAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnOpenTelemetryResourceContributor(value = "build", matchIfMissing = true)
+    @ConditionalOnBooleanProperty(prefix = OpenTelemetryResourceProperties.CONFIG_PREFIX, name = "contributors.build.enabled", matchIfMissing = true)
     @ConditionalOnBean(BuildProperties.class)
     @Order(DEFAULT_ORDER)
     BuildResourceContributor buildResourceContributor(BuildProperties properties) {
@@ -61,7 +62,7 @@ public final class OpenTelemetryResourceAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnOpenTelemetryResourceContributor(value = "distro", matchIfMissing = true)
+    @ConditionalOnBooleanProperty(prefix = OpenTelemetryResourceProperties.CONFIG_PREFIX, name = "contributors.distro.enabled", matchIfMissing = true)
     @Order(DEFAULT_ORDER)
     DistroResourceContributor distroResourceContributor() {
         return new DistroResourceContributor();
@@ -73,14 +74,14 @@ public final class OpenTelemetryResourceAutoConfiguration {
      * take precedence over the detected ones, such as the service version from the build.
      */
     @Bean
-    @ConditionalOnOpenTelemetryResourceContributor(value = "environment", matchIfMissing = true)
+    @ConditionalOnBooleanProperty(prefix = OpenTelemetryResourceProperties.CONFIG_PREFIX, name = "contributors.environment.enabled", matchIfMissing = true)
     @Order(DEFAULT_ORDER + 10)
     EnvironmentResourceContributor environmentResourceContributor(Environment environment, OpenTelemetryResourceProperties properties) {
         return new EnvironmentResourceContributor(environment, properties);
     }
 
     @Bean
-    @ConditionalOnOpenTelemetryResourceContributor(value = "git")
+    @ConditionalOnBooleanProperty(prefix = OpenTelemetryResourceProperties.CONFIG_PREFIX, name = "contributors.git.enabled")
     @ConditionalOnBean(GitProperties.class)
     @Order(DEFAULT_ORDER)
     GitResourceContributor gitResourceContributor(GitProperties properties) {
@@ -88,28 +89,28 @@ public final class OpenTelemetryResourceAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnOpenTelemetryResourceContributor(value = "host")
+    @ConditionalOnBooleanProperty(prefix = OpenTelemetryResourceProperties.CONFIG_PREFIX, name = "contributors.host.enabled")
     @Order(DEFAULT_ORDER)
     HostResourceContributor hostResourceContributor() {
         return new HostResourceContributor();
     }
 
     @Bean
-    @ConditionalOnOpenTelemetryResourceContributor(value = "java")
+    @ConditionalOnBooleanProperty(prefix = OpenTelemetryResourceProperties.CONFIG_PREFIX, name = "contributors.java.enabled")
     @Order(DEFAULT_ORDER)
     JavaResourceContributor javaRuntimeResourceContributor() {
         return new JavaResourceContributor();
     }
 
     @Bean
-    @ConditionalOnOpenTelemetryResourceContributor(value = "os")
+    @ConditionalOnBooleanProperty(prefix = OpenTelemetryResourceProperties.CONFIG_PREFIX, name = "contributors.os.enabled")
     @Order(DEFAULT_ORDER)
     OsResourceContributor osResourceContributor() {
         return new OsResourceContributor();
     }
 
     @Bean
-    @ConditionalOnOpenTelemetryResourceContributor(value = "process")
+    @ConditionalOnBooleanProperty(prefix = OpenTelemetryResourceProperties.CONFIG_PREFIX, name = "contributors.process.enabled")
     @Order(DEFAULT_ORDER)
     ProcessResourceContributor processRuntimeResourceContributor() {
         return new ProcessResourceContributor();

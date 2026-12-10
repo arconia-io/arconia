@@ -6,7 +6,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-import org.springframework.context.annotation.Conditional;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 
 import io.arconia.opentelemetry.autoconfigure.ConditionalOnOpenTelemetry;
 
@@ -17,7 +17,7 @@ import io.arconia.opentelemetry.autoconfigure.ConditionalOnOpenTelemetry;
 @Target({ ElementType.TYPE, ElementType.METHOD })
 @Documented
 @ConditionalOnOpenTelemetry
-@Conditional(OnOpenTelemetryTracingCondition.class)
+@ConditionalOnBooleanProperty(name = OpenTelemetryTracingProperties.CONFIG_PREFIX + ".enabled", matchIfMissing = true)
 public @interface ConditionalOnOpenTelemetryTracing {
 
 }

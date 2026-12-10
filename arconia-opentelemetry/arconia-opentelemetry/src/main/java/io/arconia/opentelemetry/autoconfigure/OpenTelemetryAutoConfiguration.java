@@ -12,6 +12,7 @@ import io.opentelemetry.sdk.trace.SdkTracerProvider;
 
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -41,7 +42,7 @@ public final class OpenTelemetryAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    @ConditionalOnOpenTelemetry(enabled = false)
+    @ConditionalOnBooleanProperty(name = OpenTelemetryProperties.CONFIG_PREFIX + ".enabled", havingValue = false)
     OpenTelemetry noopOpenTelemetry() {
         return OpenTelemetry.noop();
     }
@@ -58,7 +59,7 @@ public final class OpenTelemetryAutoConfiguration {
      */
     @Bean
     @ConditionalOnMissingBean
-    @ConditionalOnOpenTelemetry(enabled = false)
+    @ConditionalOnBooleanProperty(name = OpenTelemetryProperties.CONFIG_PREFIX + ".enabled", havingValue = false)
     Resource openTelemetryResource() {
         return Resource.empty();
     }
