@@ -112,6 +112,7 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 == OpenTelemetry
 
 * When your application defines its own OTLP exporter bean for a signal, Arconia no longer adds its own exporter for that signal, whichever protocol is configured. Before, defining a gRPC exporter such as `OtlpGrpcSpanExporter` without also setting the protocol to `grpc` left the HTTP exporter of Arconia in place, and the data was exported twice.
+* Observations started in a background task after its HTTP request completed no longer fail when the task carries the request attributes of that request, as with a `TaskDecorator` that copies them to `@Async` methods. Before, the check for the xref:opentelemetry:instrumentation.adoc#_ignoring_http_server_requests[ignored paths] read the completed request, and the exception reached your code.
 
 == Testcontainers
 

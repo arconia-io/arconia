@@ -151,6 +151,28 @@ class IgnorePathsObservationPredicateTests {
 
     }
 
+    /**
+     * A task that got the request attributes of the request that started it can still
+     * be running after the request completed. Tomcat then throws on any access to the
+     * request.
+     */
+    @Nested
+    class ObservationAfterRequestCompleted {
+
+        @Test
+        void observationIsObservedWhenTheRequestCanNoLongerBeRead() {
+            bind(new MockHttpServletRequest("GET", "/actuator/health") {
+                @Override
+                public Object getAttribute(String name) {
+                    throw new IllegalStateException("The request object has been recycled");
+                }
+            });
+
+            assertThat(predicate.test("jdbc.query", new Observation.Context())).isTrue();
+        }
+
+    }
+
     @Nested
     class NoIgnorePaths {
 

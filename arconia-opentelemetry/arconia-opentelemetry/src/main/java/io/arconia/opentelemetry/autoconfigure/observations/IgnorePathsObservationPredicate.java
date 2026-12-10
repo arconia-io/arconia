@@ -9,7 +9,6 @@ import jakarta.servlet.DispatcherType;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
 
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.server.RequestPath;
@@ -53,27 +52,31 @@ final class IgnorePathsObservationPredicate implements ObservationPredicate {
         this.ignorePathPatterns = ignorePathPatterns.stream().map(IgnorePathsObservationPredicate::parse).toList();
     }
 
+    /**
+     * Finds the HTTP request the observation belongs to: the one in the HTTP server
+     * observation context, or else the one bound to the current thread.
+     * <p>
+     * The request bound to the thread may have completed already, when the application
+     * hands its request attributes to a task that outlives the request. The servlet
+     * container then refuses access to it, and the observation is let through, since it
+     * no longer belongs to a request being handled.
+     */
     @Override
     public boolean test(String name, Observation.Context context) {
         if (ignorePathPatterns.isEmpty()) {
             return true;
         }
-        HttpServletRequest request = currentRequest(context);
-        return request == null || !isIgnored(request);
-    }
-
-    /**
-     * Returns the HTTP request the observation belongs to: the one in the HTTP server
-     * observation context, or else the one bound to the current thread.
-     */
-    private static @Nullable HttpServletRequest currentRequest(Observation.Context context) {
         if (context instanceof ServerRequestObservationContext serverContext && serverContext.getCarrier() != null) {
-            return serverContext.getCarrier();
+            return !isIgnored(serverContext.getCarrier());
         }
         if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes) {
-            return attributes.getRequest();
+            try {
+                return !isIgnored(attributes.getRequest());
+            } catch (IllegalStateException ex) {
+                return true;
+            }
         }
-        return null;
+        return true;
     }
 
     /**
