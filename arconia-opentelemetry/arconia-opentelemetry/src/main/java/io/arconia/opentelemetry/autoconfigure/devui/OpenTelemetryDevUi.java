@@ -11,6 +11,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 import io.opentelemetry.api.common.AttributeKey;
+import io.opentelemetry.sdk.common.export.RetryPolicy;
 import io.opentelemetry.sdk.logs.SdkLoggerProvider;
 import io.opentelemetry.sdk.logs.export.LogRecordExporter;
 import io.opentelemetry.sdk.metrics.SdkMeterProvider;
@@ -226,7 +227,8 @@ final class OpenTelemetryDevUi {
             details.add(InfoItem.of("Compression", config.getCompression()));
             details.add(InfoItem.of("Timeout", readable(config.getTimeout())));
             details.add(InfoItem.of("Connect timeout", readable(config.getConnectTimeout())));
-            details.add(InfoItem.of("Maximum attempts", String.valueOf(config.getRetryPolicy().getMaxAttempts())));
+            RetryPolicy retryPolicy = config.getRetryPolicy();
+            details.add(InfoItem.of("Maximum attempts", String.valueOf(retryPolicy != null ? retryPolicy.getMaxAttempts() : 1)));
             // The values of the headers often hold credentials, so only their names are shown.
             List<String> headers = List.copyOf(config.getHeaders(connectionDetails).keySet());
             if (!headers.isEmpty()) {

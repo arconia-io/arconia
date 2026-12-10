@@ -238,7 +238,7 @@ Global properties are available to configure the OTLP exporters for logs, metric
 
 | `arconia.otel.exporter.otlp.retry.max-attempts`
 | `5`
-| Maximum number of attempts, including the original request. Must be between 2 and 5.
+| Maximum number of attempts, including the original request, between 1 and 5. With 1, failed requests are not retried.
 
 | `arconia.otel.exporter.otlp.retry.backoff.first-backoff`
 | `1s`

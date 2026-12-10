@@ -93,6 +93,9 @@ public final class OtlpLoggingExporterConfiguration {
         if (config.isMetrics()) {
             meterProvider.ifAvailable(builder::setMeterProvider);
             builder.setInternalTelemetryVersion(InternalTelemetryVersion.LATEST);
+        } else {
+            // Without it, the exporter records its metrics with the global OpenTelemetry, when one is set.
+            builder.setMeterProvider(MeterProvider.noop());
         }
         if (Threading.VIRTUAL.isActive(environment)) {
             builder.setExecutorService(Executors.newThreadPerTaskExecutor(
@@ -128,6 +131,9 @@ public final class OtlpLoggingExporterConfiguration {
         if (config.isMetrics()) {
             meterProvider.ifAvailable(builder::setMeterProvider);
             builder.setInternalTelemetryVersion(InternalTelemetryVersion.LATEST);
+        } else {
+            // Without it, the exporter records its metrics with the global OpenTelemetry, when one is set.
+            builder.setMeterProvider(MeterProvider.noop());
         }
         logger.info("Configuring OpenTelemetry gRPC log exporter with endpoint: {}", EffectiveOtlpExporterConfig.toLoggableUrl(url));
         return builder.build();

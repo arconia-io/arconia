@@ -16,6 +16,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.micrometer.tracing.autoconfigure.TracingProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.util.Assert;
 
 /**
  * Auto-configuration for OpenTelemetry metrics.
@@ -45,7 +46,10 @@ public final class OpenTelemetryMetricsAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     CardinalityLimitSelector openTelemetryCardinalityLimitSelector(OpenTelemetryMetricsProperties properties) {
-        return instrumentType -> properties.getCardinalityLimit();
+        int cardinalityLimit = properties.getCardinalityLimit();
+        Assert.state(cardinalityLimit > 0,
+                () -> "The '%s.cardinality-limit' property must be greater than 0, but it's %s".formatted(OpenTelemetryMetricsProperties.CONFIG_PREFIX, cardinalityLimit));
+        return instrumentType -> cardinalityLimit;
     }
 
     /**

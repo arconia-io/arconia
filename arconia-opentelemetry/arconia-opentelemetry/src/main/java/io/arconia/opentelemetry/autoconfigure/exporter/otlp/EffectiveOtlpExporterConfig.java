@@ -65,6 +65,9 @@ public final class EffectiveOtlpExporterConfig {
             if (protocol == Protocol.GRPC) {
                 return commonEndpoint.toString();
             }
+            Assert.state(commonEndpoint.getRawQuery() == null && commonEndpoint.getRawFragment() == null,
+                    () -> "The OTLP endpoint '%s' can't have a query or a fragment, since the path of each signal is added to it. Set the endpoint of each signal instead, which is used as it is."
+                            .formatted(toLoggableUrl(commonEndpoint.toString())));
             return commonEndpoint + (commonEndpoint.getPath().endsWith("/") ? signalPath.substring(1) : signalPath);
         }
 
@@ -108,18 +111,35 @@ public final class EffectiveOtlpExporterConfig {
         return (compression != null ? compression : commonProperties.getOtlp().getCompression()).name().toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * Get the policy for retrying failed requests, or {@code null} when they are not retried,
+     * which is the case with a single attempt. The settings are checked here, since the
+     * OpenTelemetry SDK rejects invalid ones without telling which property to fix.
+     */
+    @Nullable
     public RetryPolicy getRetryPolicy() {
         SignalRetryConfig retry = signalProperties.getRetry();
         RetryConfig commonRetry = commonProperties.getOtlp().getRetry();
-        Integer maxAttempts = retry.getMaxAttempts();
-        Duration firstBackoff = retry.getBackoff().getFirstBackoff();
-        Duration maxBackoff = retry.getBackoff().getMaxBackoff();
-        Double multiplier = retry.getBackoff().getMultiplier();
+        int maxAttempts = retry.getMaxAttempts() != null ? retry.getMaxAttempts() : commonRetry.getMaxAttempts();
+        Duration firstBackoff = retry.getBackoff().getFirstBackoff() != null ? retry.getBackoff().getFirstBackoff() : commonRetry.getBackoff().getFirstBackoff();
+        Duration maxBackoff = retry.getBackoff().getMaxBackoff() != null ? retry.getBackoff().getMaxBackoff() : commonRetry.getBackoff().getMaxBackoff();
+        double multiplier = retry.getBackoff().getMultiplier() != null ? retry.getBackoff().getMultiplier() : commonRetry.getBackoff().getMultiplier();
+        Assert.state(maxAttempts >= 1 && maxAttempts <= 5,
+                () -> "The 'retry.max-attempts' property of the OTLP exporter must be between 1 and 5, but it's %s".formatted(maxAttempts));
+        if (maxAttempts == 1) {
+            return null;
+        }
+        Assert.state(firstBackoff.isPositive(),
+                () -> "The 'retry.backoff.first-backoff' property of the OTLP exporter must be greater than 0, but it's %s".formatted(firstBackoff));
+        Assert.state(maxBackoff.isPositive(),
+                () -> "The 'retry.backoff.max-backoff' property of the OTLP exporter must be greater than 0, but it's %s".formatted(maxBackoff));
+        Assert.state(multiplier > 0,
+                () -> "The 'retry.backoff.multiplier' property of the OTLP exporter must be greater than 0, but it's %s".formatted(multiplier));
         return RetryPolicy.builder()
-                .setMaxAttempts(maxAttempts != null ? maxAttempts : commonRetry.getMaxAttempts())
-                .setInitialBackoff(firstBackoff != null ? firstBackoff : commonRetry.getBackoff().getFirstBackoff())
-                .setMaxBackoff(maxBackoff != null ? maxBackoff : commonRetry.getBackoff().getMaxBackoff())
-                .setBackoffMultiplier(multiplier != null ? multiplier : commonRetry.getBackoff().getMultiplier())
+                .setMaxAttempts(maxAttempts)
+                .setInitialBackoff(firstBackoff)
+                .setMaxBackoff(maxBackoff)
+                .setBackoffMultiplier(multiplier)
                 .build();
     }
 
@@ -211,12 +231,16 @@ public final class EffectiveOtlpExporterConfig {
     }
 
     /**
-     * Get the TLS protocols the SSL bundle enables, if it restricts them.
+     * Get the TLS protocols the SSL bundle enables, if it restricts them. A bundle that
+     * restricts the ciphers is rejected, since the OpenTelemetry exporters have no setting
+     * for them and would connect with ciphers the bundle doesn't allow.
      */
     @Nullable
     public static List<String> getEnabledProtocols(SslBundle sslBundle) {
         Assert.notNull(sslBundle, "sslBundle cannot be null");
         SslOptions options = sslBundle.getOptions();
+        Assert.state(options.getCiphers() == null,
+                "The SSL bundle of the OTLP exporter restricts the ciphers, which the OpenTelemetry exporters don't support. Remove 'options.ciphers' from the SSL bundle.");
         return options.getEnabledProtocols() != null ? List.of(options.getEnabledProtocols()) : null;
     }
 

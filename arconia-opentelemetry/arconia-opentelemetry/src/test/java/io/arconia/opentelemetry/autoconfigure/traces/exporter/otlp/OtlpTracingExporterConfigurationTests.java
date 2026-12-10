@@ -7,13 +7,18 @@ import java.net.URI;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
+import java.util.function.Supplier;
 
 import io.arconia.opentelemetry.autoconfigure.exporter.OpenTelemetryExporterAutoConfiguration;
 import io.arconia.opentelemetry.autoconfigure.traces.exporter.OpenTelemetryTracingExporterAutoConfiguration;
+import io.opentelemetry.api.GlobalOpenTelemetry;
+import io.opentelemetry.api.metrics.MeterProvider;
 import io.opentelemetry.exporter.otlp.http.trace.OtlpHttpSpanExporter;
 import io.opentelemetry.exporter.otlp.trace.OtlpGrpcSpanExporter;
 import io.opentelemetry.sdk.common.export.ProxyOptions;
+import io.opentelemetry.sdk.OpenTelemetrySdk;
 import io.opentelemetry.sdk.common.export.RetryPolicy;
+import io.opentelemetry.sdk.metrics.SdkMeterProvider;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -359,6 +364,26 @@ class OtlpTracingExporterConfigurationTests {
     private static @Nullable ExecutorService executorService(Object exporter) {
         Object builder = ReflectionTestUtils.getField(exporter, "builder");
         return (ExecutorService) ReflectionTestUtils.getField(builder, "executorService");
+    }
+
+    /**
+     * The OpenTelemetry exporters fall back to the global OpenTelemetry for their metrics.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void exporterMetricsNotRecordedWithGlobalOpenTelemetryWhenDisabled() {
+        GlobalOpenTelemetry.resetForTest();
+        GlobalOpenTelemetry.set(OpenTelemetrySdk.builder().setMeterProvider(SdkMeterProvider.builder().build()).build());
+        try {
+            contextRunner
+                .withPropertyValues("arconia.otel.exporter.otlp.metrics=false")
+                .run(context -> {
+                    var meterProvider = (Supplier<MeterProvider>) builderField(context.getBean(OtlpHttpSpanExporter.class), "meterProviderSupplier");
+                    assertThat(meterProvider.get()).isSameAs(MeterProvider.noop());
+                });
+        } finally {
+            GlobalOpenTelemetry.resetForTest();
+        }
     }
 
     private static @Nullable Object builderField(Object exporter, String name) {

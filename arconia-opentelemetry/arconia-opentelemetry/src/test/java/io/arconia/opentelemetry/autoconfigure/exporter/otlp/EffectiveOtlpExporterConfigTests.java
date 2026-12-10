@@ -18,6 +18,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.ssl.DefaultSslBundleRegistry;
 import org.springframework.boot.ssl.SslBundle;
+import org.springframework.boot.ssl.SslBundleKey;
+import org.springframework.boot.ssl.SslOptions;
 import org.springframework.boot.ssl.pem.PemSslStoreBundle;
 import org.springframework.boot.ssl.pem.PemSslStoreDetails;
 
@@ -137,6 +139,24 @@ class EffectiveOtlpExporterConfigTests {
                     .withMessage("The OTLP endpoint 'otel-collector:4318' must start with http:// or https://");
         }
 
+        @ParameterizedTest
+        @ValueSource(strings = { "http://collector:4318?tenant=acme", "http://collector:4318/otlp#fragment" })
+        void failsWhenCommonEndpointHasQueryOrFragmentForHttpProtobuf(String endpoint) {
+            commonProperties.getOtlp().setEndpoint(URI.create(endpoint));
+
+            assertThatIllegalStateException()
+                    .isThrownBy(() -> config.getUrl(Protocol.HTTP_PROTOBUF, SIGNAL_PATH))
+                    .withMessageContaining("can't have a query or a fragment")
+                    .withMessageNotContaining("acme");
+        }
+
+        @Test
+        void signalEndpointWithQueryIsUsedAsItIs() {
+            signalProperties.setEndpoint(URI.create("http://collector:4318/v1/traces?tenant=acme"));
+
+            assertThat(config.getUrl(Protocol.HTTP_PROTOBUF, SIGNAL_PATH)).isEqualTo("http://collector:4318/v1/traces?tenant=acme");
+        }
+
         @Test
         void failureDoesNotIncludeUserInformation() {
             commonProperties.getOtlp().setEndpoint(URI.create("user:secret@otel-collector:4318"));
@@ -218,6 +238,41 @@ class EffectiveOtlpExporterConfigTests {
             assertThat(retryPolicy.getInitialBackoff()).isEqualTo(Duration.ofMillis(500));
             assertThat(retryPolicy.getMaxBackoff()).isEqualTo(Duration.ofSeconds(10));
             assertThat(retryPolicy.getBackoffMultiplier()).isEqualTo(3.0);
+        }
+
+        @Test
+        void singleAttemptMeansNoRetries() {
+            signalProperties.getRetry().setMaxAttempts(1);
+
+            assertThat(config.getRetryPolicy()).isNull();
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = { 0, 6 })
+        void failsWhenMaxAttemptsIsOutOfRange(int maxAttempts) {
+            commonProperties.getOtlp().getRetry().setMaxAttempts(maxAttempts);
+
+            assertThatIllegalStateException()
+                    .isThrownBy(config::getRetryPolicy)
+                    .withMessage("The 'retry.max-attempts' property of the OTLP exporter must be between 1 and 5, but it's %s".formatted(maxAttempts));
+        }
+
+        @Test
+        void failsWhenBackoffIsNotPositive() {
+            signalProperties.getRetry().getBackoff().setFirstBackoff(Duration.ZERO);
+
+            assertThatIllegalStateException()
+                    .isThrownBy(config::getRetryPolicy)
+                    .withMessageContaining("'retry.backoff.first-backoff'");
+        }
+
+        @Test
+        void failsWhenMultiplierIsNotPositive() {
+            commonProperties.getOtlp().getRetry().getBackoff().setMultiplier(0);
+
+            assertThatIllegalStateException()
+                    .isThrownBy(config::getRetryPolicy)
+                    .withMessageContaining("'retry.backoff.multiplier'");
         }
 
         @Test
@@ -310,6 +365,16 @@ class EffectiveOtlpExporterConfigTests {
             assertThatIllegalStateException()
                     .isThrownBy(() -> config.getSslBundle(null))
                     .withMessage("The SSL bundle 'otlp' is configured for the OTLP exporter, but no SSL bundles are available");
+        }
+
+        @Test
+        void failsWhenSslBundleRestrictsCiphers() {
+            SslBundle restricted = SslBundle.of(sslBundle.getStores(), SslBundleKey.NONE,
+                    SslOptions.of(new String[] { "TLS_AES_256_GCM_SHA384" }, null));
+
+            assertThatIllegalStateException()
+                    .isThrownBy(() -> EffectiveOtlpExporterConfig.getEnabledProtocols(restricted))
+                    .withMessageContaining("restricts the ciphers");
         }
 
         @Test

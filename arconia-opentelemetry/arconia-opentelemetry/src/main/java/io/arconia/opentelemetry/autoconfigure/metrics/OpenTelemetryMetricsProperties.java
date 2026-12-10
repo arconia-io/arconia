@@ -11,7 +11,7 @@ public class OpenTelemetryMetricsProperties {
     public static final String CONFIG_PREFIX = "arconia.otel.metrics";
 
     /**
-     * Maximum number of distinct points per metric.
+     * Maximum number of distinct points per metric. Must be greater than 0.
      */
     private int cardinalityLimit = 2000;
 

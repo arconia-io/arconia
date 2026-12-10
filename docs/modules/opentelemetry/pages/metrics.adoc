@@ -38,7 +38,7 @@ You can configure the support for OpenTelemetry Metrics via configuration proper
 
 | `arconia.otel.metrics.cardinality-limit`
 | `2000`
-| Maximum number of distinct points per metric.
+| Maximum number of distinct points per metric. Must be greater than 0.
 
 | `management.tracing.exemplars.include`
 | `sampled-traces`
@@ -173,7 +173,7 @@ NOTE: If a value is not provided specifically for metrics, the value configured 
 
 | `arconia.otel.metrics.exporter.otlp.retry.max-attempts`
 | `5`
-| Maximum number of attempts, including the original request. Must be between 2 and 5.
+| Maximum number of attempts, including the original request, between 1 and 5. With 1, failed requests are not retried.
 
 | `arconia.otel.metrics.exporter.otlp.retry.backoff.first-backoff`
 | `1s`

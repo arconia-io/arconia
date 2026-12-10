@@ -112,6 +112,14 @@ class OpenTelemetryMetricsAutoConfigurationTests {
     }
 
     @Test
+    void failsWhenCardinalityLimitIsNotPositive() {
+        contextRunner
+                .withPropertyValues("arconia.otel.metrics.cardinality-limit=0")
+                .run(context -> assertThat(context).getFailure().rootCause()
+                        .hasMessage("The 'arconia.otel.metrics.cardinality-limit' property must be greater than 0, but it's 0"));
+    }
+
+    @Test
     void exemplarFilterFollowsSpringBootExemplarsProperty() {
         contextRunner.run(context -> {
             ExemplarFilter exemplarFilter = context.getBean(ExemplarFilter.class);

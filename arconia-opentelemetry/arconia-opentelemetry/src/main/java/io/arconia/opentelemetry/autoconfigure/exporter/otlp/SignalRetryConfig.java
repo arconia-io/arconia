@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 public class SignalRetryConfig {
 
     /**
-     * Maximum number of attempts, including the original request. Must be between 2 and 5.
+     * Maximum number of attempts, including the original request, between 1 and 5. With 1, failed requests are not retried.
      */
     @Nullable
     private Integer maxAttempts;
