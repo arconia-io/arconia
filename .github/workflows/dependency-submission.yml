@@ -43,7 +43,7 @@ jobs:
       # the optional dependencies they may add. Test starters are added with test scope, so they're development.
       # The filters match the whole project path or configuration name.
       - name: Submit dependency graph
-        uses: gradle/actions/dependency-submission@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         env:
           DEPENDENCY_GRAPH_RUNTIME_INCLUDE_CONFIGURATIONS: runtimeClasspath
           DEPENDENCY_GRAPH_RUNTIME_EXCLUDE_PROJECTS: .*-starter-test
