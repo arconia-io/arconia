@@ -1,8 +1,9 @@
 = Docling Document Reader
+:page-aliases: generative-ai:docling-document-reader.adoc
 
 https://docs.spring.io/spring-ai/reference[Spring AI] provides a https://docs.spring.io/spring-ai/reference/api/etl-pipeline.html#_documentreader[`DocumentReader`] API to build an https://docs.spring.io/spring-ai/reference/api/etl-pipeline.html[ingestion pipeline] for loading, parsing, chunking, and storing documents to be used as context for scenarios such as Retrieval Augmented Generation (RAG) flows.
 
-Arconia offers an implementation of the `DocumentReader` API (`DoclingDocumentReader`) that uses Docling as the engine for processing documents and making them ready to be stored in a vector database. It's built on top of xref:integrations:docling.adoc[Arconia Docling], which provides seamless integration with https://www.docling.ai[Docling], a powerful AI-powered document conversion service that transforms documents into structured formats.
+Arconia offers an implementation of the `DocumentReader` API (`DoclingDocumentReader`) that uses Docling as the engine for processing documents and making them ready to be stored in a vector database. It's built on top of xref:index.adoc[Arconia Docling], which provides seamless integration with https://www.docling.ai[Docling], a powerful AI-powered document conversion service that transforms documents into structured formats.
 
 include::ROOT:partial$incubating.adoc[]
 
@@ -130,7 +131,7 @@ The reader accepts files as Spring `Resource` objects and documents to download 
 DoclingDocumentReader reader = DoclingDocumentReader.builder()
         .doclingServeApi(doclingServeApi)
         .files(new ClassPathResource("story.pdf"))
-        .urls("https://docs.arconia.io/arconia/latest/integrations/docling/")
+        .urls("https://docs.arconia.io/arconia/latest/docling/")
         .convertOptions(ConvertDocumentOptions.builder()
                 .doOcr(false)
                 .build())

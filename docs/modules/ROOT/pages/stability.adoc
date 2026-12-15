@@ -22,10 +22,7 @@ A stable module keeps its public surface compatible as described on this page. A
 |xref:dev-ui:index.adoc[Dev UI]
 |Incubating
 
-|xref:integrations:docling.adoc[Docling]
-|Incubating
-
-|xref:generative-ai:docling-document-reader.adoc[Docling Document Reader]
+|xref:docling:index.adoc[Docling]
 |Incubating
 
 |xref:multitenancy:index.adoc[Multitenancy]

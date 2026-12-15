@@ -5,10 +5,9 @@ nav:
   - modules/data/nav.adoc
   - modules/dev-services/nav.adoc
   - modules/dev-ui/nav.adoc
+  - modules/docling/nav.adoc
   - modules/multitenancy/nav.adoc
   - modules/observability/nav.adoc
   - modules/openfeature/nav.adoc
-  - modules/generative-ai/nav.adoc
-  - modules/integrations/nav.adoc
   - modules/testcontainers/nav.adoc
   - modules/ROOT/partials/nav-end.adoc

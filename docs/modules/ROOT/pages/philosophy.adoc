@@ -53,7 +53,7 @@ Some features that started in Arconia have already moved upstream:
 * The declarative https://docs.spring.io/spring-ai/reference/api/tools.html[tool calling] of Spring AI was first implemented in Arconia.
 * https://github.com/docling-project/docling-java[Docling Java] began when we joined forces with the developers bringing Docling to Quarkus. Together we created the official Java project of Docling, starting from the integration that Arconia provided. Arconia now builds on it.
 
-Others are next. We hope to contribute the xref:generative-ai:docling-document-reader.adoc[Docling support] and the xref:observability:semantic-conventions/opentelemetry-ai.adoc[AI conventions] to Spring AI.
+Others are next. We hope to contribute the xref:docling:document-reader.adoc[Docling support] and the xref:observability:semantic-conventions/opentelemetry-ai.adoc[AI conventions] to Spring AI.
 
 Some have been proposed to Spring Boot and are waiting for a decision:
 
