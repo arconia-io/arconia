@@ -44,7 +44,7 @@ class UnleashContainerConnectionDetailsFactoryIT {
 
     @Container
     @ServiceConnection
-    static final UnleashContainer unleashContainer = new UnleashContainer("unleashorg/unleash-server:8.3.1")
+    static final UnleashContainer unleashContainer = new UnleashContainer("unleashorg/unleash-server:8.4.0")
             .withPostgresImage("postgres:19.0-alpine")
             .withImportFile(MountableFile.forClasspathResource("unleash-import.json"));
 

@@ -29,7 +29,7 @@ public class Neo4jDevServicesProperties implements DevServicesProperties {
     /**
      * Full name of the container image used in the dev service.
      */
-    private String imageName = "neo4j:2026.10.2-community";
+    private String imageName = "neo4j:2026.11.0-community";
 
     /**
      * Environment variables to set in the service.

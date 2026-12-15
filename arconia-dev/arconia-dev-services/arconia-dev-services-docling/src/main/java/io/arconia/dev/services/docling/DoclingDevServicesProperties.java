@@ -30,7 +30,7 @@ public class DoclingDevServicesProperties implements DevServicesProperties {
     /**
      * Full name of the container image used in the dev service.
      */
-    private String imageName = "ghcr.io/docling-project/docling-serve-cpu:v1.41.0";
+    private String imageName = "ghcr.io/docling-project/docling-serve-cpu:v1.43.0";
 
     /**
      * Environment variables to set in the service.

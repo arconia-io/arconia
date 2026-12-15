@@ -30,7 +30,7 @@ public class UnleashDevServicesProperties implements DevServicesProperties {
     /**
      * Full name of the container image used in the dev service.
      */
-    private String imageName = "unleashorg/unleash-server:8.3.1";
+    private String imageName = "unleashorg/unleash-server:8.4.0";
 
     /**
      * Full name of the PostgreSQL container image used by the dev service.

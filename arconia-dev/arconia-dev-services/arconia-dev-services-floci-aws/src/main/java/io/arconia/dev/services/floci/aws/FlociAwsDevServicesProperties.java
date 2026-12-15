@@ -29,7 +29,7 @@ public class FlociAwsDevServicesProperties implements DevServicesProperties {
     /**
      * Full name of the container image used in the dev service.
      */
-    private String imageName = "floci/floci:2.6.0";
+    private String imageName = "floci/floci:2.7.0";
 
     /**
      * Environment variables to set in the service.

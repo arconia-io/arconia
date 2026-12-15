@@ -30,7 +30,7 @@ public class LangfuseDevServicesProperties implements DevServicesProperties {
     /**
      * Full name of the container image used in the dev service.
      */
-    private String imageName = "langfuse/langfuse:4.92";
+    private String imageName = "langfuse/langfuse:4.99";
 
     /**
      * Full name of the container image used for the Langfuse worker. By default, the image used in the dev service
@@ -57,7 +57,7 @@ public class LangfuseDevServicesProperties implements DevServicesProperties {
      * Full name of the container image used for the internal Floci instance,
      * providing the S3-compatible storage.
      */
-    private String flociImageName = "floci/floci:2.6.0";
+    private String flociImageName = "floci/floci:2.7.0";
 
     /**
      * Public key of the API keys of the Langfuse project, used to authenticate the telemetry data sent to Langfuse.

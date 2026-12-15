@@ -33,11 +33,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @EnabledIfDockerAvailable
 class LangfuseContainerIT {
 
-    private static final DockerImageName IMAGE = DockerImageName.parse("langfuse/langfuse:4.92");
+    private static final DockerImageName IMAGE = DockerImageName.parse("langfuse/langfuse:4.99");
     private static final String POSTGRES_IMAGE = "postgres:19.0-alpine";
     private static final String CLICKHOUSE_IMAGE = "clickhouse/clickhouse-server:26.11-distroless";
     private static final String REDIS_IMAGE = "redis:8.12-alpine";
-    private static final String FLOCI_IMAGE = "floci/floci:2.6.0";
+    private static final String FLOCI_IMAGE = "floci/floci:2.7.0";
 
     private static final String TRACE_ID = "5b8efff798038103d269b633813fc60c";
 
@@ -151,9 +151,9 @@ class LangfuseContainerIT {
             List<String> containerIds = containersOnNetwork(networkId);
             assertThat(containerIds).hasSize(6);
             // The worker runs the same version as Langfuse, unless its image is set explicitly.
-            // Podman reports the fully qualified name, such as docker.io/langfuse/langfuse-worker:4.92.
+            // Podman reports the fully qualified name, such as docker.io/langfuse/langfuse-worker:4.99.
             assertThat(existingContainers(containerIds)).extracting(Container::getImage)
-                    .anySatisfy(image -> assertThat(image).endsWith("langfuse/langfuse-worker:4.92"));
+                    .anySatisfy(image -> assertThat(image).endsWith("langfuse/langfuse-worker:4.99"));
 
             container.stop();
             assertThat(existingContainers(containerIds)).isEmpty();
@@ -186,8 +186,8 @@ class LangfuseContainerIT {
 
     @Test
     void containerAcceptsTheImageFromTheLangfuseRegistry() {
-        try (var container = new LangfuseContainer("docker.langfuse.com/langfuse/langfuse:4.92")) {
-            assertThat(container.getDockerImageName()).isEqualTo("docker.langfuse.com/langfuse/langfuse:4.92");
+        try (var container = new LangfuseContainer("docker.langfuse.com/langfuse/langfuse:4.99")) {
+            assertThat(container.getDockerImageName()).isEqualTo("docker.langfuse.com/langfuse/langfuse:4.99");
         }
     }
 

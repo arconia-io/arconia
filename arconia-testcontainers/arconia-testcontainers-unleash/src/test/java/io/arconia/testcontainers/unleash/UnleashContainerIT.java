@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @EnabledIfDockerAvailable
 class UnleashContainerIT {
 
-    private static final DockerImageName IMAGE = DockerImageName.parse("unleashorg/unleash-server:8.3.1");
+    private static final DockerImageName IMAGE = DockerImageName.parse("unleashorg/unleash-server:8.4.0");
     private static final DockerImageName POSTGRES_IMAGE = DockerImageName.parse("postgres:19.0-alpine");
 
     @Test
