@@ -1,4 +1,4 @@
-package io.arconia.ai.document.docling;
+package io.arconia.docling.document.reader;
 
 import java.util.ArrayList;
 import java.util.HashMap;

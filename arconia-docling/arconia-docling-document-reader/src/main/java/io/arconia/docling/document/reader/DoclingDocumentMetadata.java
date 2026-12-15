@@ -1,4 +1,4 @@
-package io.arconia.ai.document.docling;
+package io.arconia.docling.document.reader;
 
 import org.springframework.ai.document.Document;
 

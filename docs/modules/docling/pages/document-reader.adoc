@@ -22,7 +22,7 @@ Gradle::
 [source,groovy]
 ----
 dependencies {
-    implementation 'io.arconia:arconia-ai-docling-document-reader'
+    implementation 'io.arconia:arconia-docling-document-reader'
 }
 ----
 
@@ -32,7 +32,7 @@ Maven::
 ----
 <dependency>
     <groupId>io.arconia</groupId>
-    <artifactId>arconia-ai-docling-document-reader</artifactId>
+    <artifactId>arconia-docling-document-reader</artifactId>
 </dependency>
 ----
 ======

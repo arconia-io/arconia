@@ -15,8 +15,6 @@ repositories {
 
 dependencies {
     constraints {
-        api project(":arconia-ai-docling-document-reader")
-
         api project(":arconia-core")
         api project(":arconia-core-bootstrap")
         api project(":arconia-core-bootstrap-profiles")
@@ -60,6 +58,7 @@ dependencies {
         api project(":arconia-dev-ui-server")
 
         api project(":arconia-docling")
+        api project(":arconia-docling-document-reader")
 
         api project(":arconia-multitenancy-core")
         api project(":arconia-multitenancy-data-jdbc")

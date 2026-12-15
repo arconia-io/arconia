@@ -6,7 +6,7 @@ A service providing a https://github.com/docling-project/docling-serve[Docling S
 It works with the following libraries. Add the starter of each one your application uses:
 
 * xref:docling:index.adoc[Arconia Docling] (`arconia-docling-spring-boot-starter`)
-* xref:docling:document-reader.adoc[Arconia Docling Document Reader] (`arconia-ai-docling-document-reader`)
+* xref:docling:document-reader.adoc[Arconia Docling Document Reader] (`arconia-docling-document-reader`)
 
 == Dependencies
 

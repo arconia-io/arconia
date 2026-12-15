@@ -1,4 +1,4 @@
-package io.arconia.ai.document.docling;
+package io.arconia.docling.document.reader;
 
 import java.util.List;
 import java.util.Map;

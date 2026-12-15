@@ -66,8 +66,8 @@ module 'arconia-dev/arconia-dev-ui/arconia-dev-ui-modules'
 module 'arconia-dev/arconia-dev-ui/arconia-dev-ui-server'
 
 // Docling
-module 'arconia-docling/arconia-ai-docling-document-reader'
 module 'arconia-docling/arconia-docling'
+module 'arconia-docling/arconia-docling-document-reader'
 
 // Multitenancy
 module 'arconia-multitenancy/arconia-multitenancy-core'

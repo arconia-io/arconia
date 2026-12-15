@@ -1,4 +1,4 @@
 @NullMarked
-package io.arconia.ai.document.docling;
+package io.arconia.docling.document.reader;
 
 import org.jspecify.annotations.NullMarked;

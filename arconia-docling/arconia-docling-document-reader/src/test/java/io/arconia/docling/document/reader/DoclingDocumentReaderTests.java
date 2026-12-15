@@ -1,4 +1,4 @@
-package io.arconia.ai.document.docling;
+package io.arconia.docling.document.reader;
 
 import java.io.IOException;
 import java.net.URI;

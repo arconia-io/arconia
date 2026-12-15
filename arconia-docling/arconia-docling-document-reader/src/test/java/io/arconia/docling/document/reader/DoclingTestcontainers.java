@@ -1,4 +1,4 @@
-package io.arconia.ai.document.docling;
+package io.arconia.docling.document.reader;
 
 import ai.docling.testcontainers.serve.DoclingServeContainer;
 import ai.docling.testcontainers.serve.config.DoclingServeContainerConfig;
