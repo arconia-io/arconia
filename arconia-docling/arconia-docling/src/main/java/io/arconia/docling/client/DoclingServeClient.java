@@ -230,15 +230,6 @@ public final class DoclingServeClient implements DoclingServeApi {
 
     // BUILDER
 
-    /**
-     * Not supported. Use {@code config().toBuilder()} to create a modified copy of this client.
-     */
-    @Override
-    @SuppressWarnings({"removal"})
-    public <T extends DoclingServeApi, B extends DoclingApiBuilder<T, B>> DoclingApiBuilder<T, B> toBuilder() {
-        throw new UnsupportedOperationException("toBuilder is not supported. Use config().toBuilder() instead.");
-    }
-
     public static Builder builder() {
         return new Builder();
     }
