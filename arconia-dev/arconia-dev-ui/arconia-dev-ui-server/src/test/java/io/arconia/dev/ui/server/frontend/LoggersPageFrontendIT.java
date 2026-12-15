@@ -42,7 +42,7 @@ class LoggersPageFrontendIT extends BaseFrontendIT {
     }
 
     private static Locator level(Page page) {
-        return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Configured level of " + LOGGER));
+        return page.getByRole(AriaRole.COMBOBOX, new Page.GetByRoleOptions().setName("Configured level of " + LOGGER));
     }
 
 }

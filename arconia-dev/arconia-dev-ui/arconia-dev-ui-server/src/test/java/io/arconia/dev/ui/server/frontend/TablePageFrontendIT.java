@@ -163,7 +163,7 @@ class TablePageFrontendIT extends BaseFrontendIT {
          * Finds the select of the kinds, which shows the chosen one.
          */
         private static Locator kind(Page page) {
-            return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Kind"));
+            return page.getByRole(AriaRole.COMBOBOX, new Page.GetByRoleOptions().setName("Kind"));
         }
 
     }
@@ -530,7 +530,7 @@ class TablePageFrontendIT extends BaseFrontendIT {
         }
 
         private static Locator choice(Page page, String name) {
-            return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(name));
+            return page.getByRole(AriaRole.COMBOBOX, new Page.GetByRoleOptions().setName(name));
         }
 
         private static Locator option(Page page, String name) {

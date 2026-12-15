@@ -47,7 +47,7 @@ class ConsoleFrontendIT extends BaseFrontendIT {
         logger.info("Stock checked");
         assertThat(line(page, "Stock checked")).isVisible();
 
-        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Level")).click();
+        page.getByRole(AriaRole.COMBOBOX, new Page.GetByRoleOptions().setName("Level")).click();
         page.getByRole(AriaRole.OPTION, new Page.GetByRoleOptions().setName("WARN and above")).click();
         logger.info("Stock checked again");
         logger.warn("Stock running low");
@@ -99,7 +99,7 @@ class ConsoleFrontendIT extends BaseFrontendIT {
         Locator toolbar = page.locator("arconia-console .toolbar");
         assertThat(toolbar.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Clear"))).isVisible();
         await().untilAsserted(() -> {
-            double level = toolbar.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Level")).boundingBox().x;
+            double level = toolbar.getByRole(AriaRole.COMBOBOX, new Locator.GetByRoleOptions().setName("Level")).boundingBox().x;
             double filter = toolbar.getByRole(AriaRole.TEXTBOX).boundingBox().x;
             double count = toolbar.locator(".count").boundingBox().x;
             double loggers = toolbar.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Loggers")).boundingBox().x;
