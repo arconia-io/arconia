@@ -1,0 +1,69 @@
+= Unleash Testcontainers Module
+:module-name: unleash
+
+A Testcontainers module providing `UnleashContainer`, which runs https://www.getunleash.io[Unleash], a feature flag management platform, together with the PostgreSQL database it stores the flags in.
+
+== Dependencies
+
+include::partial$dependencies.adoc[]
+
+== Usage
+
+[source,java]
+----
+var unleash = new UnleashContainer("unleashorg/unleash-server:latest");
+unleash.start();
+----
+
+=== Connecting to Unleash
+
+Applications connect to the Unleash API at `getApiUrl()`. Unleash runs without authentication, so the API needs no token. To require one, set the `AUTH_TYPE` environment variable to the authentication you want, as described in the Unleash documentation.
+
+=== Creating Flags at Startup
+
+Unleash can create feature flags when it starts, from a file in the format that Unleash exports them. Set the file via `withImportFile()`.
+
+[source,java]
+----
+var unleash = new UnleashContainer("unleashorg/unleash-server:latest")
+        .withImportFile(MountableFile.forClasspathResource("unleash.json"));
+----
+
+The flags are created in the `default` project and the `development` environment. Since the container runs Unleash without authentication, `development` is also the environment Unleash serves to applications. To create the flags in another project, set the `IMPORT_PROJECT` environment variable.
+
+To get such a file, define your flags in the UI and export them from there.
+
+=== Accessing the UI
+
+The UI is available at `getUnleashUrl()`, with no sign-in.
+
+=== PostgreSQL and Startup
+
+The PostgreSQL container starts before Unleash and stops together with it. Set its image via `withPostgresImage()`.
+
+[source,java]
+----
+var unleash = new UnleashContainer("unleashorg/unleash-server:latest")
+        .withPostgresImage("postgres:latest");
+----
+
+Since Unleash prepares its database at startup, the container waits up to 2 minutes for it to be ready. Change it via `withStartupTimeout()`, which also applies to PostgreSQL.
+
+On the network of the container, PostgreSQL has the alias `unleash-postgres`. With reuse, and unless you set a network, the containers join the `arconia-unleash` network. Learn more about networks, reuse, and failed starts in xref:index.adoc#_services_with_several_containers[Services with Several Containers].
+
+Unleash also starts with its version check and its telemetry turned off. To turn them on, set the `CHECK_VERSION` and `SEND_TELEMETRY` environment variables to `true`.
+
+== Spring Boot Service Connections
+
+With the xref:openfeature:unleash-provider.adoc[Arconia OpenFeature provider for Unleash], the application gets its feature flags from an `UnleashContainer` bean annotated with `@ServiceConnection` (see xref:index.adoc#_spring_boot_service_connections[Spring Boot Service Connections]).
+
+[source,java]
+----
+@Bean
+@ServiceConnection
+UnleashContainer unleashContainer() {
+    return new UnleashContainer("unleashorg/unleash-server:latest");
+}
+----
+
+TIP: In Spring Boot applications, the xref:dev-services:unleash.adoc[Unleash Dev Service] runs this container with no code and connects the application to it.

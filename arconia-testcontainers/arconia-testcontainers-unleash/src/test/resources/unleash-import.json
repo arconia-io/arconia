@@ -1,0 +1,31 @@
+{
+  "features": [
+    { "name": "book-management", "type": "release", "project": "default" },
+    { "name": "order-management", "type": "release", "project": "default" },
+    { "name": "reporting", "type": "release", "project": "default" }
+  ],
+  "featureStrategies": [
+    { "name": "default", "featureName": "book-management", "sortOrder": 0, "parameters": {}, "constraints": [], "variants": [] },
+    {
+      "name": "default",
+      "featureName": "order-management",
+      "sortOrder": 0,
+      "parameters": {},
+      "constraints": [ { "contextName": "tenantId", "operator": "IN", "values": [ "acme" ] } ],
+      "variants": []
+    },
+    { "name": "default", "featureName": "reporting", "sortOrder": 0, "parameters": {}, "constraints": [], "variants": [] }
+  ],
+  "featureEnvironments": [
+    { "enabled": true, "featureName": "book-management", "environment": "development", "name": "book-management" },
+    { "enabled": true, "featureName": "order-management", "environment": "development", "name": "order-management" },
+    { "enabled": false, "featureName": "reporting", "environment": "development", "name": "reporting" }
+  ],
+  "contextFields": [
+    { "name": "tenantId", "description": "Tenant on whose behalf a flag is evaluated", "stickiness": false, "sortOrder": 10, "legalValues": [] }
+  ],
+  "featureTags": [],
+  "segments": [],
+  "tagTypes": [],
+  "dependencies": []
+}

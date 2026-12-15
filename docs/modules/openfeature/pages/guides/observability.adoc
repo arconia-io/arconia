@@ -1,0 +1,129 @@
+= Observability and Health
+:description: Metrics and traces for feature flag evaluations, the health of the provider, and the OpenFeature module of the Dev UI.
+
+With Micrometer in your application, as with xref:opentelemetry:index.adoc[Arconia OpenTelemetry], Arconia observes every flag evaluation through the Micrometer Observation API. You get a timer and, with tracing, a span for each evaluation, both named `feature_flag.evaluation`. In a trace, you can see which flags a request evaluated and what they evaluated to.
+
+The observation follows the https://opentelemetry.io/docs/specs/semconv/feature-flags/feature-flags-events[OpenTelemetry Semantic Conventions for feature flags].
+
+[WARNING]
+====
+The semantic conventions for feature flags are a release candidate, not yet stable. The names of the observation and of its attributes can change in any release, when the conventions do.
+====
+
+.Attributes of the timer and the span
+|===
+|Attribute |Description
+
+| `feature_flag.key`
+| Key of the flag.
+
+| `feature_flag.provider.name`
+| Name of the provider that evaluated the flag.
+
+| `feature_flag.result.reason`
+| Reason why the flag has its value, such as `static`, `targeting_match`, `default`, or `error`.
+
+| `error.type`
+| Kind of error the evaluation ended with, such as `flag_not_found`, or `none`.
+|===
+
+.Attributes of the span only
+|===
+|Attribute |Description
+
+| `feature_flag.result.variant`
+| Variant the flag evaluated to, when the provider has variants.
+
+| `feature_flag.result.value`
+| Value the flag evaluated to, when the provider has no variant for it. Only for boolean and number flags, since text and objects can be large or hold private data.
+
+| `feature_flag.error.message`
+| Details about the error the evaluation ended with, if any.
+
+| `feature_flag.set.id`
+| Identifier of the set of flags the flag belongs to, when the provider reports it.
+
+| `feature_flag.version`
+| Version of the rules used for the evaluation, when the provider reports it.
+
+| `feature_flag.context.id`
+| Identifier of the evaluation context. Not included by default.
+|===
+
+The identifier of the evaluation context is usually the targeting key, which often identifies a user. For that reason, it's left out unless you ask for it.
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+arconia:
+  openfeature:
+    observations:
+      context-id:
+        enabled: true
+----
+
+Properties::
++
+[source,properties]
+----
+arconia.openfeature.observations.context-id.enabled=true
+----
+======
+
+To name and describe the evaluations your own way, define a `FeatureFlagEvaluationObservationConvention` bean. To stop observing them, set `arconia.openfeature.observations.enabled` to `false`.
+
+== Health
+
+With Spring Boot Actuator, Arconia adds the state of the provider to the health of your application, under `openfeature`.
+
+[cols="1,1,3"]
+|===
+|Provider |Health |Meaning
+
+| Ready or stale
+| `UP`
+| Flags are served. When stale, they are the last ones the provider received.
+
+| Not ready
+| `UNKNOWN`
+| The provider is still initializing, or the application has no provider.
+
+| Error
+| `DOWN`
+| The provider reports an error. Flags evaluate to their default values, or to the last values the provider received.
+|===
+
+With chained providers, the health is down as soon as one of them reports an error, and the details list the state of each one.
+
+Your application keeps working on default values when the provider is down, so the health indicator is not part of the readiness group. If you don't want the provider to affect the health of your application at all, turn the indicator off.
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+management:
+  health:
+    openfeature:
+      enabled: false
+----
+
+Properties::
++
+[source,properties]
+----
+management.health.openfeature.enabled=false
+----
+======
+
+== Dev UI
+
+With the xref:dev-ui:index.adoc[Arconia Dev UI], the OpenFeature module shows the provider your flags come from and its state while you develop. Learn more about the xref:dev-ui:modules.adoc#_openfeature[OpenFeature module].
+
+image::dev-ui:openfeature-card.png[The card of the OpenFeature module, width=380]
+
+A provider can add to that module, for example with a page that lists its flags, by defining an `OpenFeatureDevUiModuleCustomizer` bean. The xref:properties-provider.adoc[Configuration Properties provider] does so to list the flags you define in the configuration, and the xref:unleash-provider.adoc[Unleash provider] to list the flags it receives from Unleash.

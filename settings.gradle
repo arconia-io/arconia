@@ -58,6 +58,7 @@ module 'arconia-dev/arconia-dev-services/arconia-dev-services-postgresql'
 module 'arconia-dev/arconia-dev-services/arconia-dev-services-pulsar'
 module 'arconia-dev/arconia-dev-services/arconia-dev-services-rabbitmq'
 module 'arconia-dev/arconia-dev-services/arconia-dev-services-redis'
+module 'arconia-dev/arconia-dev-services/arconia-dev-services-unleash'
 
 // Dev UI
 module 'arconia-dev/arconia-dev-ui/arconia-dev-ui-api'
@@ -73,6 +74,11 @@ module 'arconia-multitenancy/arconia-multitenancy-core'
 module 'arconia-multitenancy/arconia-multitenancy-web'
 module 'arconia-multitenancy/arconia-multitenancy-details-jdbc'
 module 'arconia-multitenancy/arconia-multitenancy-data-jdbc'
+
+// OpenFeature
+module 'arconia-openfeature/arconia-openfeature'
+module 'arconia-openfeature/arconia-openfeature-provider-properties'
+module 'arconia-openfeature/arconia-openfeature-provider-unleash'
 
 // Observation
 module 'arconia-observation/arconia-ai-semantic-conventions'
@@ -94,6 +100,7 @@ module 'spring-boot-starters/arconia-docling-spring-boot-starter'
 module 'spring-boot-starters/arconia-multitenancy-core-spring-boot-starter'
 module 'spring-boot-starters/arconia-multitenancy-details-jdbc-spring-boot-starter'
 module 'spring-boot-starters/arconia-multitenancy-web-spring-boot-starter'
+module 'spring-boot-starters/arconia-openfeature-spring-boot-starter'
 module 'spring-boot-starters/arconia-opentelemetry-spring-boot-starter'
 module 'spring-boot-starters/arconia-opentelemetry-spring-boot-starter-test'
 module 'spring-boot-starters/arconia-spring-boot-starter'
@@ -103,3 +110,4 @@ module 'arconia-testcontainers/arconia-testcontainers-langfuse'
 module 'arconia-testcontainers/arconia-testcontainers-openlit'
 module 'arconia-testcontainers/arconia-testcontainers-phoenix'
 module 'arconia-testcontainers/arconia-testcontainers-redis'
+module 'arconia-testcontainers/arconia-testcontainers-unleash'

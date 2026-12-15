@@ -1,0 +1,119 @@
+= Providers
+:description: How Arconia registers OpenFeature providers, how to choose one or chain several, and what happens when a provider is not available.
+
+A provider is where the flags come from. Arconia offers the xref:properties-provider.adoc[Configuration Properties provider] and the xref:unleash-provider.adoc[Unleash provider], and any other OpenFeature provider works too: define it as a bean, and Arconia registers it with the OpenFeature API when the application starts and shuts it down when the application stops.
+
+For example, the Java SDK comes with a provider that keeps the flags in memory.
+
+[source,java]
+----
+@Configuration(proxyBeanMethods = false)
+class FeatureFlagsConfiguration {
+
+    @Bean
+    FeatureProvider featureProvider() {
+        return new InMemoryProvider(Map.of(
+                "new-checkout", Flag.builder()
+                        .variant("on", true)
+                        .variant("off", false)
+                        .defaultVariant("on")
+                        .build()));
+    }
+
+}
+----
+
+== Choosing a Provider
+
+With a single provider in the application, there's nothing to configure. With several, tell Arconia which one to use by its name, the one the provider reports in its metadata. Otherwise, the application fails to start with a message listing the available providers.
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+arconia:
+  openfeature:
+    provider: unleash
+----
+
+Properties::
++
+[source,properties]
+----
+arconia.openfeature.provider=unleash
+----
+======
+
+== Chaining Providers
+
+You can also use several providers together. List their names, and a flag gets its value from the first provider in the list that knows it. That's handy to keep a few flags in the application while the others come from a flag management service.
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+arconia:
+  openfeature:
+    provider: properties, unleash
+----
+
+Properties::
++
+[source,properties]
+----
+arconia.openfeature.provider=properties,unleash
+----
+======
+
+Each provider in the chain keeps working on its own. If one of them can't be reached, the others still serve their flags, and the one that failed joins again as soon as it recovers. A provider that reports an error for a flag, other than not knowing it, decides the result: the next providers are not asked.
+
+The providers in a chain start one after the other, so starting the chain takes as long as starting all of them. With `arconia.openfeature.startup=background`, flags evaluate as usual while a provider starts. But the events of the providers, such as one of them becoming ready, are only delivered once that provider is done, and an application that stops in the meantime waits for it. Keep the startup of each provider short, for example with timeouts, as the xref:unleash-provider.adoc[Unleash provider] does.
+
+Each provider in the chain is also available on its own, through a client for the domain named after the provider.
+
+[source,java]
+----
+Client unleashClient = api.getClient("unleash");
+----
+
+[NOTE]
+====
+The hooks that a provider brings run at every evaluation when providers are chained, whichever provider supplies the value.
+====
+
+== When the Provider Is Not Available
+
+A service that manages your flags can be down when your application starts. By default, the application waits for the provider and starts anyway if the provider fails: flags evaluate to the default values your code passes, and the provider catches up in the background when it can. Choose your default values with that in mind.
+
+The `arconia.openfeature.startup` property changes this behavior.
+
+[cols="1,3"]
+|===
+|Value |Behavior
+
+| `await`
+| The application waits for the provider. If the provider fails to initialize, the application starts anyway. This is the default.
+
+| `background`
+| The application doesn't wait. The provider initializes in the background, and flags evaluate to their default values until it's ready.
+
+| `fail-fast`
+| The application waits for the provider, and fails to start if the provider fails to initialize. Use it when running on default values is not acceptable.
+|===
+
+Invalid configuration always stops the application from starting, whatever the value, with a message that says what to fix.
+
+NOTE: With `spring.main.lazy-initialization=true`, the provider starts when your application first uses a flag, so the waiting and the `fail-fast` check happen at that moment instead of at startup.
+
+To run without the service, for example on your machine or in a test, turn off its provider, such as with `arconia.openfeature.unleash.enabled=false`. With no provider, every flag evaluates to the default value your code passes, and the methods guarded by `@FeatureGate` stay closed, unless their `defaultValue` says otherwise. The Unleash Dev Service has its own switch: `arconia.dev.services.unleash.enabled=false`.
+
+== Customizing
+
+Every bean Arconia defines backs off when you define your own. For smaller changes, two callbacks give you access to what Arconia configured:
+
+* an `OpenFeatureApiCustomizer` bean receives the `OpenFeatureAPI` before the provider is registered, for example to add event handlers;
+* an `OpenFeatureClientCustomizer` bean receives the `Client`, for example to add hooks or context that only apply to it.

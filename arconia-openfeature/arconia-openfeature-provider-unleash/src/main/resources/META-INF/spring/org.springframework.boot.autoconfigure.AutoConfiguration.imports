@@ -1,0 +1,2 @@
+io.arconia.openfeature.provider.unleash.autoconfigure.UnleashFeatureProviderAutoConfiguration
+io.arconia.openfeature.provider.unleash.autoconfigure.devui.UnleashFeatureProviderDevUiAutoConfiguration

@@ -25,6 +25,7 @@ scopes:
   - k8s
   - multitenancy
   - obs
+  - openfeature
   - otel
   - tc
   - ui

@@ -5,6 +5,8 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 
 == Highlights
 
+* *Feature flags with OpenFeature.* A new module brings the open standard for feature flags to Spring Boot, with any OpenFeature provider.
+* *Unleash, with no setup.* A provider for Unleash and a Dev Service that runs it for you, with your feature flags created at startup.
 * *Neo4j Dev Service.* A Neo4j graph database for Spring Data Neo4j and Spring AI, with no setup.
 * *Observability Dev Services for any OpenTelemetry setup.* The Grafana LGTM and OpenTelemetry Collector Dev Services now work with Spring Boot's OpenTelemetry support and any OTLP exporter.
 * *Shared Grafana dashboards.* Every application sharing a Grafana LGTM Dev Service now adds its own dashboards to Grafana.
@@ -31,6 +33,10 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 === Neo4j
 
 * A new Neo4j Dev Service runs a Neo4j graph database for Spring Data Neo4j and the Neo4j vector store of Spring AI, with `@DataNeo4jTest` test slices supported too. The database runs without authentication, and the Dev Service links to Neo4j Browser, which connects to it with no setup. Learn more about the xref:dev-services:neo4j.adoc[Neo4j Dev Service].
+
+=== Unleash
+
+* A new Unleash Dev Service runs Unleash, a feature flag management platform, for the xref:openfeature:unleash-provider.adoc[Arconia OpenFeature provider for Unleash]. The Dev Service can create the feature flags your application expects at startup, from a file. Learn more about the xref:dev-services:unleash.adoc[Unleash Dev Service].
 
 === Artemis
 
@@ -101,13 +107,25 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 
 == Dev UI
 
+* A new OpenFeature module shows the provider your feature flags come from and its state. With the Configuration Properties provider, it also lists the flags defined in your configuration, with their values and conditions, and with the Unleash provider, the flags received from Unleash. Learn more about the xref:dev-ui:modules.adoc#_openfeature[OpenFeature module].
 * A new Neo4j module shows the server your application connects to with the Neo4j Java Driver, as Spring Boot resolved it, and whether the connection is encrypted. Learn more about the xref:dev-ui:modules.adoc#_neo4j[Neo4j module].
 * A new Spring Data Neo4j module lists the nodes your application maps, with their labels, properties, and relationships, and your Neo4j repositories with their query methods. Learn more about the xref:dev-ui:modules.adoc#_spring_data_neo4j[Spring Data Neo4j module].
 * The OpenTelemetry module no longer shows the endpoint and the settings from the configuration properties for an OTLP exporter your application defines itself, since they don't apply to it. It shows the protocol and the class of the exporter instead. Logs written to the console are now shown as Console, like traces and metrics.
 
 == Multitenancy
 
+* With xref:openfeature:index.adoc[Arconia OpenFeature] in your application, the identifier of the current tenant is now part of every feature flag evaluation, as the `tenantId` attribute, so that a flag can be on for some tenants only. Learn more about the xref:openfeature:guides/evaluation-context.adoc[evaluation context].
 * The `ProblemDetailTenantResolutionFailureHandler` now has a builder to choose the HTTP status of each tenant resolution failure, such as `403` for an unknown or disabled tenant. The builder replaces the constructor: if you create the handler yourself, use `ProblemDetailTenantResolutionFailureHandler.builder().build()`. Learn more about xref:multitenancy:web.adoc#_failure_responses[failure responses].
+
+== OpenFeature
+
+* A new module brings https://openfeature.dev[OpenFeature], the open standard for feature flags, to Spring Boot. Add the `arconia-openfeature-spring-boot-starter` dependency, define the OpenFeature provider of your choice as a bean, and inject the `Client` to evaluate flags. Arconia registers the provider, lets you chain several of them, adds the version of your application and the data of your `EvaluationContextContributor` beans to every evaluation, and keeps the application starting when the provider is not available. Learn more about xref:openfeature:index.adoc[OpenFeature].
+* The new Configuration Properties provider serves the feature flags you define under `arconia.openfeature.flags`, with no external service. A flag can be on or off, carry a value, and be limited to some tenants, to a range of versions of your application, to a period of time, or to the values of other attributes. Learn more about the xref:openfeature:properties-provider.adoc[Configuration Properties provider].
+* The new Unleash provider connects your application to Unleash, a feature flag management platform. It fetches the flags with Spring's `RestClient` and evaluates them inside your application with the evaluation engine of Unleash. When Unleash can't be reached, your application keeps working with the last flags it received. The provider also tells Unleash how often each flag is evaluated, so that Unleash can show which flags are in use. Learn more about the xref:openfeature:unleash-provider.adoc[Unleash provider].
+* The new `@FeatureGate` annotation guards a method, or every method of a class, behind a boolean flag. When the flag is off, the call fails, and a web application answers with `404 Not Found`, as if the feature didn't exist. Learn more about xref:openfeature:guides/feature-gates.adoc[guarding a feature].
+* Every feature flag evaluation is observed through the Micrometer Observation API, with a timer and a span that follow the OpenTelemetry Semantic Conventions for feature flags. Those conventions are a release candidate, not yet stable, so the names can change. Learn more about the xref:openfeature:guides/observability.adoc[observability] of feature flags.
+* OpenFeature is part of the `@WebMvcTest` slice, so a slice test behaves like your application: a guarded endpoint answers `404 Not Found` until the test turns its flag on, for example with a property. Learn more about xref:openfeature:guides/testing.adoc[testing] with feature flags.
+* With Spring Boot Actuator, the state of the OpenFeature provider is part of the health of your application, under `openfeature`. Learn more about the xref:openfeature:guides/observability.adoc#_health[health] of the provider.
 
 == OpenTelemetry
 
@@ -123,6 +141,7 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 
 == Testcontainers
 
+* A new xref:testcontainers:unleash.adoc[Unleash module] provides `UnleashContainer`, which runs Unleash, a feature flag management platform, together with its PostgreSQL database. Unleash can create feature flags at startup from a file.
 * `LangfuseContainer` now derives the image of the worker from the image of Langfuse, with `-worker` appended to its name and the same version, such as `langfuse/langfuse-worker:4.92` for `langfuse/langfuse:4.92`. Before, the worker used the `latest` image unless set via `withWorkerImage()`. Set it explicitly when the image of Langfuse is pinned by digest. Learn more about the xref:testcontainers:langfuse.adoc[Langfuse module].
 * The default credentials of `LangfuseContainer` are no longer public constants. `DEFAULT_PUBLIC_KEY`, `DEFAULT_SECRET_KEY`, `DEFAULT_USER_EMAIL`, and `DEFAULT_USER_PASSWORD` are removed from its API. Use `getPublicKey()` and `getSecretKey()` for the API keys, which also reflect the keys you set through the environment, and the user credentials listed in the documentation to sign in. The automated upgrade replaces the constants with their values in your code. Learn more about the xref:testcontainers:langfuse.adoc[Langfuse Testcontainers module].
 * `LangfuseContainer` provides the `x-langfuse-ingestion-version` header that Langfuse requires from OpenTelemetry exporters as the `OTLP_INGESTION_VERSION_HEADER` and `OTLP_INGESTION_VERSION` constants, so that you don't need to copy its name and value from the docs.

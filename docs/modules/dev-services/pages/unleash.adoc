@@ -1,0 +1,155 @@
+= Unleash Dev Service
+:service-name: unleash
+
+A service providing an https://www.getunleash.io[Unleash] instance, a feature flag management platform, for development and testing purposes. It runs together with the PostgreSQL database that Unleash stores the flags in.
+
+It works with the following library. Add it to your application:
+
+* xref:openfeature:unleash-provider.adoc[Arconia OpenFeature provider for Unleash] (`arconia-openfeature-provider-unleash`)
+
+== Dependencies
+
+include::partial$dependencies.adoc[]
+
+== Running the Application
+
+include::partial$running-application.adoc[]
+
+Your `@SpringBootTest` integration tests use the Dev Service with no additional configuration.
+
+In dev mode, applications running at the same time share one Unleash Dev Service by default (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]). To start a Dev Service for the application alone, set `arconia.dev.services.{service-name}.reuse-strategy` to `none`.
+
+The Dev Service runs Unleash without authentication, so your application connects to it with no API token.
+
+== Creating Flags at Startup
+
+A new Unleash has no feature flags. To start with the ones your application expects, give the Dev Service a file with the flags to create, in the format that Unleash exports them.
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+arconia:
+  dev:
+    services:
+      unleash:
+        import-path: classpath:unleash.json
+----
+
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.unleash.import-path=classpath:unleash.json
+----
+======
+
+The path can point to the classpath or to the host filesystem, with the `classpath:` or `file:` prefix. Without a prefix, the classpath is tried first. Keep the file in the main resources of your application, or point to it with a `file:` path. The test resources are only on the classpath when the tests run, so a file there isn't found when you run the application.
+
+Unleash reads the file when the container starts. With Spring Boot DevTools, the container is kept across application restarts, so changes to the file take effect once you stop and start the application again.
+
+The flags are created in the `default` project and the `development` environment of Unleash, which is the environment your application reads. To create them in another project, set the `IMPORT_PROJECT` environment variable through the `environment` property.
+
+To get such a file, define your flags in the Unleash UI and export them from there. Here is a small example with one flag that is on for everyone, and one that is on for a single tenant.
+
+[source,json]
+----
+{
+  "features": [
+    { "name": "book-management", "type": "release", "project": "default" },
+    { "name": "order-management", "type": "release", "project": "default" }
+  ],
+  "featureStrategies": [
+    { "name": "default", "featureName": "book-management", "sortOrder": 0, "parameters": {}, "constraints": [], "variants": [] },
+    {
+      "name": "default",
+      "featureName": "order-management",
+      "sortOrder": 0,
+      "parameters": {},
+      "constraints": [ { "contextName": "tenantId", "operator": "IN", "values": [ "acme" ] } ],
+      "variants": []
+    }
+  ],
+  "featureEnvironments": [
+    { "enabled": true, "featureName": "book-management", "environment": "development", "name": "book-management" },
+    { "enabled": true, "featureName": "order-management", "environment": "development", "name": "order-management" }
+  ],
+  "contextFields": [
+    { "name": "tenantId", "description": "Tenant on whose behalf a flag is evaluated", "stickiness": false, "sortOrder": 10, "legalValues": [] }
+  ],
+  "featureTags": [],
+  "segments": [],
+  "tagTypes": [],
+  "dependencies": []
+}
+----
+
+== Accessing Unleash
+
+The Unleash UI needs no sign-in. The application logs show its URL.
+
+[source,log]
+----
+...i.a.d.s.startup  : Dev Service 'unleash' is ready in container <container-id> (unleashorg/unleash-server, localhost:<port>, reuse-strategy: framework)
+...i.a.d.s.startup  : Dev Service 'unleash' links: Unleash UI: http://localhost:<port>
+----
+
+include::partial$dev-ui-links.adoc[]
+
+When you change a flag in the UI, your application picks up the change the next time it fetches the flags, within 15 seconds by default.
+
+== Configuring the Dev Service
+
+You can configure the Dev Service via configuration properties.
+
+|===
+|Property |Default |Description
+
+| `arconia.dev.services.{service-name}.enabled`
+| `true`
+| Whether the dev service is enabled.
+
+| `arconia.dev.services.{service-name}.image-name`
+| `unleashorg/unleash-server`
+| Full name of the container image used in the dev service.
+
+| `arconia.dev.services.{service-name}.postgres-image-name`
+| `postgres`
+| Full name of the PostgreSQL container image used by the dev service.
+
+| `arconia.dev.services.{service-name}.environment`
+| `{}`
+| Environment variables to set in the service.
+
+| `arconia.dev.services.{service-name}.network-aliases`
+| `[]`
+| Additional hostnames the dev service container is reachable by on the shared network, next to the name of the dev service. Only applicable when the shared network is enabled.
+
+| `arconia.dev.services.{service-name}.port`
+| `0`
+| Fixed port for exposing the Unleash HTTP port to the host. When it's 0 (default), a random available port is assigned dynamically.
+
+| `arconia.dev.services.{service-name}.resources`
+| `[]`
+| Resources from the classpath or host filesystem to copy into the container. They can be files or directories that will be copied to the specified destination path inside the container at startup and are immutable (read-only).
+
+| `arconia.dev.services.{service-name}.reuse-strategy`
+| `framework`
+| Strategy for reusing a running container for the dev service across applications or restarts. Only applicable in dev mode. See xref:guides/reusing-dev-services.adoc[Reusing Dev Services].
+
+| `arconia.dev.services.{service-name}.startup-timeout`
+| `120s`
+| Maximum waiting time for the service to start, counted from the container start.
+
+| `arconia.dev.services.{service-name}.volumes`
+| `[]`
+| Files or directories to mount from the host filesystem into the container. They are mounted at the specified destination path inside the container at startup and are mutable (read-write). Changes in either the host or the container will be immediately reflected in the other.
+
+| `arconia.dev.services.{service-name}.import-path`
+|
+| Path to a file from the classpath or host filesystem with the feature flags that Unleash creates at startup, in the format that Unleash exports them. It can be prefixed with `classpath:` or `file:`.
+|===
+
+include::partial$disabling-dev-service.adoc[]

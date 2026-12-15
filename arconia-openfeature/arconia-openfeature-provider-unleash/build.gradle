@@ -1,0 +1,40 @@
+plugins {
+    id "java-conventions"
+    id "nullability-conventions"
+    id "release-conventions"
+}
+
+description = "OpenFeature provider for Unleash, a feature flag management platform."
+
+dependencies {
+    annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
+    annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
+
+    api project(":arconia-openfeature")
+    api "org.springframework.boot:spring-boot-restclient"
+
+    implementation project(":arconia-core")
+    implementation "io.getunleash:yggdrasil-engine:${yggdrasilEngineVersion}"
+    implementation "org.slf4j:slf4j-api"
+    implementation "tools.jackson.core:jackson-databind"
+
+    optional project(":arconia-dev-ui-api")
+    optional project(":arconia-testcontainers-unleash")
+    optional "org.springframework.boot:spring-boot-autoconfigure"
+    optional "org.springframework.boot:spring-boot-testcontainers"
+
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testImplementation "io.micrometer:micrometer-observation-test"
+    testImplementation "org.testcontainers:testcontainers-junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            pom {
+                name = "Arconia OpenFeature Provider Unleash"
+            }
+        }
+    }
+}

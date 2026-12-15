@@ -1,0 +1,92 @@
+= Feature Flags in Tests
+:description: Setting feature flags in integration tests and test slices, and changing them during a test.
+
+Your tests choose the value of each flag, whatever provider your application uses otherwise. Most of the time, a property on the test class is all it takes.
+
+== Setting Flags in a Test
+
+The simplest way to choose the value of a flag in a test is the xref:properties-provider.adoc[Configuration Properties provider]: set the flag as a property of the test.
+
+[source,java]
+----
+@SpringBootTest(properties = "arconia.openfeature.flags.reporting.enabled=true")
+class ReportingTests {
+    ...
+}
+----
+
+If your application gets its flags from another provider, such as xref:unleash-provider.adoc[Unleash], you can still set a few of them in a test by xref:guides/providers.adoc#_chaining_providers[chaining the providers]. The flags you define as properties win, and the others keep coming from the other provider.
+
+[source,java]
+----
+@SpringBootTest(properties = {
+        "arconia.openfeature.provider=properties,unleash",
+        "arconia.openfeature.flags.reporting.enabled=true"
+})
+class ReportingTests {
+    ...
+}
+----
+
+== Web MVC Test Slices
+
+OpenFeature is part of the `@WebMvcTest` slice, so a slice test behaves like your application: the OpenFeature `Client` is available to your controllers, and `@FeatureGate` guards their methods. A guarded endpoint answers `404 Not Found` in a slice test until the test turns its flag on.
+
+[source,java]
+----
+@WebMvcTest(controllers = ReportController.class, properties = "arconia.openfeature.flags.reporting.enabled=true")
+class ReportControllerTests {
+
+    @Autowired
+    MockMvcTester mvc;
+
+    @Test
+    void whenReportingIsOnThenReportsAreReturned() {
+        assertThat(mvc.get().uri("/reports")).hasStatusOk();
+    }
+
+}
+----
+
+The Configuration Properties provider is part of the slice too. A provider that connects to an external service, such as Unleash, is not, so define the flags of a slice test as properties.
+
+== Changing a Flag During a Test
+
+Properties are read when the application starts, so a flag set that way has the same value for the whole test class. To change a flag from one test method to the next without starting the application again, use the provider of the OpenFeature SDK that keeps the flags in memory, and change the flag in the test.
+
+[source,java]
+----
+@SpringBootTest
+class CheckoutTests {
+
+    @Autowired
+    InMemoryProvider flags;
+
+    @Test
+    void whenNewCheckoutIsOff() {
+        flags.updateFlag("new-checkout", flag(false));
+        ...
+    }
+
+    private static Flag<Boolean> flag(boolean on) {
+        return Flag.<Boolean>builder()
+                .variant("on", true)
+                .variant("off", false)
+                .defaultVariant(on ? "on" : "off")
+                .build();
+    }
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class FlagsConfiguration {
+
+        @Bean
+        InMemoryProvider inMemoryProvider() {
+            return new InMemoryProvider(Map.of("new-checkout", flag(true)));
+        }
+
+    }
+
+}
+----
+
+If your application has another provider as well, select the in-memory one for the test with `arconia.openfeature.provider=InMemoryProvider`, its name, or chain it in front of the other.

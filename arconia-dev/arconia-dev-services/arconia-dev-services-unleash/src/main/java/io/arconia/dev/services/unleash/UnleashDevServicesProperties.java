@@ -1,0 +1,189 @@
+package io.arconia.dev.services.unleash;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.jspecify.annotations.Nullable;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+import io.arconia.dev.services.api.config.DevServicesProperties;
+import io.arconia.dev.services.api.config.ResourceMapping;
+import io.arconia.dev.services.api.config.ReuseStrategy;
+import io.arconia.dev.services.api.config.VolumeMapping;
+
+/**
+ * Properties for the Unleash Dev Services.
+ */
+@ConfigurationProperties(prefix = UnleashDevServicesProperties.CONFIG_PREFIX)
+public class UnleashDevServicesProperties implements DevServicesProperties {
+
+    public static final String CONFIG_PREFIX = "arconia.dev.services.unleash";
+
+    /**
+     * Whether the dev service is enabled.
+     */
+    private boolean enabled = true;
+
+    /**
+     * Full name of the container image used in the dev service.
+     */
+    private String imageName = "unleashorg/unleash-server:8.3.1";
+
+    /**
+     * Full name of the PostgreSQL container image used by the dev service.
+     */
+    private String postgresImageName = "postgres:19.0-alpine";
+
+    /**
+     * Environment variables to set in the service.
+     */
+    private Map<String, String> environment = new HashMap<>();
+
+    /**
+     * Additional hostnames the dev service container is reachable by on the shared network,
+     * next to the name of the dev service. Only applicable when the shared network is enabled.
+     */
+    private List<String> networkAliases = new ArrayList<>();
+
+    /**
+     * Fixed port for exposing the Unleash HTTP port to the host.
+     * When it's 0 (default), a random available port is assigned dynamically.
+     */
+    private int port = 0;
+
+    /**
+     * Resources from the classpath or host filesystem to copy into the container.
+     * They can be files or directories that will be copied to the specified
+     * destination path inside the container at startup and are immutable (read-only).
+     */
+    private List<ResourceMapping> resources = new ArrayList<>();
+
+    /**
+     * Strategy for reusing a running container for the dev service across applications or restarts.
+     * Only applicable in dev mode.
+     */
+    private ReuseStrategy reuseStrategy = ReuseStrategy.FRAMEWORK;
+
+    /**
+     * Maximum waiting time for the service to start, counted from the container start.
+     */
+    private Duration startupTimeout = Duration.ofMinutes(2);
+
+    /**
+     * Files or directories to mount from the host filesystem into the container.
+     * They are mounted at the specified destination path inside the container
+     * at startup and are mutable (read-write). Changes in either the host
+     * or the container will be immediately reflected in the other.
+     */
+    private List<VolumeMapping> volumes = new ArrayList<>();
+
+    /**
+     * Path to a file from the classpath or host filesystem with the feature flags that
+     * Unleash creates at startup, in the format that Unleash exports them. It can be
+     * prefixed with `classpath:` or `file:`.
+     */
+    @Nullable
+    private String importPath;
+
+    @Override
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
+
+    @Override
+    public String getImageName() {
+        return imageName;
+    }
+
+    public void setImageName(String imageName) {
+        this.imageName = imageName;
+    }
+
+    public String getPostgresImageName() {
+        return postgresImageName;
+    }
+
+    public void setPostgresImageName(String postgresImageName) {
+        this.postgresImageName = postgresImageName;
+    }
+
+    @Override
+    public Map<String, String> getEnvironment() {
+        return environment;
+    }
+
+    public void setEnvironment(Map<String, String> environment) {
+        this.environment = environment;
+    }
+
+    @Override
+    public List<String> getNetworkAliases() {
+        return networkAliases;
+    }
+
+    public void setNetworkAliases(List<String> networkAliases) {
+        this.networkAliases = networkAliases;
+    }
+
+    @Override
+    public int getPort() {
+        return port;
+    }
+
+    public void setPort(int port) {
+        this.port = port;
+    }
+
+    @Override
+    public List<ResourceMapping> getResources() {
+        return resources;
+    }
+
+    public void setResources(List<ResourceMapping> resources) {
+        this.resources = resources;
+    }
+
+    @Override
+    public ReuseStrategy getReuseStrategy() {
+        return reuseStrategy;
+    }
+
+    public void setReuseStrategy(ReuseStrategy reuseStrategy) {
+        this.reuseStrategy = reuseStrategy;
+    }
+
+    @Override
+    public Duration getStartupTimeout() {
+        return startupTimeout;
+    }
+
+    public void setStartupTimeout(Duration startupTimeout) {
+        this.startupTimeout = startupTimeout;
+    }
+
+    @Override
+    public List<VolumeMapping> getVolumes() {
+        return volumes;
+    }
+
+    public void setVolumes(List<VolumeMapping> volumes) {
+        this.volumes = volumes;
+    }
+
+    @Nullable
+    public String getImportPath() {
+        return importPath;
+    }
+
+    public void setImportPath(@Nullable String importPath) {
+        this.importPath = importPath;
+    }
+
+}

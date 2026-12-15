@@ -1,0 +1,11 @@
+.xref:index.adoc[OpenFeature]
+* Guides
+** xref:guides/providers.adoc[Providers]
+** xref:guides/feature-gates.adoc[Feature Gates]
+** xref:guides/evaluation-context.adoc[Evaluation Context and Hooks]
+** xref:guides/testing.adoc[Feature Flags in Tests]
+** xref:guides/observability.adoc[Observability and Health]
+** xref:guides/troubleshooting.adoc[Troubleshooting]
+* Providers
+** xref:properties-provider.adoc[Configuration Properties]
+** xref:unleash-provider.adoc[Unleash]

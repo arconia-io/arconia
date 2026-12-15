@@ -1,0 +1,33 @@
+plugins {
+    id "java-conventions"
+    id "nullability-conventions"
+    id "release-conventions"
+}
+
+description = "OpenFeature provider for Spring Boot configuration properties, which defines feature flags in the configuration of the application."
+
+dependencies {
+    annotationProcessor "org.springframework.boot:spring-boot-autoconfigure-processor"
+    annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
+
+    api project(":arconia-openfeature")
+
+    implementation "org.slf4j:slf4j-api"
+
+    optional project(":arconia-dev-ui-api")
+    optional "org.springframework.boot:spring-boot-autoconfigure"
+
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testImplementation "org.springframework.boot:spring-boot-starter-webmvc-test"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            pom {
+                name = "Arconia OpenFeature Provider Properties"
+            }
+        }
+    }
+}

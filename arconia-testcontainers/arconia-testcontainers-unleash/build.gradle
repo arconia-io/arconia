@@ -1,0 +1,27 @@
+plugins {
+    id "java-conventions"
+    id "nullability-conventions"
+    id "release-conventions"
+}
+
+description = "Testcontainers module for Unleash, a feature flag management platform."
+
+dependencies {
+    api "org.testcontainers:testcontainers"
+
+    implementation "org.testcontainers:testcontainers-postgresql"
+
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testImplementation "org.testcontainers:testcontainers-junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            pom {
+                name = "Arconia Testcontainers Unleash"
+            }
+        }
+    }
+}

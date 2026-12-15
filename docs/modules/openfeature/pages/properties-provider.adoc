@@ -1,0 +1,311 @@
+= Configuration Properties Provider
+:description: An OpenFeature provider that serves the feature flags you define in the configuration of your Spring Boot application.
+
+The configuration properties provider serves the feature flags you define in the configuration of your application, next to everything else you configure there. It needs no external service, which makes it a good fit to get started with feature flags, to run your tests, and for the flags you prefer to keep in the application.
+
+include::ROOT:partial$incubating.adoc[]
+
+TIP: You can refer to our https://github.com/arconia-io/arconia-examples/tree/main/arconia-openfeature/properties-provider[sample application] for a minimal example of the Configuration Properties provider.
+
+== Dependencies
+
+Add the provider next to the xref:index.adoc[Arconia OpenFeature Spring Boot Starter].
+
+[tabs]
+======
+Gradle::
++
+[source,groovy]
+----
+dependencies {
+    implementation 'io.arconia:arconia-openfeature-spring-boot-starter'
+    implementation 'io.arconia:arconia-openfeature-provider-properties'
+}
+----
+
+Maven::
++
+[source,xml]
+----
+<dependency>
+    <groupId>io.arconia</groupId>
+    <artifactId>arconia-openfeature-spring-boot-starter</artifactId>
+</dependency>
+<dependency>
+    <groupId>io.arconia</groupId>
+    <artifactId>arconia-openfeature-provider-properties</artifactId>
+</dependency>
+----
+======
+
+include::ROOT:partial$bom.adoc[]
+
+== Defining Flags
+
+Define each flag under `arconia.openfeature.flags`, by its key. A flag is on unless you disable it.
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+arconia:
+  openfeature:
+    flags:
+      reporting:
+        enabled: true
+      billing:
+        enabled: false
+----
+
+Properties::
++
+[source,properties]
+----
+arconia.openfeature.flags.reporting.enabled=true
+arconia.openfeature.flags.billing.enabled=false
+----
+======
+
+That's all it takes. The provider is active as soon as one flag is defined, and your code evaluates the flags through the OpenFeature `Client` or guards a feature with `@FeatureGate`, as described in xref:index.adoc[OpenFeature].
+
+[source,java]
+----
+boolean reporting = client.getBooleanValue("reporting", false);
+----
+
+A key that contains dots goes in brackets, so that the dots are kept as part of the key.
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+arconia:
+  openfeature:
+    flags:
+      "[checkout.new-flow]":
+        enabled: true
+----
+
+Properties::
++
+[source,properties]
+----
+arconia.openfeature.flags.[checkout.new-flow].enabled=true
+----
+======
+
+=== Flags with a Value
+
+A flag can carry a value instead of being on or off. The value is converted to the type your code asks for: text, an integer, a decimal number, or a boolean.
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+arconia:
+  openfeature:
+    flags:
+      banner-text:
+        value: "Free shipping this week"
+      page-size:
+        value: 25
+----
+
+Properties::
++
+[source,properties]
+----
+arconia.openfeature.flags.banner-text.value=Free shipping this week
+arconia.openfeature.flags.page-size.value=25
+----
+======
+
+[source,java]
+----
+String banner = client.getStringValue("banner-text", "");
+int pageSize = client.getIntegerValue("page-size", 10);
+----
+
+When a flag with a value is off, your code gets the default value it passes.
+
+== Conditions
+
+A flag can be on only in some situations. List them under `when`: the flag is on when all the conditions hold. Where a condition takes a list, one matching value is enough.
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+arconia:
+  openfeature:
+    flags:
+      reporting:
+        when:
+          tenant-id: acme, zeppelin
+          application-version:
+            from: 2.4.0
+            until: 3.0.0
+          period:
+            from: 2027-01-01T00:00:00+01:00
+            until: 2027-03-01T00:00:00+01:00
+          attributes:
+            region: dk, se
+----
+
+Properties::
++
+[source,properties]
+----
+arconia.openfeature.flags.reporting.when.tenant-id=acme,zeppelin
+arconia.openfeature.flags.reporting.when.application-version.from=2.4.0
+arconia.openfeature.flags.reporting.when.application-version.until=3.0.0
+arconia.openfeature.flags.reporting.when.period.from=2027-01-01T00:00:00+01:00
+arconia.openfeature.flags.reporting.when.period.until=2027-03-01T00:00:00+01:00
+arconia.openfeature.flags.reporting.when.attributes.region=dk,se
+----
+======
+
+The conditions look at the xref:guides/evaluation-context.adoc[evaluation context] of each evaluation.
+
+A condition you set can't be empty. Say you write `tenant-id: ${BETA_TENANTS:}` and the variable isn't set: the application fails to start, instead of turning the flag on for every tenant. To put no condition on a flag, leave the property out.
+
+As usual in Spring Boot, a property the provider doesn't know is ignored, so a misspelled condition such as `tenant-ids` puts no condition on the flag. When the application starts, the provider logs each flag with what its conditions look at, which makes a missing condition easy to spot:
+
+[source,log]
+----
+Serving feature flags from configuration properties: [billing, reporting (when tenantId, period)]
+----
+
+The <<Dev UI>> shows the same.
+
+=== Tenant
+
+With `tenant-id`, the flag is on for the tenants you list. The tenant comes from the `tenantId` attribute of the evaluation context, so the flag is off when the context has no tenant.
+
+xref:multitenancy:index.adoc[Arconia Multitenancy] adds the current tenant to the evaluation context for you. Without it, add the attribute yourself with an xref:guides/evaluation-context.adoc[`EvaluationContextContributor`] bean.
+
+=== Application Version
+
+With `application-version`, the flag is on for a range of versions of your application: from the `from` version, included, up to the `until` version, excluded. You can set either one or both. That's useful when the same configuration is shared by several versions of your application, for example during a rolling upgrade.
+
+Arconia adds the version of your application to the evaluation context when it knows it (see xref:guides/evaluation-context.adoc[Evaluation Context]). Without a version, the flag is off.
+
+Versions are compared number by number, so `2.10.0` is higher than `2.9.0`. A qualifier is ignored: `2.4.0-SNAPSHOT` and `2.4.0.RELEASE` count as `2.4.0`, so a flag that starts at `2.4.0` is also on in the snapshot builds of that version.
+
+In YAML, put quotes around a version with two numbers, such as `from: "2.10"`. Without them, YAML reads `2.10` as the decimal number `2.1`, and the flag silently starts at the wrong version.
+
+=== Period
+
+With `period`, the flag is on for a period of time: from the `from` moment, included, until the `until` moment, excluded. You can set either one or both. Write each moment in the ISO-8601 format with a time zone offset, such as `2027-01-01T00:00:00+01:00`.
+
+The provider reads the time from the `Clock` bean of your application when there is exactly one, which lets your tests choose the time. Otherwise, it uses the system clock.
+
+=== Other Attributes
+
+With `attributes`, the flag is on when an attribute of the evaluation context has one of the values you list. Values are compared as text, so `3` matches the number 3, whether it comes as `3` or `3.0`. When the attribute holds a list, one matching element is enough.
+
+== How a Flag Is Evaluated
+
+Each evaluation reports why the flag has its value, which you can read from the evaluation details of the OpenFeature `Client`.
+
+[cols="2,1,1"]
+|===
+|Situation |Flag |Reason
+
+| The flag is disabled
+| Off
+| `DISABLED`
+
+| The flag is enabled and has no conditions
+| On
+| `STATIC`
+
+| The flag is enabled and all its conditions hold
+| On
+| `TARGETING_MATCH`
+
+| The flag is enabled and one of its conditions doesn't hold
+| Off
+| `DEFAULT`
+|===
+
+A flag that is not defined gets the default value your code passes, as does a flag asked for with a type it can't be converted to, such as a text value asked for as a number.
+
+A flag defined incorrectly, for example with a version that isn't made of numbers, stops the application from starting, with a message naming the property to fix.
+
+[NOTE]
+====
+The flags are read when the application starts. To change a flag, change the configuration and restart the application.
+====
+
+== Overriding a Flag
+
+Flags are regular configuration properties, so any property source of Spring Boot can override them. For example, an environment variable turns a flag off in one environment without touching the configuration packaged with your application:
+
+[source,shell]
+----
+ARCONIA_OPENFEATURE_FLAGS_REPORTING_ENABLED=false
+----
+
+The flag keeps its value and its conditions, and only the property you override changes. In the name of the variable, write the key of the flag in upper case and without dashes, following the https://docs.spring.io/spring-boot/reference/features/external-config.html#features.external-config.typesafe-configuration-properties.relaxed-binding.environment-variables[rules of Spring Boot for environment variables].
+
+== Dev UI
+
+With the xref:dev-ui:index.adoc[Arconia Dev UI], the OpenFeature module has a page that lists the flags you defined, each with its type, its value, and its conditions. It's a quick way to check that your configuration says what you meant. Learn more about the xref:dev-ui:modules.adoc#_openfeature[OpenFeature module].
+
+image::dev-ui:openfeature-flags.png[The Flags in properties page of the OpenFeature module, with the condition of one flag]
+
+== Using It with Other Providers
+
+The provider is only active when at least one flag is defined. You can have it in your application next to another provider, for example to use it in your tests only, without having to choose between the two.
+
+When both are in use, choose one or chain them through the `arconia.openfeature.provider` property, where this provider is called `properties`. Learn more about xref:guides/providers.adoc[providers].
+
+== Configuration Properties
+
+Each flag is configured under its key, `<key>` in the table below.
+
+.Feature Flag Configuration Properties
+|===
+|Property |Default |Description
+
+| `arconia.openfeature.flags.<key>.enabled`
+| `true`
+| Whether the flag is enabled. A flag that is not enabled is off, whatever its conditions.
+
+| `arconia.openfeature.flags.<key>.value`
+|
+| Value of the flag when it is on, converted to the type the code asks for. Without a value, the flag is a boolean flag.
+
+| `arconia.openfeature.flags.<key>.when.tenant-id`
+|
+| Tenants for which the flag is on.
+
+| `arconia.openfeature.flags.<key>.when.application-version.from`
+|
+| Lowest version of the application for which the flag is on.
+
+| `arconia.openfeature.flags.<key>.when.application-version.until`
+|
+| Version of the application from which the flag is no longer on.
+
+| `arconia.openfeature.flags.<key>.when.period.from`
+|
+| Moment from which the flag is on.
+
+| `arconia.openfeature.flags.<key>.when.period.until`
+|
+| Moment from which the flag is no longer on.
+
+| `arconia.openfeature.flags.<key>.when.attributes.<name>`
+|
+| Values of other evaluation context attributes for which the flag is on, by attribute name.
+|===

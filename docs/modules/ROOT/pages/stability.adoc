@@ -31,6 +31,9 @@ A stable module keeps its public surface compatible as described on this page. A
 |xref:multitenancy:index.adoc[Multitenancy]
 |Incubating
 
+|xref:openfeature:index.adoc[OpenFeature]
+|Incubating
+
 |xref:opentelemetry:index.adoc[OpenTelemetry]
 |Incubating
 

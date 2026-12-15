@@ -1,0 +1,4 @@
+io.arconia.openfeature.autoconfigure.actuate.OpenFeatureHealthContributorAutoConfiguration
+io.arconia.openfeature.autoconfigure.devui.OpenFeatureDevUiAutoConfiguration
+io.arconia.openfeature.autoconfigure.observation.OpenFeatureObservationAutoConfiguration
+io.arconia.openfeature.autoconfigure.OpenFeatureAutoConfiguration

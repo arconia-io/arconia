@@ -94,6 +94,22 @@ Generating the statements changes nothing in the database. They cover the schema
 
 Available when your application connects to Neo4j with the Neo4j Java Driver, whatever it uses the driver for, such as Spring Data Neo4j or the Neo4j vector store of Spring AI. The card shows the URI of the server as Spring Boot resolved it, which is where to check that your application talks to the database you expect, such as the one a Dev Service started, and whether the connection is encrypted. A user name and password written into the URI are hidden. The version of the driver is behind the information icon.
 
+== OpenFeature
+
+Available when your application uses xref:openfeature:index.adoc[Arconia OpenFeature]. The card shows the provider your feature flags come from and its state, so that a provider that can't reach its service is visible at a glance. When no provider is there, the card says so, since every flag then evaluates to its default value. With chained providers, it lists the state of each one.
+
+image::openfeature-card.png[The card of the OpenFeature module, width=380]
+
+With the xref:openfeature:properties-provider.adoc[Configuration Properties provider], the Flags in properties page lists the feature flags defined in the configuration of your application: the key of each flag, whether it is on or off or carries a value, whether it is enabled, and the conditions that must hold for it to be on. Expanding a flag shows its conditions in full, such as the tenants or the versions of your application it is on for.
+
+image::openfeature-flags.png[The Flags in properties page of the OpenFeature module, with the condition of one flag]
+
+Whether a flag is on depends on the context of each evaluation, such as the tenant, so the page shows how a flag is defined, not what it evaluates to.
+
+With the xref:openfeature:unleash-provider.adoc[Unleash provider], the Flags in Unleash page lists the feature flags the provider last received from Unleash: the name of each flag, its project, its type, and whether it is enabled. An enabled flag is still only on for the users its strategies in Unleash select.
+
+image::openfeature-unleash-flags.png[The Flags in Unleash page of the OpenFeature module]
+
 == OpenTelemetry
 
 Available when your application uses xref:opentelemetry:index.adoc[Arconia OpenTelemetry]. The card shows whether OpenTelemetry is enabled, the service name your application reports, and where its traces, metrics, and logs go: the exporter of each signal and the host and port it sends to. That is where to check that your telemetry reaches the platform you expect, such as the one a Dev Service started. A signal that is turned off shows Off, and the card stays there when OpenTelemetry is disabled, so that you can see why no telemetry arrives.

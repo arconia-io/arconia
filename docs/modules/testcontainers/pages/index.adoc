@@ -19,6 +19,9 @@ include::ROOT:partial$incubating.adoc[]
 
 | xref:redis.adoc[`arconia-testcontainers-redis`]
 | `RedisContainer`, for https://redis.io[Redis].
+
+| xref:unleash.adoc[`arconia-testcontainers-unleash`]
+| `UnleashContainer`, for managing feature flags with https://www.getunleash.io[Unleash].
 |===
 
 == Requirements
@@ -97,7 +100,7 @@ var redis = new RedisContainer(DockerImageName.parse("registry.example.com/redis
 
 == Services with Several Containers
 
-Langfuse and OpenLIT need other services to run, such as a database. Their containers start those services too, in containers of their own, and stop them when they stop, so you work with a single container in your code. A few things follow from that:
+Langfuse, OpenLIT, and Unleash need other services to run, such as a database. Their containers start those services too, in containers of their own, and stop them when they stop, so you work with a single container in your code. A few things follow from that:
 
 * The images of the supporting containers are set on the main container, via methods such as `withPostgresImage()`, and can have any name.
 * The startup timeout set via `withStartupTimeout()` applies to each of the containers in turn.

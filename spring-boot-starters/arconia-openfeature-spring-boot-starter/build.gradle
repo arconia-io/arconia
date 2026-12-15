@@ -1,0 +1,23 @@
+plugins {
+    id "java-conventions"
+    id "release-conventions"
+}
+
+description = "Spring Boot starter for OpenFeature, the open standard for feature flags."
+
+dependencies {
+    api project(":arconia-core-bootstrap")
+    api project(":arconia-core-bootstrap-profiles")
+    api project(":arconia-openfeature")
+    api "org.springframework.boot:spring-boot-starter"
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            pom {
+                name = "Arconia OpenFeature Spring Boot Starter"
+            }
+        }
+    }
+}

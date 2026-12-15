@@ -1,0 +1,5 @@
+org.springframework.aot.hint.RuntimeHintsRegistrar=\
+io.arconia.openfeature.gate.FeatureGateRuntimeHints
+
+org.springframework.beans.factory.aot.BeanFactoryInitializationAotProcessor=\
+io.arconia.openfeature.gate.FeatureGateBeanReferencesAotProcessor

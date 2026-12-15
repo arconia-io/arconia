@@ -10,7 +10,7 @@ image::arconia-logo.png[Arconia, width=500]
 
 Arconia is a modular toolkit for https://spring.io/projects/spring-boot[Spring Boot]. You pick what you need and add it one dependency at a time, to the applications you build and to the ones you already have. Everything you know about Spring Boot keeps working the same way.
 
-Spring Boot made production readiness the default. Arconia does the same for development, and takes production further with cloud native and enterprise features such as observability and multitenancy. Whatever many applications need, you get out of the box instead of writing and maintaining it yourself. See the xref:philosophy.adoc[Philosophy] page for why Arconia exists, what it focuses on, and how it works with the Spring ecosystem.
+Spring Boot made production readiness the default. Arconia does the same for development, and takes production further with cloud native and enterprise features such as observability, feature flags, and multitenancy. Whatever many applications need, you get out of the box instead of writing and maintaining it yourself. See the xref:philosophy.adoc[Philosophy] page for why Arconia exists, what it focuses on, and how it works with the Spring ecosystem.
 
 NOTE: Arconia is heading towards its first GA release. Most features are already available and ready to try. Your feedback helps shape them, so try it out and tell us what you think!
 
@@ -25,6 +25,7 @@ New to Arconia? The xref:getting-started.adoc[Getting Started] guide takes you f
 * *xref:dev-ui:index.adoc[Dev UI]*. A web interface served by your application in dev mode, to explore its configuration, logs, building blocks, and Dev Services.
 * *xref:opentelemetry:index.adoc[OpenTelemetry]*. Unified observability for logs, metrics, and traces with one dependency, built on Spring's Micrometer observability foundation.
 * *xref:observability:semantic-conventions/index.adoc[Semantic Conventions]*. Telemetry that means the same on any platform that understands OpenTelemetry, with first-class observability for generative AI applications.
+* *xref:openfeature:index.adoc[OpenFeature]*. Feature flags with the open standard, from your configuration or from a platform like Unleash, with method-level gates and built-in observability.
 * *xref:generative-ai:docling-document-reader.adoc[Docling]*. Structured content from PDFs, Office files, and HTML documents, ready for your AI pipelines.
 * *xref:multitenancy:index.adoc[Multitenancy]*. The web, data, security, and configuration sides of an application that serves several tenants, without the boilerplate.
 * *xref:data:index.adoc[Data]*. Databases and data access scenarios that Spring Data doesn't cover out of the box.

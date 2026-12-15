@@ -18,7 +18,7 @@ import io.arconia.multitenancy.core.resolution.TenantIdentifierValidator;
 @AutoConfiguration
 @EnableConfigurationProperties({ FixedTenantResolutionProperties.class, TenantContextProperties.class,
         TenantIdentifierProperties.class })
-@Import({ TenantDetailsConfiguration.class, TenantObservabilityConfiguration.class })
+@Import({ TenantDetailsConfiguration.class, TenantObservabilityConfiguration.class, TenantOpenFeatureConfiguration.class })
 public final class MultitenancyCoreAutoConfiguration {
 
     @Bean

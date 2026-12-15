@@ -1,0 +1,385 @@
+= Unleash Provider
+:description: An OpenFeature provider for Unleash, built on Spring's RestClient and the Unleash evaluation engine.
+
+The Unleash provider connects your application to https://www.getunleash.io[Unleash], a feature flag management platform. It fetches your feature flags from Unleash and evaluates them inside your application, so evaluating a flag is fast and never waits on the network.
+
+The provider calls Unleash with Spring's `RestClient`, so it uses the HTTP client settings of your application, such as its SSL bundle. The flags are evaluated by https://github.com/Unleash/yggdrasil[Yggdrasil], the evaluation engine of Unleash that its own SDKs use.
+
+include::ROOT:partial$incubating.adoc[]
+
+TIP: You can refer to our https://github.com/arconia-io/arconia-examples/tree/main/arconia-openfeature/unleash-provider[sample application] for a minimal example of the Unleash provider, with the Unleash Dev Service.
+
+== Dependencies
+
+Add the provider next to the xref:index.adoc[Arconia OpenFeature Spring Boot Starter].
+
+[tabs]
+======
+Gradle::
++
+[source,groovy]
+----
+dependencies {
+    implementation 'io.arconia:arconia-openfeature-spring-boot-starter'
+    implementation 'io.arconia:arconia-openfeature-provider-unleash'
+}
+----
+
+Maven::
++
+[source,xml]
+----
+<dependency>
+    <groupId>io.arconia</groupId>
+    <artifactId>arconia-openfeature-spring-boot-starter</artifactId>
+</dependency>
+<dependency>
+    <groupId>io.arconia</groupId>
+    <artifactId>arconia-openfeature-provider-unleash</artifactId>
+</dependency>
+----
+======
+
+include::ROOT:partial$bom.adoc[]
+
+== Dev Service
+
+xref:dev-services:index.adoc[Arconia Dev Services] start the services your application depends on as containers when you run the application or its tests, with no code or configuration.
+
+With the xref:dev-services:unleash.adoc[Unleash Dev Service], you get an Unleash instance during development and testing, with the feature flags of your choice created at startup, and your application connected to it. There is no URL or API token to configure.
+
+[tabs]
+======
+Gradle::
++
+[source,groovy]
+----
+dependencies {
+    testAndDevelopmentOnly "io.arconia:arconia-dev-services-unleash"
+}
+----
+
+Maven::
++
+[source,xml]
+----
+<dependency>
+    <groupId>io.arconia</groupId>
+    <artifactId>arconia-dev-services-unleash</artifactId>
+    <scope>runtime</scope>
+    <optional>true</optional>
+</dependency>
+----
+======
+
+== Connecting to Unleash
+
+Tell the provider where Unleash is and which API token to use. The URL is the address of the Unleash API, which ends in `/api`.
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+arconia:
+  openfeature:
+    unleash:
+      url: https://unleash.example.com/api
+      api-token: ${UNLEASH_API_TOKEN}
+----
+
+Properties::
++
+[source,properties]
+----
+arconia.openfeature.unleash.url=https://unleash.example.com/api
+arconia.openfeature.unleash.api-token=${UNLEASH_API_TOKEN}
+----
+======
+
+Use a backend token of Unleash, the kind made for server-side applications. When the application starts, the log says how many flags the provider received:
+
+[source,log]
+----
+Fetched 12 feature flags from Unleash
+----
+
+Your code then evaluates the flags through the OpenFeature `Client` or guards a feature with `@FeatureGate`, as described in xref:index.adoc[OpenFeature].
+
+Unleash shows your application under its Spring application name (`spring.application.name`), and each instance under the name of its host. Set `app-name` and `instance-id` to choose others.
+
+By default, the provider fetches the flags of every project the API token gives access to. To fetch fewer, set `project-name` to a project, or `name-prefix` to the start of the flag names you want.
+
+If something stands between your application and Unleash, such as a gateway that expects a header of its own, add the header to every request with `headers`.
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+arconia:
+  openfeature:
+    unleash:
+      headers:
+        X-Gateway-Key: ${GATEWAY_KEY}
+----
+
+Properties::
++
+[source,properties]
+----
+arconia.openfeature.unleash.headers.X-Gateway-Key=${GATEWAY_KEY}
+----
+======
+
+== Evaluating Flags
+
+=== On or Off
+
+A boolean evaluation tells whether the flag is enabled in Unleash for the current context.
+
+[source,java]
+----
+boolean reporting = client.getBooleanValue("reporting", false);
+----
+
+=== Variants
+
+Any other evaluation returns the https://docs.getunleash.io/reference/feature-toggle-variants[variant] of the flag: its payload, converted to the type your code asks for.
+
+[source,java]
+----
+String banner = client.getStringValue("banner-text", "");
+int pageSize = client.getIntegerValue("page-size", 10);
+Value layout = client.getObjectValue("layout", new Value());
+----
+
+[cols="1,3"]
+|===
+|Asked for |Result
+
+| Text
+| The payload of the variant, or its name when it has no payload.
+
+| Integer or decimal number
+| The payload of the variant as a number. Your code gets its default value when the variant has no payload or its payload is not a number, and the evaluation details report a `TYPE_MISMATCH` error.
+
+| Object
+| The payload of the variant: parsed when its type is JSON, a number when its type is number, and text otherwise. Without a payload, the name of the variant.
+|===
+
+When the flag is off, or on but without variants, your code gets the default value it passes. The name of the variant is available in the evaluation details.
+
+=== Evaluation Context
+
+The xref:guides/evaluation-context.adoc[evaluation context] of each evaluation becomes the https://docs.getunleash.io/reference/unleash-context[Unleash context], which your strategies and constraints in Unleash work with.
+
+[cols="1,2"]
+|===
+|Evaluation context |Unleash context
+
+| Targeting key
+| `userId`. A `userId` attribute doesn't set it: it becomes a context property like any other attribute.
+
+| `sessionId`, `remoteAddress`, `environment`, `appName`, `currentTime` attributes
+| The field of the same name
+
+| Any other attribute
+| A context property of the same name, as text. Attributes that hold a list or a structure are left out.
+|===
+
+So the `tenantId` attribute, which xref:multitenancy:index.adoc[Arconia Multitenancy] adds for you, and the `applicationVersion` attribute are context properties you can use in a constraint, once you have defined them as https://docs.getunleash.io/reference/unleash-context#custom-context-fields[custom context fields] in Unleash.
+
+The application name is always part of the Unleash context. The environment is too when you set the `environment` property, and the current time unless the evaluation context has one.
+
+== When Unleash Is Not Available
+
+The provider fetches the flags when your application starts, and then at a regular interval, every 15 seconds by default. Unleash only sends them again when they have changed.
+
+When Unleash can't be reached, your application keeps working with the last flags the provider received:
+
+. The flags are first reported as stale, and the health of your application stays up.
+. After the grace period, 1 minute by default, the provider reports an error, and the xref:guides/observability.adoc#_health[health] of the provider is down.
+. As soon as Unleash answers again, the provider is ready again, with the current flags.
+
+When Unleash can't be reached while your application starts, the application starts anyway, unless you chose xref:guides/providers.adoc#_when_the_provider_is_not_available[otherwise]. Flags evaluate to their default values until the provider has fetched them, which it keeps trying in the background.
+
+When Unleash answers with an error, the provider waits longer before fetching again, as the Unleash SDKs do, so that it doesn't add to the load of a struggling Unleash. The wait grows with each error in a row, up to about 5 minutes. An error that won't go away on its own, such as a wrong URL or a rejected API token, makes the provider wait 5 minutes straight away. A rejected token then works like any other error: the flags are first reported as stale, then as an error, and the provider recovers once the token is valid again.
+
+When Unleash rejects the API token while your application starts, the provider reports a fatal error and doesn't fetch the flags at all. Restart the application with a valid token.
+
+The provider has timeouts of its own, so that an Unleash that doesn't answer can't hold up the startup of your application for long: 5 seconds to connect and 10 seconds to get a response.
+
+== Usage in Unleash
+
+The provider registers your application with Unleash when it starts, and then tells Unleash every minute how often each flag was evaluated, and with which result. Unleash shows that next to each flag, and uses it to tell you which flags are in use and which ones are ready to be cleaned up.
+
+Only counts are sent: how often a flag was on, how often it was off, and how often each variant was returned. Nothing from the evaluation context leaves your application.
+
+To send the usage more or less often, set `metrics.interval`. To send nothing, and not register the application either, turn the metrics off.
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+arconia:
+  openfeature:
+    unleash:
+      metrics:
+        enabled: false
+----
+
+Properties::
++
+[source,properties]
+----
+arconia.openfeature.unleash.metrics.enabled=false
+----
+======
+
+When Unleash can't be reached, the usage of that interval is not sent again later, and the usage since the last interval is not sent when your application stops.
+
+== Observing the Calls to Unleash
+
+By default, the calls to Unleash aren't observed, so that polling Unleash every few seconds doesn't fill your traces. The xref:guides/observability.adoc#_health[health] of the provider tells whether Unleash is reachable.
+
+To track how long Unleash takes to answer, or how often it fails, set `arconia.openfeature.unleash.observations.enabled` to `true`. The calls are then observed like your other HTTP calls, with metrics and traces.
+
+== Dev UI
+
+With the xref:dev-ui:index.adoc[Arconia Dev UI], the OpenFeature module has a page that lists the flags the provider last received from Unleash, each with its project, its type, and whether it is enabled. It's a quick way to check that your application gets the flags you expect. Learn more about the xref:dev-ui:modules.adoc#_openfeature[OpenFeature module].
+
+image::dev-ui:openfeature-unleash-flags.png[The Flags in Unleash page of the OpenFeature module]
+
+== Running on the JVM
+
+The evaluation engine is a native library that comes inside the provider, for Linux, macOS, and Windows. Two things follow from that:
+
+* On Java 24 and later, the JVM prints a warning about native access when the engine loads. To avoid it, start your application with `--enable-native-access=ALL-UNNAMED`.
+* The engine unpacks its library to the temporary directory of the JVM when it loads, so that directory must be writable. If it isn't, unpack the library yourself and set the `io.getunleash.engine.native.path` system property to the file, or to the directory that holds it.
+
+When the engine can't load its library, the application fails to start, whatever the xref:guides/providers.adoc#_when_the_provider_is_not_available[startup] setting: there's no way to evaluate the flags without it.
+
+== Native Images
+
+The provider works in a https://docs.spring.io/spring-boot/reference/packaging/native-image/index.html[GraalVM native image], where the engine loads its library the same way as on the JVM. To avoid the warning about native access, pass the same option when you build the native image.
+
+[tabs]
+======
+Gradle::
++
+[source,groovy]
+----
+graalvmNative {
+    binaries.named('main') {
+        buildArgs.add('--enable-native-access=ALL-UNNAMED')
+    }
+}
+----
+
+Maven::
++
+[source,xml]
+----
+<plugin>
+    <groupId>org.graalvm.buildtools</groupId>
+    <artifactId>native-maven-plugin</artifactId>
+    <configuration>
+        <buildArgs>
+            <buildArg>--enable-native-access=ALL-UNNAMED</buildArg>
+        </buildArgs>
+    </configuration>
+</plugin>
+----
+======
+
+== Testcontainers
+
+The <<Dev Service>> is the recommended way to get an Unleash instance during development and testing, since it needs no code. If you prefer to define the container yourself, you can use Testcontainers directly.
+
+With the xref:testcontainers:unleash.adoc[Unleash Testcontainers module], the provider connects to an `UnleashContainer` bean annotated with `@ServiceConnection`, with no URL or token to configure.
+
+[source,java]
+----
+@Bean
+@ServiceConnection
+UnleashContainer unleashContainer() {
+    return new UnleashContainer("unleashorg/unleash-server:latest")
+            .withImportFile(MountableFile.forClasspathResource("unleash.json"));
+}
+----
+
+== Configuration Properties
+
+.Unleash Provider Configuration Properties
+|===
+|Property |Default |Description
+
+| `arconia.openfeature.unleash.enabled`
+| `true`
+| Whether the Unleash provider is enabled.
+
+| `arconia.openfeature.unleash.url`
+| `http://localhost:4242/api`
+| URL of the Unleash API, ending in "/api".
+
+| `arconia.openfeature.unleash.api-token`
+|
+| Token for the client API of Unleash.
+
+| `arconia.openfeature.unleash.app-name`
+|
+| Name of the application, as shown in Unleash. Defaults to the name of the Spring application.
+
+| `arconia.openfeature.unleash.instance-id`
+|
+| What identifies this instance of the application in Unleash. Defaults to the name of the host.
+
+| `arconia.openfeature.unleash.environment`
+|
+| Environment added to the Unleash context of each evaluation.
+
+| `arconia.openfeature.unleash.project-name`
+|
+| Project to fetch the feature flags of. By default, they are fetched from every project the API token gives access to.
+
+| `arconia.openfeature.unleash.name-prefix`
+|
+| Only fetch the feature flags whose name starts with this prefix.
+
+| `+arconia.openfeature.unleash.headers.*+`
+|
+| Additional HTTP headers to send with every request to Unleash, for example for a proxy in front of it.
+
+| `arconia.openfeature.unleash.connect-timeout`
+| `5s`
+| Timeout to establish a connection to Unleash.
+
+| `arconia.openfeature.unleash.read-timeout`
+| `10s`
+| Timeout for receiving a response from Unleash.
+
+| `arconia.openfeature.unleash.fetch-interval`
+| `15s`
+| How often the feature flags are fetched from Unleash.
+
+| `arconia.openfeature.unleash.grace-period`
+| `1m`
+| How long Unleash can be unreachable before the provider reports an error. Until then, the feature flags are reported as stale.
+
+| `arconia.openfeature.unleash.metrics.enabled`
+| `true`
+| Whether the application registers with Unleash and tells it how often each feature flag is evaluated.
+
+| `arconia.openfeature.unleash.metrics.interval`
+| `60s`
+| How often the usage of the feature flags is sent to Unleash.
+
+| `arconia.openfeature.unleash.observations.enabled`
+| `false`
+| Whether the requests to Unleash are observed like other HTTP calls, with metrics and traces.
+|===

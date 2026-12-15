@@ -27,7 +27,7 @@
 
 ## 💡&nbsp; Why Arconia
 
-Spring Boot made production readiness the default. Arconia does the same for development, and takes production further with cloud native and enterprise features such as observability and multitenancy. Whatever many applications need, you get out of the box instead of writing and maintaining it yourself. Features that prove themselves in Arconia are offered upstream. Learn more about our [philosophy](https://docs.arconia.io/arconia/latest/philosophy/).
+Spring Boot made production readiness the default. Arconia does the same for development, and takes production further with cloud native and enterprise features such as observability, feature flags, and multitenancy. Whatever many applications need, you get out of the box instead of writing and maintaining it yourself. Features that prove themselves in Arconia are offered upstream. Learn more about our [philosophy](https://docs.arconia.io/arconia/latest/philosophy/).
 
 ## ⚡&nbsp; Quick Start
 
@@ -59,6 +59,7 @@ The version of the dependency comes from the Arconia BOM. See [Getting Started](
 
 - **OpenTelemetry.** Unified observability for logs, metrics, and traces with one dependency, built on Spring's Micrometer observability foundation.
 - **Semantic Conventions.** Telemetry that follows the OpenTelemetry Semantic Conventions, with first-class observability for generative AI: OpenTelemetry, OpenInference, OpenLIT, OpenLLMetry, LangSmith, and Langfuse flavors, and integrations for platforms like Arize Phoenix, Grafana LGTM, OpenLIT, and Langfuse.
+- **OpenFeature.** Feature flags with the open standard, from your configuration or from a platform like Unleash, with method-level gates and built-in observability.
 
 ### Enterprise Features
 
@@ -68,7 +69,7 @@ The version of the dependency comes from the Arconia BOM. See [Getting Started](
 
 - **Docling.** AI-powered document processing, extracting structured content from PDFs, Office files, and HTML documents for use in AI pipelines.
 - **Data.** Support for additional databases and data access scenarios that Spring Data doesn't cover out of the box.
-- **Testcontainers.** Testcontainers modules for services that have no actively maintained one, such as Langfuse, OpenLIT, Arize Phoenix, and Redis. They work in any Java project using Testcontainers.
+- **Testcontainers.** Testcontainers modules for services that have no actively maintained one, such as Langfuse, OpenLIT, Arize Phoenix, Unleash, and Redis. They work in any Java project using Testcontainers.
 
 > [!NOTE]
 > Arconia is heading towards its first stable release. Most features are already available and ready to try. Your feedback helps shape them, so try it out and tell us what you think!

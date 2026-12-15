@@ -37,6 +37,8 @@
 *** xref:ollama.adoc[Ollama]
 ** Cloud
 *** xref:floci-aws.adoc[Floci AWS]
+** Feature Flags
+*** xref:unleash.adoc[Unleash]
 ** Identity
 *** xref:keycloak.adoc[Keycloak]
 *** xref:lldap.adoc[LLDAP]

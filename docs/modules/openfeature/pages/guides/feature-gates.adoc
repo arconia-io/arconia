@@ -1,0 +1,93 @@
+= Feature Gates
+:description: Guarding a method or a class behind a feature flag with the @FeatureGate annotation.
+
+When a flag decides whether a feature exists at all, you don't need an `if` in your code. Annotate the method with `@FeatureGate` and the key of a boolean flag: the method runs when the flag is on.
+
+[source,java]
+----
+@RestController
+class ReportController {
+
+    @GetMapping("/reports")
+    @FeatureGate("reporting")
+    List<Report> reports() {
+        return reportService.findAll();
+    }
+
+}
+----
+
+When the flag is off, the call fails with a `FeatureNotAvailableException`. In a web application, Arconia answers the request with `404 Not Found`, as if the feature didn't exist, and the response doesn't name the flag.
+
+On a class, the annotation guards every method that is called through the bean. A method can still have its own annotation, which then takes precedence. If that one has no key, it uses the key of the class and its own values for the rest.
+
+[source,java]
+----
+@RestController
+@FeatureGate("reporting")
+class ReportController {
+
+    @GetMapping("/reports")
+    List<Report> reports() { ... }
+
+    @GetMapping("/reports/summary")
+    @FeatureGate("reporting-summary")
+    Summary summary() { ... }
+
+}
+----
+
+A few things are good to know:
+
+* The annotation works on any Spring bean, not only on controllers. It's applied through a proxy, like `@Transactional`, so it has no effect when a bean calls one of its own methods.
+* The gate runs before any other advice on the method. A feature that is off doesn't start a transaction.
+* The key can contain placeholders, such as `@FeatureGate("${features.reporting}")`, resolved against the configuration of your application.
+* A gate declared incorrectly, for example without a key, stops the application from starting.
+* A gate on a class also guards the methods that Spring calls for you, such as `@EventListener` and `@Scheduled` methods. While the flag is off, they fail like any other call. A listener of an event published at startup, such as `ContextRefreshedEvent`, then stops the application from starting, and a scheduled method logs an error at every run. On such a class, put the gate on the methods that need it. For a listener or a job that should just skip its work, check the flag inside the method instead.
+
+== When the Flag Can't Be Evaluated
+
+A flag can't be evaluated when the provider doesn't know it or is not available. The feature is then off. To have it on instead, set `defaultValue`.
+
+[source,java]
+----
+@FeatureGate(key = "reporting", defaultValue = true)
+----
+
+The first time it happens for a flag, Arconia logs a warning. After that, it logs at debug level, so a busy endpoint doesn't fill your logs.
+
+== Adding Context to a Call
+
+The gate evaluates the flag with the same xref:guides/evaluation-context.adoc[evaluation context] as any other evaluation. To add data from the call itself, set `attributes` to a SpEL expression that evaluates to a map.
+
+[source,java]
+----
+@GetMapping("/books/{isbn}")
+@FeatureGate(key = "book-details", attributes = "{isbn: #isbn}")
+Book book(@PathVariable String isbn) { ... }
+----
+
+The expression can use the method arguments by name (`#isbn`) or by position (`#a0`), beans (`@beanName`), and the call itself through `#root`, which has the `method`, `args`, `target`, and `targetClass` properties.
+
+The values can be text, booleans, numbers, and instants, or lists and maps of them. Enums become their name, and identifiers such as a `UUID` and other dates and times become their text. For any other object, pick what the flag needs in the expression, such as `{customer: #order.customerId}`: an object of another type makes the call fail with a message that names the attribute.
+
+== Changing the Response
+
+To answer a feature that is off differently, define a bean that extends `FeatureNotAvailableExceptionHandler` and overrides its method.
+
+[source,java]
+----
+@Component
+class CustomFeatureNotAvailableExceptionHandler extends FeatureNotAvailableExceptionHandler {
+
+    @Override
+    protected ProblemDetail handleFeatureNotAvailable(FeatureNotAvailableException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "This feature is not enabled for you");
+    }
+
+}
+----
+
+== Native Images
+
+In a GraalVM native image, `@FeatureGate` works with no extra configuration, including its `attributes` expressions. An expression that reads the properties of your own types needs reflection hints for them (see xref:index.adoc#_native_images[Native Images]).

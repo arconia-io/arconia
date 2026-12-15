@@ -1,0 +1,34 @@
+= Evaluation Context and Hooks
+:description: Adding data to every feature flag evaluation with contributors, and running code around evaluations with hooks.
+
+A flag is evaluated against a context: the data that says for whom or for what, such as the user, the tenant, or the version of your application. Providers use it to decide the value of a flag.
+
+Arconia adds the version of your application to every evaluation, as the `applicationVersion` attribute, when it knows it: from the `spring.application.version` property or, without it, from the build information of your application.
+
+With xref:multitenancy:index.adoc[Arconia Multitenancy], the identifier of the current tenant is part of every evaluation as well, as the `tenantId` attribute, so that a flag can be on for some tenants only. There's nothing to configure: having both modules in your application is enough. The https://github.com/arconia-io/arconia-examples/tree/main/arconia-multitenancy/feature-flags[feature flags example] shows a flag that is on for some tenants only.
+
+Most of the context belongs to the request your application is handling, and you shouldn't have to pass it at every evaluation. Define an `EvaluationContextContributor` bean, and Arconia calls it at each evaluation to add data to the context.
+
+[source,java]
+----
+@Bean
+EvaluationContextContributor userContributor() {
+    return context -> {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null) {
+            context.setTargetingKey(authentication.getName());
+        }
+    };
+}
+----
+
+You can define several contributors, and they run in the order of their beans. The data you pass explicitly at an evaluation always wins over what the contributors add.
+
+[source,java]
+----
+client.getBooleanValue("new-checkout", false, new ImmutableContext(Map.of("region", new Value("dk"))));
+----
+
+== Hooks
+
+OpenFeature hooks run code around every evaluation, for example to log it or to validate its result. Define a hook as a bean, and Arconia adds it to the OpenFeature API. Hooks follow the order of their beans: the one with the highest precedence runs around the others.

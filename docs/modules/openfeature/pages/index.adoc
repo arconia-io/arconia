@@ -1,0 +1,162 @@
+= OpenFeature
+:description: Feature flags for Spring Boot applications with OpenFeature, the open standard for feature flagging.
+
+Feature flags let you turn a feature on or off, or change how it behaves, without deploying your application again. https://openfeature.dev[OpenFeature] is the open standard for them: your code evaluates flags through one API, and a provider connects that API to the product that manages the flags.
+
+Arconia brings OpenFeature to Spring Boot. It builds on the https://openfeature.dev/docs/reference/sdks/server/java[OpenFeature Java SDK], so you use the API you may already know, and it configures everything around it the Spring Boot way: with beans, configuration properties, and sensible defaults.
+
+include::ROOT:partial$incubating.adoc[]
+
+TIP: You can refer to our sample applications for a minimal example of each provider: the https://github.com/arconia-io/arconia-examples/tree/main/arconia-openfeature/properties-provider[Configuration Properties provider], the https://github.com/arconia-io/arconia-examples/tree/main/arconia-openfeature/unleash-provider[Unleash provider], and https://github.com/arconia-io/arconia-examples/tree/main/arconia-openfeature/multi-provider[both chained together].
+
+== How It Works
+
+When your application starts, Arconia:
+
+1. Creates the OpenFeature API of the application and registers the providers you defined as beans with it, either a single one or several chained together (see xref:guides/providers.adoc[Providers]).
+2. Adds what it knows to the context of every evaluation, such as the version of the application and the current tenant, together with the data your own contributors add (see xref:guides/evaluation-context.adoc[Evaluation Context and Hooks]).
+3. Observes every evaluation with Micrometer and reports the state of the provider in the health of your application (see xref:guides/observability.adoc[Observability and Health]).
+4. Shuts the providers down when your application stops.
+
+== Quick Start
+
+Get started with feature flags in four steps, here with the flags defined in the configuration of your application:
+
+1. Add the Arconia OpenFeature Spring Boot Starter and the xref:properties-provider.adoc[Configuration Properties provider] to your project:
++
+[tabs]
+======
+Gradle::
++
+[source,groovy]
+----
+dependencies {
+    implementation 'io.arconia:arconia-openfeature-spring-boot-starter'
+    implementation 'io.arconia:arconia-openfeature-provider-properties'
+}
+----
+
+Maven::
++
+[source,xml]
+----
+<dependency>
+    <groupId>io.arconia</groupId>
+    <artifactId>arconia-openfeature-spring-boot-starter</artifactId>
+</dependency>
+<dependency>
+    <groupId>io.arconia</groupId>
+    <artifactId>arconia-openfeature-provider-properties</artifactId>
+</dependency>
+----
+======
++
+include::ROOT:partial$bom.adoc[]
+
+2. Define a flag:
++
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+arconia:
+  openfeature:
+    flags:
+      new-checkout:
+        enabled: true
+----
+
+Properties::
++
+[source,properties]
+----
+arconia.openfeature.flags.new-checkout.enabled=true
+----
+======
+
+3. Inject the OpenFeature `Client` wherever you need the flag, and pass the value to use when the flag can't be evaluated:
++
+[source,java]
+----
+@RestController
+class CheckoutController {
+
+    private final Client client;
+
+    CheckoutController(Client client) {
+        this.client = client;
+    }
+
+    @GetMapping("/checkout")
+    String checkout() {
+        if (client.getBooleanValue("new-checkout", false)) {
+            return "Welcome to the new checkout!";
+        }
+        return "Welcome to the checkout!";
+    }
+
+}
+----
+
+4. Run your application as usual:
++
+include::ROOT:partial$app-run.adoc[]
+
+That's it! The endpoint answers with the new checkout, and the application log says where the flags come from:
+
+[source,log]
+----
+...PropertiesFeatureProvider     : Serving feature flags from configuration properties: [new-checkout]
+...OpenFeatureAutoConfiguration  : Registered OpenFeature provider 'properties'
+----
+
+Turn the flag off, and the endpoint answers with the regular checkout. Without a provider, every flag evaluates to the default value your code passes.
+
+== Supported Providers
+
+A provider is where the flags come from.
+
+* xref:properties-provider.adoc[Configuration Properties] serves the flags you define in the configuration of your application, with no external service.
+* xref:unleash-provider.adoc[Unleash] connects your application to Unleash, a feature flag management platform.
+
+Any other OpenFeature provider works too: define it as a bean, and Arconia registers it (see xref:guides/providers.adoc[Providers]).
+
+== Native Images
+
+Arconia OpenFeature works in a https://docs.spring.io/spring-boot/reference/packaging/native-image/index.html[GraalVM native image], with no extra configuration: the flag evaluations, `@FeatureGate` with its `attributes` expressions, the evaluation context, and the providers that come with Arconia. The xref:unleash-provider.adoc#_native_images[Unleash provider] needs one option at build time.
+
+An `attributes` expression that reads the properties of your own types, such as `{customer: #order.customerId}`, needs reflection hints for those types, as any SpEL expression does in a native image. Learn how to https://docs.spring.io/spring-boot/reference/packaging/native-image/advanced-topics.html#packaging.native-image.advanced.custom-hints[provide your own hints]. The arguments themselves, the beans the expression calls, as in `@regions.current()`, the root object of the expression, and the names of the method and of its class, as in `#root.method.name`, need nothing: Arconia registers what they need when your application is built.
+
+== Configuration Properties
+
+.OpenFeature Configuration Properties
+|===
+|Property |Default |Description
+
+| `arconia.openfeature.provider`
+|
+| Names of the providers to use. Required when several providers are available. With several names, a flag gets its value from the first provider that knows it.
+
+| `arconia.openfeature.startup`
+| `await`
+| What the application does at startup while the provider initializes.
+
+| `arconia.openfeature.observations.enabled`
+| `true`
+| Whether each feature flag evaluation is observed.
+
+| `arconia.openfeature.observations.context-id.enabled`
+| `false`
+| Whether the observations include the identifier of the evaluation context. It is often the targeting key, which can identify a user.
+|===
+
+== Learn More
+
+* xref:guides/providers.adoc[Providers]: defining a provider, choosing one or chaining several, what happens when a provider is not available, and the customizers.
+* xref:guides/feature-gates.adoc[Feature Gates]: guarding a method or a class behind a flag with `@FeatureGate`.
+* xref:guides/evaluation-context.adoc[Evaluation Context and Hooks]: the data every evaluation comes with, how to add your own, and how to run code around evaluations.
+* xref:guides/testing.adoc[Feature Flags in Tests]: setting flags in integration tests and test slices, and changing them during a test.
+* xref:guides/observability.adoc[Observability and Health]: the metrics and traces of flag evaluations, the health of the provider, and the Dev UI.
+* xref:guides/troubleshooting.adoc[Troubleshooting]: what to check when a flag doesn't have the value you expect.

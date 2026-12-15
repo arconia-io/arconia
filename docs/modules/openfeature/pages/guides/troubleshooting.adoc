@@ -1,0 +1,63 @@
+= Troubleshooting
+:description: What to check when a feature flag doesn't have the value you expect, or when the application doesn't start.
+
+== A Flag Always Has Its Default Value
+
+Ask the `Client` for the details of the evaluation, which say why the flag has its value:
+
+[source,java]
+----
+FlagEvaluationDetails<Boolean> details = client.getBooleanDetails("new-checkout", false);
+log.info("{} because of {} ({})", details.getValue(), details.getReason(), details.getErrorCode());
+----
+
+The common causes are:
+
+* The application has no provider. Arconia then logs a warning at startup:
++
+[source,log]
+----
+No OpenFeature provider is available: flags evaluate to their default values
+----
++
+The xref:properties-provider.adoc[Configuration Properties provider] is only active when at least one flag is defined under `arconia.openfeature.flags`.
+* The provider doesn't know the flag, and the details report the `FLAG_NOT_FOUND` error. Check the key, and with xref:guides/providers.adoc#_chaining_providers[chained providers], that the provider that has the flag is in the list.
+* The flag has another type than the one your code asks for, and the details report the `TYPE_MISMATCH` error.
+* The provider failed to start or lost its connection. The xref:guides/observability.adoc#_health[health] of the provider and the xref:guides/observability.adoc#_dev_ui[Dev UI] show its state.
+
+== A Guarded Endpoint Answers 404 Not Found
+
+The flag of the `@FeatureGate` is off, or it can't be evaluated. In the second case, Arconia logs a warning the first time it happens for a flag:
+
+[source,log]
+----
+Feature 'reporting' evaluated to its default value false because of FLAG_NOT_FOUND: Flag 'reporting' is not defined. Further occurrences are logged at debug level
+----
+
+To see every evaluation of the gates, including the ones that succeed, set `logging.level.io.arconia.openfeature.gate=debug`.
+
+== A Gate Has No Effect
+
+`@FeatureGate` is applied through a proxy, like `@Transactional`. It has no effect when a bean calls one of its own methods, or on an object that is not a Spring bean. Move the guarded method to another bean, or check the flag with the `Client` inside the method (see xref:guides/feature-gates.adoc[Feature Gates]).
+
+== The Application Fails to Start
+
+* With several providers and none selected, the failure message lists the available providers. Set `arconia.openfeature.provider` to the one to use, or to several of them to chain them (see xref:guides/providers.adoc#_choosing_a_provider[Choosing a Provider]).
+* With two providers of the same name, give each one its own name, which comes from its metadata, or remove one of them.
+* With `arconia.openfeature.startup=fail-fast`, the application doesn't start when the provider fails to initialize. The message says which provider failed and why (see xref:guides/providers.adoc#_when_the_provider_is_not_available[When the Provider Is Not Available]).
+* A flag or a gate declared incorrectly stops the application from starting, with a message that says what to fix.
+
+== A Provider Failed at Startup
+
+By default, the application starts anyway and logs an error:
+
+[source,log]
+----
+OpenFeature provider 'unleash' failed to initialize: Unleash rejected the API token with HTTP status 401. The flags it serves evaluate to their default values until it recovers
+----
+
+The xref:guides/observability.adoc#_health[health] of the provider is down until it recovers. For Unleash, see xref:unleash-provider.adoc#_when_unleash_is_not_available[When Unleash Is Not Available].
+
+== A Condition Is Ignored
+
+With the Configuration Properties provider, a misspelled condition is ignored, as any unknown property in Spring Boot. Compare your configuration with the startup log of the provider, which says what the conditions of each flag look at (see xref:properties-provider.adoc#_conditions[Conditions]).
