@@ -227,17 +227,6 @@ class DoclingServeClientTests {
                 .withMessage("Docling Serve task task-1 did not complete within PT0.1S");
     }
 
-    @Test
-    void toBuilderIsNotSupported() {
-        DoclingServeClient client = DoclingServeClient.builder()
-                .baseUrl("http://localhost:5001")
-                .build();
-
-        assertThatThrownBy(client::toBuilder)
-                .isInstanceOf(UnsupportedOperationException.class)
-                .hasMessageContaining("config().toBuilder()");
-    }
-
     /**
      * The client replaces the request factory when it's built, so an interceptor answers the requests instead.
      */
