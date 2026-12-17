@@ -80,6 +80,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.assertj.core.api.Assertions.entry;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 /**
  * Unit tests for {@link DevServicesRegistry}.
@@ -741,6 +742,20 @@ class DevServicesRegistryTests {
         }
 
         @Test
+        void whenContainerRuntimeClockIsAheadThenRegistrationStillFailsAtTheStartupTimeout() {
+            // The container runtime reports a creation time an hour ahead of this machine's clock.
+            DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer(Instant.now().plus(Duration.ofHours(1))));
+
+            assertTimeoutPreemptively(Duration.ofSeconds(10), () -> assertThatIllegalStateException()
+                    .isThrownBy(() -> registerSharedDevService(registry, service -> service
+                            .properties(TestDevServicesProperties.FRAMEWORK.withStartupTimeout(Duration.ofSeconds(2)))
+                            .initializer(container -> {
+                                throw new IOException("broker not ready");
+                            })))
+                    .withMessageContaining("The container was still starting"));
+        }
+
+        @Test
         void whenSameContainerDiscoveredAfterRestartThenInitializerIsNotRunAgain() {
             AtomicInteger runs = new AtomicInteger();
 
@@ -867,6 +882,23 @@ class DevServicesRegistryTests {
                     BeanName.CONNECTION_DETAILS.of("shared", AdaptedConnectionDetails.class),
                     BeanName.REGISTRATION.of("shared"));
             assertThat(beanFactory.getBean(SecondConnectionDetails.class).image()).isEqualTo("application-defined");
+        }
+
+        @Test
+        void whenApplicationDefinesDerivedConnectionDetailsThenTheyAreNotDerived() {
+            beanFactory.registerBeanDefinition("applicationConnectionDetails",
+                    new RootBeanDefinition(AdaptedConnectionDetails.class, () -> new AdaptedConnectionDetails("application-defined")));
+            DevServicesRegistry registry = registryDiscovering(beanFactory, discoveredContainer("shared"));
+
+            registerFactoryDevService(registry, "shared");
+
+            // Derived connection details give way to the application's own bean, like the provided ones.
+            assertThat(beanFactory.getBeanDefinitionNames()).containsExactlyInAnyOrder(
+                    "applicationConnectionDetails",
+                    BeanName.CONNECTION_DETAILS.of("shared", SharedConnectionDetails.class),
+                    BeanName.CONNECTION_DETAILS.of("shared", SecondConnectionDetails.class),
+                    BeanName.REGISTRATION.of("shared"));
+            assertThat(beanFactory.getBean(AdaptedConnectionDetails.class).address()).isEqualTo("application-defined");
         }
 
         @Test

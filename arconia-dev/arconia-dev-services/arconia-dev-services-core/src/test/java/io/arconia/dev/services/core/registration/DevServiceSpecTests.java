@@ -311,11 +311,11 @@ class DevServiceSpecTests {
 
         @Test
         void whenFixedPortIsOutOfRangeThenThrow() {
-            DevServiceSpec spec = completeSpec().properties(TestDevServicesProperties.DEFAULT.withPort(70000)).port(5432);
+            DevServiceSpec spec = completeSpec().properties(TestDevServicesProperties.DEFAULT.withPort(65536)).port(5432);
 
             assertThatIllegalArgumentException()
                     .isThrownBy(spec::build)
-                    .withMessageContaining("Dev Service 'postgres': the 'port' property must be between 0 and 65535, but was: 70000");
+                    .withMessageContaining("Dev Service 'postgres': the 'port' property must be between 0 and 65535, but was: 65536");
         }
 
         @Test
@@ -337,8 +337,8 @@ class DevServiceSpecTests {
                     .isThrownBy(completeSpec().additionalPort(0, 1234)::build)
                     .withMessageContaining("Dev Service 'postgres': additional container port must be between 1 and 65535, but was: 0");
             assertThatIllegalArgumentException()
-                    .isThrownBy(completeSpec().additionalPort(8080, 70000)::build)
-                    .withMessageContaining("Dev Service 'postgres': the host port for container port 8080 must be between 0 and 65535, but was: 70000");
+                    .isThrownBy(completeSpec().additionalPort(8080, 65536)::build)
+                    .withMessageContaining("Dev Service 'postgres': the host port for container port 8080 must be between 0 and 65535, but was: 65536");
         }
 
         @Test
