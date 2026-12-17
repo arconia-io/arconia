@@ -1,4 +1,4 @@
-package io.arconia.core.bootstrap.autoconfigure;
+package io.arconia.core.bootstrap;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -8,8 +8,6 @@ import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import io.arconia.core.bootstrap.BootstrapMode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

@@ -1,12 +1,8 @@
 package io.arconia.core.bootstrap.profiles;
 
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.function.Supplier;
 
-import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -91,6 +87,14 @@ class BootstrapProfilesEnvironmentPostProcessorTests {
         assertThat(output).contains("The bootstrap mode is set to dev while Spring AOT processing is running.");
     }
 
+    @Test
+    void shouldNotWarnWhenBootstrapModeIsDevOutsideAotProcessing(CapturedOutput output) {
+        postProcess("dev", new MockEnvironment());
+
+        assertThat(output).contains("The application is running in dev mode");
+        assertThat(output).doesNotContain("while Spring AOT processing is running");
+    }
+
     // PROFILES
 
     @ParameterizedTest
@@ -140,6 +144,16 @@ class BootstrapProfilesEnvironmentPostProcessorTests {
 
     @ParameterizedTest
     @ValueSource(strings = { "dev", "test" })
+    void shouldFilterEmptyIndexedProfiles(String mode) {
+        var environment = postProcess(mode, new MockEnvironment()
+                .withProperty(profilesProperty(mode) + "[0]", "")
+                .withProperty(profilesProperty(mode) + "[1]", "custom"));
+
+        assertThat(environment.getActiveProfiles()).containsExactly("custom");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "dev", "test" })
     void shouldNotAddProfileWhenEmpty(String mode) {
         var environment = postProcess(mode, new MockEnvironment()
                 .withProperty(profilesProperty(mode), ""));
@@ -181,6 +195,16 @@ class BootstrapProfilesEnvironmentPostProcessorTests {
         postProcess("dev", environment);
 
         assertThat(environment.getActiveProfiles()).containsExactly("dev", "custom");
+    }
+
+    @Test
+    void shouldKeepOrderOfProgrammaticallySetProfilesIncludingModeProfile() {
+        var environment = new MockEnvironment();
+        environment.setActiveProfiles("custom", "dev");
+
+        postProcess("dev", environment);
+
+        assertThat(environment.getActiveProfiles()).containsExactly("custom", "dev");
     }
 
     @ParameterizedTest
@@ -258,6 +282,21 @@ class BootstrapProfilesEnvironmentPostProcessorTests {
                 .contains("The 'server.port' property is not supported in the META-INF/arconia-bootstrap.properties file and is ignored.")
                 .contains("The 'arconia.bootstrap.mode' property is not supported in the META-INF/arconia-bootstrap.properties file and is ignored.")
                 .doesNotContain("The 'arconia.bootstrap.profiles.dev[0]' property is not supported");
+    }
+
+    @Test
+    void shouldLoadBootstrapConfigurationFileOnceWhenEnvironmentIsProcessedAgain(CapturedOutput output) {
+        // As when the same environment is given to more than one application with setEnvironment().
+        var environment = new MockEnvironment();
+        var application = applicationWithBootstrapFile("""
+                arconia.bootstrap.profiles.dev=file-dev
+                server.port=9090
+                """);
+
+        postProcess("dev", environment, application);
+        postProcess("dev", environment, application);
+
+        assertThat(output).containsOnlyOnce("The 'server.port' property is not supported");
     }
 
     @Test
@@ -348,17 +387,7 @@ class BootstrapProfilesEnvironmentPostProcessorTests {
     }
 
     private static SpringApplication applicationWithBootstrapFile(String content) {
-        var classLoader = new ClassLoader(BootstrapProfilesEnvironmentPostProcessorTests.class.getClassLoader()) {
-            @Override
-            @Nullable
-            public InputStream getResourceAsStream(String name) {
-                if (BootstrapConfigurationFile.LOCATION.equals(name)) {
-                    return new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8));
-                }
-                return super.getResourceAsStream(name);
-            }
-        };
-        return new SpringApplication(new DefaultResourceLoader(classLoader));
+        return new SpringApplication(new DefaultResourceLoader(BootstrapConfigurationFileTests.classLoaderWithBootstrapFile(content)));
     }
 
     @Configuration(proxyBeanMethods = false)

@@ -132,7 +132,10 @@ public final class BootstrapModeDetector {
     }
 
     static boolean isDevelopmentContext() {
-        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+        return isDevelopmentContext(Thread.currentThread().getContextClassLoader(), System.getProperty("java.class.path"));
+    }
+
+    static boolean isDevelopmentContext(@Nullable ClassLoader classLoader, @Nullable String classPath) {
         // 1. Check if Spring Boot DevTools is present in the class loader.
         if (ClassUtils.isPresent("org.springframework.boot.devtools.RemoteSpringApplication", classLoader)) {
             return true;
@@ -145,7 +148,7 @@ public final class BootstrapModeDetector {
         // 3. Check if the application is running from the output directories of a build tool or IDE,
         // which only happens at development time. Packaged applications (jar, exploded jar,
         // container image) run from different locations, so they are not affected.
-        return isDevelopmentClassPath(System.getProperty("java.class.path"));
+        return isDevelopmentClassPath(classPath);
     }
 
     static boolean isDevelopmentClassPath(@Nullable String classPath) {

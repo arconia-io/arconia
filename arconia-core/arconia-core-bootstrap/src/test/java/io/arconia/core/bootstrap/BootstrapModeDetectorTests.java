@@ -31,6 +31,12 @@ class BootstrapModeDetectorTests {
         new StackTraceElement("java.lang.Thread", "run", "Thread.java", 748)
     };
 
+    private static final String DEVELOPMENT_CLASS_PATH = "/home/user/demo/build/classes/java/main";
+
+    private static final String PACKAGED_CLASS_PATH = "/app/demo.jar";
+
+    private static final String DEVTOOLS_PACKAGE = "org.springframework.boot.devtools.";
+
     @Nullable
     private MockedStatic<BootstrapModeDetector> mockedBootstrapModeDetector;
     @Nullable
@@ -98,29 +104,20 @@ class BootstrapModeDetectorTests {
 
     // TEST (StackTrace)
 
-    @Test
-    void testModeWhenJUnitInStackTrace() {
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "org.junit.runners.ParentRunner",
+        "org.junit.platform.engine.support.hierarchical.NodeTestTask",
+        "org.junit.jupiter.engine.execution.InvocationInterceptorChain",
+        "org.springframework.boot.test.context.SpringBootTestContextBootstrapper",
+        "org.testng.TestRunner",
+        "io.cucumber.core.runtime.Runtime",
+        "cucumber.runtime.Runtime"
+    })
+    void testModeWhenTestFrameworkInStackTrace(String className) {
         StackTraceElement[] testStackTrace = new StackTraceElement[] {
-            new StackTraceElement("org.junit.runners.ParentRunner", "run", "ParentRunner.java", 363),
-            new StackTraceElement("org.junit.runner.JUnitCore", "run", "JUnitCore.java", 137)
-        };
-        assertThat(BootstrapModeDetector.detect(testStackTrace)).isEqualTo(BootstrapMode.TEST);
-    }
-
-    @Test
-    void testModeWhenJUnitPlatformInStackTrace() {
-        StackTraceElement[] testStackTrace = new StackTraceElement[] {
-            new StackTraceElement("org.junit.platform.engine.support.hierarchical.ThrowableCollector", "execute", "ThrowableCollector.java", 73),
-            new StackTraceElement("org.junit.platform.engine.support.hierarchical.NodeTestTask", "executeRecursively", "NodeTestTask.java", 125)
-        };
-        assertThat(BootstrapModeDetector.detect(testStackTrace)).isEqualTo(BootstrapMode.TEST);
-    }
-
-    @Test
-    void testModeWhenSpringBootTestInStackTrace() {
-        StackTraceElement[] testStackTrace = new StackTraceElement[] {
-            new StackTraceElement("org.springframework.boot.test.context.SpringBootTestContextBootstrapper",
-                    "buildTestContext", "SpringBootTestContextBootstrapper.java", 99)
+            new StackTraceElement("com.example.MyClass", "myMethod", "MyClass.java", 42),
+            new StackTraceElement(className, "run", "Runner.java", 100)
         };
         assertThat(BootstrapModeDetector.detect(testStackTrace)).isEqualTo(BootstrapMode.TEST);
     }
@@ -130,41 +127,6 @@ class BootstrapModeDetectorTests {
         // The assertion runs its body on another thread, whose call stack has only JUnit Jupiter frames.
         BootstrapMode mode = assertTimeoutPreemptively(Duration.ofSeconds(10), () -> BootstrapModeDetector.detect());
         assertThat(mode).isEqualTo(BootstrapMode.TEST);
-    }
-
-    @Test
-    void testModeWhenCucumberInStackTrace() {
-        StackTraceElement[] testStackTrace = new StackTraceElement[] {
-            new StackTraceElement("cucumber.runtime.Runtime", "run", "Runtime.java", 300)
-        };
-        assertThat(BootstrapModeDetector.detect(testStackTrace)).isEqualTo(BootstrapMode.TEST);
-    }
-
-    @Test
-    void testModeWhenModernCucumberInStackTrace() {
-        StackTraceElement[] testStackTrace = new StackTraceElement[] {
-            new StackTraceElement("io.cucumber.core.runtime.Runtime", "run", "Runtime.java", 100)
-        };
-        assertThat(BootstrapModeDetector.detect(testStackTrace)).isEqualTo(BootstrapMode.TEST);
-    }
-
-    @Test
-    void testModeWhenTestNGInStackTrace() {
-        StackTraceElement[] testStackTrace = new StackTraceElement[] {
-            new StackTraceElement("org.testng.TestRunner", "run", "TestRunner.java", 100)
-        };
-        assertThat(BootstrapModeDetector.detect(testStackTrace)).isEqualTo(BootstrapMode.TEST);
-    }
-
-    @Test
-    void testModeWhenMultipleTestFrameworksInStackTrace() {
-        StackTraceElement[] testStackTrace = new StackTraceElement[] {
-            new StackTraceElement("com.example.MyClass", "myMethod", "MyClass.java", 42),
-            new StackTraceElement("org.junit.runners.ParentRunner", "run", "ParentRunner.java", 363),
-            new StackTraceElement("org.springframework.boot.test.context.SpringBootTestContextBootstrapper",
-                    "buildTestContext", "SpringBootTestContextBootstrapper.java", 99)
-        };
-        assertThat(BootstrapModeDetector.detect(testStackTrace)).isEqualTo(BootstrapMode.TEST);
     }
 
     @Test
@@ -188,12 +150,6 @@ class BootstrapModeDetectorTests {
 
         mockDevelopmentContext(true);
         assertThat(BootstrapModeDetector.detect(testStackTrace)).isEqualTo(BootstrapMode.TEST);
-    }
-
-    @Test
-    void nullStackTraceUsesCurrentThreadStackTrace() {
-        // The test is running in a JUnit context, so we expect TEST mode.
-        assertThat(BootstrapModeDetector.detect((StackTraceElement[]) null)).isEqualTo(BootstrapMode.TEST);
     }
 
     // PROD (StackTrace)
@@ -231,12 +187,6 @@ class BootstrapModeDetectorTests {
     // DEV
 
     @Test
-    void devModeWhenDevToolsIsPresent() {
-        // DevTools is in the classpath, so we expect DEV mode here.
-        assertThat(BootstrapModeDetector.detect(CLEAN_STACK_TRACE)).isEqualTo(BootstrapMode.DEV);
-    }
-
-    @Test
     void devModeWhenDevelopmentContext() {
         mockDevelopmentContext(true);
         assertThat(BootstrapModeDetector.detect(CLEAN_STACK_TRACE)).isEqualTo(BootstrapMode.DEV);
@@ -249,6 +199,29 @@ class BootstrapModeDetectorTests {
         mockNativeContext(false);
         mockDevelopmentContext(false);
         assertThat(BootstrapModeDetector.detect(CLEAN_STACK_TRACE)).isEqualTo(BootstrapMode.PROD);
+    }
+
+    // DEVELOPMENT CONTEXT
+
+    @Test
+    void developmentContextWhenDevToolsIsPresent() {
+        // The test class path includes DevTools, so it's found even with the class path of a packaged application.
+        assertThat(BootstrapModeDetector.isDevelopmentContext(new LaunchedClassLoader(false), PACKAGED_CLASS_PATH)).isTrue();
+    }
+
+    @Test
+    void developmentContextWhenAppClassLoaderAndDevelopmentClassPath() {
+        assertThat(BootstrapModeDetector.isDevelopmentContext(new AppClassLoader(), DEVELOPMENT_CLASS_PATH)).isTrue();
+    }
+
+    @Test
+    void notDevelopmentContextWhenAppClassLoaderAndPackagedClassPath() {
+        assertThat(BootstrapModeDetector.isDevelopmentContext(new AppClassLoader(), PACKAGED_CLASS_PATH)).isFalse();
+    }
+
+    @Test
+    void notDevelopmentContextWhenOtherClassLoaderAndDevelopmentClassPath() {
+        assertThat(BootstrapModeDetector.isDevelopmentContext(new LaunchedClassLoader(true), DEVELOPMENT_CLASS_PATH)).isFalse();
     }
 
     // CACHE
@@ -364,6 +337,47 @@ class BootstrapModeDetectorTests {
             mockedBootstrapModeDetector = mockStatic(BootstrapModeDetector.class, Mockito.CALLS_REAL_METHODS);
         }
         mockedBootstrapModeDetector.when(BootstrapModeDetector::isDevelopmentContext).thenReturn(isDevelopment);
+    }
+
+    /**
+     * Named like the class loader Java uses for the class path, and without DevTools.
+     */
+    static class AppClassLoader extends ClassLoader {
+
+        AppClassLoader() {
+            super(BootstrapModeDetectorTests.class.getClassLoader());
+        }
+
+        @Override
+        protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+            if (name.startsWith(DEVTOOLS_PACKAGE)) {
+                throw new ClassNotFoundException(name);
+            }
+            return super.loadClass(name, resolve);
+        }
+
+    }
+
+    /**
+     * Named like the class loader of a packaged Spring Boot application, with or without DevTools.
+     */
+    static class LaunchedClassLoader extends ClassLoader {
+
+        private final boolean hideDevTools;
+
+        LaunchedClassLoader(boolean hideDevTools) {
+            super(BootstrapModeDetectorTests.class.getClassLoader());
+            this.hideDevTools = hideDevTools;
+        }
+
+        @Override
+        protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+            if (hideDevTools && name.startsWith(DEVTOOLS_PACKAGE)) {
+                throw new ClassNotFoundException(name);
+            }
+            return super.loadClass(name, resolve);
+        }
+
     }
 
 }
