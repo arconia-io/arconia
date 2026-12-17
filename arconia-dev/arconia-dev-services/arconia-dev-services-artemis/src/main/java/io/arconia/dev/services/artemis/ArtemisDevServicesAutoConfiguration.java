@@ -44,7 +44,7 @@ public final class ArtemisDevServicesAutoConfiguration {
 
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
-            var properties = bindProperties(ArtemisDevServicesProperties.CONFIG_PREFIX, ArtemisDevServicesProperties.class);
+            var properties = bindProperties(ArtemisDevServicesProperties.class);
 
             registry.registerDevService(service -> service
                     .name(SERVICE_NAME)

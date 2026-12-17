@@ -30,10 +30,15 @@ import org.springframework.util.Assert;
  */
 final class DevServicesDynamicPropertySource extends MapPropertySource {
 
+    /**
+     * The name of the property source in the environment.
+     */
+    static final String NAME = "Arconia Dev Services Dynamic Properties";
+
     private final Map<String, Supplier<Object>> valueSuppliers;
 
     private DevServicesDynamicPropertySource(Map<String, Supplier<Object>> valueSuppliers) {
-        super(DevServicesRegistrar.DYNAMIC_PROPERTY_SOURCE_NAME, Collections.unmodifiableMap(valueSuppliers));
+        super(NAME, Collections.unmodifiableMap(valueSuppliers));
         this.valueSuppliers = valueSuppliers;
     }
 
@@ -60,7 +65,7 @@ final class DevServicesDynamicPropertySource extends MapPropertySource {
      */
     static synchronized DevServicesDynamicPropertySource getOrCreate(ConfigurableEnvironment environment) {
         MutablePropertySources propertySources = environment.getPropertySources();
-        PropertySource<?> existingPropertySource = propertySources.get(DevServicesRegistrar.DYNAMIC_PROPERTY_SOURCE_NAME);
+        PropertySource<?> existingPropertySource = propertySources.get(NAME);
         if (existingPropertySource instanceof DevServicesDynamicPropertySource devServicePropertySource) {
             return devServicePropertySource;
         } else if (existingPropertySource == null) {
@@ -69,7 +74,7 @@ final class DevServicesDynamicPropertySource extends MapPropertySource {
             return propertySource;
         } else {
             throw new IllegalStateException(
-                    "PropertySource with name '%s' must be a DevServicesDynamicPropertySource".formatted(DevServicesRegistrar.DYNAMIC_PROPERTY_SOURCE_NAME));
+                    "PropertySource with name '%s' must be a DevServicesDynamicPropertySource".formatted(NAME));
         }
     }
 

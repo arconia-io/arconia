@@ -39,7 +39,7 @@ public final class OpenLitDevServicesAutoConfiguration {
 
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
-            var properties = bindProperties(OpenLitDevServicesProperties.CONFIG_PREFIX, OpenLitDevServicesProperties.class);
+            var properties = bindProperties(OpenLitDevServicesProperties.class);
 
             registry.registerDevService(service -> service
                     .name(SERVICE_NAME)

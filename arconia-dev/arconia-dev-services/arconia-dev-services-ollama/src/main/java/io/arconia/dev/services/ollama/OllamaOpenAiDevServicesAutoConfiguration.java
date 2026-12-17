@@ -25,9 +25,9 @@ import io.arconia.dev.services.core.autoconfigure.ConditionalOnDevServicesEnable
  * this auto-configuration provides the {@link OpenAiConnectionDetails} connecting the OpenAI
  * client to the OpenAI-compatible API of Ollama, served under {@code /v1}.
  * <p>
- * The endpoint is resolved from the Ollama container when one is available
- * (either started by this application or discovered from another application),
- * or from the native Ollama service otherwise.
+ * The endpoint is resolved from the Ollama container this application started, or from the
+ * native Ollama service otherwise. For an Ollama container started by another application, the
+ * dev service provides these connection details itself, when it discovers the container.
  * <p>
  * The connection details take precedence over the {@code spring.ai.openai.base-url} and
  * {@code spring.ai.openai.api-key} properties, as the connection details of the other dev
@@ -68,10 +68,10 @@ public final class OllamaOpenAiDevServicesAutoConfiguration {
 
     /**
      * The endpoint of the Ollama service the application uses: the container the application
-     * started, or else what the Spring AI Ollama module connects to (a container discovered from
-     * another application, or a native Ollama service), or else the address of the native Ollama
-     * service, the one checked before starting a container. Several containers or connection
-     * details are ambiguous, and reported as such.
+     * started, or else what the Spring AI Ollama module connects to, such as a native Ollama
+     * service or the application's own connection details, or else the address of the native
+     * Ollama service, the one checked before starting a container. Several containers or
+     * connection details are ambiguous, and reported as such.
      */
     private static String resolveOllamaEndpoint(BeanFactory beanFactory, Environment environment) {
         OllamaContainer container = beanFactory.getBeanProvider(OllamaContainer.class).getIfAvailable();

@@ -63,7 +63,7 @@ public final class LangfuseDevServicesAutoConfiguration {
 
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
-            var properties = bindProperties(LangfuseDevServicesProperties.CONFIG_PREFIX, LangfuseDevServicesProperties.class);
+            var properties = bindProperties(LangfuseDevServicesProperties.class);
 
             registry.registerDevService(service -> service
                     .name(SERVICE_NAME)

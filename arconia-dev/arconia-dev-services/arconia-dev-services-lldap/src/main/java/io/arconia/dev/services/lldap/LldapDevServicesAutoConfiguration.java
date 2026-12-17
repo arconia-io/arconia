@@ -49,7 +49,7 @@ public final class LldapDevServicesAutoConfiguration {
 
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
-            var properties = bindProperties(LldapDevServicesProperties.CONFIG_PREFIX, LldapDevServicesProperties.class);
+            var properties = bindProperties(LldapDevServicesProperties.class);
 
             registry.registerDevService(service -> service
                     .name(SERVICE_NAME)

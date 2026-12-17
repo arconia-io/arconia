@@ -73,10 +73,10 @@ public final class ContainerConfigurer {
                 .withPassword(properties.getPassword())
                 .withDatabaseName(properties.getDbName())
                 .withInitScripts(properties.getInitScriptPaths().stream().map(ContainerConfigurer::resolveInitScript).toList())
-                // The startup timeout is applied again here because JdbcDatabaseContainer does not wait
-                // on the container's wait strategy: it polls the database until it answers a test query,
-                // bounded by its own startupTimeoutSeconds (120 seconds by default). Without this,
-                // the configured startup timeout would have no effect on JDBC dev services.
+                // The startup timeout is applied again for a JDBC container that keeps the default of
+                // JdbcDatabaseContainer, which polls the database with a test query instead of using the
+                // wait strategy, bounded by its own startupTimeoutSeconds (120 seconds by default).
+                // The containers of the built-in dev services wait with the wait strategy instead.
                 .withStartupTimeoutSeconds(wholeSeconds(properties.getStartupTimeout()));
     }
 

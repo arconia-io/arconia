@@ -37,7 +37,7 @@ public final class DoclingDevServicesAutoConfiguration {
 
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
-            var properties = bindProperties(DoclingDevServicesProperties.CONFIG_PREFIX, DoclingDevServicesProperties.class);
+            var properties = bindProperties(DoclingDevServicesProperties.class);
 
             registry.registerDevService(service -> {
                 service.name(SERVICE_NAME)

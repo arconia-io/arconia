@@ -34,7 +34,7 @@ public final class PulsarDevServicesAutoConfiguration {
 
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
-            var properties = bindProperties(PulsarDevServicesProperties.CONFIG_PREFIX, PulsarDevServicesProperties.class);
+            var properties = bindProperties(PulsarDevServicesProperties.class);
 
             registry.registerDevService(service -> service
                     .name(SERVICE_NAME)

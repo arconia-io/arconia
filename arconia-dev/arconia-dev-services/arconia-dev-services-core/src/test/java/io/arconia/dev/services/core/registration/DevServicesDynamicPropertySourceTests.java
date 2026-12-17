@@ -95,7 +95,7 @@ class DevServicesDynamicPropertySourceTests {
     void getOrCreateThrowsWhenConflictingPropertySourceExists() {
         var environment = new MockEnvironment();
         environment.getPropertySources().addFirst(
-                new MapPropertySource(DevServicesRegistrar.DYNAMIC_PROPERTY_SOURCE_NAME, Map.of()));
+                new MapPropertySource(DevServicesDynamicPropertySource.NAME, Map.of()));
 
         assertThatIllegalStateException()
                 .isThrownBy(() -> DevServicesDynamicPropertySource.getOrCreate(environment));

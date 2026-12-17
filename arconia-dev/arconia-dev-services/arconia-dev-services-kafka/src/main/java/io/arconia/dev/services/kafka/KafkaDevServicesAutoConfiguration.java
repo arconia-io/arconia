@@ -44,7 +44,7 @@ public final class KafkaDevServicesAutoConfiguration {
 
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
-            var properties = bindProperties(KafkaDevServicesProperties.CONFIG_PREFIX, KafkaDevServicesProperties.class);
+            var properties = bindProperties(KafkaDevServicesProperties.class);
 
             registry.registerDevService(service -> service
                     .name(SERVICE_NAME)

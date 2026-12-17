@@ -31,12 +31,6 @@ import org.springframework.util.Assert;
  */
 public abstract class DevServicesRegistrar implements ImportBeanDefinitionRegistrar, BeanFactoryAware, EnvironmentAware, ResourceLoaderAware {
 
-    /**
-     * The name of the property source holding the properties added via
-     * {@link #addDynamicProperty(String, Supplier)}.
-     */
-    public static final String DYNAMIC_PROPERTY_SOURCE_NAME = "Arconia Dev Services Dynamic Properties";
-
     @SuppressWarnings("NullAway.Init")
     private BeanFactory beanFactory;
 
@@ -74,9 +68,12 @@ public abstract class DevServicesRegistrar implements ImportBeanDefinitionRegist
     }
 
     /**
-     * Bind configuration properties from the environment for the given prefix and target type.
+     * Bind the given configuration properties class from the environment, under the prefix it is
+     * annotated with via {@code @ConfigurationProperties}.
      */
-    protected <T> T bindProperties(String prefix, Class<T> type) {
+    protected <T> T bindProperties(Class<T> type) {
+        String prefix = DevServiceSpec.propertiesPrefix(type);
+        Assert.state(prefix != null, () -> "%s must be annotated with @ConfigurationProperties and a prefix".formatted(type.getName()));
         return Binder.get(environment).bindOrCreate(prefix, type);
     }
 

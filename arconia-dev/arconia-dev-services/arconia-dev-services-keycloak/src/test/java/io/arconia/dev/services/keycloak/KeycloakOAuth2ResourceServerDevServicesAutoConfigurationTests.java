@@ -8,7 +8,6 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.core.env.PropertySource;
 import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
 
-import io.arconia.dev.services.core.registration.DevServicesRegistrar;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -16,6 +15,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Unit tests for {@link KeycloakOAuth2ResourceServerDevServicesAutoConfiguration}.
  */
 class KeycloakOAuth2ResourceServerDevServicesAutoConfigurationTests {
+
+    // The property source the dev services add their dynamic properties to.
+    private static final String DYNAMIC_PROPERTY_SOURCE_NAME = "Arconia Dev Services Dynamic Properties";
 
     private static final String JWT_PROPERTY_PREFIX = "spring.security.oauth2.resourceserver.jwt.";
 
@@ -28,7 +30,7 @@ class KeycloakOAuth2ResourceServerDevServicesAutoConfigurationTests {
 
     private static boolean contributesIssuerUri(AssertableApplicationContext context) {
         PropertySource<?> propertySource = context.getEnvironment().getPropertySources()
-                .get(DevServicesRegistrar.DYNAMIC_PROPERTY_SOURCE_NAME);
+                .get(DYNAMIC_PROPERTY_SOURCE_NAME);
         return propertySource != null && propertySource.containsProperty(ISSUER_URI_PROPERTY);
     }
 

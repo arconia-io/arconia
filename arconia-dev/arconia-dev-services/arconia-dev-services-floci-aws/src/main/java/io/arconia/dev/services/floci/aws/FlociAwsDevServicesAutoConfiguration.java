@@ -131,7 +131,7 @@ public final class FlociAwsDevServicesAutoConfiguration {
 
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
-            var initScriptPaths = bindProperties(FlociAwsDevServicesProperties.CONFIG_PREFIX, FlociAwsDevServicesProperties.class)
+            var initScriptPaths = bindProperties(FlociAwsDevServicesProperties.class)
                     .getInitScriptPaths();
             if (!initScriptPaths.isEmpty()) {
                 validateInitScripts(initScriptPaths);
@@ -140,7 +140,7 @@ public final class FlociAwsDevServicesAutoConfiguration {
                         new FlociAwsDevServicesProperties().getImageName() + COMPAT_TAG_SUFFIX);
             }
 
-            var properties = bindProperties(FlociAwsDevServicesProperties.CONFIG_PREFIX, FlociAwsDevServicesProperties.class);
+            var properties = bindProperties(FlociAwsDevServicesProperties.class);
 
             // Floci serves every bucket from a single endpoint, so the S3 clients of Spring Cloud AWS
             // use path-style access, unless the application configures otherwise.

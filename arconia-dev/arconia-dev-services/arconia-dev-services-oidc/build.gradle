@@ -7,7 +7,6 @@ plugins {
 description = "Support for OpenID Connect Dev Services, which connect OAuth2 resource servers to the provider."
 
 dependencies {
-    api project(":arconia-core")
     api project(":arconia-dev-services-core")
     api "org.springframework.boot:spring-boot-autoconfigure"
 

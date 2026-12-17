@@ -37,7 +37,7 @@ public final class OracleXeDevServicesAutoConfiguration {
 
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
-            var properties = bindProperties(OracleXeDevServicesProperties.CONFIG_PREFIX, OracleXeDevServicesProperties.class);
+            var properties = bindProperties(OracleXeDevServicesProperties.class);
 
             registry.registerDevService(service -> service
                     .name(SERVICE_NAME)

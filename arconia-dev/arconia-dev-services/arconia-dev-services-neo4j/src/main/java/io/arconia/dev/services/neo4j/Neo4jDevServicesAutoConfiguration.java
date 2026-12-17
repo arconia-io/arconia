@@ -30,7 +30,7 @@ public final class Neo4jDevServicesAutoConfiguration {
 
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
-            var properties = bindProperties(Neo4jDevServicesProperties.CONFIG_PREFIX, Neo4jDevServicesProperties.class);
+            var properties = bindProperties(Neo4jDevServicesProperties.class);
 
             registry.registerDevService(service -> service
                     .name(SERVICE_NAME)

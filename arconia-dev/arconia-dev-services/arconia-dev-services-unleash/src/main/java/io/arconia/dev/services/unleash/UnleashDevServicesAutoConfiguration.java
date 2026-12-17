@@ -45,7 +45,7 @@ public final class UnleashDevServicesAutoConfiguration {
 
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
-            var properties = bindProperties(UnleashDevServicesProperties.CONFIG_PREFIX, UnleashDevServicesProperties.class);
+            var properties = bindProperties(UnleashDevServicesProperties.class);
 
             registry.registerDevService(service -> service
                     .name(SERVICE_NAME)

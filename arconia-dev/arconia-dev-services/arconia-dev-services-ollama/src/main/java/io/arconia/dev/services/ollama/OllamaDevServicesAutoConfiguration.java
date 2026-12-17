@@ -59,7 +59,7 @@ public final class OllamaDevServicesAutoConfiguration {
 
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
-            var properties = bindProperties(OllamaDevServicesProperties.CONFIG_PREFIX, OllamaDevServicesProperties.class);
+            var properties = bindProperties(OllamaDevServicesProperties.class);
 
             // Make Spring AI pull the models it needs into whichever Ollama service the application uses,
             // unless the application configures otherwise.

@@ -41,7 +41,7 @@ public final class PhoenixDevServicesAutoConfiguration {
 
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
-            var properties = bindProperties(PhoenixDevServicesProperties.CONFIG_PREFIX, PhoenixDevServicesProperties.class);
+            var properties = bindProperties(PhoenixDevServicesProperties.class);
 
             registry.registerDevService(service -> service
                     .name(SERVICE_NAME)

@@ -50,7 +50,7 @@ public final class PostgresqlDevServicesAutoConfiguration {
                 setDefaultProperty(PostgresqlDevServicesProperties.CONFIG_PREFIX + ".image-name", "pgvector/pgvector:pg19");
             }
 
-            var properties = bindProperties(PostgresqlDevServicesProperties.CONFIG_PREFIX, PostgresqlDevServicesProperties.class);
+            var properties = bindProperties(PostgresqlDevServicesProperties.class);
 
             registry.registerDevService(service -> service
                     .name(SERVICE_NAME)

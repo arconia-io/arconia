@@ -14,7 +14,6 @@ import org.springframework.core.env.PropertySource;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.SupplierJwtDecoder;
 
-import io.arconia.dev.services.core.registration.DevServicesRegistrar;
 
 import static io.arconia.dev.services.oidc.OidcResourceServerPropertiesRegistrar.JWT_PROPERTY_PREFIX;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -23,6 +22,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Unit tests for {@link OidcResourceServerPropertiesRegistrar}.
  */
 class OidcResourceServerPropertiesRegistrarTests {
+
+    // The property source the dev services add their dynamic properties to.
+    private static final String DYNAMIC_PROPERTY_SOURCE_NAME = "Arconia Dev Services Dynamic Properties";
 
     private static final String ISSUER_URI_PROPERTY = JWT_PROPERTY_PREFIX + "issuer-uri";
 
@@ -82,7 +84,7 @@ class OidcResourceServerPropertiesRegistrarTests {
                     var propertySources = context.getEnvironment().getPropertySources();
                     PropertySource<?> userProvided = null;
                     for (PropertySource<?> propertySource : propertySources) {
-                        if (!DevServicesRegistrar.DYNAMIC_PROPERTY_SOURCE_NAME.equals(propertySource.getName())
+                        if (!DYNAMIC_PROPERTY_SOURCE_NAME.equals(propertySource.getName())
                                 && propertySource.containsProperty(ISSUER_URI_PROPERTY)) {
                             userProvided = propertySource;
                             break;
@@ -92,7 +94,7 @@ class OidcResourceServerPropertiesRegistrarTests {
                             .withFailMessage("the user-provided issuer URI never reached the environment")
                             .isNotNull();
                     assertThat(propertySources.precedenceOf(
-                            Objects.requireNonNull(propertySources.get(DevServicesRegistrar.DYNAMIC_PROPERTY_SOURCE_NAME))))
+                            Objects.requireNonNull(propertySources.get(DYNAMIC_PROPERTY_SOURCE_NAME))))
                             .isLessThan(propertySources.precedenceOf(userProvided));
                 });
     }

@@ -29,7 +29,7 @@ public final class KeycloakDevServicesAutoConfiguration {
 
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
-            var properties = bindProperties(KeycloakDevServicesProperties.CONFIG_PREFIX, KeycloakDevServicesProperties.class);
+            var properties = bindProperties(KeycloakDevServicesProperties.class);
 
             registry.registerDevService(service -> {
                 service

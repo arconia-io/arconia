@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.env.DefaultPropertiesPropertySource;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
@@ -117,6 +118,25 @@ class DevServicesRegistrarTests {
         assertThat(environment.getProperty("spring.datasource.url")).isEqualTo("jdbc:h2:mem:app");
     }
 
+    // --- bindProperties ---
+
+    @Test
+    void bindPropertiesBindsUnderThePrefixTheClassIsAnnotatedWith() {
+        environment.getPropertySources().addFirst(new MapPropertySource("user", Map.of("acme.dev.services.fancydb.url", "configured")));
+        TestRegistrar registrar = new TestRegistrar(registry -> {}, environment, beanDefinitionRegistry);
+
+        assertThat(registrar.bindProperties(FancyDbProperties.class).getUrl()).isEqualTo("configured");
+    }
+
+    @Test
+    void bindPropertiesFailsForAClassWithoutAPrefix() {
+        TestRegistrar registrar = new TestRegistrar(registry -> {}, environment, beanDefinitionRegistry);
+
+        assertThatIllegalStateException()
+                .isThrownBy(() -> registrar.bindProperties(String.class))
+                .withMessage("java.lang.String must be annotated with @ConfigurationProperties and a prefix");
+    }
+
     // --- addDynamicProperty ---
 
     @Test
@@ -131,7 +151,7 @@ class DevServicesRegistrarTests {
         assertThat(environment.getProperty("acme.fancydb.url")).isEqualTo("http://localhost:1234");
         url.set("http://localhost:5678");
         assertThat(environment.getProperty("acme.fancydb.url")).isEqualTo("http://localhost:5678");
-        assertThat(environment.getPropertySources().iterator().next().getName()).isEqualTo(DevServicesRegistrar.DYNAMIC_PROPERTY_SOURCE_NAME);
+        assertThat(environment.getPropertySources().iterator().next().getName()).isEqualTo(DevServicesDynamicPropertySource.NAME);
     }
 
     @SafeVarargs
@@ -207,6 +227,21 @@ class DevServicesRegistrarTests {
                     .title("Test Dev Service")
                     .properties(TestDevServicesProperties.DEFAULT)
                     .container(TestPostgresContainer.class, TestPostgresContainer::new));
+        }
+
+    }
+
+    @ConfigurationProperties(prefix = "acme.dev.services.fancydb")
+    static class FancyDbProperties {
+
+        private String url = "default";
+
+        public String getUrl() {
+            return url;
+        }
+
+        public void setUrl(String url) {
+            this.url = url;
         }
 
     }

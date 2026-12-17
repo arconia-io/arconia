@@ -37,7 +37,7 @@ public final class MongoDbAtlasDevServicesAutoConfiguration {
 
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
-            var properties = bindProperties(MongoDbAtlasDevServicesProperties.CONFIG_PREFIX, MongoDbAtlasDevServicesProperties.class);
+            var properties = bindProperties(MongoDbAtlasDevServicesProperties.class);
 
             registry.registerDevService(service -> service
                     .name(SERVICE_NAME)

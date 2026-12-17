@@ -66,11 +66,8 @@ public final class DevServiceSpec {
     @Nullable
     private Supplier<? extends GenericContainer<?>> containerSupplier;
 
-
     @Nullable
     private String serviceConnectionName;
-
-
 
     @Nullable
     private Integer port;
@@ -142,8 +139,14 @@ public final class DevServiceSpec {
      * Developer tooling uses it to show the properties of the dev service.
      */
     private static @Nullable String propertiesPrefix(DevServicesProperties properties) {
-        ConfigurationProperties annotation = AnnotatedElementUtils.findMergedAnnotation(ClassUtils.getUserClass(properties),
-                ConfigurationProperties.class);
+        return propertiesPrefix(ClassUtils.getUserClass(properties));
+    }
+
+    /**
+     * The prefix the given properties class is annotated with, if any.
+     */
+    static @Nullable String propertiesPrefix(Class<?> type) {
+        ConfigurationProperties annotation = AnnotatedElementUtils.findMergedAnnotation(type, ConfigurationProperties.class);
         return (annotation != null && StringUtils.hasText(annotation.prefix())) ? annotation.prefix() : null;
     }
 
@@ -163,7 +166,7 @@ public final class DevServiceSpec {
      * one fails at startup. Use the {@link DevServiceCategories} constants to share a category
      * with the built-in dev services.
      */
-    public DevServiceSpec category(String category) {
+    public DevServiceSpec category(@Nullable String category) {
         this.category = category;
         return this;
     }

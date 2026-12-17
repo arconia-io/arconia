@@ -227,7 +227,7 @@ public final class FancyDbDevServicesAutoConfiguration {
 
         @Override
         protected void registerDevServices(DevServicesRegistry registry, Environment environment) {
-            var properties = bindProperties("acme.dev.services.fancydb", FancyDbDevServicesProperties.class);
+            var properties = bindProperties(FancyDbDevServicesProperties.class);
 
             registry.registerDevService(service -> service
                     .name("fancydb")
