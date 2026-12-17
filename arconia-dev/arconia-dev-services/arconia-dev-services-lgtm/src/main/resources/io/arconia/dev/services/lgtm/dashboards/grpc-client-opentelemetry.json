@@ -5,7 +5,7 @@
     "name": "arconia-grpc-client-opentelemetry"
   },
   "spec": {
-    "title": "gRPC Client",
+    "title": "gRPC Client (OpenTelemetry)",
     "description": "gRPC calls sent by the application to other services, by method, status, and duration, following the OpenTelemetry semantic conventions.",
     "tags": [
       "Arconia",

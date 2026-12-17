@@ -5,7 +5,7 @@
     "name": "arconia-http-client-micrometer"
   },
   "spec": {
-    "title": "HTTP Client",
+    "title": "HTTP Client (Micrometer)",
     "description": "Requests sent by the application to other services, by server, status, and duration, following the Micrometer conventions, the Spring Boot default.",
     "tags": [
       "Arconia",

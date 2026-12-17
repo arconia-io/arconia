@@ -82,6 +82,8 @@ Metrics can follow the Micrometer conventions, the Spring Boot default, or the O
 * The OpenTelemetry version when `management.observations.conventions` is `open-telemetry`, which the xref:observability:semantic-conventions/opentelemetry.adoc[Arconia OpenTelemetry Semantic Conventions] module sets by default.
 * The Micrometer version otherwise.
 
+The title of each version names its conventions, such as "JVM (Micrometer)", so that you can tell them apart when applications following different conventions share the Dev Service.
+
 [cols="2,4,3"]
 |===
 |Dashboard |What it shows |Provisioned for

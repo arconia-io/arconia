@@ -5,7 +5,7 @@
     "name": "arconia-grpc-server-opentelemetry"
   },
   "spec": {
-    "title": "gRPC Server",
+    "title": "gRPC Server (OpenTelemetry)",
     "description": "gRPC calls handled by the application, by method, status, and duration, following the OpenTelemetry semantic conventions.",
     "tags": [
       "Arconia",

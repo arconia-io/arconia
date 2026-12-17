@@ -5,7 +5,7 @@
     "name": "arconia-jvm-micrometer"
   },
   "spec": {
-    "title": "JVM",
+    "title": "JVM (Micrometer)",
     "description": "JVM, process, and system metrics, following the Micrometer conventions.",
     "tags": [
       "Arconia",

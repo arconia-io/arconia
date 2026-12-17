@@ -5,7 +5,7 @@
     "name": "arconia-http-server-opentelemetry"
   },
   "spec": {
-    "title": "HTTP Server",
+    "title": "HTTP Server (OpenTelemetry)",
     "description": "Requests handled by the application, by route, status, and duration, following the OpenTelemetry semantic conventions.",
     "tags": [
       "Arconia",

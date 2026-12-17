@@ -5,7 +5,7 @@
     "name": "arconia-http-client-opentelemetry"
   },
   "spec": {
-    "title": "HTTP Client",
+    "title": "HTTP Client (OpenTelemetry)",
     "description": "Requests sent by the application to other services, by server, status, and duration, following the OpenTelemetry semantic conventions.",
     "tags": [
       "Arconia",

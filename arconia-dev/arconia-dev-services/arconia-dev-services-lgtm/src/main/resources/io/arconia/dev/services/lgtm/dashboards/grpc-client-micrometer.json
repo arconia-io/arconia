@@ -5,7 +5,7 @@
     "name": "arconia-grpc-client-micrometer"
   },
   "spec": {
-    "title": "gRPC Client",
+    "title": "gRPC Client (Micrometer)",
     "description": "gRPC calls sent by the application to other services, by method, status, and duration, following the Micrometer conventions, the Spring Boot default.",
     "tags": [
       "Arconia",

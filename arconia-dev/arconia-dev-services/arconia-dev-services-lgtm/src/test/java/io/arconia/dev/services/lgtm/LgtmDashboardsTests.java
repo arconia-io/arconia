@@ -1,7 +1,13 @@
 package io.arconia.dev.services.lgtm;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.jayway.jsonpath.JsonPath;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -263,6 +269,19 @@ class LgtmDashboardsTests {
                     .filteredOn(resource -> resource instanceof ClassPathResource)
                     .isNotEmpty()
                     .allSatisfy(resource -> assertThat(resource.exists()).isTrue());
+        }
+
+        @Test
+        void builtInDashboardsHaveUniqueTitles() throws IOException {
+            // Applications on different conventions can share one Grafana, which then lists the
+            // versions of a dashboard for each of them side by side.
+            List<String> titles = new ArrayList<>();
+            for (var dashboard : LgtmDashboards.BUILT_IN) {
+                var resource = new ClassPathResource(LgtmDashboards.BUILT_IN_LOCATION + "/" + dashboard.fileName());
+                titles.add(JsonPath.read(resource.getContentAsString(StandardCharsets.UTF_8), "$.spec.title"));
+            }
+
+            assertThat(titles).hasSize(LgtmDashboards.BUILT_IN.size()).doesNotHaveDuplicates();
         }
 
     }

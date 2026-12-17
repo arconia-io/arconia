@@ -5,7 +5,7 @@
     "name": "arconia-jvm-opentelemetry"
   },
   "spec": {
-    "title": "JVM",
+    "title": "JVM (OpenTelemetry)",
     "description": "JVM, process, and system metrics, following the OpenTelemetry conventions.",
     "tags": [
       "Arconia",
