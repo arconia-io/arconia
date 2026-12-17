@@ -55,10 +55,10 @@ final class DevServiceStartupLogger {
     /**
      * Report a dev service the application doesn't connect to, with the property disabling it.
      */
-    static void notConnected(String serviceName, String enabledProperty) {
+    static void notConnected(String serviceName, String disablingProperty) {
         logger.info("Dev Service '{}' is running, but the application doesn't connect to it: none of the libraries it supports was found, " +
                 "or the application defines its own connection details. If the application doesn't use it, disable it with '{}'.",
-                serviceName, enabledProperty);
+                serviceName, disablingProperty);
     }
 
     /**

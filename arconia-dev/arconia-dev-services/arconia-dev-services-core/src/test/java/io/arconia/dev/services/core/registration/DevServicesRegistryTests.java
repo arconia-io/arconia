@@ -20,6 +20,7 @@ import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.beans.factory.support.RootBeanDefinition;
 import org.springframework.boot.autoconfigure.container.ContainerImageMetadata;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -78,6 +79,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.entry;
 
 /**
  * Unit tests for {@link DevServicesRegistry}.
@@ -181,7 +183,9 @@ class DevServicesRegistryTests {
             assertThatExceptionOfType(MultipleDevServicesException.class)
                     .isThrownBy(() -> registerCategorizedDevService("second", "jdbc", containerSupplier))
                     .withMessageContaining("jdbc")
-                    .satisfies(ex -> assertThat(ex.getServiceNames()).containsExactly("first", "second"));
+                    .satisfies(ex -> assertThat(ex.getDisablingProperties()).containsExactly(
+                            entry("first", "arconia.dev.services.first.enabled=false"),
+                            entry("second", "arconia.dev.services.second.enabled=false")));
             // Mutual exclusion is checked at registration time, with no container instantiated.
             assertThat(containerCreated).isFalse();
             assertThat(beanFactory.containsBeanDefinition(BeanName.REGISTRATION.of("second"))).isFalse();
@@ -243,6 +247,22 @@ class DevServicesRegistryTests {
             registerSharedDevService(registry);
 
             assertThat(beanFactory.containsBeanDefinition(BeanName.CONTAINER.of("postgres"))).isTrue();
+        }
+
+        @Test
+        void whenSameCategoryRegisteredTwiceThenEachDisablingPropertyUsesTheDevServicePrefix() {
+            registry.registerDevService(service -> service
+                    .name("fancydb")
+                    .title("Fancy Dev Service")
+                    .category("jdbc")
+                    .properties(new FancyDbDevServicesProperties())
+                    .container(TestPostgresContainer.class, TestPostgresContainer::new));
+
+            assertThatExceptionOfType(MultipleDevServicesException.class)
+                    .isThrownBy(() -> registerCategorizedDevService("postgres", "jdbc", TestPostgresContainer::new))
+                    .satisfies(ex -> assertThat(ex.getDisablingProperties()).containsExactly(
+                            entry("fancydb", "acme.dev.services.fancydb.enabled=false"),
+                            entry("postgres", "arconia.dev.services.postgres.enabled=false")));
         }
 
         private void registerCategorizedDevService(String name, String category, Supplier<TestPostgresContainer> containerSupplier) {
@@ -1325,5 +1345,11 @@ class DevServicesRegistryTests {
         }
 
     }
+
+    /**
+     * The properties of a dev service that is not part of Arconia, under a prefix of its own.
+     */
+    @ConfigurationProperties(prefix = "acme.dev.services.fancydb")
+    static class FancyDbDevServicesProperties extends TestDevServicesProperties {}
 
 }

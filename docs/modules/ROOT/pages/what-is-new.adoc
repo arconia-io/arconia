@@ -13,6 +13,7 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 == Dev Services
 
 * When a Dev Service container can't be stopped, for example when the application exits or when DevTools replaces a container after a restart, the warning now names the container, so that you can find it and remove it yourself. Previously, it read `container <none>`.
+* When two Dev Services of the same kind are enabled, such as two JDBC databases, the startup failure now lists the property that disables each of them, including for xref:dev-services:guides/custom-dev-services.adoc[your own Dev Services] with a configuration prefix of their own. Previously, it suggested one `arconia.dev.services` property as an example. Learn more about xref:dev-services:guides/connections-and-lifecycle.adoc[Connections and Lifecycle].
 
 == Full Changelog
 

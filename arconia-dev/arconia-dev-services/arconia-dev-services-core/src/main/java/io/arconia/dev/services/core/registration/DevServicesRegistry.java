@@ -12,7 +12,6 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 
 import com.github.dockerjava.api.command.InspectContainerResponse;
 
@@ -210,7 +209,12 @@ public final class DevServicesRegistry {
             if (BeanName.REGISTRATION.matches(beanName)
                     && category.equals(BeanAttribute.CATEGORY.get(beanDefinitionRegistry.getBeanDefinition(beanName)))) {
                 String otherName = BeanName.REGISTRATION.serviceName(beanName);
-                throw new MultipleDevServicesException(category, Stream.of(otherName, service.name()).sorted().toList());
+                Object otherDisablingProperty = BeanAttribute.DISABLING_PROPERTY.get(beanDefinitionRegistry.getBeanDefinition(beanName));
+                Assert.state(otherDisablingProperty instanceof String,
+                        () -> "Dev Service '%s' has a category but no disabling property".formatted(otherName));
+                throw new MultipleDevServicesException(category, Map.of(
+                        otherName, (String) otherDisablingProperty,
+                        service.name(), disablingProperty(service)));
             }
         }
     }
@@ -399,7 +403,7 @@ public final class DevServicesRegistry {
                 logger.info("Dev Service '{}': the application has its own {} bean ({}), which is kept. " +
                                 "If the application doesn't use the dev service, disable it with '{}'.",
                         service.name(), type.getSimpleName(), String.join(", ", existingBeanNames),
-                        enabledProperty(service));
+                        disablingProperty(service));
                 return true;
             });
         }
@@ -549,14 +553,15 @@ public final class DevServicesRegistry {
             }
         }
         if (serviceConnectionsInUse) {
-            DevServiceStartupLogger.notConnected(service.name(), enabledProperty(service));
+            DevServiceStartupLogger.notConnected(service.name(), disablingProperty(service));
         }
     }
 
     /**
-     * The property that disables the given dev service, set to false.
+     * The property setting that disables the given dev service, such as
+     * {@code arconia.dev.services.postgresql.enabled=false}.
      */
-    static String enabledProperty(DevServiceDefinition service) {
+    static String disablingProperty(DevServiceDefinition service) {
         String prefix = (service.propertiesPrefix() != null) ? service.propertiesPrefix() : "arconia.dev.services." + service.name();
         return prefix + ".enabled=false";
     }
@@ -564,7 +569,8 @@ public final class DevServicesRegistry {
     /**
      * The bean definition describing a dev service, before it is told how to resolve the
      * registration. The category of the dev service is recorded on it, so that another dev
-     * service of the same category is detected at registration time.
+     * service of the same category is detected at registration time, together with the property
+     * that disables it, which the failure then suggests.
      */
     private static RootBeanDefinition newRegistrationBeanDefinition(DevServiceDefinition service) {
         RootBeanDefinition beanDefinition = new RootBeanDefinition();
@@ -573,6 +579,7 @@ public final class DevServicesRegistry {
         beanDefinition.setRole(BeanDefinition.ROLE_SUPPORT);
         if (service.category() != null) {
             BeanAttribute.CATEGORY.set(beanDefinition, service.category());
+            BeanAttribute.DISABLING_PROPERTY.set(beanDefinition, disablingProperty(service));
         }
         return beanDefinition;
     }
@@ -768,6 +775,12 @@ public final class DevServicesRegistry {
          * The category of the dev service, recorded on its registration bean definition.
          */
         CATEGORY("devService.category"),
+
+        /**
+         * The property that disables the dev service, recorded on its registration bean
+         * definition next to its category.
+         */
+        DISABLING_PROPERTY("devService.disablingProperty"),
 
         /**
          * Marks a dev service bean definition as excluded from AOT processing: the bean is
