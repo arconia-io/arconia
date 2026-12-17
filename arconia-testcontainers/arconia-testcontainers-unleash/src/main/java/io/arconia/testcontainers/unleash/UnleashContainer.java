@@ -34,9 +34,9 @@ import org.testcontainers.utility.TestcontainersConfiguration;
  * If a network is set on this container via {@link #withNetwork(Network)} before starting,
  * both Unleash and its PostgreSQL instance join that network. Otherwise, a private
  * network is created automatically, and it's removed when the container is stopped.
- * When they're reused via {@link #withReuse(boolean)}, which also needs reuse enabled in the Testcontainers
- * configuration, they join the {@code arconia-unleash} network instead, which stays after the containers stop
- * so that they find it again on the next run.
+ * When no network is set and they're reused via {@link #withReuse(boolean)}, which also needs reuse
+ * enabled in the Testcontainers configuration, they join the {@code arconia-unleash} network instead, which
+ * stays after the containers stop so that they find it again on the next run.
  */
 public class UnleashContainer extends GenericContainer<UnleashContainer> {
 
@@ -130,7 +130,7 @@ public class UnleashContainer extends GenericContainer<UnleashContainer> {
     }
 
     /**
-     * Starts PostgreSQL, then Unleash. If Unleash fails to start, PostgreSQL is stopped.
+     * Starts PostgreSQL, then Unleash. If either fails to start, both are stopped.
      */
     @Override
     public void start() {
@@ -172,7 +172,7 @@ public class UnleashContainer extends GenericContainer<UnleashContainer> {
             started = true;
         } finally {
             if (!started) {
-                // Nothing else stops the PostgreSQL container when Unleash fails to start, whatever the failure.
+                // Nothing else stops the containers when the start fails, whatever the failure.
                 stop();
             }
         }

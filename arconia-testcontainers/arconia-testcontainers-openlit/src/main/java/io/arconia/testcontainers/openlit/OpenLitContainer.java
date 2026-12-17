@@ -32,9 +32,9 @@ import org.testcontainers.utility.TestcontainersConfiguration;
  * If a network is set on this container via {@link #withNetwork(Network)} before starting,
  * both OpenLIT and its ClickHouse instance join that network. Otherwise, a private
  * network is created automatically, and it's removed when the container is stopped.
- * When they're reused via {@link #withReuse(boolean)}, which also needs reuse enabled in the Testcontainers
- * configuration, they join the {@code arconia-openlit} network instead, which stays after the containers stop
- * so that they find it again on the next run.
+ * When no network is set and they're reused via {@link #withReuse(boolean)}, which also needs reuse
+ * enabled in the Testcontainers configuration, they join the {@code arconia-openlit} network instead, which
+ * stays after the containers stop so that they find it again on the next run.
  */
 public class OpenLitContainer extends GenericContainer<OpenLitContainer> {
 
@@ -127,7 +127,7 @@ public class OpenLitContainer extends GenericContainer<OpenLitContainer> {
     }
 
     /**
-     * Starts ClickHouse, then OpenLIT. If OpenLIT fails to start, ClickHouse is stopped.
+     * Starts ClickHouse, then OpenLIT. If either fails to start, both are stopped.
      */
     @Override
     public void start() {
@@ -169,7 +169,7 @@ public class OpenLitContainer extends GenericContainer<OpenLitContainer> {
             started = true;
         } finally {
             if (!started) {
-                // Nothing else stops the ClickHouse container when OpenLIT fails to start, whatever the failure.
+                // Nothing else stops the containers when the start fails, whatever the failure.
                 stop();
             }
         }
