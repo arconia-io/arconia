@@ -37,7 +37,7 @@ class LangfuseDiscoveredContainerConnectionDetailsFactoryTests {
         var connectionDetails = factory.getConnectionDetails(discoveredContainer(properties));
 
         assertThat(connectionDetails.getTracesUrl(Protocol.HTTP_PROTOBUF))
-                .isEqualTo("http://docker.host:49152" + LangfuseContainer.OTLP_TRACES_PATH);
+                .isEqualTo("http://docker.host:49152/api/public/otel/v1/traces");
         assertThat(connectionDetails.getHeaders())
                 .containsEntry("Authorization", basicAuth("property-public", "property-secret"))
                 .containsEntry("x-langfuse-ingestion-version", "4");

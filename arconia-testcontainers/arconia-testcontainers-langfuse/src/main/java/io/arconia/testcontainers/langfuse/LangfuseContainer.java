@@ -48,7 +48,7 @@ import io.arconia.testcontainers.redis.RedisContainer;
  * telemetry data can be sent and explored right away.
  * <p>
  * The Langfuse server closes plaintext HTTP connections that request an upgrade to HTTP/2 (h2c), as the
- * JDK HTTP client does by default, so the OTLP endpoint (see {@link #getOtlpTracesUrl()}) needs a client
+ * JDK HTTP client does by default, so the OTLP endpoint (see {@link #getOtlpHttpUrl()}) needs a client
  * using HTTP/1.1 (see <a href="https://github.com/open-telemetry/opentelemetry-java/issues/8982">opentelemetry-java#8982</a>).
  * <p>
  * If a network is set on this container via {@link #withNetwork(Network)} before starting,
@@ -100,9 +100,9 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
     public static final int HTTP_PORT = 3000;
 
     /**
-     * Path of the OTLP/HTTP endpoint for traces.
+     * Path of the OTLP/HTTP endpoint, to which the path {@code /v1/traces} is appended.
      */
-    public static final String OTLP_TRACES_PATH = "/api/public/otel/v1/traces";
+    public static final String OTLP_PATH = "/api/public/otel";
 
     /**
      * Name of the header that Langfuse requires from OpenTelemetry exporters, with the value
@@ -407,13 +407,14 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
     }
 
     /**
-     * Returns the URL of the OTLP/HTTP endpoint for traces, which is the only signal Langfuse accepts.
+     * Returns the base URL of the OTLP/HTTP endpoint, to which the path {@code /v1/traces} is appended.
+     * Traces are the only signal Langfuse accepts.
      * <p>
      * The Langfuse server closes plaintext HTTP connections that request an upgrade to HTTP/2 (h2c),
      * as the JDK HTTP client does by default, so the requests must use HTTP/1.1.
      */
-    public String getOtlpTracesUrl() {
-        return getLangfuseUrl() + OTLP_TRACES_PATH;
+    public String getOtlpHttpUrl() {
+        return getLangfuseUrl() + OTLP_PATH;
     }
 
     /**

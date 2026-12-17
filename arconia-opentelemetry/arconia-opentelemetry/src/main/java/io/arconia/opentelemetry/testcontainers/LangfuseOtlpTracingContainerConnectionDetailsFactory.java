@@ -35,7 +35,7 @@ class LangfuseOtlpTracingContainerConnectionDetailsFactory
         @Override
         public String getTracesUrl(Protocol protocol) {
             return secure(switch (protocol) {
-                case HTTP_PROTOBUF -> getContainer().getOtlpTracesUrl();
+                case HTTP_PROTOBUF -> getContainer().getOtlpHttpUrl() + TRACES_PATH;
                 case GRPC -> throw new IllegalStateException(
                         "Langfuse doesn't support OTLP over gRPC. Use the HTTP/Protobuf protocol instead.");
             });

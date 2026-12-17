@@ -77,7 +77,7 @@ class LangfuseContainerIT {
 
             var httpClient = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
             long now = Instant.now().toEpochMilli() * 1_000_000;
-            var exportRequest = HttpRequest.newBuilder(URI.create(container.getOtlpTracesUrl()))
+            var exportRequest = HttpRequest.newBuilder(URI.create(container.getOtlpHttpUrl() + "/v1/traces"))
                     .header("Content-Type", "application/json")
                     .header("Authorization", container.getBasicAuthHeader())
                     .header(LangfuseContainer.OTLP_INGESTION_VERSION_HEADER, LangfuseContainer.OTLP_INGESTION_VERSION)

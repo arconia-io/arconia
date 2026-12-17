@@ -49,7 +49,7 @@ class LangfuseDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfi
         assertThat(context).doesNotHaveBean(OtlpLoggingConnectionDetails.class);
         LangfuseContainer container = (LangfuseContainer) discoveredContainer;
         OtlpTracingConnectionDetails connectionDetails = context.getBean(OtlpTracingConnectionDetails.class);
-        assertThat(connectionDetails.getTracesUrl(Protocol.HTTP_PROTOBUF)).isEqualTo(container.getOtlpTracesUrl());
+        assertThat(connectionDetails.getTracesUrl(Protocol.HTTP_PROTOBUF)).isEqualTo(container.getLangfuseUrl() + "/api/public/otel/v1/traces");
         assertThat(connectionDetails.getHeaders())
                 .containsEntry("Authorization", container.getBasicAuthHeader())
                 .containsEntry("x-langfuse-ingestion-version", "4");

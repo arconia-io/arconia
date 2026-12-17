@@ -37,7 +37,7 @@ class LangfuseOtlpTracingContainerConnectionDetailsFactoryTests extends Langfuse
     @Test
     void shouldProvideConnectionDetailsForHttpProtobuf() {
         String url = connectionDetails.getTracesUrl(Protocol.HTTP_PROTOBUF);
-        assertThat(url).isEqualTo(langfuseContainer.getOtlpTracesUrl());
+        assertThat(url).isEqualTo(langfuseContainer.getLangfuseUrl() + "/api/public/otel/v1/traces");
     }
 
     @Test
