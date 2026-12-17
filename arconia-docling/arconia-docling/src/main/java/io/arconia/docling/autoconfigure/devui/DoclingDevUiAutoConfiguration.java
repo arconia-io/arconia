@@ -31,7 +31,7 @@ public final class DoclingDevUiAutoConfiguration {
                 .title("Docling")
                 .description("Docling parses PDFs, Office files, and other formats to get documents ready for generative AI, through a Docling Serve server.")
                 .icon("origami")
-                .documentation(ArconiaDocumentation.url("integrations/docling/"))
+                .documentation(ArconiaDocumentation.url("docling/"))
                 .propertiesPrefix("arconia.docling")
                 .library("Docling Java", DoclingServeApi.class)
                 .items(docling::items)

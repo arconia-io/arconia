@@ -35,7 +35,7 @@ class DoclingDevUiAutoConfigurationTests {
             assertThat(module.getTitle()).isEqualTo("Docling");
             assertThat(module.getIcon()).isEqualTo("origami");
             assertThat(module.getPropertiesPrefix()).isEqualTo("arconia.docling");
-            assertThat(module.getDocumentation()).isEqualTo(ArconiaDocumentation.url("integrations/docling/"));
+            assertThat(module.getDocumentation()).isEqualTo(ArconiaDocumentation.url("docling/"));
             assertThat(module.getLibraries()).extracting(Library::name).containsExactly("Docling Java");
             assertThat(module.getPages()).isEmpty();
             assertThat(module.getStatus().get()).isNull();
