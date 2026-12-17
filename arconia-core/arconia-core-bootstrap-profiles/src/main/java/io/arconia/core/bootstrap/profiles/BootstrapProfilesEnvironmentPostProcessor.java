@@ -1,6 +1,5 @@
 package io.arconia.core.bootstrap.profiles;
 
-import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -15,6 +14,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.context.config.ConfigDataEnvironmentPostProcessor;
 import org.springframework.boot.context.properties.bind.Bindable;
 import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.env.DefaultPropertiesPropertySource;
 import org.springframework.boot.logging.DeferredLogFactory;
 import org.springframework.context.aot.AbstractAotProcessor;
 import org.springframework.core.Ordered;
@@ -131,7 +131,7 @@ class BootstrapProfilesEnvironmentPostProcessor implements EnvironmentPostProces
 
     /**
      * Exposes the bootstrap settings from the bootstrap configuration file as a property source,
-     * below the system and command line ones, so they participate in the binding of the bootstrap
+     * below every other one except the default properties, so they participate in the binding of the bootstrap
      * settings and remain inspectable at runtime. Any other property in the file is reported and
      * left out, so that the file cannot be used to configure the application.
      */
@@ -139,13 +139,7 @@ class BootstrapProfilesEnvironmentPostProcessor implements EnvironmentPostProces
         if (environment.getPropertySources().contains(PROPERTY_SOURCE_NAME)) {
             return;
         }
-        Properties properties;
-        try {
-            properties = BootstrapConfigurationFile.load(application.getClassLoader());
-        } catch (IOException ex) {
-            logger.warn("Failed to load the bootstrap configuration file from %s".formatted(BootstrapConfigurationFile.LOCATION), ex);
-            return;
-        }
+        Properties properties = BootstrapConfigurationFile.load(application.getClassLoader());
         Map<String, Object> bootstrapProperties = new LinkedHashMap<>();
         for (String key : properties.stringPropertyNames()) {
             if (isSupported(key)) {
@@ -158,6 +152,8 @@ class BootstrapProfilesEnvironmentPostProcessor implements EnvironmentPostProces
         }
         if (!bootstrapProperties.isEmpty()) {
             environment.getPropertySources().addLast(new MapPropertySource(PROPERTY_SOURCE_NAME, bootstrapProperties));
+            // Spring Boot keeps the default properties last, but only moves them there after the post-processors run.
+            DefaultPropertiesPropertySource.moveToEnd(environment);
         }
     }
 

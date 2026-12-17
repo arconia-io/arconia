@@ -3,6 +3,7 @@ package io.arconia.core.bootstrap.profiles;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.function.Supplier;
 
 import org.jspecify.annotations.Nullable;
@@ -16,6 +17,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
+import org.springframework.boot.env.DefaultPropertiesPropertySource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -24,6 +26,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.aot.AbstractAotProcessor;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.Environment;
+import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.SimpleCommandLinePropertySource;
 import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.mock.env.MockEnvironment;
@@ -227,6 +230,17 @@ class BootstrapProfilesEnvironmentPostProcessorTests {
                 applicationWithBootstrapFile("arconia.bootstrap.profiles.dev=file-dev"));
 
         assertThat(environment.getActiveProfiles()).containsExactly("other-dev");
+    }
+
+    @Test
+    void shouldPreferBootstrapConfigurationFileOverDefaultProperties() {
+        var environment = new MockEnvironment();
+        environment.getPropertySources().addLast(new MapPropertySource(DefaultPropertiesPropertySource.NAME,
+                Map.of("arconia.bootstrap.profiles.dev", "default-dev")));
+
+        postProcess("dev", environment, applicationWithBootstrapFile("arconia.bootstrap.profiles.dev=file-dev"));
+
+        assertThat(environment.getActiveProfiles()).containsExactly("file-dev");
     }
 
     @Test

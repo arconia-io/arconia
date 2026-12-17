@@ -7,6 +7,8 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 
 * The core features, the xref:core-features/bootstrap-mode.adoc[bootstrap mode] and its xref:core-features/profiles.adoc[profiles], are now stable. From now on, their APIs and configuration properties change only after a deprecation period. Learn more about xref:stability.adoc[Stability and Versioning].
 * The `BootstrapMode.isDev()` and `BootstrapMode.isTest()` methods are removed. Compare the result of `BootstrapMode.detect()` instead, for example `BootstrapMode.detect() == BootstrapMode.DEV`. Learn more about the xref:core-features/bootstrap-mode.adoc[Bootstrap Mode].
+* The profile settings in the `META-INF/arconia-bootstrap.properties` file now take precedence over the default properties set with `SpringApplication.setDefaultProperties()`, which come last in Spring Boot. Learn more about the xref:core-features/profiles.adoc[Profiles].
+* When the `META-INF/arconia-bootstrap.properties` file can't be read or isn't a valid properties file, the application now fails to start with an error naming the file, as Spring Boot does for `application.properties`. Previously, an unreadable file was skipped with a warning.
 
 == Full Changelog
 

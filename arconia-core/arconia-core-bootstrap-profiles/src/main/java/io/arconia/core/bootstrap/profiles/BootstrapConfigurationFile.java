@@ -45,14 +45,17 @@ final class BootstrapConfigurationFile {
     /**
      * Loads the bootstrap configuration file from the classpath. When multiple files are present
      * (e.g. contributed by different jars), the first one found on the classpath is used.
-     * Returns empty properties when the file is not present.
+     * Returns empty properties when the file is not present, and fails when the file can't be
+     * read or isn't a valid properties file, as Spring Boot does for the application configuration.
      */
-    static Properties load(ClassLoader classLoader) throws IOException {
+    static Properties load(ClassLoader classLoader) {
         Properties properties = new Properties();
         try (InputStream inputStream = classLoader.getResourceAsStream(LOCATION)) {
             if (inputStream != null) {
                 properties.load(inputStream);
             }
+        } catch (IOException | IllegalArgumentException ex) {
+            throw new IllegalStateException("Failed to load the bootstrap configuration file from %s".formatted(LOCATION), ex);
         }
         return properties;
     }
