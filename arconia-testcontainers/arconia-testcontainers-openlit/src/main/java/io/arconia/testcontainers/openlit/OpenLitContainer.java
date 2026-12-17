@@ -2,6 +2,7 @@ package io.arconia.testcontainers.openlit;
 
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -15,6 +16,7 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.containers.wait.strategy.WaitAllStrategy;
+import org.testcontainers.utility.Base58;
 import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.utility.TestcontainersConfiguration;
 
@@ -71,6 +73,10 @@ public class OpenLitContainer extends GenericContainer<OpenLitContainer> {
     private @Nullable Network privateNetwork;
 
     private Duration startupTimeout = DEFAULT_STARTUP_TIMEOUT;
+
+    // Outside reuse, the supporting containers get aliases of their own, so that several instances can share
+    // a network. It's drawn once, so that the defaults set from it stay valid when the same instance restarts.
+    private final String instanceAliasSuffix = "-" + Base58.randomString(6).toLowerCase(Locale.ROOT);
 
     /**
      * Creates a container for the given OpenLIT image, compatible with {@code ghcr.io/openlit/openlit}.
@@ -132,6 +138,8 @@ public class OpenLitContainer extends GenericContainer<OpenLitContainer> {
         // Testcontainers reuses the containers only when reuse is also enabled in its configuration.
         // Otherwise, they're removed as usual, and so must be the network.
         boolean reuse = isShouldBeReused() && TestcontainersConfiguration.getInstance().environmentSupportsReuse();
+        // Reused containers keep fixed aliases, since they're part of the configuration Testcontainers finds them by.
+        String aliasSuffix = reuse ? "" : instanceAliasSuffix;
 
         // A network set before starting, such as the one shared by the Arconia Dev Services,
         // is used as it is and never closed here, since other containers may be attached to it.
@@ -148,10 +156,10 @@ public class OpenLitContainer extends GenericContainer<OpenLitContainer> {
 
         ClickHouseContainer clickHouse = new ClickHouseContainer(clickHouseImageName)
                 .withNetwork(network)
-                .withNetworkAliases(CLICKHOUSE_NETWORK_ALIAS)
+                .withNetworkAliases(CLICKHOUSE_NETWORK_ALIAS + aliasSuffix)
                 .withStartupTimeout(startupTimeout)
                 .withReuse(reuse);
-        configureOpenLit(clickHouse);
+        configureOpenLit(clickHouse, aliasSuffix);
         clickHouseContainer = clickHouse;
 
         boolean started = false;
@@ -193,13 +201,13 @@ public class OpenLitContainer extends GenericContainer<OpenLitContainer> {
     /**
      * Configures OpenLIT to connect to the given ClickHouse container. User-provided values take precedence.
      */
-    private void configureOpenLit(ClickHouseContainer clickHouse) {
+    private void configureOpenLit(ClickHouseContainer clickHouse, String aliasSuffix) {
         Map<String, String> env = getEnvMap();
 
         env.putIfAbsent("TELEMETRY_ENABLED", "false");
 
         // Sets the host address of the ClickHouse server for OpenLIT to connect.
-        env.putIfAbsent("INIT_DB_HOST", CLICKHOUSE_NETWORK_ALIAS);
+        env.putIfAbsent("INIT_DB_HOST", CLICKHOUSE_NETWORK_ALIAS + aliasSuffix);
         // Sets the port on which ClickHouse listens.
         env.putIfAbsent("INIT_DB_PORT", "8123");
         // Sets the name of the database in Clickhouse to be used by OpenLIT.

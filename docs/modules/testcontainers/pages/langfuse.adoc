@@ -65,7 +65,7 @@ The worker runs the same version as Langfuse, since they must match. Its image i
 
 Since Langfuse runs its database migrations at startup, the container waits up to 2 minutes for Langfuse to be ready, and up to 2 minutes more for the worker. Change it via `withStartupTimeout()`, which also applies to each of the containers Langfuse needs.
 
-On the network of the container, the containers Langfuse needs have aliases such as `langfuse-postgres`, and Langfuse itself is reachable as `langfuse`, for example from an OpenTelemetry Collector container forwarding traces to it. With reuse, and unless you set a network, the containers join the `arconia-langfuse` network. Learn more about networks, reuse, and failed starts in xref:index.adoc#_services_with_several_containers[Services with Several Containers].
+On the network of the container, Langfuse is reachable as `langfuse`, for example from an OpenTelemetry Collector container forwarding traces to it. With reuse, and unless you set a network, the containers join the `arconia-langfuse` network. Learn more about networks, reuse, and failed starts in xref:index.adoc#_services_with_several_containers[Services with Several Containers].
 
 == Spring Boot Service Connections
 

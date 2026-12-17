@@ -1,6 +1,7 @@
 package io.arconia.testcontainers.unleash;
 
 import java.time.Duration;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -13,6 +14,7 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.utility.Base58;
 import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.utility.MountableFile;
 import org.testcontainers.utility.TestcontainersConfiguration;
@@ -67,6 +69,10 @@ public class UnleashContainer extends GenericContainer<UnleashContainer> {
     private @Nullable Network privateNetwork;
 
     private Duration startupTimeout = DEFAULT_STARTUP_TIMEOUT;
+
+    // Outside reuse, the supporting containers get aliases of their own, so that several instances can share
+    // a network. It's drawn once, so that the defaults set from it stay valid when the same instance restarts.
+    private final String instanceAliasSuffix = "-" + Base58.randomString(6).toLowerCase(Locale.ROOT);
 
     /**
      * Creates a container for the given Unleash image, compatible with {@code unleashorg/unleash-server}.
@@ -135,6 +141,8 @@ public class UnleashContainer extends GenericContainer<UnleashContainer> {
         // Testcontainers reuses the containers only when reuse is also enabled in its configuration.
         // Otherwise, they're removed as usual, and so must be the network.
         boolean reuse = isShouldBeReused() && TestcontainersConfiguration.getInstance().environmentSupportsReuse();
+        // Reused containers keep fixed aliases, since they're part of the configuration Testcontainers finds them by.
+        String aliasSuffix = reuse ? "" : instanceAliasSuffix;
 
         // A network set before starting, such as the one shared by the Arconia Dev Services,
         // is used as it is and never closed here, since other containers may be attached to it.
@@ -151,10 +159,10 @@ public class UnleashContainer extends GenericContainer<UnleashContainer> {
 
         PostgreSQLContainer postgres = new PostgreSQLContainer(postgresImageName)
                 .withNetwork(network)
-                .withNetworkAliases(POSTGRES_NETWORK_ALIAS)
+                .withNetworkAliases(POSTGRES_NETWORK_ALIAS + aliasSuffix)
                 .withStartupTimeout(startupTimeout)
                 .withReuse(reuse);
-        configureUnleash(postgres);
+        configureUnleash(postgres, aliasSuffix);
         postgresContainer = postgres;
 
         boolean started = false;
@@ -196,11 +204,11 @@ public class UnleashContainer extends GenericContainer<UnleashContainer> {
     /**
      * Configures Unleash to connect to the given PostgreSQL container. User-provided values take precedence.
      */
-    private void configureUnleash(PostgreSQLContainer postgres) {
+    private void configureUnleash(PostgreSQLContainer postgres, String aliasSuffix) {
         Map<String, String> env = getEnvMap();
 
         env.putIfAbsent("DATABASE_URL", "postgres://%s:%s@%s:5432/%s".formatted(postgres.getUsername(), postgres.getPassword(),
-                POSTGRES_NETWORK_ALIAS, postgres.getDatabaseName()));
+                POSTGRES_NETWORK_ALIAS + aliasSuffix, postgres.getDatabaseName()));
         env.putIfAbsent("DATABASE_SSL", "false");
 
         // No authentication: the API needs no token and the UI no sign-in.

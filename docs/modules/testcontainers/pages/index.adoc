@@ -104,7 +104,7 @@ Langfuse, OpenLIT, and Unleash need other services to run, such as a database. T
 
 * The images of the supporting containers are set on the main container, via methods such as `withPostgresImage()`, and can have any name.
 * The startup timeout set via `withStartupTimeout()` applies to each of the containers in turn.
-* All the containers join the network set via `withNetwork()`. Without one, the main container creates a network for them and removes it when it stops. The supporting containers have fixed network aliases, so run one such container per network.
+* All the containers join the network set via `withNetwork()`. Without one, the main container creates a network for them and removes it when it stops. The supporting containers get network aliases of their own, so several instances can share a network. Reused ones keep fixed aliases instead, which Testcontainers needs to find them again.
 * The containers are started and removed as one. If any of them fails to start, all of them are removed, so that the next run starts fresh containers.
 
 With `withReuse(true)`, and reuse enabled in the Testcontainers configuration (`testcontainers.reuse.enable=true` in `~/.testcontainers.properties`), the supporting containers are reused too, and keep running after your tests end. Unless you set a network, they join a named one that stays after they stop, so that they find it again on the next run. A failed start still removes all of them, the reused ones and their data included. When you change the image of the service, the next run starts it in a new container next to the previous one, with the same supporting containers: remove the containers of the previous version, and the network once you no longer need it.

@@ -81,6 +81,22 @@ class UnleashContainerIT {
     }
 
     @Test
+    void containersSharingNetworkUseTheirOwnPostgres() throws Exception {
+        try (var network = Network.newNetwork();
+                var withFlags = new UnleashContainer(IMAGE).withPostgresImage(POSTGRES_IMAGE).withNetwork(network)
+                        .withImportFile(MountableFile.forClasspathResource("unleash-import.json"));
+                var withoutFlags = new UnleashContainer(IMAGE).withPostgresImage(POSTGRES_IMAGE).withNetwork(network)) {
+            withFlags.start();
+            withoutFlags.start();
+
+            var request = HttpRequest.newBuilder(URI.create(withoutFlags.getApiUrl() + "/client/features")).GET().build();
+            var response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+            assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+            assertThat(response.body()).doesNotContain("\"book-management\"");
+        }
+    }
+
+    @Test
     void containerStopsPostgresWhenStartFails() {
         try (var network = Network.newNetwork();
                 var container = new UnleashContainer(IMAGE).withPostgresImage(POSTGRES_IMAGE).withNetwork(network)

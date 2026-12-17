@@ -49,7 +49,7 @@ var unleash = new UnleashContainer("unleashorg/unleash-server:latest")
 
 Since Unleash prepares its database at startup, the container waits up to 2 minutes for it to be ready. Change it via `withStartupTimeout()`, which also applies to PostgreSQL.
 
-On the network of the container, PostgreSQL has the alias `unleash-postgres`. With reuse, and unless you set a network, the containers join the `arconia-unleash` network. Learn more about networks, reuse, and failed starts in xref:index.adoc#_services_with_several_containers[Services with Several Containers].
+With reuse, and unless you set a network, the containers join the `arconia-unleash` network. Learn more about networks, reuse, and failed starts in xref:index.adoc#_services_with_several_containers[Services with Several Containers].
 
 Unleash also starts with its version check and its telemetry turned off. To turn them on, set the `CHECK_VERSION` and `SEND_TELEMETRY` environment variables to `true`.
 

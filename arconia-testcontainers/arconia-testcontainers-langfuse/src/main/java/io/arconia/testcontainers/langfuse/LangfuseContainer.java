@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -29,6 +30,7 @@ import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.lifecycle.Startables;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.utility.Base58;
 import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.utility.TestcontainersConfiguration;
 
@@ -156,6 +158,10 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
 
     // Applied to the worker too, which starts after Langfuse and has its own wait strategy.
     private Duration startupTimeout = DEFAULT_STARTUP_TIMEOUT;
+
+    // Outside reuse, the supporting containers get aliases of their own, so that several instances can share
+    // a network. It's drawn once, so that the defaults set from it stay valid when the same instance restarts.
+    private final String instanceAliasSuffix = "-" + Base58.randomString(6).toLowerCase(Locale.ROOT);
 
     /**
      * Creates a container for the given Langfuse image, compatible with {@code langfuse/langfuse}
@@ -285,6 +291,8 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
         // Testcontainers reuses the containers only when reuse is also enabled in its configuration.
         // Otherwise, they're removed as usual, and so must be the network.
         boolean reuse = isShouldBeReused() && TestcontainersConfiguration.getInstance().environmentSupportsReuse();
+        // Reused containers keep fixed aliases, since they're part of the configuration Testcontainers finds them by.
+        String aliasSuffix = reuse ? "" : instanceAliasSuffix;
 
         // A network set before starting, such as the one shared by the Arconia Dev Services,
         // is used as it is and never closed here, since other containers may be attached to it.
@@ -302,17 +310,17 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
 
         PostgreSQLContainer postgres = new PostgreSQLContainer(postgresImageName)
                 .withNetwork(network)
-                .withNetworkAliases(POSTGRES_NETWORK_ALIAS)
+                .withNetworkAliases(POSTGRES_NETWORK_ALIAS + aliasSuffix)
                 .withStartupTimeout(startupTimeout)
                 .withReuse(reuse);
         ClickHouseContainer clickHouse = new ClickHouseContainer(clickHouseImageName)
                 .withNetwork(network)
-                .withNetworkAliases(CLICKHOUSE_NETWORK_ALIAS)
+                .withNetworkAliases(CLICKHOUSE_NETWORK_ALIAS + aliasSuffix)
                 .withStartupTimeout(startupTimeout)
                 .withReuse(reuse);
         RedisContainer redis = new RedisContainer(redisImageName)
                 .withNetwork(network)
-                .withNetworkAliases(REDIS_NETWORK_ALIAS)
+                .withNetworkAliases(REDIS_NETWORK_ALIAS + aliasSuffix)
                 .withStartupTimeout(startupTimeout)
                 .withReuse(reuse);
         // Only S3 is needed, as blob storage for the ingested events and media.
@@ -320,7 +328,7 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
                 .disableAllServices()
                 .withS3Config(s3 -> s3.enabled(true))
                 .withNetwork(network)
-                .withNetworkAliases(FLOCI_NETWORK_ALIAS)
+                .withNetworkAliases(FLOCI_NETWORK_ALIAS + aliasSuffix)
                 .withStartupTimeout(startupTimeout)
                 .withReuse(reuse);
         // The worker processes the ingested data, while the web application serves the UI and the APIs.
@@ -343,7 +351,7 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
                     .toArray(CompletableFuture[]::new))
                     .join();
             createBucket(floci);
-            configureLangfuseEnvironment(postgres, clickHouse, floci);
+            configureLangfuseEnvironment(postgres, clickHouse, floci, aliasSuffix);
             getEnvMap().forEach(worker::withEnv);
 
             super.start();
@@ -451,7 +459,7 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
      * User-provided values take precedence.
      */
     private void configureLangfuseEnvironment(PostgreSQLContainer postgres, ClickHouseContainer clickHouse,
-            FlociContainer floci) {
+            FlociContainer floci, String aliasSuffix) {
         putDefaultEnv("TELEMETRY_ENABLED", "false");
         // Langfuse waits 15 seconds by default before processing the ingested events.
         // A shorter delay makes the telemetry data visible right away during development and testing.
@@ -462,18 +470,18 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
         putDefaultEnv("ENCRYPTION_KEY", "0".repeat(64));
 
         putDefaultEnv("DATABASE_URL", "postgresql://%s:%s@%s:5432/%s".formatted(postgres.getUsername(),
-                postgres.getPassword(), POSTGRES_NETWORK_ALIAS, postgres.getDatabaseName()));
+                postgres.getPassword(), POSTGRES_NETWORK_ALIAS + aliasSuffix, postgres.getDatabaseName()));
 
-        putDefaultEnv("CLICKHOUSE_MIGRATION_URL", "clickhouse://%s:9000".formatted(CLICKHOUSE_NETWORK_ALIAS));
-        putDefaultEnv("CLICKHOUSE_URL", "http://%s:8123".formatted(CLICKHOUSE_NETWORK_ALIAS));
+        putDefaultEnv("CLICKHOUSE_MIGRATION_URL", "clickhouse://%s:9000".formatted(CLICKHOUSE_NETWORK_ALIAS + aliasSuffix));
+        putDefaultEnv("CLICKHOUSE_URL", "http://%s:8123".formatted(CLICKHOUSE_NETWORK_ALIAS + aliasSuffix));
         putDefaultEnv("CLICKHOUSE_USER", clickHouse.getUsername());
         putDefaultEnv("CLICKHOUSE_PASSWORD", clickHouse.getPassword());
         putDefaultEnv("CLICKHOUSE_CLUSTER_ENABLED", "false");
 
-        putDefaultEnv("REDIS_HOST", REDIS_NETWORK_ALIAS);
+        putDefaultEnv("REDIS_HOST", REDIS_NETWORK_ALIAS + aliasSuffix);
         putDefaultEnv("REDIS_PORT", String.valueOf(RedisContainer.REDIS_PORT));
 
-        String s3Endpoint = "http://%s:%d".formatted(FLOCI_NETWORK_ALIAS, FlociContainer.PORT);
+        String s3Endpoint = "http://%s:%d".formatted(FLOCI_NETWORK_ALIAS + aliasSuffix, FlociContainer.PORT);
         for (String prefix : List.of("LANGFUSE_S3_EVENT_UPLOAD", "LANGFUSE_S3_MEDIA_UPLOAD")) {
             putDefaultEnv(prefix + "_BUCKET", BUCKET_NAME);
             putDefaultEnv(prefix + "_REGION", floci.getRegion());

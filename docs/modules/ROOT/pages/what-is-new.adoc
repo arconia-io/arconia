@@ -22,6 +22,10 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 * The Apache Pulsar Dev Service is removed. Spring Boot 4.2 deprecates its Apache Pulsar support, which moves to the https://github.com/apache/pulsar-spring[Apache Pulsar project], and the Dev Service was built on it. To keep running Pulsar as a Dev Service, xref:dev-services:guides/custom-dev-services.adoc[build your own], providing the connection details of the Pulsar library your application uses, and remove the `arconia-dev-services-pulsar` dependency and the `arconia.dev.services.pulsar` properties. If you use it and would like it back, let us know in https://github.com/arconia-io/arconia/discussions/345[this discussion]: once the Apache Pulsar project releases its Spring support, we'll consider adding it again.
 * The titles of the xref:dev-services:lgtm.adoc#_grafana_dashboards[Grafana LGTM dashboards] that come in a version for each metrics convention now name it, such as "JVM (Micrometer)" and "JVM (OpenTelemetry)". When applications following different conventions share the Dev Service, Grafana lists both versions, which previously had the same title.
 
+== Testcontainers
+
+* The containers that the Langfuse, OpenLIT, and Unleash containers start alongside them, such as PostgreSQL and ClickHouse, now have network aliases of their own, so that several instances can share a network without reaching each other's databases. Reused containers keep the fixed aliases, such as `openlit-clickhouse`. Learn more about xref:testcontainers:index.adoc#_services_with_several_containers[Services with Several Containers].
+
 == Full Changelog
 
 The https://github.com/arconia-io/arconia/releases[release notes] on GitHub list every change and bug fix of this release.
