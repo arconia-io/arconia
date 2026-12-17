@@ -50,6 +50,17 @@ class DevServicesLoggingEnvironmentPostProcessorTests {
     }
 
     @Test
+    void whenDevServicesAreDisabledThenTestcontainersLogsAreLeftAsTheyAre() {
+        System.setProperty(BootstrapMode.SYSTEM_PROPERTY, "dev");
+        environment.getPropertySources().addFirst(new MapPropertySource("application",
+                Map.of("arconia.dev.services.enabled", "false")));
+
+        postProcessor.postProcessEnvironment(environment, new SpringApplication());
+
+        assertThat(environment.getProperty("logging.level.org.testcontainers")).isNull();
+    }
+
+    @Test
     void whenTheApplicationSetsTheLevelThenItIsKept() {
         System.setProperty(BootstrapMode.SYSTEM_PROPERTY, "dev");
         environment.getPropertySources().addFirst(new MapPropertySource("application",

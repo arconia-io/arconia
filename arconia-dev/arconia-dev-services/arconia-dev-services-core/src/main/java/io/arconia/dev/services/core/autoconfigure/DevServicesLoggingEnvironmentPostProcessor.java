@@ -19,9 +19,9 @@ import io.arconia.core.bootstrap.BootstrapMode;
  * written by the {@code tc} loggers, stay, since they're the only sign of progress while an
  * image is pulled.
  * <p>
- * The level is a default: it only applies when the application doesn't set one for
- * {@value #LOGGER_PROPERTY} itself. It runs after the application configuration is loaded, so
- * that it can tell, and before Spring Boot applies the logging levels.
+ * The level is a default property: it only applies when the dev services are enabled and the
+ * application doesn't set {@value #LOGGER_PROPERTY} itself. It runs after the application
+ * configuration is loaded, so that it can tell, and before Spring Boot applies the logging levels.
  */
 class DevServicesLoggingEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
 
@@ -29,12 +29,18 @@ class DevServicesLoggingEnvironmentPostProcessor implements EnvironmentPostProce
 
     static final String LEVEL = "WARN";
 
+    private static final String ENABLED_PROPERTY = GlobalDevServicesProperties.CONFIG_PREFIX + ".enabled";
+
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
         if (BootstrapMode.detect() != BootstrapMode.DEV) {
             return;
         }
-        if (Binder.get(environment).bind(LOGGER_PROPERTY, String.class).isBound()) {
+        Binder binder = Binder.get(environment);
+        if (!binder.bind(ENABLED_PROPERTY, Boolean.class).orElse(true)) {
+            return;
+        }
+        if (binder.bind(LOGGER_PROPERTY, String.class).isBound()) {
             return;
         }
         DefaultPropertiesPropertySource.addOrMerge(Map.of(LOGGER_PROPERTY, LEVEL), environment.getPropertySources());
