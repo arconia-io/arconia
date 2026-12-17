@@ -1,6 +1,6 @@
 = Testcontainers
 
-Arconia provides https://testcontainers.com[Testcontainers] modules for services that have no actively maintained Testcontainers module. They are plain Testcontainers modules: you can use them in any Java project, with or without Spring Boot, and without the rest of Arconia.
+Arconia provides https://testcontainers.com[Testcontainers] modules for services that have no actively maintained Testcontainers module, or none that follows the releases of Testcontainers. They are plain Testcontainers modules: you can use them in any Java project, with or without Spring Boot, and without the rest of Arconia.
 
 include::ROOT:partial$incubating.adoc[]
 
@@ -86,7 +86,7 @@ class RedisTests {
 }
 ----
 
-The page of each module describes what its container provides and how to configure it.
+Each container is in the `io.arconia.testcontainers.<module>` package, such as `io.arconia.testcontainers.redis.RedisContainer`. A community module can have a container with the same name, so check the import your IDE suggests. The page of each module describes what its container provides and how to configure it.
 
 == Images with Other Names
 
@@ -103,11 +103,11 @@ var redis = new RedisContainer(DockerImageName.parse("registry.example.com/redis
 Langfuse, OpenLIT, and Unleash need other services to run, such as a database. Their containers start those services too, in containers of their own, and stop them when they stop, so you work with a single container in your code. A few things follow from that:
 
 * The images of the supporting containers are set on the main container, via methods such as `withPostgresImage()`, and can have any name.
-* The startup timeout set via `withStartupTimeout()` applies to each of the containers in turn.
+* The startup timeout set via `withStartupTimeout()` applies to each of the containers separately, so the whole start can take longer.
 * All the containers join the network set via `withNetwork()`. Without one, the main container creates a network for them and removes it when it stops. The supporting containers get network aliases of their own, so several instances can share a network. Reused ones keep fixed aliases instead, which Testcontainers needs to find them again.
 * The containers are started and removed as one. If any of them fails to start, all of them are removed, so that the next run starts fresh containers.
 
-With `withReuse(true)`, and reuse enabled in the Testcontainers configuration (`testcontainers.reuse.enable=true` in `~/.testcontainers.properties`), the supporting containers are reused too, and keep running after your tests end. Unless you set a network, they join a named one that stays after they stop, so that they find it again on the next run. A failed start still removes all of them, the reused ones and their data included. When you change the image of the service, the next run starts it in a new container next to the previous one, with the same supporting containers: remove the containers of the previous version, and the network once you no longer need it.
+With `withReuse(true)`, and reuse enabled in the Testcontainers configuration (`testcontainers.reuse.enable=true` in `~/.testcontainers.properties`), the supporting containers are reused too, and keep running after your tests end. Unless you set a network, they join a named one that stays after they stop, so that they find it again on the next run. A failed start still removes all of them, the reused ones and their data included. When you change the image or the configuration of the service, such as an environment variable, the next run starts it in a new container next to the previous one, with the same supporting containers: remove the previous containers, and the network once you no longer need it. Don't start two reused instances at the same time, such as from two test runs in parallel: Testcontainers doesn't coordinate them, so each can start supporting containers of its own, under the same aliases.
 
 == Spring Boot Service Connections
 
@@ -125,5 +125,7 @@ public class TestcontainersConfiguration {
     }
 }
 ----
+
+Then import the configuration in your tests, via `@Import(TestcontainersConfiguration.class)` on a `@SpringBootTest` class.
 
 TIP: The xref:dev-services:index.adoc[Arconia Dev Services] run the same containers in a Spring Boot application with no code, both in dev mode and in tests, and connect the application to them.

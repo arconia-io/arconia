@@ -22,7 +22,7 @@ The container accepts the image under both of its names, `langfuse/langfuse` and
 Langfuse accepts traces via OTLP with the HTTP/Protobuf protocol, at `getOtlpHttpUrl()` followed by `/v1/traces`. Send two headers with each request:
 
 * `Authorization`, with the value returned by `getBasicAuthHeader()`, which is built from the API keys of the Langfuse project.
-* `x-langfuse-ingestion-version`, with the value `4`, which Langfuse requires from OpenTelemetry exporters. Both are available as constants: `OTLP_INGESTION_VERSION_HEADER` and `OTLP_INGESTION_VERSION`.
+* `x-langfuse-ingestion-version`, with the value `4`, which selects the current ingestion of OpenTelemetry data in Langfuse. Both are available as constants: `OTLP_INGESTION_VERSION_HEADER` and `OTLP_INGESTION_VERSION`.
 
 [NOTE]
 ====
@@ -37,7 +37,7 @@ Langfuse redirects to the URL in its `NEXTAUTH_URL` environment variable, `http:
 
 === Customizing Langfuse
 
-Override the organization, the project, the user, and any other https://langfuse.com/self-hosting/configuration[Langfuse configuration] via environment variables, which apply to both the Langfuse web application and the worker. For example, set the API keys of the project.
+Langfuse starts with its telemetry turned off, and processes the ingested traces after 1 second instead of 15, so that they show up right away. Override them, the organization, the project, the user, and any other https://langfuse.com/self-hosting/configuration[Langfuse configuration] via environment variables, which apply to both the Langfuse web application and the worker. For example, set the API keys of the project.
 
 [source,java]
 ----

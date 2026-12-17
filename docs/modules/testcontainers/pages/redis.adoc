@@ -15,7 +15,7 @@ var redis = new RedisContainer("redis:latest");
 redis.start();
 ----
 
-Redis accepts connections at `getRedisUrl()`, or on the port returned by `getRedisPort()`. The container is ready once Redis answers on that port.
+Redis accepts connections at `getRedisUrl()`, or on the port returned by `getRedisPort()`. The container is ready once Redis answers on that port, which it waits up to 60 seconds for. Change it via `withStartupTimeout()`.
 
 == Spring Boot Service Connections
 

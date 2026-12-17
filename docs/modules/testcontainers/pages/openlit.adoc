@@ -17,7 +17,7 @@ openLit.start();
 
 === Sending Telemetry
 
-OpenLIT accepts logs, metrics, and traces via OTLP, with the HTTP/Protobuf protocol at `getOtlpHttpUrl()` and the gRPC protocol at `getOtlpGrpcUrl()`.
+OpenLIT accepts logs, metrics, and traces via OTLP, with the HTTP/Protobuf protocol at `getOtlpHttpUrl()` followed by the path of each signal, such as `/v1/traces`, and with the gRPC protocol at `getOtlpGrpcUrl()`.
 
 === Accessing the UI
 
@@ -27,6 +27,16 @@ The UI is available at `getOpenLitUrl()`, where you're signed in automatically w
 ----
 var openLit = new OpenLitContainer("ghcr.io/openlit/openlit:latest")
         .withEnv("DEMO_ACCOUNT_EMAIL", "");
+----
+
+=== Customizing OpenLIT
+
+OpenLIT starts with its telemetry turned off. Override it and any other OpenLIT configuration via environment variables. For example, let OpenLIT call a model running on your machine, such as for its evaluations, which it doesn't allow by default.
+
+[source,java]
+----
+var openLit = new OpenLitContainer("ghcr.io/openlit/openlit:latest")
+        .withEnv("OPENLIT_ALLOW_PRIVATE_MODEL_ENDPOINTS", "true");
 ----
 
 === ClickHouse and Startup

@@ -15,9 +15,13 @@ var phoenix = new PhoenixContainer("arizephoenix/phoenix:latest");
 phoenix.start();
 ----
 
-Phoenix accepts traces via OTLP, with the HTTP/Protobuf protocol at `getOtlpHttpUrl()` and the gRPC protocol at `getOtlpGrpcUrl()`. The UI is available at `getPhoenixUrl()`.
+=== Sending Traces
 
-The container is ready once Phoenix has started and can reach its database, which it waits up to 2 minutes for. Change it via `withStartupTimeout()`.
+Phoenix accepts traces via OTLP, with the HTTP/Protobuf protocol at `getOtlpHttpUrl()` followed by `/v1/traces`, and with the gRPC protocol at `getOtlpGrpcUrl()`.
+
+=== Accessing the UI
+
+The UI is available at `getPhoenixUrl()`, with no sign-in.
 
 === Customizing Phoenix
 
@@ -28,6 +32,10 @@ Phoenix starts without authentication and with the telemetry of its UI turned of
 var phoenix = new PhoenixContainer("arizephoenix/phoenix:latest")
         .withEnv("PHOENIX_DEFAULT_RETENTION_POLICY_DAYS", "7");
 ----
+
+=== Startup
+
+The container is ready once Phoenix has started and can reach its database, which it waits up to 2 minutes for. Change it via `withStartupTimeout()`.
 
 == Spring Boot Service Connections
 

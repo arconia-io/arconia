@@ -105,8 +105,8 @@ public class LangfuseContainer extends GenericContainer<LangfuseContainer> {
     public static final String OTLP_PATH = "/api/public/otel";
 
     /**
-     * Name of the header that Langfuse requires from OpenTelemetry exporters, with the value
-     * {@link #OTLP_INGESTION_VERSION}.
+     * Name of the header that selects the current ingestion of OpenTelemetry data in Langfuse, with
+     * the value {@link #OTLP_INGESTION_VERSION}.
      */
     public static final String OTLP_INGESTION_VERSION_HEADER = "x-langfuse-ingestion-version";
 

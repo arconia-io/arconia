@@ -109,7 +109,7 @@ arconia.otel.exporter.otlp.headers[x-langfuse-ingestion-version]=4
 ----
 ======
 
-For the US region of Langfuse Cloud, use `https://us.cloud.langfuse.com/api/public/otel` as the endpoint. Langfuse requires the `x-langfuse-ingestion-version` header from OpenTelemetry exporters.
+For the US region of Langfuse Cloud, use `https://us.cloud.langfuse.com/api/public/otel` as the endpoint. The `x-langfuse-ingestion-version` header selects the current ingestion of OpenTelemetry data in Langfuse.
 
 Alternatively, you can use the standard OpenTelemetry environment variables:
 

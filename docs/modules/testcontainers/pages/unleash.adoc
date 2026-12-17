@@ -17,7 +17,11 @@ unleash.start();
 
 === Connecting to Unleash
 
-Applications connect to the Unleash API at `getApiUrl()`. Unleash runs without authentication, so the API needs no token. To require one, set the `AUTH_TYPE` environment variable to the authentication you want, as described in the Unleash documentation.
+Applications connect to the Unleash API at `getApiUrl()`. Unleash runs without authentication, so the API needs no token.
+
+=== Accessing the UI
+
+The UI is available at `getUnleashUrl()`, with no sign-in.
 
 === Creating Flags at Startup
 
@@ -33,9 +37,15 @@ The flags are created in the `default` project and the `development` environment
 
 To get such a file, define your flags in the UI and export them from there.
 
-=== Accessing the UI
+=== Customizing Unleash
 
-The UI is available at `getUnleashUrl()`, with no sign-in.
+Unleash starts without authentication, and with its version check and its telemetry turned off. Override them and any other https://docs.getunleash.io/using-unleash/deploy/configuring-unleash[Unleash configuration] via environment variables, such as `AUTH_TYPE` for the authentication. For example, get more detailed logs from Unleash.
+
+[source,java]
+----
+var unleash = new UnleashContainer("unleashorg/unleash-server:latest")
+        .withEnv("LOG_LEVEL", "debug");
+----
 
 === PostgreSQL and Startup
 
@@ -51,8 +61,6 @@ Since Unleash prepares its database at startup, the container waits up to 2 minu
 
 With reuse, and unless you set a network, the containers join the `arconia-unleash` network. Learn more about networks, reuse, and failed starts in xref:index.adoc#_services_with_several_containers[Services with Several Containers].
 
-Unleash also starts with its version check and its telemetry turned off. To turn them on, set the `CHECK_VERSION` and `SEND_TELEMETRY` environment variables to `true`.
-
 == Spring Boot Service Connections
 
 With the xref:openfeature:unleash-provider.adoc[Arconia OpenFeature provider for Unleash], the application gets its feature flags from an `UnleashContainer` bean annotated with `@ServiceConnection` (see xref:index.adoc#_spring_boot_service_connections[Spring Boot Service Connections]).
@@ -65,5 +73,7 @@ UnleashContainer unleashContainer() {
     return new UnleashContainer("unleashorg/unleash-server:latest");
 }
 ----
+
+The service connection sends no API token, so keep the authentication of Unleash turned off when you use it.
 
 TIP: In Spring Boot applications, the xref:dev-services:unleash.adoc[Unleash Dev Service] runs this container with no code and connects the application to it.

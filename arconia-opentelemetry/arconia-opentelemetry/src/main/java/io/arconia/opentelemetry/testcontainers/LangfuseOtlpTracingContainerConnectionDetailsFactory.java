@@ -42,8 +42,8 @@ class LangfuseOtlpTracingContainerConnectionDetailsFactory
         }
 
         /**
-         * Langfuse authenticates OTLP requests with the API keys of the project, and requires the
-         * ingestion version header from OpenTelemetry exporters.
+         * Langfuse authenticates OTLP requests with the API keys of the project, and the ingestion
+         * version header selects its current ingestion of OpenTelemetry data.
          */
         @Override
         public Map<String, String> getHeaders() {
