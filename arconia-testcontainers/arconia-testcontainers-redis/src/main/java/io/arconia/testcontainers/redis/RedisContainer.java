@@ -3,6 +3,7 @@ package io.arconia.testcontainers.redis;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 
@@ -16,8 +17,8 @@ import org.testcontainers.utility.DockerImageName;
 /**
  * A {@link GenericContainer} for Redis.
  * <p>
- * The container is ready once Redis accepts connections on the port mapped to the host, which can lag behind
- * the readiness of Redis itself with Docker Desktop and some Docker-in-Docker setups.
+ * The container is ready once Redis answers on the port mapped to the host, which can lag behind the readiness
+ * of Redis itself with Docker Desktop, Podman, and some Docker-in-Docker setups.
  */
 public class RedisContainer extends GenericContainer<RedisContainer> {
 
@@ -37,11 +38,11 @@ public class RedisContainer extends GenericContainer<RedisContainer> {
         super(imageName);
         imageName.assertCompatibleWith(DEFAULT_IMAGE_NAME);
         addExposedPorts(REDIS_PORT);
-        // The log message signals that Redis is ready inside the container, and the mapped port check
-        // that clients can reach it from the host.
+        // The log message signals that Redis is ready inside the container, and the ping that clients
+        // can reach it from the host.
         this.waitingFor(new WaitAllStrategy()
                 .withStrategy(Wait.forLogMessage(".*Ready to accept connections.*\\n", 1))
-                .withStrategy(new MappedPortWaitStrategy())
+                .withStrategy(new PingWaitStrategy())
                 .withStartupTimeout(DEFAULT_STARTUP_TIMEOUT));
     }
 
@@ -67,17 +68,20 @@ public class RedisContainer extends GenericContainer<RedisContainer> {
     }
 
     /**
-     * Waits until the mapped port of Redis accepts connections from the host. With Docker Desktop and
-     * some Docker-in-Docker setups, the port is published through a proxy that can lag behind the container,
-     * so clients connecting right after Redis is ready would be refused. Unlike the port check of
-     * Testcontainers, it keeps trying until the startup timeout, also on transient errors of the
-     * container runtime.
+     * Waits until Redis answers a {@code PING} on its mapped port. With Docker Desktop, Podman, and some
+     * Docker-in-Docker setups, the port is published through a proxy that accepts connections before Redis can
+     * be reached, so a successful connection alone proves nothing. Any reply counts, including an error such as
+     * {@code -NOAUTH} when Redis requires a password, since it comes from Redis. Unlike the port check of
+     * Testcontainers, it keeps trying until the startup timeout, also on transient errors of the container
+     * runtime.
      */
-    private static final class MappedPortWaitStrategy extends AbstractWaitStrategy {
+    static final class PingWaitStrategy extends AbstractWaitStrategy {
 
-        private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(1);
+        private static final Duration SOCKET_TIMEOUT = Duration.ofSeconds(1);
 
         private static final Duration RETRY_INTERVAL = Duration.ofMillis(100);
+
+        private static final byte[] PING = "PING\r\n".getBytes(StandardCharsets.US_ASCII);
 
         @Override
         protected void waitUntilReady() {
@@ -85,20 +89,28 @@ public class RedisContainer extends GenericContainer<RedisContainer> {
             int port = waitStrategyTarget.getMappedPort(REDIS_PORT);
             Instant deadline = Instant.now().plus(startupTimeout);
             while (true) {
+                IOException failure = null;
                 try (Socket socket = new Socket()) {
-                    socket.connect(new InetSocketAddress(host, port), (int) CONNECT_TIMEOUT.toMillis());
-                    return;
-                } catch (IOException ex) {
-                    if (Instant.now().isAfter(deadline)) {
-                        throw new ContainerLaunchException(
-                                "Timed out waiting for Redis to accept connections on %s:%d".formatted(host, port), ex);
+                    socket.connect(new InetSocketAddress(host, port), (int) SOCKET_TIMEOUT.toMillis());
+                    socket.setSoTimeout((int) SOCKET_TIMEOUT.toMillis());
+                    socket.getOutputStream().write(PING);
+                    // Replies start with + for a simple string, such as +PONG, or with - for an error.
+                    int reply = socket.getInputStream().read();
+                    if (reply == '+' || reply == '-') {
+                        return;
                     }
+                } catch (IOException ex) {
+                    failure = ex;
+                }
+                if (Instant.now().isAfter(deadline)) {
+                    throw new ContainerLaunchException(
+                            "Timed out waiting for Redis to answer on %s:%d".formatted(host, port), failure);
                 }
                 try {
                     Thread.sleep(RETRY_INTERVAL);
                 } catch (InterruptedException ex) {
                     Thread.currentThread().interrupt();
-                    throw new ContainerLaunchException("Interrupted while waiting for Redis to accept connections", ex);
+                    throw new ContainerLaunchException("Interrupted while waiting for Redis to answer", ex);
                 }
             }
         }
