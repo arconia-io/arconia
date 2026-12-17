@@ -2,6 +2,7 @@ package io.arconia.dev.services.core.registration;
 
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -134,19 +135,36 @@ class DevServiceRestartSupportTests {
     void whenStoppingTheKeptContainerFailsThenANewOneStillTakesItsPlace(CapturedOutput output) {
         enableDevMode();
         beanFactory.registerScope(DevServiceRestartSupport.SCOPE_NAME, restartScope);
-        RestartingContainer kept = keep(new RestartingContainer() {
-            @Override
-            public void stop() {
-                throw new IllegalStateException("connection closed");
-            }
-        });
+        RestartingContainer kept = keep(new FailingToStopContainer());
         kept.running = false;
 
         boolean retained = support.retainKeptContainer("postgres", CONTAINER_BEAN_NAME, RestartingContainer.class);
 
         assertThat(retained).isFalse();
         assertThat(restartScope.remove(CONTAINER_BEAN_NAME)).isNull();
-        assertThat(output).contains("failed to stop container").contains("connection closed");
+        assertThat(output).contains("Dev Service 'postgres': failed to stop container 3f2a9c1d7b4e (connection closed)");
+    }
+
+    @Test
+    void whenStoppingALeftOverContainerFailsThenTheWarningNamesIt(CapturedOutput output) {
+        enableDevMode();
+        beanFactory.registerScope(DevServiceRestartSupport.SCOPE_NAME, restartScope);
+        support.keepAcrossRestarts("postgres", new FailingToStopContainer());
+
+        support.retainKeptContainer("postgres", CONTAINER_BEAN_NAME, RestartingContainer.class);
+
+        assertThat(output).contains("Dev Service 'postgres': failed to stop container 3f2a9c1d7b4e (connection closed)");
+    }
+
+    @Test
+    void whenStoppingAContainerFailsAsTheApplicationExitsThenTheWarningNamesIt(CapturedOutput output) {
+        enableDevMode();
+        beanFactory.registerScope(DevServiceRestartSupport.SCOPE_NAME, restartScope);
+        support.keepAcrossRestarts("postgres", new FailingToStopContainer());
+
+        DevServiceRestartSupport.stopKeptContainers();
+
+        assertThat(output).contains("Dev Service 'postgres': failed to stop container 3f2a9c1d7b4e (connection closed)");
     }
 
     @Test
@@ -336,6 +354,27 @@ class DevServiceRestartSupportTests {
     private RestartingContainer keep(RestartingContainer container) {
         restartScope.get(CONTAINER_BEAN_NAME, () -> container);
         return container;
+    }
+
+    /**
+     * A container that fails to stop the way a Testcontainers container does: it forgets its ID
+     * before the failure is thrown.
+     */
+    static class FailingToStopContainer extends RestartingContainer {
+
+        private @Nullable String containerId = "3f2a9c1d7b4e";
+
+        @Override
+        public @Nullable String getContainerId() {
+            return containerId;
+        }
+
+        @Override
+        public void stop() {
+            containerId = null;
+            throw new IllegalStateException("connection closed");
+        }
+
     }
 
 }

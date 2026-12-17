@@ -10,6 +10,10 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 * The profile settings in the `META-INF/arconia-bootstrap.properties` file now take precedence over the default properties set with `SpringApplication.setDefaultProperties()`, which come last in Spring Boot. Learn more about the xref:core-features/profiles.adoc[Profiles].
 * When the `META-INF/arconia-bootstrap.properties` file can't be read or isn't a valid properties file, the application now fails to start with an error naming the file, as Spring Boot does for `application.properties`. Previously, an unreadable file was skipped with a warning.
 
+== Dev Services
+
+* When a Dev Service container can't be stopped, for example when the application exits or when DevTools replaces a container after a restart, the warning now names the container, so that you can find it and remove it yourself. Previously, it read `container <none>`.
+
 == Full Changelog
 
 The https://github.com/arconia-io/arconia/releases[release notes] on GitHub list every change and bug fix of this release.

@@ -122,11 +122,11 @@ final class DevServiceRestartSupport {
                         serviceName, ContainerRuntimeInfo.shortId(keptContainer.getContainerId()));
             }
             restartScope.remove(containerBeanName);
+            String containerId = ContainerRuntimeInfo.shortId(keptContainer.getContainerId());
             try {
                 release(keptContainer, isReused(keptContainer));
             } catch (Exception ex) {
-                logger.warn("Dev Service '{}': failed to stop container {} ({})",
-                        serviceName, ContainerRuntimeInfo.shortId(keptContainer.getContainerId()), ex.getMessage());
+                logger.warn("Dev Service '{}': failed to stop container {} ({})", serviceName, containerId, ex.getMessage());
             }
         }
         releaseLeftOverContainers(serviceName);
@@ -148,13 +148,12 @@ final class DevServiceRestartSupport {
             });
         }
         leftOver.forEach((container, keptContainer) -> {
-            logger.info("Dev Service '{}': stopping container {} left over from a start that failed",
-                    serviceName, ContainerRuntimeInfo.shortId(container.getContainerId()));
+            String containerId = ContainerRuntimeInfo.shortId(container.getContainerId());
+            logger.info("Dev Service '{}': stopping container {} left over from a start that failed", serviceName, containerId);
             try {
                 release(container, keptContainer.reused());
             } catch (Exception ex) {
-                logger.warn("Dev Service '{}': failed to stop container {} ({})",
-                        serviceName, ContainerRuntimeInfo.shortId(container.getContainerId()), ex.getMessage());
+                logger.warn("Dev Service '{}': failed to stop container {} ({})", serviceName, containerId, ex.getMessage());
             }
         });
     }
@@ -215,15 +214,14 @@ final class DevServiceRestartSupport {
         for (Map.Entry<GenericContainer<?>, KeptContainer> entry : kept) {
             GenericContainer<?> container = entry.getKey();
             KeptContainer keptContainer = entry.getValue();
+            String containerId = ContainerRuntimeInfo.shortId(container.getContainerId());
             try {
                 if (!keptContainer.reused()) {
-                    logger.info("Dev Service '{}': stopping container {} as the application exits",
-                            keptContainer.serviceName(), ContainerRuntimeInfo.shortId(container.getContainerId()));
+                    logger.info("Dev Service '{}': stopping container {} as the application exits", keptContainer.serviceName(), containerId);
                 }
                 release(container, keptContainer.reused());
             } catch (Exception ex) {
-                logger.warn("Dev Service '{}': failed to stop container {} ({})",
-                        keptContainer.serviceName(), ContainerRuntimeInfo.shortId(container.getContainerId()), ex.getMessage());
+                logger.warn("Dev Service '{}': failed to stop container {} ({})", keptContainer.serviceName(), containerId, ex.getMessage());
             }
         }
     }
