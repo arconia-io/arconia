@@ -5,8 +5,6 @@ Arconia knows whether your application is running during development, in tests, 
 * xref:core-features/bootstrap-mode.adoc[Bootstrap Mode] detects how the application is launched. It's the single switch that tells every Arconia feature, such as Dev Services, where the application is running.
 * xref:core-features/profiles.adoc[Profiles] activates the `dev` and `test` profiles in the matching mode, wherever you launch the application from, so you don't have to configure them in each IDE, build tool, and test class.
 
-include::ROOT:partial$incubating.adoc[]
-
 == Dependencies
 
 The other Arconia starters, the Dev Services, and the Dev UI already come with the core features. To use the core features on their own, add the Arconia Spring Boot Starter dependency to your project.

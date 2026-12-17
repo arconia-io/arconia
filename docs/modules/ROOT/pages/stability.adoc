@@ -11,7 +11,7 @@ A stable module keeps its public surface compatible as described on this page. A
 |Module |Status
 
 |xref:core-features/index.adoc[Core Features]
-|Incubating
+|Stable
 
 |xref:data:jdbc-sqlite.adoc[Data JDBC SQLite]
 |Incubating
@@ -44,10 +44,10 @@ A stable module keeps its public surface compatible as described on this page. A
 |Incubating
 |===
 
-Within a stable module, two annotations mark the exceptions in the Javadoc:
+Two annotations mark the exceptions in the Javadoc:
 
-* `@Incubating` marks an API that you can use, but that may still change in any release, like the APIs of an incubating module.
-* `@Internal` marks a type or method that is public only because other Arconia modules use it. It's not meant for your application, and it may change in any release.
+* `@Incubating` marks an API of a stable module that you can use, but that may still change in any release, like the APIs of an incubating module.
+* `@Internal` marks a type or method, in any module, that is public only because other Arconia modules use it. It's not meant for your application, and it may change in any release.
 
 == What's Covered
 

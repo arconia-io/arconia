@@ -3,6 +3,10 @@
 
 This page describes the highlights of Arconia {page-component-version}, grouped by area. When a change needs something from you, its entry says what to do. The xref:upgrading-arconia.adoc[automated upgrade] takes care of many changes for you, such as renamed modules and properties.
 
+== Core
+
+* The core features, the xref:core-features/bootstrap-mode.adoc[bootstrap mode] and its xref:core-features/profiles.adoc[profiles], are now stable. From now on, their APIs and configuration properties change only after a deprecation period. Learn more about xref:stability.adoc[Stability and Versioning].
+
 == Full Changelog
 
 The https://github.com/arconia-io/arconia/releases[release notes] on GitHub list every change and bug fix of this release.
