@@ -1,6 +1,6 @@
 .xref:index.adoc[Dev Services]
 * Guides
-** xref:guides/configuration.adoc[Configuration]
+** xref:guides/configuration.adoc[Configuring Dev Services]
 ** xref:guides/connections-and-lifecycle.adoc[Connections and Lifecycle]
 ** xref:guides/testing.adoc[Dev Services in Tests]
 ** xref:guides/reusing-dev-services.adoc[Reusing Dev Services]

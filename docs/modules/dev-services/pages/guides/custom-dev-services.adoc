@@ -169,7 +169,7 @@ The common properties are `enabled`, `image-name`, `environment`, `network-alias
 
 == Container
 
-The Dev Service runs in a Testcontainers container, which you create when registering the Dev Service (see xref:guides/custom-dev-services.adoc#_auto_configuration_and_registration[Auto-Configuration and Registration]). The container is configured from your properties when the framework creates it: the common properties (`environment`, `network-aliases`, `port`, `startup-timeout`, `resources`, `volumes`, `reuse-strategy`) are applied by Arconia, so your code must not apply them itself. What is left to you is the image from `image-name` and, optionally, the exposed ports and the wait strategy.
+The Dev Service runs in a Testcontainers container, which you create when registering the Dev Service (see xref:_auto_configuration_and_registration[Auto-Configuration and Registration]). The container is configured from your properties when the framework creates it: the common properties (`environment`, `network-aliases`, `port`, `startup-timeout`, `resources`, `volumes`, `reuse-strategy`) are applied by Arconia, so your code must not apply them itself. What is left to you is the image from `image-name` and, optionally, the exposed ports and the wait strategy.
 
 If a Testcontainers module exists for your service, use its container class directly, with the image parsed from your properties. For example:
 
@@ -254,7 +254,7 @@ Declare `before = ServiceConnectionAutoConfiguration.class` on the auto-configur
 
 The `container(...)` call declares the container type and how to create an instance, which the framework then configures and starts. The `port(...)` call declares the container port of the main service, which the common `port` property binds to a fixed port on the host when a user sets it. Each `additionalPort(...)` call declares another container port together with the host port a property of your own binds it to; a value of `0`, the default of such a property, binds nothing and the port is published on a random available port.
 
-FancyDB has no Spring Boot integration, so the example connects the application through a property of the FancyDB client, `acme.fancydb.url` (see xref:guides/custom-dev-services.adoc#_wiring_the_application_to_the_service[Wiring the Application to the Service]). For a service Spring Boot supports, such as one running in a `PostgreSQLContainer`, leave the property out: Spring Boot connects the application through its service connection.
+FancyDB has no Spring Boot integration, so the example connects the application through a property of the FancyDB client, `acme.fancydb.url` (see xref:_wiring_the_application_to_the_service[Wiring the Application to the Service]). For a service Spring Boot supports, such as one running in a `PostgreSQLContainer`, leave the property out: Spring Boot connects the application through its service connection.
 
 [IMPORTANT]
 ====
@@ -265,7 +265,7 @@ A few rules apply to the registration. Where they can be checked, the applicatio
 * The documentation and the icon are optional. Set `documentation` to the URL of the documentation of your Dev Service, and `icon` to the name of an icon of the https://lucide.dev/icons[Lucide] icon set, such as `database`. Developer tooling such as the Arconia Dev UI links to the first and shows the second. The Arconia Dev UI also links to the configuration properties of your Dev Service, which it finds from the prefix of your properties class.
 * The `port` property can only be set for a Dev Service declaring its container port with `port(...)`. Otherwise, the property would be silently ignored, so the application fails to start instead.
 * The common properties must return a value: a properties class returning `null` for one of them is reported by property name at startup.
-* Links (see xref:guides/custom-dev-services.adoc#_exposing_links[Exposing Links]) are resolved as `http://` URLs.
+* Links (see xref:_exposing_links[Exposing Links]) are resolved as `http://` URLs.
 ====
 
 Finally, register the auto-configuration in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`:

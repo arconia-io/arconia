@@ -57,7 +57,7 @@ To keep your test suite fast:
 
 * Put the configuration your tests share in an `application-test.yml` file or a common base class, rather than on individual test classes.
 * Start the containers in parallel with `spring.testcontainers.beans.startup=parallel` (see xref:guides/connections-and-lifecycle.adoc#_startup_sequence[Startup Sequence]).
-* Limit how many contexts, and so how many sets of containers, are kept alive at once with the `spring.test.context.cache.maxSize` property.
+* Limit how many contexts, and so how many sets of containers, are kept alive at once with the `spring.test.context.cache.maxSize` property. Spring reads it before any application configuration, so set it as a JVM system property or in a `spring.properties` file at the root of the test classpath, such as `src/test/resources/spring.properties`.
 
 == Configuring Dev Services for Tests
 
@@ -90,7 +90,7 @@ Some settings work differently in tests:
 
 * Fixed ports. Every test context starts its own container, and a second container can't bind the same port. Set fixed ports in `application-dev.yml`, so that they only apply in dev mode (see xref:guides/configuration.adoc#_fixed_ports[Fixed Ports]).
 * Reuse. The reuse strategies only apply in dev mode, so tests always start their own containers (see xref:guides/reusing-dev-services.adoc[Reusing Dev Services]).
-* Initialization scripts. To load test data only in tests, put the scripts of a database Dev Service in `src/test/resources` instead of `src/main/resources` (see, for example, xref:postgresql.adoc[PostgreSQL]).
+* Initialization scripts. To load test data only in tests, put the scripts of a database Dev Service in `src/test/resources`, and set `init-script-paths` in `application-test.yml`, since the scripts aren't on the classpath in dev mode (see, for example, xref:postgresql.adoc[PostgreSQL]).
 
 == Observability Dev Services in Tests
 

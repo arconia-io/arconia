@@ -27,7 +27,7 @@ Every Dev Service has its properties under the `arconia.dev.services.<service-na
 
 | `arconia.dev.services.<service-name>.port`
 | `0`
-| Fixed port for exposing the primary service port to the host. When it's 0 (default), a random available port is assigned dynamically.
+| Fixed port for exposing the container's main service to the host. When it's 0 (default), a random available port is assigned dynamically.
 
 | `arconia.dev.services.<service-name>.resources`
 | `[]`
@@ -188,7 +188,7 @@ arconia.dev.services.lgtm.reuse-strategy=none # <3>
 ----
 @Bean
 GenericContainer<?> daprContainer(Network devServicesNetwork) {
-    return new GenericContainer<>("daprio/daprd:latest")
+    return new GenericContainer<>("daprio/daprd")
             .withNetwork(devServicesNetwork)
             .withNetworkAliases("dapr");
 }
@@ -204,7 +204,7 @@ For example, to change the wait strategy of the PostgreSQL Dev Service, which us
 
 [source,java]
 ----
-@Configuration(proxyBeanMethods = false)
+@AutoConfiguration
 public class DevServicesConfiguration {
 
     @Bean

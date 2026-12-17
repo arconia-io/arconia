@@ -1,0 +1,7 @@
+[TIP]
+====
+With Spring Boot OpenTelemetry, two settings let the Dev Service show all the telemetry of your application while you develop it:
+
+* Logs are exported through the OpenTelemetry appender for Logback or Log4j2, which you add and configure yourself (see https://docs.spring.io/spring-boot/reference/actuator/loggers.html#actuator.loggers.opentelemetry[OpenTelemetry Logging] in the Spring Boot documentation).
+* Spring Boot records 10% of the traces by default. Set `management.tracing.sampling.probability` to `1.0` in `application-dev.yml` to record all of them in dev mode (see https://docs.spring.io/spring-boot/reference/actuator/tracing.html#actuator.micrometer-tracing.sampling[Sampling]).
+====

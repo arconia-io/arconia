@@ -30,8 +30,8 @@ To have the logs of a container in the application log instead, attach a log con
 
 [source,java]
 ----
-@Configuration(proxyBeanMethods = false)
-class ContainerLogsConfiguration {
+@AutoConfiguration
+public class ContainerLogsConfiguration {
 
     @Bean
     DevServiceContainerCustomizer<GenericContainer<?>> containerLogs() {
@@ -72,7 +72,7 @@ docker ps --filter label=io.arconia.dev-service.name
 docker ps --filter label=io.arconia.dev-service.name=rabbitmq
 ----
 
-To stop and remove all the Dev Service containers left running, including the ones kept by the `testcontainers` strategy:
+To stop and remove all the Dev Service containers left running, including the ones kept by the `testcontainers` strategy, stop your applications first, since the command also removes the containers they use, then run:
 
 [source,shell]
 ----

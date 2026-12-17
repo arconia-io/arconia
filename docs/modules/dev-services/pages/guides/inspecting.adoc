@@ -28,7 +28,7 @@ The following lines show a container started by another application, a container
 ...i.a.d.s.startup  : Dev Service 'redis' is ready in container 5e8d2b7f0c13 (redis, localhost:<port>, reuse-strategy: none ('testcontainers' requires reuse to be enabled in the Testcontainers configuration (testcontainers.reuse.enable=true in ~/.testcontainers.properties or TESTCONTAINERS_REUSE_ENABLE=true)))
 ----
 
-The links are declared by each Dev Service and resolved against the container it runs in, whether the application started it or discovered it. They point to the endpoints you use yourself, from a browser or a tool. The endpoints the application is connected to automatically, such as the ones receiving its telemetry, are not among them. The same information is available programmatically through the `devservices` actuator endpoint (see xref:guides/inspecting.adoc#_actuator[Actuator]), for each service under a `links` list of `label` and `url`, together with all the host ports the container publishes.
+The links are declared by each Dev Service and resolved against the container it runs in, whether the application started it or discovered it. They point to the endpoints you use yourself, from a browser or a tool. The endpoints the application is connected to automatically, such as the ones receiving its telemetry, are not among them. The same information is available programmatically through the `devservices` actuator endpoint (see xref:_actuator[Actuator]), for each service under a `links` list of `label` and `url`, together with all the host ports the container publishes.
 
 The messages are written by the `io.arconia.dev.services.startup` logger. In dev mode, Testcontainers only adds a few lines about each container next to them. To keep only the Arconia messages, see xref:guides/troubleshooting.adoc#_quieting_the_testcontainers_logs[Quieting the Testcontainers Logs].
 
@@ -171,6 +171,6 @@ The endpoint provides visibility into container IDs, image names, port mappings,
 
 The `state` field is the lifecycle state of the container as defined by the Docker Engine API (`created`, `running`, `paused`, `restarting`, `removing`, `exited`, or `dead`), suitable for programmatic checks. The `status` field is the human-readable description the container runtime provides for that state, such as `Up About 67 minutes` or `Exited (0) 2 minutes ago`.
 
-The `links` field lists the links the Dev Service exposes, such as management consoles (see xref:guides/inspecting.adoc#_startup_feedback[Startup Feedback]). A Dev Service that other applications can discover also carries the `io.arconia.dev-service.discoverable` and `io.arconia.dev-service.owner` labels.
+The `links` field lists the links the Dev Service exposes, such as management consoles (see xref:_startup_feedback[Startup Feedback]). A Dev Service that other applications can discover also carries the `io.arconia.dev-service.discoverable` and `io.arconia.dev-service.owner` labels.
 
 The `origin` field indicates whether the Dev Service runs in a container managed by this application (`MANAGED`) or in a container started by another application and discovered by this one (`DISCOVERED`).

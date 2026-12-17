@@ -106,7 +106,7 @@ public class TestcontainersConfiguration {
     @ServiceConnection
     @RestartScope // with DevTools
     PostgreSQLContainer postgresContainer() {
-        return new PostgreSQLContainer("postgres:latest");
+        return new PostgreSQLContainer("postgres");
     }
 }
 ----
@@ -174,7 +174,7 @@ Both approaches work alongside each other, allowing smooth transitions without d
 
 [NOTE]
 ====
-Coexistence is per service. While you keep your own `@ServiceConnection` container or `ConnectionDetails` bean for a service, as in the example above, disable the corresponding Arconia Dev Service with its `enabled` property (see xref:guides/connections-and-lifecycle.adoc#_service_connections[Service Connections]). Once you adopt the Arconia Dev Service for a given service, remove your own container definition for that same service.
+Coexistence is per service. While you keep your own `@ServiceConnection` container or `ConnectionDetails` bean for a service, as in the example above, disable the corresponding Arconia Dev Service with its `enabled` property (see xref:guides/connections-and-lifecycle.adoc#_when_the_application_has_its_own_connection[When the Application Has Its Own Connection]). Once you adopt the Arconia Dev Service for a given service, remove your own container definition for that same service.
 ====
 
 == Feature Comparison
@@ -264,4 +264,4 @@ Programmatic control via `DevServiceContainerCustomizer` beans for advanced scen
 
 == Spring Boot Docker Compose
 
-Arconia Dev Services and https://docs.spring.io/spring-boot/reference/features/dev-services.html#features.dev-services.docker-compose[Spring Boot Docker Compose] can be used in the same application. Spring Boot starts the services of the Compose file and provides their `ConnectionDetails` before the Dev Services are registered, so for a service that the Compose file also provides, the application connects to the Compose one. The Dev Service for that service still runs, and the startup message says that the application doesn't connect to it (see xref:guides/connections-and-lifecycle.adoc#_service_connections[Service Connections]). In tests, Spring Boot skips Docker Compose by default, so the Dev Services provide every service. To settle on one of the two for a given service, disable the Dev Service with its `enabled` property, or disable Spring Boot Docker Compose with `spring.docker.compose.enabled=false`.
+Arconia Dev Services and https://docs.spring.io/spring-boot/reference/features/dev-services.html#features.dev-services.docker-compose[Spring Boot Docker Compose] can be used in the same application. Spring Boot starts the services of the Compose file and provides their `ConnectionDetails` before the Dev Services are registered, so for a service that the Compose file also provides, the application connects to the Compose one. The Dev Service for that service still runs, and the startup message says that the application doesn't connect to it (see xref:guides/connections-and-lifecycle.adoc#_when_the_application_has_its_own_connection[When the Application Has Its Own Connection]). In tests, Spring Boot skips Docker Compose by default, so the Dev Services provide every service. To settle on one of the two for a given service, disable the Dev Service with its `enabled` property, or disable Spring Boot Docker Compose with `spring.docker.compose.enabled=false`.

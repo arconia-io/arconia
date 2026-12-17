@@ -8,6 +8,8 @@ It works with the following libraries, which export OpenTelemetry data over OTLP
 * xref:opentelemetry:index.adoc[Arconia OpenTelemetry] (`arconia-opentelemetry-spring-boot-starter`)
 * https://docs.spring.io/spring-boot/reference/actuator/observability.html#actuator.observability.opentelemetry[Spring Boot OpenTelemetry] (`spring-boot-starter-opentelemetry`)
 
+include::partial$spring-boot-opentelemetry.adoc[]
+
 The Dev Service provides the connection details of the library your application uses, both when the application starts the container and when it connects to an OpenTelemetry Collector Dev Service started by another application. For a library without Spring Boot connection details, such as the https://opentelemetry.io/docs/zero-code/java/agent/[OpenTelemetry Java agent], bind the OTLP ports of the Dev Service to fixed ports on the host with the `port` (OTLP over HTTP) and `otlp-grpc-port` properties, and point the library to them. For example, with `arconia.dev.services.{service-name}.port=4318`, the OpenTelemetry Java agent sends its data to the Dev Service with its default configuration.
 
 [NOTE]
