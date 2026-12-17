@@ -23,7 +23,6 @@
 ** Event Brokers
 *** xref:artemis.adoc[Artemis]
 *** xref:kafka.adoc[Kafka]
-*** xref:pulsar.adoc[Pulsar]
 *** xref:rabbitmq.adoc[RabbitMQ]
 ** Observability
 *** xref:lgtm.adoc[Grafana LGTM]

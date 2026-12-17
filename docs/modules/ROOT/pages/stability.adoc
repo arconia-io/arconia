@@ -17,7 +17,7 @@ A stable module keeps its public surface compatible as described on this page. A
 |Incubating
 
 |xref:dev-services:index.adoc[Dev Services]
-|Stable, except the xref:dev-services:pulsar.adoc[Apache Pulsar] Dev Service, which is incubating
+|Stable
 
 |xref:dev-ui:index.adoc[Dev UI]
 |Incubating
