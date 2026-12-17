@@ -39,18 +39,11 @@ class UnleashContainerIT {
                 tempDir.resolve("unleash-import.json"));
         Files.setPosixFilePermissions(importFile, PosixFilePermissions.fromString("rw-------"));
         try (var container = new UnleashContainer(IMAGE).withPostgresImage(POSTGRES_IMAGE)
-                .withImportFile(MountableFile.forHostPath(importFile))
-                .withEnv("CHECK_VERSION", "true")) {
+                .withImportFile(MountableFile.forHostPath(importFile))) {
             container.start();
             assertThat(container.getCurrentContainerInfo().getState().getStatus()).isEqualTo("running");
             assertThat(container.getUnleashUrl()).startsWith("http://");
             assertThat(container.getApiUrl()).isEqualTo(container.getUnleashUrl() + "/api");
-
-            // User-provided environment variables take precedence over the container defaults.
-            assertThat(container.getEnvMap())
-                    .containsEntry("CHECK_VERSION", "true")
-                    .containsEntry("AUTH_TYPE", "none")
-                    .containsEntry("SEND_TELEMETRY", "false");
 
             var request = HttpRequest.newBuilder(URI.create(container.getApiUrl() + "/client/features")).GET().build();
             var response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
@@ -93,6 +86,22 @@ class UnleashContainerIT {
             var response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
             assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
             assertThat(response.body()).doesNotContain("\"book-management\"");
+        }
+    }
+
+    @Test
+    void userEnvironmentTakesPrecedenceOverDefaults() {
+        try (var container = new UnleashContainer(IMAGE).withPostgresImage(POSTGRES_IMAGE)
+                .withEnv("CHECK_VERSION", "true")
+                // The defaults are applied before Unleash is created, so it never runs and never checks its version.
+                .withCreateContainerCmdModifier(cmd -> {
+                    throw new IllegalStateException("Simulated failure");
+                })) {
+            assertThatThrownBy(container::start).isInstanceOf(ContainerLaunchException.class);
+            assertThat(container.getEnvMap())
+                    .containsEntry("CHECK_VERSION", "true")
+                    .containsEntry("AUTH_TYPE", "none")
+                    .containsEntry("SEND_TELEMETRY", "false");
         }
     }
 
