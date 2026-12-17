@@ -51,8 +51,11 @@ NOTE: The mode-specific profiles become active profiles, so, as in Spring Boot, 
 
 You can choose which profiles each mode activates. For example, your team may use a `local` profile instead of `dev` for the configuration to use during development.
 
+Since the profiles are activated before the application configuration is loaded, the profile settings can't go in `application.yml` or `application.properties`. Arconia logs a warning at startup when it finds them there, since the value would otherwise be ignored. Put them in the <<The Bootstrap Configuration File,bootstrap configuration file>> instead, or set them <<Other Locations,where you launch the application>>.
+
 Each mode has its own property, `arconia.bootstrap.profiles.dev` and `arconia.bootstrap.profiles.test`. It accepts a list of profiles, which replaces the default:
 
+.src/main/resources/META-INF/arconia-bootstrap.properties
 [source,properties]
 ----
 arconia.bootstrap.profiles.dev=dev,local
@@ -60,36 +63,39 @@ arconia.bootstrap.profiles.dev=dev,local
 
 To activate no profile in one of the modes while keeping the other, set its property to an empty value:
 
+.src/main/resources/META-INF/arconia-bootstrap.properties
 [source,properties]
 ----
 arconia.bootstrap.profiles.test=
 ----
 
-Since the profiles must be activated before the application configuration is loaded, the profile settings cannot be defined in regular application configuration files like `application.yml`. They are supported in the following locations, in decreasing order of precedence:
-
-* command line arguments (for example, `--arconia.bootstrap.profiles.dev=local`);
-* JVM system properties (for example, `-Darconia.bootstrap.profiles.dev=local`);
-* environment variables (for example, `ARCONIA_BOOTSTRAP_PROFILES_DEV=local`);
-* the `META-INF/arconia-bootstrap.properties` file.
-
-If any of these properties is found in the application configuration, Arconia logs a warning at startup, since the value would otherwise be silently ignored.
-
 === The Bootstrap Configuration File
 
-For team conventions that should be checked in with the application, you can create a `META-INF/arconia-bootstrap.properties` file in your classpath (for example, `src/main/resources/META-INF/arconia-bootstrap.properties`):
-
-[source,properties]
-----
-arconia.bootstrap.profiles.dev=local
-arconia.bootstrap.profiles.test=integration
-----
-
-The file uses the Java Properties format. Keep in mind that:
+For team conventions that should be checked in with the application, create a `META-INF/arconia-bootstrap.properties` file in your classpath, usually in `src/main/resources`, as in the examples above. The file uses the Java Properties format. Keep in mind that:
 
 * It supports only the profile settings listed on this page. Any other property in it is ignored, and Arconia logs a warning.
 * The xref:core-features/bootstrap-mode.adoc[bootstrap mode] itself cannot be set in it, since the file is checked in with the application, whereas the mode describes how the application is launched.
 * It's read before the application configuration is loaded, so there are no profile-specific variants of it.
 * When multiple files are present, the first one found on the classpath is used. For example, a file in `src/test/resources` takes precedence over the one in `src/main/resources` when running tests.
+
+=== Other Locations
+
+You can also set the profile settings where you launch the application. In decreasing order of precedence, they're read from:
+
+* command line arguments (for example, `--arconia.bootstrap.profiles.dev=local`);
+* JVM system properties (for example, `-Darconia.bootstrap.profiles.dev=local`);
+* environment variables (for example, `ARCONIA_BOOTSTRAP_PROFILES_DEV=local`);
+* the bootstrap configuration file.
+
+In a test, the test properties take precedence over all of them. For example, to activate the `integration` profile instead of `test` for a single test class:
+
+[source,java]
+----
+@SpringBootTest(properties = "arconia.bootstrap.profiles.test=integration")
+class OrderIntegrationTests {
+    // ...
+}
+----
 
 == Disabling the Automatic Activation
 

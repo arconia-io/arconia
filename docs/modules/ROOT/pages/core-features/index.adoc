@@ -7,7 +7,7 @@ Arconia knows whether your application is running during development, in tests, 
 
 == Dependencies
 
-The other Arconia starters, the Dev Services, and the Dev UI already come with the core features. To use the core features on their own, add the Arconia Spring Boot Starter dependency to your project.
+The Arconia modules that need the core features already bring them. To use the core features on their own, add the Arconia Spring Boot Starter dependency to your project.
 
 [tabs]
 ======
@@ -35,4 +35,4 @@ include::ROOT:partial$bom.adoc[]
 
 == Checking the Arconia Version
 
-To find out which version of Arconia your application runs on, call `ArconiaVersion.getVersion()` from the `io.arconia.core` package. It returns `null` when the version can't be determined, as when the Arconia classes aren't loaded from a JAR.
+To find out which version of Arconia your application runs on, call `ArconiaVersion.getVersion()` from the `io.arconia.core` package. It returns `null` when the version can't be read from the JAR manifest, for example when the Arconia classes are loaded from a directory or from the Java module path.

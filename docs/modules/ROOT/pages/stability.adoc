@@ -63,7 +63,7 @@ The compatibility of a stable module covers its whole public surface:
 Arconia versions have the form `MAJOR.MINOR.PATCH`. Like Spring Boot versions, they tell you how much effort an upgrade takes.
 
 * A patch release, such as 1.0.1, is a drop-in replacement for the previous patch releases of its minor version. It fixes bugs, upgrades dependencies to their latest patch versions, and can bring small improvements that don't change existing behavior. It never breaks the public surface of a stable module, so you can always upgrade to the latest patch release of your minor version.
-* A minor release, such as 1.1.0, brings new features. Upgrading to it takes little effort as long as your application doesn't use deprecated APIs, since it can change the public surface of a stable module only after a deprecation period (see <<_deprecations>>).
+* A minor release, such as 1.1.0, brings new features. Upgrading to it takes little effort as long as your application doesn't use deprecated APIs, since it can change the public surface of a stable module only after a deprecation period (see <<Deprecations>>).
 * A major release, such as 2.0.0, is reserved for large breaking changes: it comes with a new major version of Spring Boot, or with changes to Arconia that need a noteworthy migration.
 
 Each minor version of Arconia is built on a minor version of Spring Boot, its baseline, and works with every patch release of that Spring Boot version. The minor version of Arconia goes up when the baseline moves to a new minor version of Spring Boot, but also when Arconia brings new features on the same baseline. For example, Arconia 1.1, 1.2, and 1.3 could all be built on Spring Boot 4.2. Upgrading Arconia within the same baseline doesn't require upgrading Spring Boot. The xref:upgrading-arconia.adoc[Upgrading Arconia] page states the baseline of the current version.
@@ -85,5 +85,3 @@ Patch releases are published for the latest minor version only. To receive fixes
 == Automated Upgrades
 
 Arconia provides https://docs.openrewrite.org[OpenRewrite] recipes that upgrade your application to a new Arconia version, including renamed properties, modules, and APIs (see xref:upgrading-arconia.adoc[Upgrading Arconia]).
-
-NOTE: The recipes build on the OpenRewrite releases available on Maven Central, which support projects up to Java 25. New OpenRewrite releases are no longer published to Maven Central.

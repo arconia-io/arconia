@@ -25,10 +25,10 @@ To check the mode in your code, use `BootstrapMode.detect()` from the `io.arconi
 
 When the bootstrap mode is not set explicitly, Arconia determines it using the following heuristics, in order:
 
-1. `prod` when the application is being processed ahead-of-time (Spring AOT), so that the production behavior is baked into the AOT artifacts.
+1. `prod` when Spring AOT processes the application, so that the production behavior is baked into the AOT artifacts. When Spring AOT processes the tests, the next rule applies.
 2. `test` when a test framework (JUnit, TestNG, Cucumber, Spring Boot Test) is found in the call stack.
 3. `prod` when the application is running as a GraalVM native image.
-4. `dev` when Spring Boot DevTools is on the classpath, or when the application is running from the output directories of a build tool or IDE (Gradle, Maven, IntelliJ IDEA, Eclipse), which only happens at development time.
+4. `dev` when Spring Boot DevTools is on the classpath, or when the application is running from the output directories of a build tool or IDE (Gradle, Maven, IntelliJ IDEA, Eclipse, and VS Code, which uses the Eclipse and Maven directories), which only happens at development time.
 5. `prod` in all other cases, including packaged applications (JAR, extracted JAR, container image).
 
 If the heuristics don't recognize your setup (for example, a custom launcher or build tool), the application runs in prod mode, which is the safest default. In that case, you can <<Setting the Bootstrap Mode,set the bootstrap mode explicitly>>.
@@ -66,7 +66,7 @@ public class GreetingConfiguration {
 }
 ----
 
-NOTE: During Spring AOT processing and in GraalVM native images, the application runs in prod mode unless you set the bootstrap mode explicitly, so the condition doesn't match and the beans are excluded from the AOT artifacts.
+NOTE: When Spring AOT processes the application, and in a GraalVM native image, the application runs in prod mode unless you set the bootstrap mode explicitly, so the condition doesn't match and the beans are excluded from the AOT artifacts.
 
 == Troubleshooting
 
