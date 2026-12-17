@@ -48,6 +48,9 @@ public class UnleashContainer extends GenericContainer<UnleashContainer> {
 
     private static final String IMPORT_FILE_PATH = "/tmp/arconia-unleash-import.json";
 
+    // Unleash runs as a user that doesn't own the copied file, so the file must be readable by others.
+    private static final int IMPORT_FILE_MODE = 0644;
+
     // Named network used in reuse mode so the Docker network UUID is stable across JVM restarts,
     // keeping the container hash deterministic and allowing Testcontainers to find the existing container.
     private static final String REUSE_NETWORK_NAME = "arconia-unleash";
@@ -112,10 +115,11 @@ public class UnleashContainer extends GenericContainer<UnleashContainer> {
      * Sets a file with feature flags for Unleash to create at startup, in the format that
      * Unleash exports them. They are created in the {@code development} environment, which
      * is the one Unleash serves to applications when it runs without authentication, and
-     * in the {@code default} project.
+     * in the {@code default} project. The file is made readable by Unleash, whatever its own
+     * permissions.
      */
     public UnleashContainer withImportFile(MountableFile file) {
-        withCopyFileToContainer(file, IMPORT_FILE_PATH);
+        withCopyFileToContainer(MountableFile.forHostPath(file.getResolvedPath(), IMPORT_FILE_MODE), IMPORT_FILE_PATH);
         return withEnv("IMPORT_FILE", IMPORT_FILE_PATH);
     }
 

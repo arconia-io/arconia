@@ -4,11 +4,15 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
 
 import com.github.dockerjava.api.model.Container;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.ContainerLaunchException;
 import org.testcontainers.containers.Network;
@@ -29,9 +33,13 @@ class UnleashContainerIT {
     private static final DockerImageName POSTGRES_IMAGE = DockerImageName.parse("postgres:19.0-alpine");
 
     @Test
-    void containerStartsAndServesImportedFlagsWithoutAuthentication() throws Exception {
+    void containerStartsAndServesImportedFlagsWithoutAuthentication(@TempDir Path tempDir) throws Exception {
+        // A file only its owner can read, as Files.createTempFile() creates, which Unleash can still import.
+        Path importFile = Files.copy(Path.of(MountableFile.forClasspathResource("unleash-import.json").getResolvedPath()),
+                tempDir.resolve("unleash-import.json"));
+        Files.setPosixFilePermissions(importFile, PosixFilePermissions.fromString("rw-------"));
         try (var container = new UnleashContainer(IMAGE).withPostgresImage(POSTGRES_IMAGE)
-                .withImportFile(MountableFile.forClasspathResource("unleash-import.json"))
+                .withImportFile(MountableFile.forHostPath(importFile))
                 .withEnv("CHECK_VERSION", "true")) {
             container.start();
             assertThat(container.getCurrentContainerInfo().getState().getStatus()).isEqualTo("running");
