@@ -22,7 +22,7 @@ Three options were considered:
 
 ## Decision
 
-Arconia marks the stability of its public types and methods with two annotations of its own, an incubating marker and an internal marker, provided by the base module every other module builds on.
+Arconia marks the stability of its public types and methods with two annotations of its own, an incubating marker and an internal marker, provided by a base module with no dependencies, so that any Arconia module can use them.
 
 The incubating marker is for API that applications can use, but that may change or be removed in any release, without notice or a deprecation period. A feature is incubating until its API has proven itself in use. Removing the marker is a deliberate decision made for each API, never a side effect of a release.
 
@@ -32,7 +32,7 @@ Everything public that carries neither marker is API meant for applications. A m
 
 Both markers are part of the generated Javadoc, so the status of a type or method is visible where it is documented and in the IDE.
 
-Each module is either stable or incubating, independently of the version of the release. The documentation lists the status of each module, and the entry page of an incubating module says so. In an incubating module, everything is incubating, whether marked or not. In a stable module, the markers single out the exceptions. A module becomes stable through a deliberate decision, never as a side effect of a release.
+Each module is either stable or incubating, independently of the version of the release. The documentation lists the status of each module, and the entry page of an incubating module shows its status. In an incubating module, everything is incubating, whether marked or not. In a stable module, the markers single out the exceptions. A module becomes stable through a deliberate decision, never as a side effect of a release.
 
 The compatibility promise applies to the stable modules and covers their whole public surface: the types and methods carrying neither marker, the configuration properties with their names and meaning, the actuator endpoints with the JSON they return, and the labels of the Dev Service containers, which applications on different Arconia versions use to find the Dev Services they share.
 

@@ -22,11 +22,11 @@ Arconia activates a profile in dev and test mode only: `dev` in dev mode and `te
 
 The profiles of each mode can be customized as a list, which replaces the default. The mode profiles can also be turned off entirely.
 
-The mode profiles are activated before the profiles the user activates, so the profile-specific configuration of the user's profiles takes precedence over the one of the mode profiles.
+The mode profiles are activated before the profiles the user activates, so the profile-specific configuration of the user's profiles takes precedence over that of the mode profiles.
 
 The mode profiles are activated by a module separate from the detection of the mode, so that a library can rely on the mode without activating any profile.
 
-The profiles are activated before Spring Boot loads the application configuration, so that the profile-specific files are loaded by its regular import. For the same reason, the profile settings are only read from the sources available at that point: a bootstrap properties file on the class path, JVM system properties, environment variables, and command line arguments. Setting them in the application configuration has no effect and is reported with a warning.
+The profiles are activated before Spring Boot loads the application configuration, so that the profile-specific files are loaded by its regular import. For the same reason, the profile settings are only read from the sources available at that point, such as a bootstrap properties file on the class path, JVM system properties, environment variables, command line arguments, and the properties set by a test. Setting them in the application configuration has no effect and is reported with a warning.
 
 ## Consequences
 
