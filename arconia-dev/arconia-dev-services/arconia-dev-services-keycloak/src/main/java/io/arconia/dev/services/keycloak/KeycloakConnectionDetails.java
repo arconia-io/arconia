@@ -1,6 +1,6 @@
 package io.arconia.dev.services.keycloak;
 
-import io.arconia.dev.services.oidc.OidcConnectionDetails;
+import org.springframework.boot.autoconfigure.service.connection.ConnectionDetails;
 
 /**
  * Details for connecting to a Keycloak dev service.
@@ -9,7 +9,7 @@ import io.arconia.dev.services.oidc.OidcConnectionDetails;
  * the client identifier and secret are application configuration and live in
  * {@link KeycloakDevServicesProperties.Client} instead.
  */
-public interface KeycloakConnectionDetails extends OidcConnectionDetails {
+public interface KeycloakConnectionDetails extends ConnectionDetails {
 
     /**
      * The URL of the Keycloak server.
@@ -21,7 +21,9 @@ public interface KeycloakConnectionDetails extends OidcConnectionDetails {
      */
     String getRealm();
 
-    @Override
+    /**
+     * The issuer URI of the realm, as it appears in the tokens Keycloak issues.
+     */
     default String getIssuerUri() {
         return "%s/realms/%s".formatted(getAuthServerUrl(), getRealm());
     }

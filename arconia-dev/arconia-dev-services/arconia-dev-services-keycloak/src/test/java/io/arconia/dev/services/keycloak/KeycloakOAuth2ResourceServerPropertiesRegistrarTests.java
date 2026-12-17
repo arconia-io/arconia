@@ -1,4 +1,4 @@
-package io.arconia.dev.services.oidc;
+package io.arconia.dev.services.keycloak;
 
 import java.util.Objects;
 
@@ -14,14 +14,13 @@ import org.springframework.core.env.PropertySource;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.SupplierJwtDecoder;
 
-
-import static io.arconia.dev.services.oidc.OidcResourceServerPropertiesRegistrar.JWT_PROPERTY_PREFIX;
+import static io.arconia.dev.services.keycloak.KeycloakOAuth2ResourceServerPropertiesRegistrar.JWT_PROPERTY_PREFIX;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Unit tests for {@link OidcResourceServerPropertiesRegistrar}.
+ * Unit tests for {@link KeycloakOAuth2ResourceServerPropertiesRegistrar}.
  */
-class OidcResourceServerPropertiesRegistrarTests {
+class KeycloakOAuth2ResourceServerPropertiesRegistrarTests {
 
     // The property source the dev services add their dynamic properties to.
     private static final String DYNAMIC_PROPERTY_SOURCE_NAME = "Arconia Dev Services Dynamic Properties";
@@ -30,7 +29,7 @@ class OidcResourceServerPropertiesRegistrarTests {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
             .withUserConfiguration(RegistrarConfiguration.class)
-            .withBean(OidcConnectionDetails.class, () -> new FixedConnectionDetails("http://localhost:8180/realms/arconia"));
+            .withBean(KeycloakConnectionDetails.class, () -> new FixedConnectionDetails("http://localhost:8180", "arconia"));
 
     @Test
     void tokenPropertiesConfiguredByTheApplicationAreSupersededByTheDevService() {
@@ -100,15 +99,20 @@ class OidcResourceServerPropertiesRegistrarTests {
     }
 
     @Configuration(proxyBeanMethods = false)
-    @Import(OidcResourceServerPropertiesRegistrar.class)
+    @Import(KeycloakOAuth2ResourceServerPropertiesRegistrar.class)
     static class RegistrarConfiguration {
     }
 
-    private record FixedConnectionDetails(String issuerUri) implements OidcConnectionDetails {
+    private record FixedConnectionDetails(String authServerUrl, String realm) implements KeycloakConnectionDetails {
 
         @Override
-        public String getIssuerUri() {
-            return issuerUri;
+        public String getAuthServerUrl() {
+            return authServerUrl;
+        }
+
+        @Override
+        public String getRealm() {
+            return realm;
         }
 
     }

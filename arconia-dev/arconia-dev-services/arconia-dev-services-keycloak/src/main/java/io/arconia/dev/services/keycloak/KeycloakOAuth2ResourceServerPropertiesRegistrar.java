@@ -1,4 +1,4 @@
-package io.arconia.dev.services.oidc;
+package io.arconia.dev.services.keycloak;
 
 import org.springframework.core.env.Environment;
 
@@ -6,14 +6,14 @@ import io.arconia.dev.services.core.registration.DevServicesRegistrar;
 import io.arconia.dev.services.core.registration.DevServicesRegistry;
 
 /**
- * Wires an OAuth2 Resource Server to the OpenID Connect provider described by the
- * {@link OidcConnectionDetails} bean, for a dev service to import from its own auto-configuration.
+ * Wires an OAuth2 Resource Server to the Keycloak dev service, through the issuer URI of its
+ * {@link KeycloakConnectionDetails}.
  * <p>
  * Spring Boot configures the resource server from properties only, so the wiring is expressed as
  * properties too. With {@code ConnectionDetails} support in Spring Boot's resource server
  * auto-configuration, all of this would reduce to publishing the connection details bean.
  */
-public class OidcResourceServerPropertiesRegistrar extends DevServicesRegistrar {
+class KeycloakOAuth2ResourceServerPropertiesRegistrar extends DevServicesRegistrar {
 
     static final String JWT_PROPERTY_PREFIX = "spring.security.oauth2.resourceserver.jwt.";
 
@@ -30,8 +30,8 @@ public class OidcResourceServerPropertiesRegistrar extends DevServicesRegistrar 
         addDynamicProperty(JWT_PROPERTY_PREFIX + "audiences", () -> "");
     }
 
-    private OidcConnectionDetails connectionDetails() {
-        return getBeanFactory().getBean(OidcConnectionDetails.class);
+    private KeycloakConnectionDetails connectionDetails() {
+        return getBeanFactory().getBean(KeycloakConnectionDetails.class);
     }
 
 }
