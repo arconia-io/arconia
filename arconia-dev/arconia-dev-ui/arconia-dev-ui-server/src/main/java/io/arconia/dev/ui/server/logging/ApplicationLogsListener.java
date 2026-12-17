@@ -24,7 +24,7 @@ public final class ApplicationLogsListener implements ApplicationListener<Applic
 
     @Override
     public void onApplicationEvent(ApplicationEnvironmentPreparedEvent event) {
-        if (!BootstrapMode.isDev() || !event.getEnvironment().getProperty("arconia.dev.ui.enabled", Boolean.class, true)
+        if (BootstrapMode.detect() != BootstrapMode.DEV || !event.getEnvironment().getProperty("arconia.dev.ui.enabled", Boolean.class, true)
                 || event.getSpringApplication().getWebApplicationType() != WebApplicationType.SERVLET) {
             return;
         }

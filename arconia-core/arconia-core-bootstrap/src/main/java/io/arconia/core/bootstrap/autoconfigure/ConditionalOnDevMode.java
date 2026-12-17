@@ -9,7 +9,10 @@ import java.lang.annotation.Target;
 import org.springframework.context.annotation.Conditional;
 
 /**
- * Whether the application is running in dev mode.
+ * {@link Conditional @Conditional} that only matches when the application is running in dev mode.
+ * <p>
+ * During Spring AOT processing, the application runs in prod mode unless the bootstrap mode is
+ * set explicitly, so the beans guarded by this condition are left out of the AOT artifacts.
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ ElementType.TYPE, ElementType.METHOD })

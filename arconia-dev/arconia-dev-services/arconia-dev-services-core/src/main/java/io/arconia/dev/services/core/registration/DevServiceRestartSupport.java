@@ -77,7 +77,7 @@ final class DevServiceRestartSupport {
      * Otherwise, containers are singletons.
      */
     boolean isRestartScopeActive() {
-        return BootstrapMode.isDev()
+        return BootstrapMode.detect() == BootstrapMode.DEV
                 && restartScope() != null
                 && environment.getProperty(DEVTOOLS_RESTART_ENABLED_PROPERTY, Boolean.class, true);
     }

@@ -6,6 +6,7 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 == Core
 
 * The core features, the xref:core-features/bootstrap-mode.adoc[bootstrap mode] and its xref:core-features/profiles.adoc[profiles], are now stable. From now on, their APIs and configuration properties change only after a deprecation period. Learn more about xref:stability.adoc[Stability and Versioning].
+* The `BootstrapMode.isDev()` and `BootstrapMode.isTest()` methods are removed. Compare the result of `BootstrapMode.detect()` instead, for example `BootstrapMode.detect() == BootstrapMode.DEV`. Learn more about the xref:core-features/bootstrap-mode.adoc[Bootstrap Mode].
 
 == Full Changelog
 

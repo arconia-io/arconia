@@ -4,6 +4,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionMessage;
 import org.springframework.boot.autoconfigure.condition.ConditionOutcome;
 import org.springframework.boot.autoconfigure.condition.SpringBootCondition;
 import org.springframework.context.annotation.ConditionContext;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.core.type.AnnotatedTypeMetadata;
 
 import io.arconia.core.bootstrap.BootstrapMode;
@@ -13,6 +15,7 @@ import io.arconia.core.bootstrap.BootstrapMode;
  *
  * @see ConditionalOnDevMode
  */
+@Order(Ordered.HIGHEST_PRECEDENCE + 20)
 class OnDevModeCondition extends SpringBootCondition {
 
     @Override

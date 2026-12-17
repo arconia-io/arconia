@@ -19,7 +19,7 @@ When running in dev or test mode, Arconia logs the active mode at startup:
 The application is running in dev mode
 ----
 
-To check the mode in your code, use `BootstrapMode.detect()`, or the `BootstrapMode.isDev()` and `BootstrapMode.isTest()` shortcuts, from the `io.arconia.core.bootstrap` package.
+To check the mode in your code, use `BootstrapMode.detect()` from the `io.arconia.core.bootstrap` package, for example `BootstrapMode.detect() == BootstrapMode.DEV`.
 
 == How the Bootstrap Mode Is Determined
 

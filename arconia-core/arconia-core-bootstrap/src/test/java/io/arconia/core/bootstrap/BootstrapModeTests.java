@@ -18,12 +18,11 @@ class BootstrapModeTests {
     }
 
     @ParameterizedTest
-    @CsvSource({ "dev, true, false", "test, false, true", "prod, false, false" })
-    void isDevAndIsTestFollowTheMode(String mode, boolean dev, boolean test) {
-        System.setProperty(BootstrapMode.SYSTEM_PROPERTY, mode);
+    @CsvSource({ "dev, DEV", "test, TEST", "prod, PROD" })
+    void detectReturnsTheExplicitMode(String value, BootstrapMode expected) {
+        System.setProperty(BootstrapMode.SYSTEM_PROPERTY, value);
 
-        assertThat(BootstrapMode.isDev()).isEqualTo(dev);
-        assertThat(BootstrapMode.isTest()).isEqualTo(test);
+        assertThat(BootstrapMode.detect()).isEqualTo(expected);
     }
 
     @Test

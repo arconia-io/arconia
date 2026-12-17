@@ -23,7 +23,7 @@ record ReuseDecision(ReuseStrategy effective, @Nullable String reason) {
      */
     static ReuseDecision decide(DevServiceDefinition service, BooleanSupplier testcontainersReuseSupport, boolean networkEnabled) {
         ReuseStrategy configured = service.properties().getReuseStrategy();
-        if (configured == ReuseStrategy.NONE || !BootstrapMode.isDev()) {
+        if (configured == ReuseStrategy.NONE || BootstrapMode.detect() != BootstrapMode.DEV) {
             return new ReuseDecision(ReuseStrategy.NONE, null);
         }
         if (configured == ReuseStrategy.TESTCONTAINERS && networkEnabled) {

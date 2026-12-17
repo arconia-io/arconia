@@ -31,7 +31,7 @@ class DevServicesLoggingEnvironmentPostProcessor implements EnvironmentPostProce
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
-        if (!BootstrapMode.isDev()) {
+        if (BootstrapMode.detect() != BootstrapMode.DEV) {
             return;
         }
         if (Binder.get(environment).bind(LOGGER_PROPERTY, String.class).isBound()) {
