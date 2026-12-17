@@ -1,7 +1,7 @@
 = Oracle Dev Service
 :service-name: oracle
 
-A service providing an https://www.oracle.com/database/[Oracle] database for development and testing purposes. The minimum supported version is 23ai. For previous versions, use the xref:oracle-xe.adoc[Oracle XE Dev Service].
+A service providing an https://www.oracle.com/database/[Oracle] database for development and testing purposes. The minimum supported version is 23ai.
 
 It works with the following libraries. Add the starter of each one your application uses:
 

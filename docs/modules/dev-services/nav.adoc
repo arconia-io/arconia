@@ -14,7 +14,6 @@
 **** xref:mariadb.adoc[MariaDB]
 **** xref:mysql.adoc[MySQL]
 **** xref:oracle.adoc[Oracle]
-**** xref:oracle-xe.adoc[Oracle XE]
 **** xref:postgresql.adoc[PostgreSQL]
 *** xref:elasticsearch.adoc[Elasticsearch]
 *** xref:mongodb.adoc[MongoDB]
