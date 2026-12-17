@@ -2,8 +2,6 @@
 
 Arconia provides Dev Services for many popular services out of the box, but you can also build your own Dev Service for any service that can run as an OCI container. This page walks you through the process, using the same infrastructure the built-in Dev Services are based on.
 
-include::ROOT:partial$incubating.adoc[]
-
 == Your Dev Service Module
 
 A Dev Service lives in a module of its own: a module of your build, for a service only your project uses, or a library you publish for others to use. It brings Testcontainers and the Arconia Dev Services infrastructure with it, which must stay out of your production build. So applications add it as a development and test dependency, as they do with the built-in Dev Services:

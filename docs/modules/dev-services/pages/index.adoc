@@ -9,8 +9,6 @@ Dev Services build on https://testcontainers.com[Testcontainers] and https://doc
 Dev Services are for development and testing only. They are declared as development and test dependencies, so they are left out of the packaged application, and they are only active when the application runs in xref:ROOT:core-features/bootstrap-mode.adoc[dev or test mode].
 ====
 
-include::ROOT:partial$incubating.adoc[]
-
 == How It Works
 
 When your application starts in xref:ROOT:core-features/bootstrap-mode.adoc[dev or test mode], each Dev Service among its dependencies:
