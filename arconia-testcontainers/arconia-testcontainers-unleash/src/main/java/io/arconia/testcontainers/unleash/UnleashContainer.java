@@ -112,8 +112,7 @@ public class UnleashContainer extends GenericContainer<UnleashContainer> {
      * Sets a file with feature flags for Unleash to create at startup, in the format that
      * Unleash exports them. They are created in the {@code development} environment, which
      * is the one Unleash serves to applications when it runs without authentication, and
-     * in the {@code default} project, unless the {@code IMPORT_PROJECT} environment
-     * variable is set.
+     * in the {@code default} project.
      */
     public UnleashContainer withImportFile(MountableFile file) {
         withCopyFileToContainer(file, IMPORT_FILE_PATH);

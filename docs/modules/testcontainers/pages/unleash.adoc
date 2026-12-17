@@ -29,7 +29,7 @@ var unleash = new UnleashContainer("unleashorg/unleash-server:latest")
         .withImportFile(MountableFile.forClasspathResource("unleash.json"));
 ----
 
-The flags are created in the `default` project and the `development` environment. Since the container runs Unleash without authentication, `development` is also the environment Unleash serves to applications. To create the flags in another project, set the `IMPORT_PROJECT` environment variable.
+The flags are created in the `default` project and the `development` environment. Since the container runs Unleash without authentication, `development` is also the environment Unleash serves to applications.
 
 To get such a file, define your flags in the UI and export them from there.
 

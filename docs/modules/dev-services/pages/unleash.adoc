@@ -21,6 +21,20 @@ In dev mode, applications running at the same time share one Unleash Dev Service
 
 The Dev Service runs Unleash without authentication, so your application connects to it with no API token.
 
+== Accessing Unleash
+
+The Unleash UI needs no sign-in. The application logs show its URL.
+
+[source,log]
+----
+...i.a.d.s.startup  : Dev Service 'unleash' is ready in container <container-id> (unleashorg/unleash-server, localhost:<port>, reuse-strategy: framework)
+...i.a.d.s.startup  : Dev Service 'unleash' links: Unleash UI: http://localhost:<port>
+----
+
+include::partial$dev-ui-links.adoc[]
+
+When you change a flag in the UI, your application picks up the change the next time it fetches the flags, within 15 seconds by default.
+
 == Creating Flags at Startup
 
 A new Unleash has no feature flags. To start with the ones your application expects, give the Dev Service a file with the flags to create, in the format that Unleash exports them.
@@ -50,7 +64,7 @@ The path can point to the classpath or to the host filesystem, with the `classpa
 
 Unleash reads the file when the container starts. With Spring Boot DevTools, the container is kept across application restarts, so changes to the file take effect once you stop and start the application again.
 
-The flags are created in the `default` project and the `development` environment of Unleash, which is the environment your application reads. To create them in another project, set the `IMPORT_PROJECT` environment variable through the `environment` property.
+The flags are created in the `default` project and the `development` environment of Unleash, which is the environment your application reads.
 
 To get such a file, define your flags in the Unleash UI and export them from there. Here is a small example with one flag that is on for everyone, and one that is on for a single tenant.
 
@@ -85,20 +99,6 @@ To get such a file, define your flags in the Unleash UI and export them from the
   "dependencies": []
 }
 ----
-
-== Accessing Unleash
-
-The Unleash UI needs no sign-in. The application logs show its URL.
-
-[source,log]
-----
-...i.a.d.s.startup  : Dev Service 'unleash' is ready in container <container-id> (unleashorg/unleash-server, localhost:<port>, reuse-strategy: framework)
-...i.a.d.s.startup  : Dev Service 'unleash' links: Unleash UI: http://localhost:<port>
-----
-
-include::partial$dev-ui-links.adoc[]
-
-When you change a flag in the UI, your application picks up the change the next time it fetches the flags, within 15 seconds by default.
 
 == Configuring the Dev Service
 
