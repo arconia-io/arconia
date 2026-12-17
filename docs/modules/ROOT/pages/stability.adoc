@@ -41,7 +41,7 @@ A stable module keeps its public surface compatible as described on this page. A
 |Incubating
 
 |xref:testcontainers:index.adoc[Testcontainers]
-|Incubating
+|Stable
 |===
 
 Two annotations mark the exceptions in the Javadoc:
