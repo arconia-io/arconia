@@ -28,6 +28,10 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 * The containers that the Langfuse, OpenLIT, and Unleash containers start alongside them, such as PostgreSQL and ClickHouse, now have network aliases of their own, so that several instances can share a network without reaching each other's databases. Reused containers keep the fixed aliases, such as `openlit-clickhouse`. Learn more about xref:testcontainers:index.adoc#_services_with_several_containers[Services with Several Containers].
 * `LangfuseContainer.getOtlpTracesUrl()` is replaced by `getOtlpHttpUrl()`, which returns the base URL of the OTLP endpoint, as for the Phoenix and OpenLIT containers. Append `/v1/traces` to it. The `OTLP_TRACES_PATH` constant is replaced by `OTLP_PATH`, which leaves out `/v1/traces` as well. Learn more about xref:testcontainers:langfuse.adoc[Langfuse].
 
+== Data
+
+* Spring Data JDBC can now save an aggregate whose only column is its generated identifier to SQLite. Before, the insert failed with a syntax error.
+
 == Full Changelog
 
 The https://github.com/arconia-io/arconia/releases[release notes] on GitHub list every change and bug fix of this release.

@@ -7,6 +7,7 @@ import java.util.stream.Stream;
 import org.springframework.data.jdbc.core.dialect.JdbcDialect;
 import org.springframework.data.relational.core.dialect.AbstractDialect;
 import org.springframework.data.relational.core.dialect.IdGeneration;
+import org.springframework.data.relational.core.dialect.InsertRenderContext;
 import org.springframework.data.relational.core.dialect.LimitClause;
 import org.springframework.data.relational.core.dialect.LockClause;
 import org.springframework.data.relational.core.sql.IdentifierProcessing;
@@ -118,6 +119,15 @@ public class JdbcSqliteDialect extends AbstractDialect implements JdbcDialect {
     @Override
     public Collection<Object> getConverters() {
         return CONVERTERS;
+    }
+
+    /**
+     * SQLite inserts a row of default values with {@code DEFAULT VALUES}, for example, for an
+     * aggregate whose only column is its generated identifier.
+     */
+    @Override
+    public InsertRenderContext getInsertRenderContext() {
+        return () -> " DEFAULT VALUES";
     }
 
     /**

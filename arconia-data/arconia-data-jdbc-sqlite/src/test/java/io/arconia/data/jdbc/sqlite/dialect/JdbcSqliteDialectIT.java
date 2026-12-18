@@ -152,6 +152,14 @@ class JdbcSqliteDialectIT {
         }
 
         @Test
+        void shouldInsertAggregateWithOnlyGeneratedId() {
+            Ticket saved = template.insert(new Ticket(null));
+
+            assertThat(saved.id()).isNotNull();
+            assertThat(template.findById(saved.id(), Ticket.class)).isEqualTo(saved);
+        }
+
+        @Test
         void shouldPopulateGeneratedIdsInBatch() {
             List<Book> saved = template.insertAll(List.of(book("A"), book("B"), book("C")));
 
@@ -378,6 +386,8 @@ class JdbcSqliteDialectIT {
     }
 
     record Author(String name) {}
+
+    record Ticket(@Id @Nullable Long id) {}
 
     record Product(@Id @Nullable Long id, BigDecimal price) {}
 

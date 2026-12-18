@@ -7,6 +7,10 @@ CREATE TABLE book (
     version INTEGER
 );
 
+CREATE TABLE ticket (
+    id INTEGER PRIMARY KEY AUTOINCREMENT
+);
+
 CREATE TABLE author (
     book_id INTEGER NOT NULL REFERENCES book (id),
     name TEXT NOT NULL
