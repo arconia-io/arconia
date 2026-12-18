@@ -12,8 +12,6 @@ import org.springframework.jdbc.support.SQLExceptionSubclassTranslator;
 import org.sqlite.SQLiteErrorCode;
 import org.sqlite.SQLiteException;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * {@link org.springframework.jdbc.support.SQLExceptionTranslator} for SQLite.
  * <p>
@@ -30,7 +28,6 @@ import io.arconia.core.annotations.Incubating;
  *
  * @see <a href="https://www.sqlite.org/rescode.html">SQLite Result Codes</a>
  */
-@Incubating
 public class SqliteExceptionTranslator extends AbstractFallbackSQLExceptionTranslator {
 
     private static final int PRIMARY_RESULT_CODE_MASK = 0xFF;

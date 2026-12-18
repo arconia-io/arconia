@@ -14,7 +14,7 @@ A stable module keeps its public surface compatible as described on this page. A
 |Stable
 
 |xref:data:jdbc-sqlite.adoc[Data JDBC SQLite]
-|Incubating
+|Stable
 
 |xref:dev-services:index.adoc[Dev Services]
 |Stable
