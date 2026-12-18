@@ -36,12 +36,13 @@ public final class JdbcSqliteAutoConfiguration {
     }
 
     /**
-     * Applies the translator to errors raised when committing or rolling back, such as a
-     * violated deferred foreign key constraint.
+     * Applies the translator, this one or one of the application's own, to errors raised when
+     * committing or rolling back, such as a violated deferred foreign key constraint. As for the
+     * {@code JdbcTemplate}, a translator is applied only if there is a single one.
      */
     @Bean
     TransactionManagerCustomizer<JdbcTransactionManager> sqliteTransactionManagerCustomizer(
-            ObjectProvider<SqliteExceptionTranslator> exceptionTranslator) {
+            ObjectProvider<SQLExceptionTranslator> exceptionTranslator) {
         return transactionManager -> exceptionTranslator.ifUnique(transactionManager::setExceptionTranslator);
     }
 

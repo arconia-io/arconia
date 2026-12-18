@@ -52,7 +52,7 @@ class JdbcSqliteAutoConfigurationTests {
             assertThat(context.getBean(JdbcTemplate.class).getExceptionTranslator())
                     .isSameAs(context.getBean(SQLExceptionTranslator.class));
             assertThat(context.getBean(JdbcTransactionManager.class).getExceptionTranslator())
-                    .isNotInstanceOf(SqliteExceptionTranslator.class);
+                    .isSameAs(context.getBean(SQLExceptionTranslator.class));
         });
     }
 
