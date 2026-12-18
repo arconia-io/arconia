@@ -26,8 +26,14 @@ import io.arconia.core.annotations.Incubating;
 @Incubating
 public class JdbcSqliteDialect extends AbstractDialect implements JdbcDialect {
 
+    /**
+     * The shared instance of the dialect.
+     */
     public static final JdbcSqliteDialect INSTANCE = new JdbcSqliteDialect();
 
+    /**
+     * Creates the dialect. Use {@link #INSTANCE} unless you extend it.
+     */
     protected JdbcSqliteDialect() {}
 
     private static final IdentifierProcessing IDENTIFIER_PROCESSING =

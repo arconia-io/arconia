@@ -80,11 +80,13 @@ record Book(@Id Long id, String title) {}
 interface BookRepository extends ListCrudRepository<Book, Long> {}
 ----
 +
-SQLite generates the identifier of a new row in an `INTEGER PRIMARY KEY` column, so save a `Book` with a `null` identifier.
+SQLite generates the identifier of a new row in a column declared exactly as `INTEGER PRIMARY KEY`, so save a `Book` with a `null` identifier. With another type, such as `BIGINT PRIMARY KEY`, SQLite doesn't generate identifiers (see <<_limitations>>).
 
 5. Run your application as usual:
 +
 include::ROOT:partial$app-run.adoc[]
++
+On Java 24 or later, the JVM warns that the SQLite JDBC driver loads a native library. To allow it, see <<_native_access>>.
 
 The data is stored in the `books.db` file and kept across application runs. Before using SQLite for an application serving concurrent requests, configure the connection as described in <<_configuration>>.
 
@@ -130,7 +132,7 @@ Other pragmas can help with larger databases.
 
 === Connection Pool
 
-Spring Boot configures a pool of up to 10 connections. In write-ahead logging mode, they read the database in parallel, but write to it one at a time. A connection that wants to write waits for the current writer to finish, for up to the busy timeout. Keep write transactions short, so that the other writers don't run out of time while they wait.
+Spring Boot uses HikariCP, which keeps a pool of up to 10 connections by default. In write-ahead logging mode, they read the database in parallel, but write to it one at a time. A connection that wants to write waits for the current writer to finish, for up to the busy timeout. Keep write transactions short, so that the other writers don't run out of time while they wait.
 
 === In-Memory Databases
 
@@ -164,7 +166,7 @@ For tests, consider a database file in a temporary directory instead, as describ
 
 === Schema Initialization
 
-Spring Boot doesn't consider SQLite an embedded database, so it doesn't run the `schema.sql` and `data.sql` scripts by default. Enable them explicitly, or manage the schema with a database migration tool such as https://docs.spring.io/spring-boot/how-to/data-initialization.html#howto.data-initialization.migration-tool.flyway[Flyway].
+Spring Boot doesn't consider SQLite an embedded database, so it doesn't run the `schema.sql` and `data.sql` scripts by default. Enable them explicitly, or manage the schema with a database migration tool.
 
 [tabs]
 ======
@@ -186,7 +188,34 @@ spring.sql.init.mode=always
 ----
 ======
 
+To manage the schema with https://docs.spring.io/spring-boot/how-to/data-initialization.html#howto.data-initialization.migration-tool.flyway[Flyway], add the `org.springframework.boot:spring-boot-starter-flyway` dependency, which supports SQLite without any other Flyway module. Put the migration scripts in `src/main/resources/db/migration`, and leave `spring.sql.init.mode` unset, so that the schema script doesn't run too.
+
 === Testing
+
+Tests annotated with `@DataJdbcTest` need the Spring Boot Starter for testing Spring Data JDBC:
+
+[tabs]
+======
+Gradle::
++
+[source,groovy]
+----
+dependencies {
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jdbc-test'
+}
+----
+
+Maven::
++
+[source,xml]
+----
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-data-jdbc-test</artifactId>
+    <scope>test</scope>
+</dependency>
+----
+======
 
 Point tests at a database file in a temporary directory, which gives each test class a new database and works with the default pool configuration. When the JDBC URL comes from a `@DynamicPropertySource` method, Spring Boot keeps the SQLite data source in tests annotated with `@DataJdbcTest` or `@JdbcTest`, instead of replacing it with an embedded database.
 
@@ -206,6 +235,8 @@ class BookRepositoryTests {
 }
 ----
 
+If a test uses the JDBC URL from your application properties instead, annotate it with `@AutoConfigureTestDatabase(replace = Replace.NONE)`. Otherwise, Spring Boot tries to replace the data source with an embedded database.
+
 The temporary directory is created in the `@DynamicPropertySource` method rather than in a JUnit `@TempDir` field, so that the tests also work with <<_ahead_of_time_processing,ahead-of-time processing>>, which prepares the test contexts without running JUnit. The GraalVM Native Build Tools plugin, for example, does that when building the application.
 
 === Deployment
@@ -218,7 +249,45 @@ SQLite runs inside the application process and relies on file locks to coordinat
 
 === Native Access
 
-The SQLite JDBC driver loads a native library. Starting from Java 24, the JVM prints a warning when a library calls restricted methods to do that, and future Java versions will block the call unless native access is enabled. Run the application with the `--enable-native-access=ALL-UNNAMED` JVM option to allow it.
+The SQLite JDBC driver loads a native library. Starting from Java 24, the JVM prints a warning when a library calls restricted methods to do that, and future Java versions will block the call unless native access is enabled. Allow it with the `--enable-native-access=ALL-UNNAMED` JVM option, both when running the application and its tests:
+
+[tabs]
+======
+Gradle::
++
+[source,groovy]
+----
+tasks.named('bootRun') {
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
+}
+
+tasks.named('test') {
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
+}
+----
+
+Maven::
++
+[source,xml]
+----
+<plugin>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-maven-plugin</artifactId>
+    <configuration>
+        <jvmArguments>--enable-native-access=ALL-UNNAMED</jvmArguments>
+    </configuration>
+</plugin>
+<plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-surefire-plugin</artifactId>
+    <configuration>
+        <argLine>--enable-native-access=ALL-UNNAMED</argLine>
+    </configuration>
+</plugin>
+----
+======
+
+When running the packaged application, pass the option to the `java` command, such as `java --enable-native-access=ALL-UNNAMED -jar app.jar`.
 
 === Ahead-of-Time Processing
 
@@ -247,7 +316,9 @@ SQLite has no dedicated types for dates, times, and booleans. The SQLite dialect
 
 === Dates and Times
 
-Values of the `java.time` types are stored as https://www.sqlite.org/datatype3.html#date_and_time_datatype[ISO-8601 text], in the format of the SQLite date and time functions such as `datetime()` and `CURRENT_TIMESTAMP`. SQLite compares them as text, so values written by the application and by SQLite sort and compare correctly together.
+Values of the `java.time` types are stored as https://www.sqlite.org/datatype3.html#date_and_time_datatype[ISO-8601 text], in the format of the SQLite date and time functions such as `datetime()` and `CURRENT_TIMESTAMP`. SQLite compares them as text, so values written by the application and by SQLite sort together in chronological order. SQLite's own functions leave out the fraction of the seconds, though, so `2026-07-31 10:34:56` isn't equal to the same instant written by the application, `2026-07-31 10:34:56.000000000`, and sorts before it. To compare a value written by the application with one written by SQLite, such as a column default of `CURRENT_TIMESTAMP`, use a range, or wrap both sides in `datetime()`, which leaves out the fraction. The SQLite date and time functions support the years 0000 to 9999, and values outside that range don't sort in chronological order.
+
+For the value `2026-07-31T12:34:56.123456789+02:00`, or its local date and time for the local types, the stored values are:
 
 |===
 | Java type | Stored value
@@ -280,7 +351,7 @@ Values of the `java.time` types are stored as https://www.sqlite.org/datatype3.h
 | `2026`, as an integer
 |===
 
-SQLite treats every date and time as UTC, so `Instant`, `OffsetDateTime`, `ZonedDateTime`, and `OffsetTime` values are converted to UTC. Values of the types with an offset or a time zone are read back as the same instant with a UTC offset. When reading, the date and time can also be separated by `T`, the fraction can have any number of digits, and the value can end with an offset such as `+02:00` or `Z`. A value without an offset is read as UTC. Values stored as numbers, such as the ones returned by the `unixepoch()` and `julianday()` functions, can't be read as dates and times.
+SQLite treats every date and time as UTC, so `Instant`, `OffsetDateTime`, `ZonedDateTime`, and `OffsetTime` values are converted to UTC. Values of the types with an offset or a time zone are read back as the same instant with a UTC offset. When reading, the date and time can also be separated by `T`, and the fraction can have up to nine digits. Values of the types with an offset or a time zone, and of `java.util.Date` and `java.sql.Timestamp`, can also end with an offset such as `+02:00` or `Z`, and a value without an offset is read as UTC. Values of `LocalDateTime` and `LocalTime` can't have an offset, and `LocalDate` values must be a date only. A date or time that doesn't exist, such as February 30, fails to be read. Values stored as numbers, such as the ones returned by the `unixepoch()` and `julianday()` functions, can't be read as dates and times.
 
 The dialect applies to the values that Spring Data JDBC writes, including the parameters of repository query methods. With `JdbcClient` and `JdbcTemplate`, the SQLite JDBC driver writes a `java.time` value as the result of its `toString()` method instead, such as `2026-07-31T10:34:56Z`. SQLite doesn't compare those values correctly with the ones in the format above, since it compares them as text. Format such values yourself, or let SQLite produce them with its date and time functions.
 
@@ -315,6 +386,22 @@ The legacy date and time types are stored in the same formats.
 
 A `java.sql.Date` or `java.sql.Time` value is converted to a date or a time in the default time zone of the JVM, as its `toLocalDate()` or `toLocalTime()` method does. A `java.sql.Time` value keeps whole seconds only.
 
+==== Reading Single Values
+
+Spring Data JDBC reads dates and times with the dialect when it maps rows to entities and projections. When a query method returns a `LocalDateTime`, `java.sql.Timestamp`, or `java.util.Date` value directly, or a collection of them, such as `@Query("SELECT max(published_at) FROM book")`, Spring Data JDBC asks the SQLite JDBC driver for the value instead. So do `JdbcClient` and `JdbcTemplate` when they map a column to those types, including through a `DataClassRowMapper` or a `BeanPropertyRowMapper`. The driver reads the nine digits of the fraction as milliseconds, and the text in the default time zone of the JVM, so it returns a wrong value without failing.
+
+Return an entity or a projection from such query methods instead. With `JdbcClient` and `JdbcTemplate`, read the column as a `String` and parse it with the formatter from the example above:
+
+[source,java]
+----
+String publishedAt = jdbcClient.sql("SELECT published_at FROM book WHERE id = :id")
+        .param("id", id)
+        .query(String.class)
+        .single();
+
+Instant instant = formatter.parse(publishedAt, Instant::from);
+----
+
 === Booleans
 
 Values of type `boolean` are stored as the integers `1` and `0`.
@@ -343,7 +430,7 @@ The SQLite JDBC driver reports errors without the SQL state that Spring relies o
 | `CannotAcquireLockException`
 |===
 
-A `CannotAcquireLockException` is a transient error, so the operation can succeed when retried. Other errors are translated as Spring does by default. The translator is also applied in tests annotated with `@JdbcTest` or `@DataJdbcTest`. To use a translator of your own, declare an `SQLExceptionTranslator` bean, and Arconia doesn't contribute its own.
+A `CannotAcquireLockException` is a transient error, so the operation can succeed when retried. Other errors are translated as Spring does by default. The translator is also applied in tests annotated with `@JdbcTest` or `@DataJdbcTest`. To use a translator of your own, declare an `SQLExceptionTranslator` bean. Arconia then doesn't contribute its own, and yours is applied to the `JdbcTemplate` and the transaction manager instead.
 
 == Limitations
 
@@ -351,6 +438,8 @@ Spring Data JDBC features that SQLite doesn't support behave as follows.
 
 * Pessimistic locking. Queries annotated with `@Lock` run without a lock clause, since SQLite has no row locks and allows one writer at a time. In write-ahead logging mode, a transaction that reads and then writes fails if another connection wrote to the database in the meantime, without waiting for the busy timeout. The failure is reported as a `CannotAcquireLockException`, so retry the whole transaction. The `transaction_mode=IMMEDIATE` parameter of the JDBC URL avoids the failure by making each transaction wait for its turn to write when it starts. Spring Data JDBC runs repository queries in transactions too, though, so with that parameter, reading also waits for the current writer to finish.
 * Read-only transactions. Writing in a transaction declared as read-only, such as with `@Transactional(readOnly = true)`, succeeds. The SQLite JDBC driver can only make a connection read-only when opening it, so Spring runs the transaction without that flag. Don't set the `jdbc.explicit_readonly` parameter of the JDBC URL to change that, since it leaves a pooled connection read-only after a read-only transaction, and later writes on that connection fail.
-* Upserts. Calling `JdbcAggregateTemplate.upsert()` fails with an `IllegalArgumentException`, since Spring Data JDBC doesn't support upserts for third-party dialects (https://github.com/spring-projects/spring-data-relational/issues/2304[spring-data-relational#2304]).
-* Escaping `LIKE` patterns. Spring Data JDBC escapes the `%` and `_` characters in the values of derived queries such as `findByNameContaining`, but SQLite only honors the escape character when the query declares it with an `ESCAPE` clause, which Spring Data JDBC doesn't add. A value containing those characters matches no rows. Write such queries with `@Query` instead.
-* Sequences. Identifiers are generated by the database, for example, with an `INTEGER PRIMARY KEY` column.
+* Upserts. Calling `JdbcAggregateTemplate.upsert()` fails with an `IllegalArgumentException`, since Spring Data JDBC doesn't yet let dialects maintained outside of it contribute their upsert syntax (https://github.com/spring-projects/spring-data-relational/issues/2304[spring-data-relational#2304]).
+* Escaping `LIKE` patterns. Spring Data JDBC escapes the `%` and `_` characters in the values of derived queries such as `findByNameContaining`, but SQLite only honors the escape character when the query declares it with an `ESCAPE` clause, which Spring Data JDBC doesn't add. A value containing those characters doesn't match the rows you expect. Write such queries with `@Query` instead.
+* Sequences. Identifiers are generated by the database in a column declared exactly as `INTEGER PRIMARY KEY`. SQLite accepts `NULL` in a primary key of any other type, such as `BIGINT PRIMARY KEY`, so saving an entity with a `null` identifier there stores a row that can't be found by its identifier. Declare such columns `NOT NULL` to get an error instead.
+* Batch inserts. When the identifiers are generated by the database, `saveAll()` and `insertAll()` run one insert statement for each entity, since the SQLite JDBC driver doesn't return generated keys from batch statements.
+* Single date and time values. Reading a `LocalDateTime`, `java.sql.Timestamp`, or `java.util.Date` value outside an entity or a projection returns a wrong value, as described in <<_reading_single_values>>.

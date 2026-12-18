@@ -18,6 +18,10 @@ import io.arconia.data.jdbc.sqlite.support.SqliteExceptionTranslator;
 
 /**
  * Auto-configuration for SQLite with Spring JDBC.
+ * <p>
+ * It contributes an {@link SqliteExceptionTranslator} whenever there is a single
+ * {@link DataSource}, whatever the database, since the translator hands the errors that don't
+ * come from SQLite to Spring's default translation.
  */
 @AutoConfiguration(after = DataSourceAutoConfiguration.class,
         before = { JdbcTemplateAutoConfiguration.class, DataSourceTransactionManagerAutoConfiguration.class })

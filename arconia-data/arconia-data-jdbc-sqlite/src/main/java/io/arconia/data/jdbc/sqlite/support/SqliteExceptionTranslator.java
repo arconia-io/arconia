@@ -35,6 +35,10 @@ public class SqliteExceptionTranslator extends AbstractFallbackSQLExceptionTrans
 
     private static final int PRIMARY_RESULT_CODE_MASK = 0xFF;
 
+    /**
+     * Creates a translator that hands the errors it doesn't categorize to a
+     * {@link SQLExceptionSubclassTranslator}.
+     */
     public SqliteExceptionTranslator() {
         setFallbackTranslator(new SQLExceptionSubclassTranslator());
     }
