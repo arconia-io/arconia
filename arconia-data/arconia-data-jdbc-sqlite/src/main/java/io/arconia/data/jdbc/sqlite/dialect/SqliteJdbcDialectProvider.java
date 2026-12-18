@@ -24,8 +24,7 @@ class SqliteJdbcDialectProvider implements DialectResolver.JdbcDialectProvider {
         return Optional.ofNullable(operations.execute(this::getSqliteDialect));
     }
 
-    @Nullable
-    private Dialect getSqliteDialect(Connection connection) throws SQLException {
+    private @Nullable Dialect getSqliteDialect(Connection connection) throws SQLException {
         DatabaseMetaData metadata = connection.getMetaData();
         String name = metadata.getDatabaseProductName().toLowerCase(Locale.ENGLISH);
         return name.contains("sqlite") ? JdbcSqliteDialect.INSTANCE : null;

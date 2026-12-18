@@ -12,7 +12,6 @@ import org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration
 import org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.support.JdbcTransactionManager;
-import org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator;
 import org.springframework.jdbc.support.SQLExceptionTranslator;
 
 import io.arconia.data.jdbc.sqlite.support.SqliteExceptionTranslator;
@@ -32,10 +31,8 @@ public final class JdbcSqliteAutoConfiguration {
      */
     @Bean
     @ConditionalOnMissingBean(SQLExceptionTranslator.class)
-    SqliteExceptionTranslator sqliteExceptionTranslator(DataSource dataSource) {
-        SqliteExceptionTranslator exceptionTranslator = new SqliteExceptionTranslator();
-        exceptionTranslator.setFallbackTranslator(new SQLErrorCodeSQLExceptionTranslator(dataSource));
-        return exceptionTranslator;
+    SqliteExceptionTranslator sqliteExceptionTranslator() {
+        return new SqliteExceptionTranslator();
     }
 
     /**

@@ -31,6 +31,7 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 == Data
 
 * Spring Data JDBC can now save an aggregate whose only column is its generated identifier to SQLite. Before, the insert failed with a syntax error.
+* Errors that the SQLite exception translator doesn't handle, including the ones from other databases, are now translated as Spring JDBC does by default.
 
 == Full Changelog
 

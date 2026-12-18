@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.JdbcTransactionManager;
+import org.springframework.jdbc.support.SQLExceptionSubclassTranslator;
 import org.springframework.jdbc.support.SQLExceptionTranslator;
 import org.springframework.jdbc.support.SQLStateSQLExceptionTranslator;
 
@@ -36,6 +37,12 @@ class JdbcSqliteAutoConfigurationTests {
             assertThat(context.getBean(JdbcTemplate.class).getExceptionTranslator()).isSameAs(exceptionTranslator);
             assertThat(context.getBean(JdbcTransactionManager.class).getExceptionTranslator()).isSameAs(exceptionTranslator);
         });
+    }
+
+    @Test
+    void exceptionTranslatorFallsBackToSpringDefault() {
+        contextRunner.run(context -> assertThat(context.getBean(SqliteExceptionTranslator.class).getFallbackTranslator())
+                .isInstanceOf(SQLExceptionSubclassTranslator.class));
     }
 
     @Test
