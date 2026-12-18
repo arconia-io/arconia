@@ -32,7 +32,7 @@ class SqliteExceptionTranslatorTests {
 
     @ParameterizedTest
     @EnumSource(names = { "SQLITE_CONSTRAINT", "SQLITE_CONSTRAINT_NOTNULL", "SQLITE_CONSTRAINT_FOREIGNKEY",
-            "SQLITE_CONSTRAINT_CHECK" })
+            "SQLITE_CONSTRAINT_CHECK", "SQLITE_MISMATCH" })
     void shouldTranslateOtherConstraintViolations(SQLiteErrorCode resultCode) {
         assertThat(translator.translate("insert", "INSERT", new SQLiteException("violation", resultCode)))
                 .isExactlyInstanceOf(DataIntegrityViolationException.class);

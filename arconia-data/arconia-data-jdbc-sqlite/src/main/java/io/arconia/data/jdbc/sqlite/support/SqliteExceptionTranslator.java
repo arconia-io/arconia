@@ -22,7 +22,8 @@ import io.arconia.core.annotations.Incubating;
  * extended result code instead:
  * <ul>
  * <li>A violated {@code UNIQUE} or {@code PRIMARY KEY} constraint becomes a {@link DuplicateKeyException}.</li>
- * <li>Any other violated constraint becomes a {@link DataIntegrityViolationException}.</li>
+ * <li>Any other violated constraint, or a value that doesn't match the type of its column, such
+ * as text in an {@code INTEGER PRIMARY KEY}, becomes a {@link DataIntegrityViolationException}.</li>
  * <li>A database that is busy or locked by another connection becomes a {@link CannotAcquireLockException}.</li>
  * </ul>
  * Other errors are handed to the fallback translator, a {@link SQLExceptionSubclassTranslator} by default.
@@ -49,7 +50,8 @@ public class SqliteExceptionTranslator extends AbstractFallbackSQLExceptionTrans
             return new DuplicateKeyException(buildMessage(task, sql, ex), ex);
         }
         int primaryResultCode = resultCode.code & PRIMARY_RESULT_CODE_MASK;
-        if (primaryResultCode == SQLiteErrorCode.SQLITE_CONSTRAINT.code) {
+        if (primaryResultCode == SQLiteErrorCode.SQLITE_CONSTRAINT.code
+                || primaryResultCode == SQLiteErrorCode.SQLITE_MISMATCH.code) {
             return new DataIntegrityViolationException(buildMessage(task, sql, ex), ex);
         }
         if (primaryResultCode == SQLiteErrorCode.SQLITE_BUSY.code || primaryResultCode == SQLiteErrorCode.SQLITE_LOCKED.code) {

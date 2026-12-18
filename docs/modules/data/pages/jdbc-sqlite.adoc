@@ -336,6 +336,9 @@ The SQLite JDBC driver reports errors without the SQL state that Spring relies o
 | Any other violated constraint, such as `NOT NULL`, `CHECK`, or `FOREIGN KEY`
 | `DataIntegrityViolationException`
 
+| A value that doesn't match the type of its column, such as text in an `INTEGER PRIMARY KEY`
+| `DataIntegrityViolationException`
+
 | A database that is busy or locked by another connection
 | `CannotAcquireLockException`
 |===

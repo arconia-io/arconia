@@ -63,6 +63,12 @@ class SqliteExceptionTranslatorIT {
     }
 
     @Test
+    void shouldTranslateTypeMismatch() {
+        assertThatThrownBy(() -> jdbcClient.sql("INSERT INTO product (id, price) VALUES ('one', '1')").update())
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
     void shouldTranslateBusyDatabase() {
         // The test transaction holds the write lock, so a write from another connection times out.
         jdbcClient.sql("INSERT INTO product (price) VALUES ('1')").update();
