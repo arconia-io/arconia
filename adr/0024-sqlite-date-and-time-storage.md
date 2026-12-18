@@ -16,11 +16,11 @@ The format is a contract with the data that applications store. Changing it once
 
 ## Decision
 
-Arconia stores date and time values as text, in the format of the SQLite date and time functions, such as `datetime()` and `CURRENT_TIMESTAMP`: the date, a space, the time, and no offset. Values written by the application and values produced by SQLite, such as the defaults of a column, are then in the same format, so they sort and compare correctly together in queries. The fraction of the seconds always has nine digits, so values keep the full precision of the Java types and values written by the application sort correctly among themselves. Text was chosen over numbers because it is what the SQLite functions produce, and it is readable in any SQLite tool.
+Arconia stores date and time values as text, in the format of the SQLite date and time functions, such as `datetime()` and `CURRENT_TIMESTAMP`: the date, a space, the time, and no offset. Values written by the application and values produced by SQLite, such as the defaults of a column, are then in the same format, so they sort together in chronological order. The fraction of the seconds always has nine digits, so values keep the full precision of the Java types and values written by the application sort correctly among themselves. Text was chosen over numbers because it is what the SQLite functions produce, and it is readable in any SQLite tool.
 
-Values that represent an instant, including the ones with an offset or a time zone, are converted to UTC, since SQLite treats every date and time as UTC. The offset and the time zone aren't stored, and the values are read back with a UTC offset. PostgreSQL inspired this choice: its `timestamp with time zone` type stores the instant and not the offset. Local dates and times are stored as they are, a year as an integer, and a year with a month as text such as `2026-07`. The legacy `java.util.Date` and `java.sql` types are stored in the same formats as their `java.time` counterparts.
+Values that represent an instant, including the ones with an offset or a time zone, are converted to UTC, since SQLite treats every date and time as UTC. The offset and the time zone aren't stored, and the values are read back with a UTC offset. PostgreSQL inspired this choice: its `timestamp with time zone` type stores the instant and not the offset. Local dates and times are stored as they are, a year as an integer, and a year with a month as text such as `2026-07`. The legacy date and time types of the JDK are stored in the same formats as their `java.time` counterparts.
 
-Reading accepts what SQLite and other tools commonly write: a `T` or a space between the date and the time, any number of digits in the fraction, and an optional offset, where a missing offset means UTC. Values stored as numbers aren't read as dates and times, so that a column holds one format only.
+Reading accepts what SQLite and other tools commonly write: a `T` or a space between the date and the time, up to nine digits in the fraction, and, for the values that represent an instant, an optional offset, where a missing offset means UTC. Dates and times that don't exist are rejected rather than adjusted. Values stored as numbers aren't read as dates and times, so that a column holds one format only.
 
 ## Consequences
 
@@ -30,4 +30,6 @@ The offset and the time zone of a value are lost. Applications that need them st
 
 Values without a fraction, as the SQLite functions produce them, compare as earlier than the same instant written by the application with a fraction, so a query comparing for equality with such a value needs to normalize one side.
 
-The SQLite JDBC driver doesn't apply the format, so values written with `JdbcClient` or `JdbcTemplate` must be formatted by the application.
+Years outside 0000 to 9999, which the SQLite functions don't support, don't sort in chronological order.
+
+The SQLite JDBC driver doesn't apply the format, so values written directly through Spring JDBC must be formatted by the application. The driver also misreads the format when Spring asks it for a single date and time value instead of mapping it with the dialect, as for a query that returns such a value directly. The format is kept, since it keeps full precision and matches the SQLite functions, and applications read such values through entities and projections, or as text. Spring Data JDBC applying the dialect to single values would remove that limitation.
