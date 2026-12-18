@@ -109,6 +109,15 @@ class TemporalConvertersTests {
         }
 
         @Test
+        void shouldWriteYearMonthAfterYear9999Readably() {
+            YearMonth yearMonth = YearMonth.of(10000, 1);
+
+            String text = YearMonthToStringConverter.INSTANCE.convert(yearMonth);
+
+            assertThat(StringToYearMonthConverter.INSTANCE.convert(text)).isEqualTo(yearMonth);
+        }
+
+        @Test
         void shouldWriteDateAsUtcText() {
             assertThat(DateToStringConverter.INSTANCE.convert(Date.from(Instant.parse("2026-07-31T10:34:56.123Z"))))
                     .isEqualTo("2026-07-31 10:34:56.123000000");
@@ -199,6 +208,29 @@ class TemporalConvertersTests {
         void shouldReadDate() {
             assertThat(StringToDateConverter.INSTANCE.convert("2026-07-31 10:34:56.123"))
                     .isEqualTo(Date.from(Instant.parse("2026-07-31T10:34:56.123Z")));
+        }
+
+        @Test
+        void shouldRejectYearOutOfRange() {
+            assertThatThrownBy(() -> NumberToYearConverter.INSTANCE.convert(4294969322L))
+                    .isInstanceOf(ArithmeticException.class);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = { "2023-02-30 10:00:00", "2026-07-31 24:00:00" })
+        void shouldRejectDateTimesThatDoNotExist(String source) {
+            assertThatThrownBy(() -> StringToLocalDateTimeConverter.INSTANCE.convert(source))
+                    .isInstanceOf(DateTimeParseException.class);
+            assertThatThrownBy(() -> StringToInstantConverter.INSTANCE.convert(source))
+                    .isInstanceOf(DateTimeParseException.class);
+            assertThatThrownBy(() -> StringToZonedDateTimeConverter.INSTANCE.convert(source))
+                    .isInstanceOf(DateTimeParseException.class);
+        }
+
+        @Test
+        void shouldRejectOffsetTimeAtMidnightEnd() {
+            assertThatThrownBy(() -> StringToOffsetTimeConverter.INSTANCE.convert("24:00"))
+                    .isInstanceOf(DateTimeParseException.class);
         }
 
         @Test

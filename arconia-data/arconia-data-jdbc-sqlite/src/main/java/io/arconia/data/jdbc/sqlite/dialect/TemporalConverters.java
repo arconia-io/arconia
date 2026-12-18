@@ -10,8 +10,11 @@ import java.time.Year;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.time.chrono.IsoChronology;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.ResolverStyle;
+import java.time.format.SignStyle;
 import java.time.temporal.ChronoField;
 import java.util.Date;
 import java.util.List;
@@ -34,7 +37,9 @@ import org.springframework.data.convert.WritingConverter;
  * {@link YearMonth} values are stored as text too, and {@link Year} values as integers.
  * <p>
  * Values are read leniently: the separator between date and time can be {@code T} or a space,
- * the fraction can have any number of digits, and a missing offset means UTC.
+ * and the fraction can have up to nine digits. Values of the types with an offset or a time zone,
+ * and of {@link Date}, can also end with an offset, and a missing offset means UTC. Dates and
+ * times that don't exist, such as February 30, are rejected.
  *
  * @see <a href="https://www.sqlite.org/datatype3.html#date_and_time_datatype">SQLite Date and Time Datatype</a>
  * @see <a href="https://www.sqlite.org/lang_datefunc.html">SQLite Date and Time Functions</a>
@@ -56,18 +61,30 @@ final class TemporalConverters {
             .optionalStart().appendLiteral('T').optionalEnd()
             .optionalStart().appendLiteral(' ').optionalEnd()
             .append(DateTimeFormatter.ISO_LOCAL_TIME)
-            .toFormatter();
+            .toFormatter()
+            .withResolverStyle(ResolverStyle.STRICT)
+            .withChronology(IsoChronology.INSTANCE);
 
     private static final DateTimeFormatter OFFSET_DATE_TIME_READER = new DateTimeFormatterBuilder()
             .append(LOCAL_DATE_TIME_READER)
             .optionalStart().appendOffsetId().optionalEnd()
             .parseDefaulting(ChronoField.OFFSET_SECONDS, 0)
-            .toFormatter();
+            .toFormatter()
+            .withResolverStyle(ResolverStyle.STRICT)
+            .withChronology(IsoChronology.INSTANCE);
 
     private static final DateTimeFormatter OFFSET_TIME_READER = new DateTimeFormatterBuilder()
             .append(DateTimeFormatter.ISO_LOCAL_TIME)
             .optionalStart().appendOffsetId().optionalEnd()
             .parseDefaulting(ChronoField.OFFSET_SECONDS, 0)
+            .toFormatter()
+            .withResolverStyle(ResolverStyle.STRICT);
+
+    // A year after 9999 gets a sign, as YearMonth.parse() expects.
+    private static final DateTimeFormatter YEAR_MONTH_WRITER = new DateTimeFormatterBuilder()
+            .appendValue(ChronoField.YEAR, 4, 10, SignStyle.EXCEEDS_PAD)
+            .appendLiteral('-')
+            .appendValue(ChronoField.MONTH_OF_YEAR, 2)
             .toFormatter();
 
     private TemporalConverters() {}
@@ -285,7 +302,7 @@ final class TemporalConverters {
 
         @Override
         public Year convert(Number source) {
-            return Year.of(source.intValue());
+            return Year.of(Math.toIntExact(source.longValue()));
         }
 
     }
@@ -313,7 +330,7 @@ final class TemporalConverters {
 
         @Override
         public String convert(YearMonth source) {
-            return source.toString();
+            return YEAR_MONTH_WRITER.format(source);
         }
 
     }
