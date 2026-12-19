@@ -1,5 +1,6 @@
 package io.arconia.data.jdbc.sqlite.support;
 
+import java.sql.BatchUpdateException;
 import java.sql.SQLIntegrityConstraintViolationException;
 
 import org.junit.jupiter.api.Test;
@@ -24,7 +25,7 @@ class SqliteExceptionTranslatorTests {
     private final SqliteExceptionTranslator translator = new SqliteExceptionTranslator();
 
     @ParameterizedTest
-    @EnumSource(names = { "SQLITE_CONSTRAINT_UNIQUE", "SQLITE_CONSTRAINT_PRIMARYKEY" })
+    @EnumSource(names = { "SQLITE_CONSTRAINT_UNIQUE", "SQLITE_CONSTRAINT_PRIMARYKEY", "SQLITE_CONSTRAINT_ROWID" })
     void shouldTranslateDuplicateKey(SQLiteErrorCode resultCode) {
         assertThat(translator.translate("insert", "INSERT", new SQLiteException("duplicate", resultCode)))
                 .isExactlyInstanceOf(DuplicateKeyException.class);
@@ -51,6 +52,16 @@ class SqliteExceptionTranslatorTests {
 
         assertThat(translator.translate("insert", "INSERT INTO book", ex))
                 .hasMessageContaining("INSERT INTO book")
+                .hasCause(ex);
+    }
+
+    @Test
+    void shouldTranslateErrorWrappedByStatementBatch() {
+        SQLiteException cause = new SQLiteException("duplicate", SQLiteErrorCode.SQLITE_CONSTRAINT_UNIQUE);
+        BatchUpdateException ex = new BatchUpdateException("batch entry 1: duplicate", null, 0, new int[] { 1 }, cause);
+
+        assertThat(translator.translate("batch", "INSERT", ex))
+                .isExactlyInstanceOf(DuplicateKeyException.class)
                 .hasCause(ex);
     }
 

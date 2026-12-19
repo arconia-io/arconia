@@ -1,5 +1,6 @@
 package io.arconia.data.jdbc.sqlite.support;
 
+import java.sql.BatchUpdateException;
 import java.sql.SQLException;
 
 import org.jspecify.annotations.Nullable;
@@ -42,12 +43,14 @@ public class SqliteExceptionTranslator extends AbstractFallbackSQLExceptionTrans
 
     @Override
     protected @Nullable DataAccessException doTranslate(String task, @Nullable String sql, SQLException ex) {
-        if (!(ex instanceof SQLiteException sqliteException)) {
+        SQLiteException sqliteException = findSqliteException(ex);
+        if (sqliteException == null) {
             return null;
         }
         SQLiteErrorCode resultCode = sqliteException.getResultCode();
         if (resultCode == SQLiteErrorCode.SQLITE_CONSTRAINT_UNIQUE
-                || resultCode == SQLiteErrorCode.SQLITE_CONSTRAINT_PRIMARYKEY) {
+                || resultCode == SQLiteErrorCode.SQLITE_CONSTRAINT_PRIMARYKEY
+                || resultCode == SQLiteErrorCode.SQLITE_CONSTRAINT_ROWID) {
             return new DuplicateKeyException(buildMessage(task, sql, ex), ex);
         }
         int primaryResultCode = resultCode.code & PRIMARY_RESULT_CODE_MASK;
@@ -57,6 +60,20 @@ public class SqliteExceptionTranslator extends AbstractFallbackSQLExceptionTrans
         }
         if (primaryResultCode == SQLiteErrorCode.SQLITE_BUSY.code || primaryResultCode == SQLiteErrorCode.SQLITE_LOCKED.code) {
             return new CannotAcquireLockException(buildMessage(task, sql, ex), ex);
+        }
+        return null;
+    }
+
+    /**
+     * Finds the SQLite error, which the driver wraps in a {@link BatchUpdateException} when a
+     * statement fails in a batch of SQL strings.
+     */
+    private static @Nullable SQLiteException findSqliteException(SQLException ex) {
+        if (ex instanceof SQLiteException sqliteException) {
+            return sqliteException;
+        }
+        if (ex instanceof BatchUpdateException && ex.getCause() instanceof SQLiteException sqliteException) {
+            return sqliteException;
         }
         return null;
     }

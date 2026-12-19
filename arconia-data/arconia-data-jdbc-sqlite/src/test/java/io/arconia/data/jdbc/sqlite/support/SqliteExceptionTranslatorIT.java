@@ -16,6 +16,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -48,11 +49,22 @@ class SqliteExceptionTranslatorIT {
     @Autowired
     private JdbcClient jdbcClient;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @Test
     void shouldTranslateDuplicateKey() {
         template.insert(new Product(1L, "1"));
 
         assertThatThrownBy(() -> template.insert(new Product(1L, "2")))
+                .isInstanceOf(DuplicateKeyException.class);
+    }
+
+    @Test
+    void shouldTranslateDuplicateKeyInStatementBatch() {
+        assertThatThrownBy(() -> jdbcTemplate.batchUpdate(
+                "INSERT INTO product (id, price) VALUES (100, '1')",
+                "INSERT INTO product (id, price) VALUES (100, '2')"))
                 .isInstanceOf(DuplicateKeyException.class);
     }
 
