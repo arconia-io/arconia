@@ -1,6 +1,12 @@
 package io.arconia.data.jdbc.sqlite.autoconfigure;
 
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 import org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration;
@@ -11,6 +17,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.JdbcTransactionManager;
+import org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator;
 import org.springframework.jdbc.support.SQLExceptionSubclassTranslator;
 import org.springframework.jdbc.support.SQLExceptionTranslator;
 import org.springframework.jdbc.support.SQLStateSQLExceptionTranslator;
@@ -43,6 +50,20 @@ class JdbcSqliteAutoConfigurationTests {
     void exceptionTranslatorFallsBackToSpringDefault() {
         contextRunner.run(context -> assertThat(context.getBean(SqliteExceptionTranslator.class).getFallbackTranslator())
                 .isInstanceOf(SQLExceptionSubclassTranslator.class));
+    }
+
+    @Test
+    void exceptionTranslatorFallsBackToApplicationErrorCodes(@TempDir Path classpathRoot) throws Exception {
+        Files.writeString(classpathRoot.resolve("sql-error-codes.xml"), """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <beans xmlns="http://www.springframework.org/schema/beans"/>
+                """);
+        try (URLClassLoader classLoader = new URLClassLoader(new URL[] { classpathRoot.toUri().toURL() },
+                getClass().getClassLoader())) {
+            contextRunner.withClassLoader(classLoader).run(context -> assertThat(context
+                    .getBean(SqliteExceptionTranslator.class).getFallbackTranslator())
+                    .isInstanceOf(SQLErrorCodeSQLExceptionTranslator.class));
+        }
     }
 
     @Test

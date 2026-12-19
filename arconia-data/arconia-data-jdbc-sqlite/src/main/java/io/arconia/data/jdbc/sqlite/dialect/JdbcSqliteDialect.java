@@ -93,6 +93,8 @@ public class JdbcSqliteDialect extends AbstractDialect implements JdbcDialect {
         }
     };
 
+    private static final InsertRenderContext INSERT_RENDER_CONTEXT = () -> " DEFAULT VALUES";
+
     private static final List<Object> CONVERTERS = Stream.of(
             List.<Object>of(NumberToBooleanConverter.INSTANCE),
             TemporalConverters.converters(),
@@ -130,11 +132,11 @@ public class JdbcSqliteDialect extends AbstractDialect implements JdbcDialect {
      */
     @Override
     public InsertRenderContext getInsertRenderContext() {
-        return () -> " DEFAULT VALUES";
+        return INSERT_RENDER_CONTEXT;
     }
 
     /**
-     * SQLite does not support the {@code LATERAL} joins that single-query loading relies on.
+     * SQLite has no {@code GREATEST} function, which single-query loading uses to combine row numbers.
      */
     @Override
     public boolean supportsSingleQueryLoading() {

@@ -211,6 +211,17 @@ class TemporalConvertersTests {
         }
 
         @Test
+        void shouldReadYearFromWholeFloatingPointNumber() {
+            assertThat(NumberToYearConverter.INSTANCE.convert(2026.0)).isEqualTo(Year.of(2026));
+        }
+
+        @Test
+        void shouldRejectYearWithFraction() {
+            assertThatThrownBy(() -> NumberToYearConverter.INSTANCE.convert(2026.7))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+
+        @Test
         void shouldRejectYearOutOfRange() {
             assertThatThrownBy(() -> NumberToYearConverter.INSTANCE.convert(4294969322L))
                     .isInstanceOf(ArithmeticException.class);

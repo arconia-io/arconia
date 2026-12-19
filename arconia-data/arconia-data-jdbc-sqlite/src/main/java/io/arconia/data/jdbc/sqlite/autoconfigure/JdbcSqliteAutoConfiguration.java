@@ -11,7 +11,10 @@ import org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerA
 import org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration;
 import org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizer;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.io.ResourceLoader;
 import org.springframework.jdbc.support.JdbcTransactionManager;
+import org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator;
+import org.springframework.jdbc.support.SQLErrorCodesFactory;
 import org.springframework.jdbc.support.SQLExceptionTranslator;
 
 import io.arconia.data.jdbc.sqlite.support.SqliteExceptionTranslator;
@@ -35,8 +38,14 @@ public final class JdbcSqliteAutoConfiguration {
      */
     @Bean
     @ConditionalOnMissingBean(SQLExceptionTranslator.class)
-    SqliteExceptionTranslator sqliteExceptionTranslator() {
-        return new SqliteExceptionTranslator();
+    SqliteExceptionTranslator sqliteExceptionTranslator(DataSource dataSource, ResourceLoader resourceLoader) {
+        SqliteExceptionTranslator exceptionTranslator = new SqliteExceptionTranslator();
+        // As Spring does by default, use the error codes of the application when it provides them.
+        if (resourceLoader.getResource(ResourceLoader.CLASSPATH_URL_PREFIX
+                + SQLErrorCodesFactory.SQL_ERROR_CODE_OVERRIDE_PATH).exists()) {
+            exceptionTranslator.setFallbackTranslator(new SQLErrorCodeSQLExceptionTranslator(dataSource));
+        }
+        return exceptionTranslator;
     }
 
     /**

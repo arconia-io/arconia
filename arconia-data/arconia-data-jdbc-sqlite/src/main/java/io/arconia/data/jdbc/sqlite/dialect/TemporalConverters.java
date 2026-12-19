@@ -22,6 +22,7 @@ import java.util.List;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.data.convert.ReadingConverter;
 import org.springframework.data.convert.WritingConverter;
+import org.springframework.util.Assert;
 
 /**
  * Converters storing {@code java.time} values as ISO-8601 text, the first of the date and time
@@ -302,7 +303,10 @@ final class TemporalConverters {
 
         @Override
         public Year convert(Number source) {
-            return Year.of(Math.toIntExact(source.longValue()));
+            long year = source.longValue();
+            // A Year stored in a column with REAL affinity is read as a whole floating-point number.
+            Assert.isTrue(source.doubleValue() == year, () -> "Year must be a whole number: " + source);
+            return Year.of(Math.toIntExact(year));
         }
 
     }

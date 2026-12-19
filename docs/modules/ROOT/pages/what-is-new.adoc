@@ -32,9 +32,9 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 
 * Data JDBC SQLite is now stable. From now on, its APIs change only after a deprecation period. Learn more about xref:stability.adoc[Stability and Versioning].
 * Spring Data JDBC can now save an aggregate whose only column is its generated identifier to SQLite. Before, the insert failed with a syntax error.
-* Errors that the SQLite exception translator doesn't handle, including the ones from other databases, are now translated as Spring JDBC does by default.
+* Errors that the SQLite exception translator doesn't handle, including the ones from other databases, are now translated as Spring JDBC does by default, including with the error codes of an `sql-error-codes.xml` file that your application provides.
 * When you declare an `SQLExceptionTranslator` bean of your own, Arconia now applies it to the transaction manager too, so it also translates errors raised on commit, such as a violated deferred foreign key constraint.
-* SQLite dates and times that don't exist, such as February 30 or `24:00`, now fail when read instead of being silently adjusted. A `YearMonth` after the year 9999 can now be read back, and a stored `Year` that doesn't fit now fails instead of being truncated.
+* SQLite dates and times that don't exist, such as February 30 or `24:00`, now fail when read instead of being silently adjusted. A `YearMonth` after the year 9999 can now be read back, and a stored `Year` that doesn't fit or has a fraction now fails instead of being truncated.
 * A SQLite value that doesn't match the type of its column, such as text in an `INTEGER PRIMARY KEY`, is now translated into a `DataIntegrityViolationException`.
 
 == Full Changelog
