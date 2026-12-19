@@ -235,7 +235,7 @@ class BookRepositoryTests {
 
 If a test uses the JDBC URL from your application properties instead, annotate it with `@AutoConfigureTestDatabase(replace = Replace.NONE)`. Otherwise, Spring Boot tries to replace the data source with an embedded database.
 
-The temporary directory is created in the `@DynamicPropertySource` method rather than in a JUnit `@TempDir` field, so that the tests also work with <<_ahead_of_time_processing,ahead-of-time processing>>, which prepares the test contexts without running JUnit. The GraalVM Native Build Tools plugin, for example, does that when building the application.
+The temporary directory is created in the `@DynamicPropertySource` method rather than in a JUnit `@TempDir` field, so that the tests also work with <<_ahead_of_time_processing,ahead-of-time processing>>, together with the dialect bean described there. Ahead-of-time processing prepares the test contexts without running JUnit. The GraalVM Native Build Tools plugin, for example, does that when building the application.
 
 === Deployment
 
@@ -285,28 +285,66 @@ Maven::
 ----
 ======
 
-When running the packaged application, pass the option to the `java` command, such as `java --enable-native-access=ALL-UNNAMED -jar app.jar`.
+When running the packaged application, pass the option to the `java` command, such as `java --enable-native-access=ALL-UNNAMED -jar app.jar`. When building a native image, pass it to the native image build instead:
+
+[tabs]
+======
+Gradle::
++
+[source,groovy]
+----
+graalvmNative {
+    binaries {
+        main {
+            buildArgs.add('--enable-native-access=ALL-UNNAMED')
+        }
+    }
+}
+----
+
+Maven::
++
+[source,xml]
+----
+<plugin>
+    <groupId>org.graalvm.buildtools</groupId>
+    <artifactId>native-maven-plugin</artifactId>
+    <configuration>
+        <buildArgs>
+            <buildArg>--enable-native-access=ALL-UNNAMED</buildArg>
+        </buildArgs>
+    </configuration>
+</plugin>
+----
+======
 
 === Ahead-of-Time Processing
 
-When using Spring Data JDBC with https://docs.spring.io/spring-boot/reference/packaging/aot.html[ahead-of-time processing] (targeting either the JVM or a https://docs.spring.io/spring-boot/reference/packaging/native-image/index.html[native image]), the default dialect resolution requires a database connection at build time. To avoid that, declare a `JdbcDialect` bean for SQLite so the dialect is known statically.
+When using Spring Data JDBC with https://docs.spring.io/spring-boot/reference/packaging/aot.html[ahead-of-time processing] (targeting either the JVM or a https://docs.spring.io/spring-boot/reference/packaging/native-image/index.html[native image]), the default dialect resolution relies on a database connection, so processing the application fails. Declare the SQLite dialect as a `JdbcDialect` bean in your `@SpringBootApplication` class, so that the dialect is known statically.
 
 [source,java]
 ----
 import io.arconia.data.jdbc.sqlite.dialect.JdbcSqliteDialect;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
-@Configuration(proxyBeanMethods = false)
-class JdbcConfiguration {
+@SpringBootApplication
+public class BookApplication {
 
     @Bean
     JdbcSqliteDialect jdbcDialect() {
         return JdbcSqliteDialect.INSTANCE;
     }
 
+    public static void main(String[] args) {
+        SpringApplication.run(BookApplication.class, args);
+    }
+
 }
 ----
+
+Test slices such as `@DataJdbcTest` load the `@SpringBootApplication` class, but not the other `@Configuration` classes of the application, so declaring the bean there makes it available in those tests too. If you declare it in another `@Configuration` class, import that class in the tests with `@Import`.
 
 == Type Mapping
 
@@ -386,9 +424,9 @@ A `java.sql.Date` or `java.sql.Time` value is converted to a date or a time in t
 
 ==== Reading Single Values
 
-Spring Data JDBC reads dates and times with the dialect when it maps rows to entities and projections. When a query method returns a `LocalDateTime`, `java.sql.Timestamp`, or `java.util.Date` value directly, or a collection of them, such as `@Query("SELECT max(published_at) FROM book")`, Spring Data JDBC asks the SQLite JDBC driver for the value instead. So do `JdbcClient` and `JdbcTemplate` when they map a column to those types, including through a `DataClassRowMapper` or a `BeanPropertyRowMapper`. The driver reads the nine digits of the fraction as milliseconds, and the text in the default time zone of the JVM, so it returns a wrong value without failing.
+Spring Data JDBC reads dates and times with the dialect when it maps rows to entities and projections. When a query method returns a `LocalDateTime`, `java.sql.Timestamp`, or `java.util.Date` value directly, or a collection of them, such as `@Query("SELECT max(published_at) FROM book")`, Spring Data JDBC asks the SQLite JDBC driver for the value instead. So do `JdbcClient` and `JdbcTemplate` when they map a column to those types, including through a `DataClassRowMapper` or a `BeanPropertyRowMapper`. The driver reads the nine digits of the fraction as milliseconds, and the text in the default time zone of the JVM, so it returns a wrong value without failing. A `java.sql.Date` or `java.sql.Time` value fails to be read with an error instead. Query methods read the other date and time types correctly.
 
-Return an entity or a projection from such query methods instead. With `JdbcClient` and `JdbcTemplate`, read the column as a `String` and parse it with the formatter from the example above:
+Return an entity or a projection from such query methods instead. With `JdbcClient` and `JdbcTemplate`, read date and time columns as a `String` and parse them, for example, with the formatter from the example above:
 
 [source,java]
 ----
@@ -407,6 +445,21 @@ Values of type `boolean` are stored as the integers `1` and `0`.
 === Decimals
 
 SQLite stores a value in a column declared as `NUMERIC` or `DECIMAL` as a floating-point number when it has a fractional part, keeping https://www.sqlite.org/datatype3.html#type_affinity[about 15 significant digits]. To store `BigDecimal` values exactly, declare the column as `TEXT`.
+
+=== Custom Conversions
+
+The dialect contributes the converters that store dates, times, and booleans as described above. To add https://docs.spring.io/spring-data/relational/reference/jdbc/mapping.html#mapping.explicit.converters[converters of your own], declare a `JdbcCustomConversions` bean created with the dialect, so that its converters are kept.
+
+[source,java]
+----
+@Bean
+JdbcCustomConversions jdbcCustomConversions() {
+    return JdbcCustomConversions.of(JdbcSqliteDialect.INSTANCE, List.of(
+            new EmailToStringConverter(), new StringToEmailConverter()));
+}
+----
+
+Your converters take precedence over the ones of the dialect for the same types. A `JdbcCustomConversions` bean created with its constructor, such as `new JdbcCustomConversions(List.of(...))`, leaves out the converters of the dialect. Dates and times are then stored in another format without failing, and they can't be read back.
 
 == Error Handling
 
@@ -428,7 +481,9 @@ The SQLite JDBC driver reports errors without the SQL state that Spring relies o
 | `CannotAcquireLockException`
 |===
 
-A `CannotAcquireLockException` is a transient error, so the operation can succeed when retried. Other errors are translated as Spring does by default. The translator is also applied in tests annotated with `@JdbcTest` or `@DataJdbcTest`. To use a translator of your own, declare an `SQLExceptionTranslator` bean. Arconia then doesn't contribute its own, and yours is applied to the `JdbcTemplate` and the transaction manager instead.
+A `CannotAcquireLockException` is a transient error, so the operation can succeed when retried. Other errors are translated as Spring does by default, including with the error codes of an `sql-error-codes.xml` file that your application provides. The translator is also applied in tests annotated with `@JdbcTest` or `@DataJdbcTest`. To use a translator of your own, declare an `SQLExceptionTranslator` bean. Arconia then doesn't contribute its own, and yours is applied to the `JdbcTemplate` and the transaction manager instead.
+
+Arconia contributes the translator when the application has a single data source. With several, set a `new SqliteExceptionTranslator()` as the exception translator of the `JdbcTemplate` and the `JdbcTransactionManager` that you create for each SQLite data source.
 
 == Limitations
 
@@ -438,6 +493,7 @@ Spring Data JDBC features that SQLite doesn't support behave as follows.
 * Read-only transactions. Writing in a transaction declared as read-only, such as with `@Transactional(readOnly = true)`, succeeds. The SQLite JDBC driver can only make a connection read-only when opening it, so Spring runs the transaction without that flag. Don't set the `jdbc.explicit_readonly` parameter of the JDBC URL to change that, since it leaves a pooled connection read-only after a read-only transaction, and later writes on that connection fail.
 * Upserts. Calling `JdbcAggregateTemplate.upsert()` fails with an `IllegalArgumentException`, since Spring Data JDBC doesn't yet let dialects maintained outside of it contribute their upsert syntax (https://github.com/spring-projects/spring-data-relational/issues/2304[spring-data-relational#2304]).
 * Escaping `LIKE` patterns. Spring Data JDBC escapes the `%` and `_` characters in the values of derived queries such as `findByNameContaining`, but SQLite only honors the escape character when the query declares it with an `ESCAPE` clause, which Spring Data JDBC doesn't add. A value containing those characters doesn't match the rows you expect. Write such queries with `@Query` instead.
-* Sequences. Identifiers are generated by the database in a column declared exactly as `INTEGER PRIMARY KEY`. SQLite accepts `NULL` in a primary key of any other type, such as `BIGINT PRIMARY KEY`, so saving an entity with a `null` identifier there stores a row that can't be found by its identifier. Declare such columns `NOT NULL` to get an error instead.
+* Sequences. Identifiers are generated by the database in a column declared exactly as `INTEGER PRIMARY KEY`. SQLite accepts `NULL` in a primary key of any other type, such as `BIGINT PRIMARY KEY`, so saving an entity with a `null` identifier there stores a row that can't be found by its identifier. Declare such columns `NOT NULL` to get an error instead. An identifier that the database generates in any other way, such as with a column default or a trigger, isn't returned to Spring Data JDBC, which gets the row number instead, so the saved entity has the wrong identifier. Generate such identifiers in the application, for example, in a `BeforeConvertCallback`.
 * Batch inserts. When the identifiers are generated by the database, `saveAll()` and `insertAll()` run one insert statement for each entity, since the SQLite JDBC driver doesn't return generated keys from batch statements.
-* Single date and time values. Reading a `LocalDateTime`, `java.sql.Timestamp`, or `java.util.Date` value outside an entity or a projection returns a wrong value, as described in <<_reading_single_values>>.
+* Arrays and collections of simple values. Saving a property such as a `List<String>` fails with an `UnsupportedOperationException`, since SQLite has no array type. Map the values as a collection of entities stored in a table of their own, or convert them to text with a converter of your own (see <<_custom_conversions>>).
+* Single date and time values. Reading a `LocalDateTime`, `java.sql.Timestamp`, or `java.util.Date` value outside an entity or a projection returns a wrong value, and a `java.sql.Date` or `java.sql.Time` value fails, as described in <<_reading_single_values>>.
