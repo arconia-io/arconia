@@ -16,6 +16,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
@@ -71,6 +72,9 @@ class JdbcSqliteDialectIT {
 
     @Autowired
     private BookRepository bookRepository;
+
+    @Autowired
+    private EventRepository eventRepository;
 
     @Autowired
     private JdbcAggregateTemplate template;
@@ -326,6 +330,41 @@ class JdbcSqliteDialectIT {
     }
 
     @Nested
+    class QueryParameters {
+
+        private static final Instant EARLIER = Instant.parse("2026-07-31T10:34:56.123456789Z");
+
+        private static final Instant LATER = Instant.parse("2026-08-01T10:34:56Z");
+
+        @BeforeEach
+        void saveEvents() {
+            eventRepository.saveAll(List.of(event(EARLIER), event(LATER)));
+        }
+
+        @Test
+        void shouldConvertDerivedQueryParameters() {
+            assertThat(eventRepository.findByInstantAfter(EARLIER)).extracting(Event::instant).containsExactly(LATER);
+        }
+
+        @Test
+        void shouldConvertQueryParameters() {
+            assertThat(eventRepository.findByInstantEqualTo(EARLIER)).extracting(Event::instant)
+                    .containsExactly(EARLIER);
+        }
+
+        @Test
+        void shouldConvertCollectionParameters() {
+            assertThat(eventRepository.findByInstantIn(List.of(EARLIER, LATER))).extracting(Event::instant)
+                    .containsExactlyInAnyOrder(EARLIER, LATER);
+        }
+
+        private static Event event(Instant instant) {
+            return new Event(null, instant, null, null, null, null);
+        }
+
+    }
+
+    @Nested
     class Aggregates {
 
         @Test
@@ -403,6 +442,17 @@ class JdbcSqliteDialectIT {
 
         @Lock(LockMode.PESSIMISTIC_WRITE)
         List<Book> findByTitle(String title);
+
+    }
+
+    interface EventRepository extends ListCrudRepository<Event, Long> {
+
+        List<Event> findByInstantAfter(Instant instant);
+
+        @org.springframework.data.jdbc.repository.query.Query("SELECT * FROM event WHERE instant = :instant")
+        List<Event> findByInstantEqualTo(Instant instant);
+
+        List<Event> findByInstantIn(Collection<Instant> instants);
 
     }
 
