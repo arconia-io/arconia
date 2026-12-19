@@ -59,8 +59,7 @@ final class TemporalConverters {
 
     private static final DateTimeFormatter LOCAL_DATE_TIME_READER = new DateTimeFormatterBuilder()
             .append(DateTimeFormatter.ISO_LOCAL_DATE)
-            .optionalStart().appendLiteral('T').optionalEnd()
-            .optionalStart().appendLiteral(' ').optionalEnd()
+            .appendLiteral(' ')
             .append(DateTimeFormatter.ISO_LOCAL_TIME)
             .toFormatter()
             .withResolverStyle(ResolverStyle.STRICT)
@@ -89,6 +88,13 @@ final class TemporalConverters {
             .toFormatter();
 
     private TemporalConverters() {}
+
+    /**
+     * Turns the {@code T} that can separate date and time into the space that the readers expect.
+     */
+    private static String withSpaceSeparator(String source) {
+        return source.replace('T', ' ');
+    }
 
     static List<Object> converters() {
         return List.of(
@@ -135,7 +141,7 @@ final class TemporalConverters {
 
         @Override
         public Instant convert(String source) {
-            return OffsetDateTime.parse(source, OFFSET_DATE_TIME_READER).toInstant();
+            return OffsetDateTime.parse(withSpaceSeparator(source), OFFSET_DATE_TIME_READER).toInstant();
         }
 
     }
@@ -159,7 +165,7 @@ final class TemporalConverters {
 
         @Override
         public OffsetDateTime convert(String source) {
-            return OffsetDateTime.parse(source, OFFSET_DATE_TIME_READER);
+            return OffsetDateTime.parse(withSpaceSeparator(source), OFFSET_DATE_TIME_READER);
         }
 
     }
@@ -183,7 +189,7 @@ final class TemporalConverters {
 
         @Override
         public LocalDateTime convert(String source) {
-            return LocalDateTime.parse(source, LOCAL_DATE_TIME_READER);
+            return LocalDateTime.parse(withSpaceSeparator(source), LOCAL_DATE_TIME_READER);
         }
 
     }
@@ -255,7 +261,7 @@ final class TemporalConverters {
 
         @Override
         public ZonedDateTime convert(String source) {
-            return OffsetDateTime.parse(source, OFFSET_DATE_TIME_READER).toZonedDateTime();
+            return OffsetDateTime.parse(withSpaceSeparator(source), OFFSET_DATE_TIME_READER).toZonedDateTime();
         }
 
     }

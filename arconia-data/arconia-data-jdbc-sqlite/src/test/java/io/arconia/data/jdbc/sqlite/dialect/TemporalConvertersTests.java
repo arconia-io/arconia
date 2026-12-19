@@ -238,6 +238,19 @@ class TemporalConvertersTests {
                     .isInstanceOf(DateTimeParseException.class);
         }
 
+        @ParameterizedTest
+        @ValueSource(strings = { "2026-07-3110:34:56", "2026-07-31T 10:34:56", "2026-07-31  10:34:56" })
+        void shouldRejectDateTimesWithoutSingleSeparator(String source) {
+            assertThatThrownBy(() -> StringToLocalDateTimeConverter.INSTANCE.convert(source))
+                    .isInstanceOf(DateTimeParseException.class);
+            assertThatThrownBy(() -> StringToInstantConverter.INSTANCE.convert(source))
+                    .isInstanceOf(DateTimeParseException.class);
+            assertThatThrownBy(() -> StringToOffsetDateTimeConverter.INSTANCE.convert(source))
+                    .isInstanceOf(DateTimeParseException.class);
+            assertThatThrownBy(() -> StringToZonedDateTimeConverter.INSTANCE.convert(source))
+                    .isInstanceOf(DateTimeParseException.class);
+        }
+
         @Test
         void shouldRejectOffsetTimeAtMidnightEnd() {
             assertThatThrownBy(() -> StringToOffsetTimeConverter.INSTANCE.convert("24:00"))
