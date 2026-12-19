@@ -17,7 +17,7 @@ import org.springframework.jdbc.core.JdbcOperations;
  * <p>Registered via {@code META-INF/spring.factories} and discovered by Spring Data JDBC's
  * {@link DialectResolver}.
  */
-class SqliteJdbcDialectProvider implements DialectResolver.JdbcDialectProvider {
+class JdbcSqliteDialectProvider implements DialectResolver.JdbcDialectProvider {
 
     @Override
     public Optional<Dialect> getDialect(JdbcOperations operations) {

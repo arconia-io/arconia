@@ -15,11 +15,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Unit tests for {@link SqliteJdbcDialectProvider}.
+ * Unit tests for {@link JdbcSqliteDialectProvider}.
  */
-class SqliteJdbcDialectProviderTests {
+class JdbcSqliteDialectProviderTests {
 
-    private final SqliteJdbcDialectProvider provider = new SqliteJdbcDialectProvider();
+    private final JdbcSqliteDialectProvider provider = new JdbcSqliteDialectProvider();
 
     @Test
     void shouldResolveDialectForSqliteDatabase() {

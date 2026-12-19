@@ -28,11 +28,6 @@ public class JdbcSqliteDialect extends AbstractDialect implements JdbcDialect {
      */
     public static final JdbcSqliteDialect INSTANCE = new JdbcSqliteDialect();
 
-    /**
-     * Creates the dialect. Use {@link #INSTANCE} unless you extend it.
-     */
-    protected JdbcSqliteDialect() {}
-
     private static final IdentifierProcessing IDENTIFIER_PROCESSING =
             IdentifierProcessing.create(IdentifierProcessing.Quoting.ANSI, IdentifierProcessing.LetterCasing.AS_IS);
 
@@ -100,6 +95,11 @@ public class JdbcSqliteDialect extends AbstractDialect implements JdbcDialect {
             TemporalConverters.converters(),
             SqlTemporalConverters.converters()
     ).flatMap(List::stream).toList();
+
+    /**
+     * Creates the dialect. Use {@link #INSTANCE} unless you extend it.
+     */
+    protected JdbcSqliteDialect() {}
 
     @Override
     public LimitClause limit() {
