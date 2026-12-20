@@ -14,7 +14,7 @@ include::ROOT:partial$incubating.adoc[]
 
 Let's see how you can get started with Arconia OpenTelemetry in your Spring Boot application.
 
-TIP: You can refer to our https://github.com/arconia-io/arconia-examples/tree/main/arconia-opentelemetry/observability-signals[sample application] for a minimal example of how Arconia OpenTelemetry works.
+TIP: You can refer to our https://github.com/arconia-io/arconia-examples/tree/main/arconia-opentelemetry/logs-metrics-traces[sample application] for a minimal example of how Arconia OpenTelemetry works.
 
 === Dependencies
 
