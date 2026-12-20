@@ -28,9 +28,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Unit tests for {@link JdbcSqliteDialect}.
- * <p>
- * The converters the dialect contributes, and the SQL it renders, are also covered against a
- * real database by {@link JdbcSqliteDialectIT}.
  */
 class JdbcSqliteDialectTests {
 

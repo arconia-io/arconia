@@ -25,8 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Integration tests for {@link SqliteExceptionTranslator} against a real SQLite database, with
- * the translator auto-configured as it is in an application.
+ * Integration tests for {@link SqliteExceptionTranslator}.
  */
 @DataJdbcTest(properties = {
         "spring.sql.init.mode=always",
@@ -96,9 +95,6 @@ class SqliteExceptionTranslatorIT {
 
     record Product(@Id @Nullable Long id, String price) {}
 
-    /**
-     * The application the slice is taken from, as a test would have one in the project.
-     */
     @SpringBootApplication(proxyBeanMethods = false)
     static class TestApplication {}
 

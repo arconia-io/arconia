@@ -52,8 +52,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 /**
- * Integration tests for {@link JdbcSqliteDialect} against a real SQLite database, with the
- * dialect resolved by Spring Data JDBC as it is in an application.
+ * Integration tests for {@link JdbcSqliteDialect}.
  */
 @DataJdbcTest(properties = {
         "spring.sql.init.mode=always",
@@ -456,9 +455,6 @@ class JdbcSqliteDialectIT {
 
     }
 
-    /**
-     * The application the slice is taken from, as a test would have one in the project.
-     */
     @SpringBootApplication(proxyBeanMethods = false)
     @EnableJdbcRepositories(considerNestedRepositories = true)
     static class TestApplication {}

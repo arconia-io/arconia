@@ -21,10 +21,6 @@ import io.arconia.data.jdbc.sqlite.support.SqliteExceptionTranslator;
 
 /**
  * Auto-configuration for SQLite with Spring JDBC.
- * <p>
- * It contributes an {@link SqliteExceptionTranslator} whenever there is a single
- * {@link DataSource}, whatever the database, since the translator hands the errors that don't
- * come from SQLite to Spring's default translation.
  */
 @AutoConfiguration(after = DataSourceAutoConfiguration.class,
         before = { JdbcTemplateAutoConfiguration.class, DataSourceTransactionManagerAutoConfiguration.class })
@@ -34,13 +30,12 @@ public final class JdbcSqliteAutoConfiguration {
     /**
      * Spring Boot applies the translator to the auto-configured {@code JdbcTemplate}, which
      * Spring Data JDBC and {@code JdbcClient} use too. Errors from other databases are translated
-     * as they are by default.
+     * as they are by default. When the application provides custom SQL error codes, they are used.
      */
     @Bean
     @ConditionalOnMissingBean(SQLExceptionTranslator.class)
     SqliteExceptionTranslator sqliteExceptionTranslator(DataSource dataSource, ResourceLoader resourceLoader) {
         SqliteExceptionTranslator exceptionTranslator = new SqliteExceptionTranslator();
-        // As Spring does by default, use the error codes of the application when it provides them.
         if (resourceLoader.getResource(ResourceLoader.CLASSPATH_URL_PREFIX
                 + SQLErrorCodesFactory.SQL_ERROR_CODE_OVERRIDE_PATH).exists()) {
             exceptionTranslator.setFallbackTranslator(new SQLErrorCodeSQLExceptionTranslator(dataSource));
