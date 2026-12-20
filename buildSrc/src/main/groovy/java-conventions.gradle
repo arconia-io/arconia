@@ -40,6 +40,17 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('compileJava') {
     inputs.files(tasks.named('processResources'))
+
+    // An incremental compilation only reads the sources that changed, so the configuration metadata would lose
+    // the descriptions of the other properties. The processor can keep them in a file, which the Spring Boot
+    // plugin sets up for applications.
+    def descriptionCache = new File(temporaryDir, 'previous-spring-configuration-metadata.json')
+    outputs.file(descriptionCache)
+    doFirst {
+        if (options.annotationProcessorPath.any { it.name.startsWith('spring-boot-configuration-processor') }) {
+            options.compilerArgs.add("-Aorg.springframework.boot.configurationprocessor.descriptionCacheLocation=${descriptionCache}".toString())
+        }
+    }
 }
 
 tasks.named('test') {

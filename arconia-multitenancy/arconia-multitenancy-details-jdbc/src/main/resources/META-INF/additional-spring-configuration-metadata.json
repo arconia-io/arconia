@@ -1,0 +1,23 @@
+{
+  "properties": [
+    {
+      "name": "arconia.multitenancy.details.jdbc.continue-on-error",
+      "description": "Whether initialization should continue when an error occurs when applying the schema script.",
+      "defaultValue": true
+    },
+    {
+      "name": "arconia.multitenancy.details.jdbc.initialize-schema",
+      "description": "Database schema initialization mode.",
+      "defaultValue": "embedded"
+    },
+    {
+      "name": "arconia.multitenancy.details.jdbc.platform",
+      "description": "Platform to use in the schema script if the @@platform@@ placeholder is used. Auto-detected by default."
+    },
+    {
+      "name": "arconia.multitenancy.details.jdbc.schema",
+      "description": "Path to the SQL file to use to initialize the database schema.",
+      "defaultValue": "classpath:io/arconia/multitenancy/details/jdbc/autoconfigure/schema-@@platform@@.sql"
+    }
+  ]
+}

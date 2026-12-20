@@ -52,6 +52,10 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 * A SQLite value that doesn't match the type of its column, such as text in an `INTEGER PRIMARY KEY`, is now translated into a `DataIntegrityViolationException`.
 * A SQLite error raised in a batch of SQL statements, such as with `JdbcTemplate.batchUpdate(String...)`, is now translated like any other, for example, into a `DuplicateKeyException`.
 
+== Multitenancy
+
+* Your IDE now shows the description and default value of all the `arconia.multitenancy.details.jdbc` properties, including the ones that control how the database schema is initialized. Learn more about xref:multitenancy:tenant-details.adoc#_jdbc_based_tenant_details[JDBC-Based Tenant Details].
+
 == Full Changelog
 
 The https://github.com/arconia-io/arconia/releases[release notes] on GitHub list every change and bug fix of this release.
