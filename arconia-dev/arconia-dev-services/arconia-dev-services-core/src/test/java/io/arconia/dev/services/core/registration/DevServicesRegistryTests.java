@@ -766,7 +766,7 @@ class DevServicesRegistryTests {
             registerSharedDevService(registryDiscovering(restartedBeanFactory, discoveredContainer()),
                     service -> service.initializer(container -> runs.incrementAndGet()));
 
-            // As ADR 0005 states, a change to the configuration of a dev service takes effect on the next start.
+            // As ADR 8 states, a change to the configuration of a dev service takes effect on the next start.
             assertThat(runs).hasValue(1);
             assertThat(restartedBeanFactory.containsBeanDefinition(BeanName.CONNECTION_DETAILS.of("postgres", TestConnectionDetails.class))).isTrue();
         }
@@ -1092,7 +1092,7 @@ class DevServicesRegistryTests {
                             .properties(TestDevServicesProperties.DEFAULT.withEnabled(false))
                             .container(RestartingContainer.class, RestartingContainer::new));
 
-            // As ADR 0005 states, disabling takes effect on the next start: the kept container
+            // As ADR 8 states, disabling takes effect on the next start: the kept container
             // runs until the application exits, when it's stopped with the other kept containers.
             assertThat(restarted.getBeanDefinitionNames()).noneMatch(name -> name.startsWith(BeanName.PREFIX));
             assertThat(first.stopped).isFalse();

@@ -26,4 +26,4 @@ Each Arconia module covers one service and works in any Java project using Testc
 
 The services Arconia supports are available to plain Testcontainers code, to Spring Boot service connections, and to Dev Services in the same way, with the same defaults. Arconia maintains each module: it follows the changes of the image, such as a new readiness endpoint or a new way of receiving data, and tests the module against a pinned version of the image.
 
-An Arconia module and a community module can exist for the same service, as for Redis, where Spring Boot connects applications to either. Replacing an Arconia module with a community one later on removes the Arconia module, which is a breaking change for the projects using it directly.
+An Arconia module and a community module can exist for the same service, as for Redis, where Spring Boot connects applications to either. Replacing an Arconia module with a community one later on removes the Arconia module, after a deprecation (see [1. API stability and compatibility](0001-api-stability-and-compatibility.md)), since projects may use it directly.
