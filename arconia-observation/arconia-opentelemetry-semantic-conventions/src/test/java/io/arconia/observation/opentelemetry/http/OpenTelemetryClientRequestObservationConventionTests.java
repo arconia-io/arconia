@@ -180,6 +180,26 @@ class OpenTelemetryClientRequestObservationConventionTests {
                 .noneMatch(kv -> kv.getKey().equals("server.address") || kv.getKey().equals("server.port"));
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "https://example.com/users/{id}, /users/{id}",
+            "/users/{id}, /users/{id}",
+            "users/{id}, /users/{id}",
+            "https://example.com, /",
+            "https://example.com/file?signature=secret, /file",
+            "https://example.com/file?q={q}#section, /file",
+            "https://example.com/file#token=secret, /file",
+            "https://example.com?signature=secret, /",
+            "https://example.com?next=/home&signature=secret, /",
+            "https://user:secret@example.com/file, /file"
+    })
+    void uriIsPathOfUriTemplate(String uriTemplate, String uri) {
+        ClientRequestObservationContext context = context(HttpMethod.GET, "https://example.com");
+        context.setUriTemplate(uriTemplate);
+
+        assertThat(convention.getLowCardinalityKeyValues(context)).contains(KeyValue.of("uri", uri));
+    }
+
     @Test
     void uriIsNoneWithoutUriTemplate() {
         ClientRequestObservationContext context = context(HttpMethod.GET, "https://example.com/users/42");

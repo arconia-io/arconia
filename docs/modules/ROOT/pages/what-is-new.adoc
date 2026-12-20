@@ -70,6 +70,7 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 == Semantic Conventions
 
 * The xref:observability:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions] module is now stable. From now on, its APIs and configuration properties change only after a deprecation period. The xref:observability:semantic-conventions/generative-ai.adoc[Semantic Conventions for Generative AI] are still incubating. Learn more about xref:stability.adoc[Stability and Versioning].
+* The `uri` attribute of the HTTP client observations no longer includes the query string, which it did when your application called a full URL as a string. A query string can hold credentials, such as the signature of a presigned URL, and filled the metrics with a new `uri` value for each request. Learn more about the xref:observability:semantic-conventions/opentelemetry.adoc#_http_client[HTTP Client] conventions.
 
 == Full Changelog
 

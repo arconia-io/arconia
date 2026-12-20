@@ -5,6 +5,7 @@ import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
@@ -17,6 +18,7 @@ import io.opentelemetry.semconv.UrlAttributes;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.client.ClientHttpResponse;
+import org.springframework.http.client.observation.ClientHttpObservationDocumentation.LowCardinalityKeyNames;
 import org.springframework.http.client.observation.ClientRequestObservationContext;
 import org.springframework.http.client.observation.DefaultClientRequestObservationConvention;
 import org.springframework.web.client.ResourceAccessException;
@@ -45,6 +47,11 @@ public final class OpenTelemetryClientRequestObservationConvention extends Defau
             HttpRequestMethodValues.GET, HttpRequestMethodValues.HEAD, HttpRequestMethodValues.OPTIONS,
             HttpRequestMethodValues.PATCH, HttpRequestMethodValues.POST, HttpRequestMethodValues.PUT,
             HttpRequestMethodValues.TRACE, "QUERY");
+
+    /**
+     * The parts of a URI template around its path: the scheme and the authority, then the query string and the fragment.
+     */
+    private static final Pattern AROUND_PATH = Pattern.compile("^https?://[^/?#]*|[?#].*$", Pattern.DOTALL);
 
     private final List<String> queryParametersToRedact;
 
@@ -97,6 +104,20 @@ public final class OpenTelemetryClientRequestObservationConvention extends Defau
             return KeyValue.of(ErrorAttributes.ERROR_TYPE.getKey(), error.getClass().getName());
         }
         return KeyValue.of(ErrorAttributes.ERROR_TYPE.getKey(), KeyValue.NONE_VALUE);
+    }
+
+    /**
+     * Records the path of the URI template. When an application calls a full URL without a template, the URL
+     * is the template, so the query string is left out: it can hold credentials, such as the signature of a
+     * presigned URL, and makes every value different.
+     */
+    @Override
+    protected KeyValue uri(ClientRequestObservationContext context) {
+        if (context.getUriTemplate() == null) {
+            return super.uri(context);
+        }
+        String path = AROUND_PATH.matcher(context.getUriTemplate()).replaceAll("");
+        return KeyValue.of(LowCardinalityKeyNames.URI, path.startsWith("/") ? path : "/" + path);
     }
 
     private KeyValues method(KeyValues keyValues, ClientRequestObservationContext context) {
