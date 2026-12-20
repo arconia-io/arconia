@@ -20,7 +20,7 @@ Arconia applies the Spring Boot strategy of starter dependencies and auto-config
 
 Dev Services build on Spring Boot's Testcontainers support instead of replacing it. Containers are registered as beans with a service connection, so that Spring Boot provides the connection details to the application as for a container the application defines itself. Testcontainers provides the containers, in the version Spring Boot manages.
 
-Each Dev Service runs one kind of Testcontainers container, so related products with containers of their own are separate Dev Services, such as Oracle Database Free and Oracle Database XE, or MongoDB and MongoDB Atlas Local. Each one keeps its own image, defaults, and properties, and follows the evolution of its container independently.
+Each Dev Service runs one kind of Testcontainers container, so related products with containers of their own are separate Dev Services, such as MongoDB and MongoDB Atlas Local. Each one keeps its own image, defaults, and properties, and follows the evolution of its container independently.
 
 The application runs with its usual commands and its tests need no imports: the Dev Services are active wherever the application or its tests run in dev or test mode. Custom Dev Services are built with the same building blocks as the built-in ones.
 

@@ -71,9 +71,6 @@ The version of the dependency comes from the Arconia BOM. See [Getting Started](
 - **Data.** Support for additional databases and data access scenarios that Spring Data doesn't cover out of the box.
 - **Testcontainers.** Testcontainers modules for services that have no actively maintained one, such as Langfuse, OpenLIT, Arize Phoenix, Unleash, and Redis. They work in any Java project using Testcontainers.
 
-> [!NOTE]
-> Arconia is heading towards its first stable release. Most features are already available and ready to try. Your feedback helps shape them, so try it out and tell us what you think!
-
 ## 📙&nbsp; Documentation
 
 The [Arconia Framework documentation](https://docs.arconia.io/arconia/latest/) covers all available modules, configuration options, and guides in detail.

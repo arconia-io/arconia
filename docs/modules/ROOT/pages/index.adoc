@@ -12,8 +12,6 @@ Arconia is a modular toolkit for https://spring.io/projects/spring-boot[Spring B
 
 Spring Boot made production readiness the default. Arconia does the same for development, and takes production further with cloud native and enterprise features such as observability, feature flags, and multitenancy. Whatever many applications need, you get out of the box instead of writing and maintaining it yourself. See the xref:philosophy.adoc[Philosophy] page for why Arconia exists, what it focuses on, and how it works with the Spring ecosystem.
 
-NOTE: Arconia is heading towards its first GA release. Most features are already available and ready to try. Your feedback helps shape them, so try it out and tell us what you think!
-
 == Getting Started
 
 New to Arconia? The xref:getting-started.adoc[Getting Started] guide takes you from a new Spring Boot project to an application with a database you didn't set up and a Dev UI, in a few minutes.

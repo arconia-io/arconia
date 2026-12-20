@@ -18,7 +18,7 @@ Each minor version of Arconia is built on a minor version of Spring Boot (see xr
 |0.21-0.28 |4.0
 |0.29-0.33 |4.1
 |0.34-0.35 |4.2
-|1.0 (under development) |4.2
+|1.0 |4.2
 |===
 
 == Container Runtime
