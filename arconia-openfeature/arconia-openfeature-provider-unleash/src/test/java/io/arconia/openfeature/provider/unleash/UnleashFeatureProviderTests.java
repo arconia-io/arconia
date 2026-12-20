@@ -399,6 +399,16 @@ class UnleashFeatureProviderTests {
     }
 
     @Test
+    void whenShutDownDuringTheFirstFetchThenFetchingNeverStarts() throws InterruptedException {
+        UnleashFeatureProvider provider = provider();
+        // As when the application stops while the first fetch runs in the background.
+        provider.shutdown();
+        provider.initialize(new ImmutableContext());
+        Thread.sleep(300);
+        assertThat(unleash.getRequests()).hasSize(1);
+    }
+
+    @Test
     void whenRequiredSettingsMissingThenThrow() {
         assertThatThrownBy(() -> UnleashFeatureProvider.builder().appName("library").instanceId("instance-1").build())
                 .isInstanceOf(IllegalArgumentException.class).hasMessage("restClientBuilder cannot be null");

@@ -124,6 +124,13 @@ public final class UnleashFeatureProvider extends EventProvider {
     @Nullable
     private volatile ScheduledExecutorService scheduler;
 
+    /**
+     * Whether the provider was shut down, which can happen while the first fetch still runs in
+     * the background. The scheduler is published before this is read, and this is set before
+     * the scheduler is read, so one of the two methods always stops the scheduler.
+     */
+    private volatile boolean shutDown;
+
     private UnleashFeatureProvider(Builder builder) {
         Assert.notNull(builder.restClientBuilder, "restClientBuilder cannot be null");
         Assert.hasText(builder.appName, "appName cannot be null or empty");
@@ -201,10 +208,14 @@ public final class UnleashFeatureProvider extends EventProvider {
             thread.setDaemon(true);
             return thread;
         });
-        scheduler = executor;
         executor.scheduleWithFixedDelay(this::fetch, fetchInterval.toMillis(), fetchInterval.toMillis(), TimeUnit.MILLISECONDS);
         if (metricsEnabled) {
             executor.scheduleWithFixedDelay(this::reportUsage, 0, metricsInterval.toMillis(), TimeUnit.MILLISECONDS);
+        }
+        scheduler = executor;
+        if (shutDown) {
+            executor.shutdownNow();
+            return;
         }
 
         if (failure != null) {
@@ -217,6 +228,7 @@ public final class UnleashFeatureProvider extends EventProvider {
 
     @Override
     public void shutdown() {
+        shutDown = true;
         ScheduledExecutorService executor = scheduler;
         if (executor != null) {
             executor.shutdownNow();
