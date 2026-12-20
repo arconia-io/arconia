@@ -143,7 +143,7 @@ Requests answered with a `5xx` status get `error.type` set to the status code. R
 
 The `outcome` attribute from Spring Framework is kept, since the OpenTelemetry Semantic Conventions don't define a stable equivalent for it.
 
-The `management.metrics.web.server.max-uri-tags` and `management.observations.http.server.requests.name` properties don't apply, since the OpenTelemetry Semantic Conventions define the name of the metric and the route is recorded as `http.route` instead of `uri`. The `http.route` attribute only holds the route patterns of the application, and it's left out when a request matches none, so the number of its values stays as small as the number of routes.
+The `management.metrics.web.server.max-uri-tags` and `management.observations.http.server.requests.name` properties don't apply, since the OpenTelemetry Semantic Conventions define the name of the metric and the route is recorded as `http.route` instead of `uri`. The `http.route` attribute only holds the route patterns of the application, so the number of its values stays as small as the number of routes. A request that matches no controller usually gets the `/**` route, the pattern Spring Boot serves static resources from, and the attribute is left out when no route matches at all.
 
 === HTTP Client
 
@@ -152,6 +152,15 @@ Activated for the `RestClient` and `RestTemplate` instances built from the build
 The `outcome` and `uri` attributes from Spring Framework are kept, since the OpenTelemetry Semantic Conventions don't define a stable equivalent for them. The `uri` attribute holds the path of the URI template used for the request, such as `/users/\{id}`, and lets you break down the client metrics by endpoint.
 
 As with the Spring Boot defaults, the number of `uri` values recorded for the `http.client.request.duration` metric is limited by the `management.metrics.web.client.max-uri-tags` property (100 by default). The `management.observations.http.client.requests.name` property doesn't apply, since the OpenTelemetry Semantic Conventions define the name of the metric.
+
+[[http-known-deviations]]
+=== Known Deviations
+
+The HTTP observations currently don't record the following attributes, which the OpenTelemetry Semantic Conventions for HTTP recommend, because Spring Framework and the Servlet API don't provide them:
+
+* The `network.peer.address` and `network.peer.port` attributes, for both servers and clients. On the server side, the address of the client is recorded as `client.address`.
+* The `network.protocol.version` attribute for clients. Servers record it.
+* The `http.request.resend_count` attribute for clients that retry requests.
 
 === Configuration Properties
 
@@ -248,7 +257,7 @@ Refer to the https://jdbc-observations.github.io/datasource-micrometer/docs/curr
 
 [WARNING]
 ====
-With Datasource Micrometer 2.3.0 and its OpenTelemetry support, the following operations fail because of the instrumentation, while they work without it:
+With Datasource Micrometer 2.3 and its OpenTelemetry support, the following operations fail because of the instrumentation, while they work without it:
 
 * executing a `Statement` batch without any statement added to it, which fails with an `IndexOutOfBoundsException`;
 * executing queries on PostgreSQL, MySQL, or MariaDB connections whose JDBC URL has no `//` after the driver name, such as the short form `jdbc:postgresql:mydb`, which fail with a `NullPointerException`.
@@ -260,7 +269,6 @@ The Datasource Micrometer instrumentation currently deviates from the OpenTeleme
 
 * Failed queries don't get the `db.response.status_code` attribute, and the `db.client.operation.duration` metric doesn't get the `error.type` attribute. Arconia records `error.type` on the spans (see <<_errors,Errors>>).
 * The `server.port` attribute is recorded also for the default port of the database, and as `-1` when the connection URL doesn't specify a port. The `db.client.operation.duration` metric also gets `network.peer.address` and `network.peer.port` from the connection URL.
-* The `db.client.operation.duration` metric gets the `db.query.text` attribute, which the conventions make opt-in for metrics because of its potentially high cardinality.
 * The `db.query.summary` attribute and the span name of `INSERT ... VALUES` queries wrongly include a `SELECT` operation, and `db.operation.name` uses underscores for operations made of several words, such as `CREATE_TABLE`, instead of matching the query summary.
 * Each query is also recorded with the `jdbc.query` metric from Micrometer, in addition to `db.client.operation.duration`.
 * The `db.namespace` attribute is not recorded for Microsoft SQL Server.
@@ -269,7 +277,7 @@ The Datasource Micrometer instrumentation currently deviates from the OpenTeleme
 
 == Histograms
 
-The duration metrics defined by the OpenTelemetry Semantic Conventions are histograms, and so are the xref:semantic-conventions/opentelemetry-ai.adoc#_histograms[Generative AI] duration and token usage metrics. As in Spring Boot, their buckets are not published by default, to keep the number of time series low: only the count, sum, and maximum are exported, which is enough for throughput and average values. To compute percentiles, enable the histogram buckets for the metrics you need.
+The duration metrics defined by the OpenTelemetry Semantic Conventions are histograms, and so are the xref:semantic-conventions/opentelemetry-ai.adoc#_histograms[Generative AI] duration and token usage metrics. As in Spring Boot, their buckets are not published by default, to keep the number of time series low: only the count, sum, and maximum are exported, which is enough for throughput and average values. To compute percentiles, enable the histogram buckets for the metrics you need. The `db.client.operation.duration` metric is the exception: Datasource Micrometer publishes its buckets by default, with fewer boundaries than the ones the conventions now advise.
 
 You can use the bucket boundaries advised by the OpenTelemetry Semantic Conventions with the Spring Boot `management.metrics.distribution.slo` properties.
 
@@ -305,7 +313,7 @@ management.metrics.distribution.slo.http.server.request.duration=5ms,10ms,25ms,5
 |`10ms,100ms,1000ms,10000ms`
 
 |`db.client.operation.duration`
-|`1ms,5ms,10ms,50ms,100ms,500ms,1000ms,5000ms,10000ms`
+|`1ms,2500us,5ms,10ms,25ms,50ms,100ms,250ms,500ms,1000ms,2500ms,5000ms,10000ms`
 
 |`rpc.client.call.duration`, `rpc.server.call.duration`
 |The 41 boundaries from 0 to 100 seconds listed in the https://opentelemetry.io/docs/specs/semconv/rpc/grpc/#metrics[OpenTelemetry Semantic Conventions for gRPC].
@@ -340,12 +348,56 @@ management.metrics.distribution.percentiles-histogram.http.server.request.durati
 ----
 ======
 
+== Customization
+
+To add attributes to the observations, define an `ObservationFilter` bean. The conventions stay in place, and your attributes are recorded next to theirs. For example, this filter records the order ID from the path of requests such as `/orders/\{orderId}`, so that you can find the trace of a given order:
+
+[source,java]
+----
+@Configuration(proxyBeanMethods = false)
+class ObservationConfiguration {
+
+    @Bean
+    ObservationFilter orderIdObservationFilter() {
+        return context -> {
+            if (context instanceof ServerRequestObservationContext serverContext && serverContext.getCarrier() != null
+                    && serverContext.getCarrier().getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE) instanceof Map<?, ?> pathVariables
+                    && pathVariables.get("orderId") instanceof String orderId) {
+                context.addHighCardinalityKeyValue(KeyValue.of("bookshop.order.id", orderId));
+            }
+            return context;
+        };
+    }
+
+}
+----
+
+High cardinality attributes are recorded on spans only. Low cardinality attributes are recorded on metrics too, so use them only for attributes with a small, fixed set of values.
+
+To add the same attributes to all the observations, use the Spring Boot `management.observations.key-values` properties instead.
+
+To replace a convention, define a bean of the corresponding type. Arconia then doesn't apply its own:
+
+[cols="1,2"]
+|===
+|Area |Bean Type
+
+|HTTP server
+|`org.springframework.http.server.observation.ServerRequestObservationConvention`
+
+|HTTP client
+|`org.springframework.http.client.observation.ClientRequestObservationConvention`
+
+|gRPC server
+|`io.micrometer.core.instrument.binder.grpc.GrpcServerObservationConvention`
+
+|gRPC client
+|`io.micrometer.core.instrument.binder.grpc.GrpcClientObservationConvention`
+|===
+
 == Stability
 
-The OpenTelemetry Semantic Conventions module only adopts conventions declared stable by OpenTelemetry: the JVM metrics, the HTTP and gRPC server and client spans and metrics, and the `error.type` and `code.function.name` attributes. It makes two exceptions:
-
-* The `jvm.gc.cause` attribute of the `jvm.gc.duration` metric is still in development, but it's kept because it tells garbage collection pauses and concurrent phases apart (see <<_jvm,JVM>>).
-* The `QUERY` value of the `http.request.method` attribute is still in development, but it's one of the HTTP methods the stable conventions define as known by default.
+The OpenTelemetry Semantic Conventions module only adopts conventions declared stable by OpenTelemetry: the JVM metrics, the HTTP and gRPC server and client spans and metrics, and the `error.type` and `code.function.name` attributes. The only exception is the `jvm.gc.cause` attribute of the `jvm.gc.duration` metric: it's still in development, but it's kept because it tells garbage collection pauses and concurrent phases apart (see <<_jvm,JVM>>).
 
 The xref:semantic-conventions/opentelemetry-ai.adoc[OpenTelemetry Semantic Conventions for Generative AI] are still in development, and they are provided by a separate module.
 
@@ -356,5 +408,6 @@ Besides the deviations of each instrumentation, described in the sections above,
 
 * Attribute values are always strings, also for attributes defined as numbers, such as `http.response.status_code` and `server.port` (https://github.com/micrometer-metrics/micrometer/issues/7433[micrometer#7433]).
 * Spans of HTTP server requests that answer a handled exception with a status below `500`, such as a validation failure answered with `400`, get the `Error` status instead of being left unset, because the Micrometer Tracing OpenTelemetry bridge sets it whenever an exception is reported to the observation and the OpenTelemetry API doesn't allow unsetting it. The `error.type` attribute follows the conventions and isn't recorded.
+* The metrics recorded from observations also have the `error` attribute that Micrometer adds, which holds the simple class name of the error, or `none`.
 * With the Micrometer OTLP registry, durations use the `seconds` unit instead of `s` (https://github.com/micrometer-metrics/micrometer/issues/6988[micrometer#6988]).
 * The `.active` long task timers, such as `http.server.request.duration.active`, have no equivalent in the conventions and get the attribute values known when the operation starts. For example, HTTP server requests in progress have `http.response.status_code` set to `200`, the initial status of the response. These timers are only recorded when you turn them on with the Spring Boot `management.metrics.observations.include-active-long-task-timer` property.
