@@ -8,6 +8,7 @@ import java.lang.annotation.Target;
 
 import org.springframework.context.annotation.Conditional;
 
+import io.arconia.core.annotations.Internal;
 import io.arconia.opentelemetry.autoconfigure.metrics.ConditionalOnOpenTelemetryMetrics;
 
 /**
@@ -17,6 +18,7 @@ import io.arconia.opentelemetry.autoconfigure.metrics.ConditionalOnOpenTelemetry
  * so that the exporter properties contributed by auto-configurations ordered before it,
  * such as dev services, are taken into account.
  */
+@Internal
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ ElementType.TYPE, ElementType.METHOD })
 @Documented
