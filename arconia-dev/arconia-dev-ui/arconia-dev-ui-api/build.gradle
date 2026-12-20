@@ -7,8 +7,6 @@ plugins {
 description = "API for contributing components to the Arconia Dev UI, a web interface for the application you're developing."
 
 dependencies {
-    api project(":arconia-core")
-
     implementation "org.springframework:spring-core"
 
     testImplementation "org.springframework.boot:spring-boot-starter-test"
