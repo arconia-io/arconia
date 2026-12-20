@@ -1,6 +1,5 @@
 package io.arconia.opentelemetry.autoconfigure.resource;
 
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -31,7 +30,7 @@ public class OpenTelemetryResourceProperties {
     /**
      * Additional attributes to include in the resource.
      */
-    private final Map<String, String> attributes = new HashMap<>();
+    private final Map<String, String> attributes = new LinkedHashMap<>();
 
     /**
      * Whether resource attributes having keys starting with the specified name should be enabled.

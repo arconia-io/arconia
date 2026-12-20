@@ -21,6 +21,9 @@ class ArchitectureTests {
     static final ArchTests coding = ArchTests.in(CodingRules.class);
 
     @ArchTest
+    static final ArchTests configurationProperties = ArchTests.in(ConfigurationPropertiesRules.class);
+
+    @ArchTest
     static final ArchTests devServices = ArchTests.in(DevServicesRules.class);
 
     @ArchTest

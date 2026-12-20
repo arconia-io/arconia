@@ -5,7 +5,6 @@ plugins {
 description = "Tests checking the architecture of all the Arconia modules."
 
 tasks.withType(JavaCompile).configureEach {
-    // The highest Java version targeted by the modules being checked.
     options.release = 25
 }
 

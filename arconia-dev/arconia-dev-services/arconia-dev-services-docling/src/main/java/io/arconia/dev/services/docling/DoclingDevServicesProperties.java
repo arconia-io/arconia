@@ -2,7 +2,7 @@ package io.arconia.dev.services.docling;
 
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -35,7 +35,7 @@ public class DoclingDevServicesProperties implements DevServicesProperties {
     /**
      * Environment variables to set in the service.
      */
-    private Map<String,String> environment = new HashMap<>();
+    private Map<String,String> environment = new LinkedHashMap<>();
 
     /**
      * Additional hostnames the dev service container is reachable by on the shared network,

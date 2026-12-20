@@ -2,7 +2,7 @@ package io.arconia.opentelemetry.autoconfigure.exporter;
 
 import java.net.URI;
 import java.time.Duration;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import io.opentelemetry.sdk.common.export.MemoryMode;
@@ -112,7 +112,7 @@ public class OpenTelemetryExporterProperties {
         /**
          * Additional headers to include in each request to the endpoint.
          */
-        private Map<String, String> headers = new HashMap<>();
+        private Map<String, String> headers = new LinkedHashMap<>();
 
         /**
          * Whether to generate metrics for the exporter itself. The metrics follow the OpenTelemetry Semantic Conventions for SDK metrics (otel.sdk.*), which are still in development.
