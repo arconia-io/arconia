@@ -3,11 +3,11 @@
     "devenv": {
       "locked": {
         "dir": "src/modules",
-        "lastModified": 1797333141,
-        "narHash": "sha256-0UJgt45sTL4YtV1fVtX/91pT3+3LE3G5ZGzx4BvfAK0=",
+        "lastModified": 1797768789,
+        "narHash": "sha256-GvDYfy73o9DQfIUkZ0hNwqPv4r+bpEtzc6/Y/3IIwPQ=",
         "owner": "cachix",
         "repo": "devenv",
-        "rev": "e3f2634a300e0a638d8968863d83aa17b8b0d97a",
+        "rev": "fc9f9623d34c6fa3d7ec3a342c4a90e875298404",
         "type": "github"
       },
       "original": {
