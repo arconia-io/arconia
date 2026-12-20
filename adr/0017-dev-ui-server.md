@@ -20,7 +20,7 @@ The Dev UI has its own servlet, at a fixed path under the context path of the ap
 
 Its requests are handled ahead of Spring Security and the other filters of the application, and never reach them. The security of the application stays exactly as the application defined it, for all its own paths. The Dev UI decides by itself which requests it accepts.
 
-The Dev UI keeps to itself in the other direction as well. It handles its own errors and never hands a failed request to the error handling of the application. When it cannot start, it reports that in the log and the application starts without it. Its requests are left out of the metrics and traces of the application, unless `arconia.dev.ui.observations.enabled` is set.
+The Dev UI keeps to itself in the other direction as well. It handles its own errors and never hands a failed request to the error handling of the application. When it cannot start, it reports that in the log and the application starts without it. Its requests are left out of the metrics and traces of the application, unless a property turns them on.
 
 The browser talks to the Dev UI over plain HTTP: JSON for what a page shows, and server-sent events for what keeps arriving, such as the lines of a log. A stream is closed when the application stops, so it never delays the shutdown.
 
