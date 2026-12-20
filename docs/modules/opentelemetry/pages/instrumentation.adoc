@@ -137,6 +137,31 @@ The https://opentelemetry.io/docs/languages/java/[OpenTelemetry Java] project pr
 * `Logger`: for emitting structured log records.
 * `Context`: for propagating context across threads and services.
 
+To get a `Tracer` or a `Meter`, inject the `OpenTelemetry` bean and pass the name of your instrumentation scope, such as the name of the class or package you're instrumenting. The telemetry reports this name, so that you can tell which part of your application produced it.
+
+[source,java]
+----
+@Component
+class Warehouse {
+
+    private final Tracer tracer;
+
+    private final LongCounter missingBooks;
+
+    Warehouse(OpenTelemetry openTelemetry) {
+        this.tracer = openTelemetry.getTracer(Warehouse.class.getName());
+        this.missingBooks = openTelemetry.getMeter(Warehouse.class.getName())
+                .counterBuilder("bookshop.books.missing")
+                .build();
+    }
+
+    // ...
+
+}
+----
+
+NOTE: Don't inject the OpenTelemetry `Tracer` bean. It's the one Micrometer Tracing uses to create its spans, so your spans would be reported under the `org.springframework.boot` scope.
+
 Check out the https://opentelemetry.io/docs/languages/java/api/[OpenTelemetry Java API documentation] for more information on how to use these APIs directly.
 
 === OpenTelemetry Java Instrumentation Libraries

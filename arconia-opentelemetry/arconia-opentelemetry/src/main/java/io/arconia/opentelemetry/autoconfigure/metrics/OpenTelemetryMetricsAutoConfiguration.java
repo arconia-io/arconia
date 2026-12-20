@@ -1,7 +1,5 @@
 package io.arconia.opentelemetry.autoconfigure.metrics;
 
-import io.opentelemetry.api.OpenTelemetry;
-import io.opentelemetry.api.metrics.Meter;
 import io.opentelemetry.sdk.common.Clock;
 import io.opentelemetry.sdk.metrics.ExemplarFilter;
 import io.opentelemetry.sdk.metrics.SdkMeterProvider;
@@ -10,7 +8,6 @@ import io.opentelemetry.sdk.metrics.export.CardinalityLimitSelector;
 import io.opentelemetry.sdk.resources.Resource;
 
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.boot.SpringBootVersion;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -25,8 +22,6 @@ import org.springframework.util.Assert;
 @ConditionalOnOpenTelemetryMetrics
 @EnableConfigurationProperties({ OpenTelemetryMetricsProperties.class, TracingProperties.class })
 public final class OpenTelemetryMetricsAutoConfiguration {
-
-    public static final String INSTRUMENTATION_SCOPE_NAME = "org.springframework.boot";
 
     @Bean
     @ConditionalOnMissingBean
@@ -64,14 +59,6 @@ public final class OpenTelemetryMetricsAutoConfiguration {
             case NONE -> ExemplarFilter.alwaysOff();
             case SAMPLED_TRACES -> ExemplarFilter.traceBased();
         };
-    }
-
-    @Bean
-    @ConditionalOnMissingBean
-    Meter openTelemetryMeter(OpenTelemetry openTelemetry) {
-        return openTelemetry.meterBuilder(INSTRUMENTATION_SCOPE_NAME)
-                .setInstrumentationVersion(SpringBootVersion.getVersion())
-                .build();
     }
 
 }
