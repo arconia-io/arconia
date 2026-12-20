@@ -109,16 +109,16 @@ arconia:
     services:
       ollama:
         volumes:
-          - host-path: ${user.home}/.ollama
-            container-path: /root/.ollama
+          - host-path: ${user.home}/.ollama/models
+            container-path: /root/.ollama/models
 ----
 
 Properties::
 +
 [source,properties]
 ----
-arconia.dev.services.ollama.volumes[0].host-path=${user.home}/.ollama
-arconia.dev.services.ollama.volumes[0].container-path=/root/.ollama
+arconia.dev.services.ollama.volumes[0].host-path=${user.home}/.ollama/models
+arconia.dev.services.ollama.volumes[0].container-path=/root/.ollama/models
 ----
 ======
 

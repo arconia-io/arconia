@@ -1,4 +1,5 @@
 = Oracle Dev Service
+:page-aliases: oracle-xe.adoc
 :service-name: oracle
 
 A service providing an https://www.oracle.com/database/[Oracle] database for development and testing purposes. The minimum supported version is 23ai.
