@@ -129,7 +129,7 @@ For generative AI, add the xref:observability:semantic-conventions/opentelemetry
 
 The Arconia OpenTelemetry Spring Boot Starter provides sensible defaults for configuring observability signals. By default, logs, metrics, and traces are enabled and exported via OTLP to an OpenTelemetry-compatible backend.
 
-You can disable individual observability signals or even disable the entire OpenTelemetry support via configuration properties.
+You can disable individual observability signals or even disable the entire OpenTelemetry support via configuration properties. The tracing context an application receives is still passed on to the services it calls (see xref:traces.adoc#_propagation[Propagation]).
 
 .Observability Signals Configuration Properties
 |===

@@ -1,8 +1,12 @@
 package io.arconia.opentelemetry.autoconfigure.traces;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import io.micrometer.tracing.Span;
 import io.micrometer.tracing.otel.bridge.OtelTracer;
+import io.micrometer.tracing.propagation.Propagator;
 import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.api.metrics.MeterProvider;
 import io.opentelemetry.api.trace.Tracer;
@@ -21,6 +25,8 @@ import io.opentelemetry.sdk.trace.samplers.Sampler;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -54,18 +60,50 @@ class OpenTelemetryTracingAutoConfigurationTests {
             });
     }
 
-    @Test
-    void autoConfigurationNotActivatedWhenOpenTelemetryDisabled() {
+    @ParameterizedTest
+    @ValueSource(strings = { "arconia.otel.enabled=false", "arconia.otel.traces.enabled=false" })
+    void tracingSdkNotConfiguredWhenDisabled(String property) {
         contextRunner
-            .withPropertyValues("arconia.otel.enabled=false")
-            .run(context -> assertThat(context).doesNotHaveBean(SdkTracerProvider.class));
+            .withPropertyValues(property)
+            .run(context -> {
+                assertThat(context).hasNotFailed();
+                assertThat(context).doesNotHaveBean(SdkTracerProvider.class);
+                assertThat(context).doesNotHaveBean(Sampler.class);
+                assertThat(context).doesNotHaveBean(SpanLimits.class);
+                assertThat(context).doesNotHaveBean(BatchSpanProcessor.class);
+            });
     }
 
-    @Test
-    void autoConfigurationNotActivatedWhenArconiaTracingDisabled() {
+    @ParameterizedTest
+    @ValueSource(strings = { "arconia.otel.enabled=false", "arconia.otel.traces.enabled=false" })
+    void traceOfTheCallerIsPropagatedWhenDisabled(String property) {
+        Map<String, String> incoming = Map.of("traceparent", "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01");
         contextRunner
-            .withPropertyValues("arconia.otel.traces.enabled=false")
-            .run(context -> assertThat(context).doesNotHaveBean(SdkTracerProvider.class));
+            .withPropertyValues(property)
+            .run(context -> {
+                Propagator propagator = context.getBean(Propagator.class);
+                Span span = propagator.extract(incoming, Map::get).start();
+                Map<String, String> outgoing = new HashMap<>();
+
+                propagator.inject(span.context(), outgoing, Map::put);
+
+                assertThat(outgoing).containsAllEntriesOf(incoming);
+            });
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "arconia.otel.enabled=false", "arconia.otel.traces.enabled=false" })
+    void noTraceIsStartedWhenDisabled(String property) {
+        contextRunner
+            .withPropertyValues(property)
+            .run(context -> {
+                Span span = context.getBean(io.micrometer.tracing.Tracer.class).nextSpan().start();
+                Map<String, String> outgoing = new HashMap<>();
+
+                context.getBean(Propagator.class).inject(span.context(), outgoing, Map::put);
+
+                assertThat(outgoing).doesNotContainKey("traceparent");
+            });
     }
 
     @Test

@@ -61,6 +61,10 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 
 * Your IDE now shows the description and default value of all the `arconia.multitenancy.details.jdbc` properties, including the ones that control how the database schema is initialized. Learn more about xref:multitenancy:tenant-details.adoc#_jdbc_based_tenant_details[JDBC-Based Tenant Details].
 
+== OpenTelemetry
+
+* An application with OpenTelemetry or its traces disabled now passes on the tracing context and the baggage it receives to the services it calls, as the OpenTelemetry specification defines for `OTEL_SDK_DISABLED`. Previously, a trace going through it was split in two. Learn more about xref:opentelemetry:traces.adoc#_propagation[Propagation].
+
 == Full Changelog
 
 The https://github.com/arconia-io/arconia/releases[release notes] on GitHub list every change and bug fix of this release.

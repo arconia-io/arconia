@@ -1,6 +1,7 @@
 package io.arconia.opentelemetry.autoconfigure;
 
 import io.opentelemetry.api.OpenTelemetry;
+import io.opentelemetry.api.trace.propagation.W3CTraceContextPropagator;
 import io.opentelemetry.context.propagation.ContextPropagators;
 import io.opentelemetry.sdk.OpenTelemetrySdk;
 import io.opentelemetry.sdk.common.Clock;
@@ -49,8 +50,16 @@ class OpenTelemetryAutoConfigurationTests {
         contextRunner.withPropertyValues("arconia.otel.enabled=false")
                 .run(context -> {
                     assertThat(context).hasSingleBean(OpenTelemetry.class);
-                    assertThat(context.getBean(OpenTelemetry.class)).isSameAs(OpenTelemetry.noop());
+                    assertThat(context.getBean(OpenTelemetry.class)).isNotInstanceOf(OpenTelemetrySdk.class);
                 });
+    }
+
+    @Test
+    void contextPropagatorsAreKeptWhenDisabled() {
+        ContextPropagators propagators = ContextPropagators.create(W3CTraceContextPropagator.getInstance());
+        contextRunner.withPropertyValues("arconia.otel.enabled=false")
+                .withBean(ContextPropagators.class, () -> propagators)
+                .run(context -> assertThat(context.getBean(OpenTelemetry.class).getPropagators()).isSameAs(propagators));
     }
 
     @Test

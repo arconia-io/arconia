@@ -8,6 +8,7 @@ import io.micrometer.tracing.otel.bridge.OtelTracer;
 import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.api.metrics.MeterProvider;
 import io.opentelemetry.api.trace.Tracer;
+import io.opentelemetry.api.trace.TracerProvider;
 import io.opentelemetry.context.propagation.ContextPropagators;
 import io.opentelemetry.context.propagation.TextMapPropagator;
 import io.opentelemetry.sdk.common.Clock;
@@ -43,11 +44,13 @@ import io.arconia.opentelemetry.autoconfigure.traces.propagation.OpenTelemetryPr
 
 /**
  * Auto-configuration for OpenTelemetry tracing.
+ * <p>
+ * The context propagation and the Micrometer Tracing bridge are configured even when tracing is disabled,
+ * so that a trace going through the application isn't split. Only the SDK producing the spans is left out.
  */
 @AutoConfiguration(after = OpenTelemetryExporterAutoConfiguration.class,
         before = { MicrometerTracingAutoConfiguration.class, NoopTracerAutoConfiguration.class })
 @ConditionalOnClass(OtelTracer.class)
-@ConditionalOnOpenTelemetryTracing
 @EnableConfigurationProperties({OpenTelemetryTracingProperties.class, TracingProperties.class})
 @Import({
         MicrometerTracingOpenTelemetryBridgeConfiguration.class,
@@ -68,6 +71,7 @@ public final class OpenTelemetryTracingAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
+    @ConditionalOnOpenTelemetryTracing
     SdkTracerProvider otelSdkTracerProvider(Clock clock,
                                             Resource resource,
                                             Sampler sampler,
@@ -87,6 +91,7 @@ public final class OpenTelemetryTracingAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
+    @ConditionalOnOpenTelemetryTracing
     Sampler otelSampler(OpenTelemetryTracingProperties properties, TracingProperties tracingProperties) {
         return switch (properties.getSampling().getStrategy()) {
             case ALWAYS_ON -> Sampler.alwaysOn();
@@ -100,6 +105,7 @@ public final class OpenTelemetryTracingAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
+    @ConditionalOnOpenTelemetryTracing
     SpanLimits otelSpanLimits(OpenTelemetryTracingProperties properties) {
         return SpanLimits.builder()
                 .setMaxAttributeValueLength(properties.getLimits().getMaxAttributeValueLength())
@@ -113,6 +119,7 @@ public final class OpenTelemetryTracingAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
+    @ConditionalOnOpenTelemetryTracing
     BatchSpanProcessor otelSpanProcessor(OpenTelemetryTracingProperties properties,
                                          ObjectProvider<SpanExporter> spanExporters,
                                          ObjectProvider<SpanExportingPredicate> spanExportingPredicates,
@@ -143,8 +150,18 @@ public final class OpenTelemetryTracingAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
+    @ConditionalOnOpenTelemetryTracing
     Tracer otelTracer(OpenTelemetry openTelemetry) {
         return openTelemetry.getTracer(INSTRUMENTATION_SCOPE_NAME, SpringBootVersion.getVersion());
+    }
+
+    /**
+     * Creates no spans when tracing is disabled, and keeps the span of the caller, if any, as the current one.
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    Tracer noopOtelTracer() {
+        return TracerProvider.noop().get(INSTRUMENTATION_SCOPE_NAME);
     }
 
 }

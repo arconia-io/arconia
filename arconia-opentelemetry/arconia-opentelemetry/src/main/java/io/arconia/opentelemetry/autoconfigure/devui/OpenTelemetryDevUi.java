@@ -91,7 +91,7 @@ final class OpenTelemetryDevUi {
             items.add(InfoItem.of(signal.name(), signal.summary()));
         }
         OpenTelemetryTracingProperties tracing = beanFactory.getBeanProvider(OpenTelemetryTracingProperties.class).getIfAvailable();
-        if (tracing != null) {
+        if (tracing != null && hasBean(SdkTracerProvider.class)) {
             items.add(InfoItem.of("Sampling", readable(tracing.getSampling().getStrategy())));
         }
         return items;
@@ -187,7 +187,7 @@ final class OpenTelemetryDevUi {
      */
     private <P, D extends OtlpConnectionDetails> Signal signal(String name, Class<?> providerType, Class<?> exporterType, Class<P> propertiesType,
             Function<P, OtlpExporterConfig> otlp, Class<D> connectionDetailsType, BiFunction<D, Protocol, String> url) {
-        boolean enabled = beanFactory.getBeanNamesForType(providerType, false, false).length > 0;
+        boolean enabled = hasBean(providerType);
         List<Exporter> exporters = new ArrayList<>();
         if (enabled) {
             new TreeMap<>(beanFactory.getBeansOfType(exporterType, false, false)).forEach((beanName, exporter) -> exporters
@@ -274,6 +274,10 @@ final class OpenTelemetryDevUi {
      */
     private static String readable(Enum<?> constant) {
         return StringUtils.capitalize(constant.name().toLowerCase(Locale.ROOT).replace('_', ' '));
+    }
+
+    private boolean hasBean(Class<?> type) {
+        return beanFactory.getBeanNamesForType(type, false, false).length > 0;
     }
 
     /**

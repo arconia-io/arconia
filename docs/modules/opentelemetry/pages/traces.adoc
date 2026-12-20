@@ -28,6 +28,8 @@ arconia.otel.traces.enabled=false
 ----
 ======
 
+The application then produces no spans, but it still passes on the tracing context and the baggage it receives, so a trace going through it isn't split (see <<_propagation>>).
+
 == Configuration Properties
 
 You can configure the support for OpenTelemetry Traces via configuration properties.
@@ -53,7 +55,10 @@ How to sample traces.
 
 Arconia OpenTelemetry relies on the Spring Boot support for Micrometer Tracing for configuring propagation. For convenience, its configuration properties are included here.
 
-The tracing context is propagated whatever the type of traces exporter, including `none`, so that an application that doesn't export traces still continues the traces of the services it calls and is called by.
+The tracing context is propagated even when the application doesn't export traces, so that the services it calls continue the traces of the services calling it:
+
+* When the type of traces exporter is `none`, the application still creates spans and propagates their context.
+* When traces are disabled, with `arconia.otel.traces.enabled=false`, `arconia.otel.enabled=false`, or the `OTEL_SDK_DISABLED` environment variable, the application creates no spans. It passes on the context it receives unchanged, and starts no traces of its own.
 
 NOTE: For more information, refer to the https://docs.micrometer.io/tracing/reference/index.html[Micrometer Tracing] and https://docs.spring.io/spring-boot/reference/actuator/tracing.html[Spring Boot Actuator] documentation.
 

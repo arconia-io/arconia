@@ -40,11 +40,15 @@ public final class OpenTelemetryAutoConfiguration {
         return openTelemetryBuilder.build();
     }
 
+    /**
+     * Produces no telemetry, but still propagates the context, so that a trace going through
+     * the application isn't split. The OpenTelemetry specification defines the same for a disabled SDK.
+     */
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnBooleanProperty(name = OpenTelemetryProperties.CONFIG_PREFIX + ".enabled", havingValue = false)
-    OpenTelemetry noopOpenTelemetry() {
-        return OpenTelemetry.noop();
+    OpenTelemetry noopOpenTelemetry(ObjectProvider<ContextPropagators> propagators) {
+        return OpenTelemetry.propagating(propagators.getIfAvailable(ContextPropagators::noop));
     }
 
     @Bean
