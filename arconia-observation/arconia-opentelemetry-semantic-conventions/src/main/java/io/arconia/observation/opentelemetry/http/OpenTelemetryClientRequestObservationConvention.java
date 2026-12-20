@@ -187,10 +187,13 @@ public final class OpenTelemetryClientRequestObservationConvention extends Defau
 
     /**
      * Returns the URL with the credentials and the values of sensitive query parameters redacted, as the conventions require.
+     * The credentials are everything before the last {@code @} of the authority, since {@link URI} doesn't report them
+     * when it can't parse the authority, such as for a host name with an underscore.
      */
     private String sanitizeUrl(URI uri) {
         String url = uri.toASCIIString();
-        if (uri.getRawUserInfo() == null && uri.getRawQuery() == null) {
+        boolean hasCredentials = uri.getRawAuthority() != null && uri.getRawAuthority().contains("@");
+        if (!hasCredentials && uri.getRawQuery() == null) {
             return url;
         }
         URI asciiUri = URI.create(url);
@@ -201,12 +204,10 @@ public final class OpenTelemetryClientRequestObservationConvention extends Defau
         String authority = asciiUri.getRawAuthority();
         if (authority != null) {
             sanitized.append("//");
-            if (asciiUri.getRawUserInfo() != null) {
-                sanitized.append(REDACTED_USER_INFO).append('@').append(authority, authority.lastIndexOf('@') + 1, authority.length());
+            if (hasCredentials) {
+                sanitized.append(REDACTED_USER_INFO).append('@');
             }
-            else {
-                sanitized.append(authority);
-            }
+            sanitized.append(authority, authority.lastIndexOf('@') + 1, authority.length());
         }
         if (asciiUri.getRawPath() != null) {
             sanitized.append(asciiUri.getRawPath());

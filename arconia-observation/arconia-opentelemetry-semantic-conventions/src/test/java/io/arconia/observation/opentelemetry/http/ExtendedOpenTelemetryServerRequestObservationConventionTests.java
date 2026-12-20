@@ -6,9 +6,12 @@ import io.micrometer.common.KeyValue;
 import io.micrometer.common.KeyValues;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.server.observation.ServerRequestObservationContext;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -175,8 +178,21 @@ class ExtendedOpenTelemetryServerRequestObservationConventionTests {
 
     @Test
     void routeIncludesContextPath() {
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/42");
+        MockHttpServletRequest request = new MockHttpServletRequest(servletContext("/api"), "GET", "/api/users/42");
         request.setContextPath("/api");
+        ServerRequestObservationContext context = new ServerRequestObservationContext(request, new MockHttpServletResponse());
+        context.setPathPattern("/users/{id}");
+
+        assertThat(convention.getLowCardinalityKeyValues(context)).contains(KeyValue.of("http.route", "/api/users/{id}"));
+        assertThat(convention.getContextualName(context)).isEqualTo("GET /api/users/{id}");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "/%61pi", "/zz/../api", "/;x=1/api" })
+    void routeIncludesContextPathOfApplicationRatherThanOfRequest(String requestContextPath) {
+        // Tomcat returns the context path of the request as the client wrote it.
+        MockHttpServletRequest request = new MockHttpServletRequest(servletContext("/api"), "GET", requestContextPath + "/users/42");
+        request.setContextPath(requestContextPath);
         ServerRequestObservationContext context = new ServerRequestObservationContext(request, new MockHttpServletResponse());
         context.setPathPattern("/users/{id}");
 
@@ -186,7 +202,7 @@ class ExtendedOpenTelemetryServerRequestObservationConventionTests {
 
     @Test
     void rootRouteIncludesContextPath() {
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/");
+        MockHttpServletRequest request = new MockHttpServletRequest(servletContext("/api"), "GET", "/api/");
         request.setContextPath("/api");
         ServerRequestObservationContext context = new ServerRequestObservationContext(request, new MockHttpServletResponse());
         context.setPathPattern("");
@@ -437,4 +453,11 @@ class ExtendedOpenTelemetryServerRequestObservationConventionTests {
 
         assertThat(keyValues).extracting(KeyValue::getKey).doesNotContain("client.address", "server.address", "url.scheme");
     }
+
+    private static MockServletContext servletContext(String contextPath) {
+        MockServletContext servletContext = new MockServletContext();
+        servletContext.setContextPath(contextPath);
+        return servletContext;
+    }
+
 }

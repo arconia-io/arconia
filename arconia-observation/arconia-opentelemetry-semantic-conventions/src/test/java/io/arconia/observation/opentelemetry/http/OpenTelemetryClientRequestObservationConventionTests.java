@@ -14,6 +14,8 @@ import io.micrometer.observation.ObservationHandler;
 import io.micrometer.observation.ObservationRegistry;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.client.ClientHttpResponse;
@@ -201,6 +203,17 @@ class OpenTelemetryClientRequestObservationConventionTests {
 
         assertThat(convention.getHighCardinalityKeyValues(context))
                 .containsExactly(KeyValue.of("url.full", "https://REDACTED:REDACTED@example.com:8443/path"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "http://user:secret@my_service:8080/path, http://REDACTED:REDACTED@my_service:8080/path",
+            "http://user:s@cret@example.com/path, http://REDACTED:REDACTED@example.com/path"
+    })
+    void urlFullRedactsCredentialsWhenUriCannotParseThem(String url, String expectedUrl) {
+        ClientRequestObservationContext context = context(HttpMethod.GET, url);
+
+        assertThat(convention.getHighCardinalityKeyValues(context)).containsExactly(KeyValue.of("url.full", expectedUrl));
     }
 
     @Test

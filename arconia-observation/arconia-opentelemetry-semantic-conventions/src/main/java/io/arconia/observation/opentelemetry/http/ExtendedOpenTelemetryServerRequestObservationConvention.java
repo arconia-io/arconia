@@ -99,7 +99,7 @@ public final class ExtendedOpenTelemetryServerRequestObservationConvention exten
         if (context.getCarrier() == null || pattern == null) {
             return null;
         }
-        return context.getCarrier().getContextPath() + (pattern.isEmpty() ? ROOT_ROUTE : pattern);
+        return context.getCarrier().getServletContext().getContextPath() + (pattern.isEmpty() ? ROOT_ROUTE : pattern);
     }
 
     private KeyValues networkProtocolVersion(KeyValues keyValues, ServerRequestObservationContext context) {
