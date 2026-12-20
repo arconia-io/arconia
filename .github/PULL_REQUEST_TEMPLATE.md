@@ -1,4 +1,4 @@
-_Thank you for helping improve Arconia and take time to contribute this pull request!_
+_Thank you for helping improve Arconia and for taking the time to contribute this pull request!_
 
 _Please ensure the PR title follows [Conventional Commits](https://www.conventionalcommits.org/) format (e.g. `feat(core): Add new feature`)._
 

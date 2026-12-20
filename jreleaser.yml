@@ -1,8 +1,8 @@
 project:
   name: arconia
-  description: Framework for building modern applications with Java and Spring Boot.
+  description: Modular toolkit for Spring Boot.
   longDescription: |
-    Arconia is a framework designed to build modern enterprise applications using Java and Spring Boot, emphasizing developer experience and cloud native architectures.
+    Arconia is a modular toolkit for Spring Boot, with a great developer experience, cloud native patterns, and enterprise features.
   links:
     homepage: https://arconia.io
     faq: https://{{repoHost}}/{{repoOwner}}/{{repoName}}/discussions

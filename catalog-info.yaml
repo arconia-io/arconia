@@ -3,7 +3,7 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: arconia
-  description: Arconia is a framework to build modern applications using Java and Spring Boot. It provides support for multitenancy and AI/Large Language Models.
+  description: Arconia is a modular toolkit for Spring Boot, with a great developer experience, cloud native patterns, and enterprise features.
   annotations:
     backstage.io/techdocs-ref: dir:.
     endoflife.date/products: spring-boot
@@ -11,5 +11,5 @@ metadata:
     sonarqube.org/project-key: arconia-io_arconia
 spec:
   type: library
-  lifecycle: experimental
+  lifecycle: production
   owner: arconia

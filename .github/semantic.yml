@@ -18,11 +18,11 @@ types:
   - deps
 
 scopes:
+  - adr
   - core
   - data
   - dev
   - docling
-  - k8s
   - multitenancy
   - obs
   - openfeature

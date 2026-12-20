@@ -1,7 +1,7 @@
 name: "Report: Bug"
 description: "Create a bug report for a module."
 title: "[MODULE] BUG TITLE"
-labels: [bug, triage]
+labels: [bug]
 body:
 - type: "markdown"
   attributes:

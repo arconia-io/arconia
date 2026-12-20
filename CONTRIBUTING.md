@@ -18,10 +18,11 @@ Thank you for your interest in contributing! Whether it's reporting bugs, sugges
 ## Contribution Workflow
 
 1. **Find or create an issue.** Ensure a [GitHub Issue](https://github.com/arconia-io/arconia/issues) exists for the change you want to make.
-2. **Fork and clone** the repository:
+2. **Fork and clone** the repository, then add the upstream remote:
     ```shell
     git clone https://github.com/<your-username>/arconia.git
     cd arconia
+    git remote add upstream https://github.com/arconia-io/arconia.git
     ```
 3. **Create a branch** off `main`:
     ```shell
@@ -43,17 +44,19 @@ Thank you for your interest in contributing! Whether it's reporting bugs, sugges
     git rebase upstream/main
     ```
 8. **Push and open a PR** targeting `main`. Ensure the PR title follows [Conventional Commits](#commit-messages) format and fill out the PR template.
-9. **Address review feedback.** Maintainers will review your PR. Push additional signed-off commits as needed.
+9. **Address review feedback.** Maintainers will review your PR. Push additional signed-off commits as needed, and resolve all review conversations.
+
+### How Pull Requests Are Merged
+
+`main` is a protected branch: changes reach it through pull requests only, and force-pushes are not allowed. Before a PR can merge, it must:
+
+* Pass the DCO check, and the build and the other checks that run on it.
+* Be up to date with `main` (rebase if it has fallen behind).
+* Have an approving review and all conversations resolved.
 
 ## Reporting Bugs and Suggesting Features
 
-Use [GitHub Issues](https://github.com/arconia-io/arconia/issues/new/choose) with the appropriate template:
-
-* **Bugs:** Use the **"Bug: Generic"** template.
-* **Features:** Use the **"Request: Feature"** template.
-* **Dev Services:** Use the **"Request: Dev Service"** template.
-
-Before submitting, search existing issues to avoid duplicates and ensure bugs are reproducible with the latest version.
+Use [GitHub Issues](https://github.com/arconia-io/arconia/issues/new/choose) with the appropriate template. Before submitting, search existing issues to avoid duplicates and ensure bugs are reproducible with the latest version.
 
 ## Development Guidelines
 
@@ -79,7 +82,7 @@ The rules run with `./gradlew build`, but not when you build a single module. To
 
 ### Adding a Dev Service
 
-Start with a **"Request: Dev Service"** issue. A Dev Service is a module under `arconia-dev/arconia-dev-services`, and an existing module, such as the Redis one, is a good starting point. The [custom Dev Services guide](docs/modules/dev-services/pages/guides/custom-dev-services.adoc) explains the building blocks, and [ADR 5](adr/0005-dev-services.md) and [ADR 6](adr/0006-dev-services-connections-and-configuration.md) explain the main design choices. A new module needs:
+Start with a **"Request: Dev Services"** issue. A Dev Service is a module under `arconia-dev/arconia-dev-services`, and an existing module, such as the Redis one, is a good starting point. The [custom Dev Services guide](docs/modules/dev-services/pages/guides/custom-dev-services.adoc) explains the building blocks, and [ADR 5](adr/0005-dev-services.md) and [ADR 6](adr/0006-dev-services-connections-and-configuration.md) explain the main design choices. A new module needs:
 
 * An entry in `settings.gradle` and in `arconia-bom/build.gradle`.
 * The client libraries it supports as `optional` dependencies, since the application brings its own.
@@ -98,7 +101,18 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
 ```
 
 * **Types:** `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `build`, `ci`, `chore`, `revert`, `deps`.
-* **Scopes** (optional, relate to project modules): `core`, `dev`, `k8s`, `multitenancy`, `otel`. Omit scope if the change doesn't relate to one of these modules.
+* **Scopes** (optional): the area the change belongs to. Omit the scope if the change doesn't belong to one of them.
+    * `adr`: Architecture Decision Records
+    * `core`: core features, such as the bootstrap mode
+    * `data`: Data modules
+    * `dev`: Dev Services
+    * `docling`: Docling
+    * `multitenancy`: Multitenancy
+    * `obs`: Semantic Conventions
+    * `openfeature`: OpenFeature
+    * `otel`: OpenTelemetry
+    * `tc`: Testcontainers modules
+    * `ui`: Dev UI
 * **Style:** Present tense, imperative mood (e.g., "Add feature", not "Added feature").
 * **Breaking changes:** Append `!` after the type/scope (e.g., `feat(core)!:`) or add `BREAKING CHANGE:` in the footer.
 

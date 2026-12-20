@@ -1,7 +1,7 @@
 name: "Request: Feature"
 description: "Create a feature request for a module."
 title: "[MODULE] FEATURE TITLE"
-labels: [enhancement, triage]
+labels: [enhancement]
 body:
 - type: "markdown"
   attributes:
