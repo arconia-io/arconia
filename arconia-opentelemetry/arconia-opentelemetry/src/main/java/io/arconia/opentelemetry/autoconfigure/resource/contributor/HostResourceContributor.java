@@ -44,7 +44,7 @@ public final class HostResourceContributor implements ResourceContributor {
         this(DEFAULT_HOST_NAME_SUPPLIER);
     }
 
-    public HostResourceContributor(Supplier<@Nullable String> hostNameSupplier) {
+    HostResourceContributor(Supplier<@Nullable String> hostNameSupplier) {
         this.hostNameSupplier = hostNameSupplier;
     }
 
