@@ -30,6 +30,8 @@ class SqliteTestDatabaseIT {
 
     private static final String CONFIGURED_URL = "spring.datasource.url=jdbc:sqlite:build/application.db?foreign_keys=true";
 
+    private static final String PLACEHOLDER_URL = "spring.datasource.url=${app.db.url:jdbc:sqlite:build/application.db}";
+
     private static final Path CONFIGURED_DATABASE = Path.of("build/application.db");
 
     @BeforeAll
@@ -69,6 +71,34 @@ class SqliteTestDatabaseIT {
     @Nested
     @SpringBootTest(properties = CONFIGURED_URL)
     class FullApplication {
+
+        @Autowired
+        private JdbcClient jdbcClient;
+
+        @Test
+        void usesTemporaryDatabase() {
+            assertTemporaryDatabase(jdbcClient);
+        }
+
+    }
+
+    @Nested
+    @DataJdbcTest(properties = PLACEHOLDER_URL)
+    class DataJdbcSliceWithPlaceholder {
+
+        @Autowired
+        private JdbcClient jdbcClient;
+
+        @Test
+        void usesTemporaryDatabase() {
+            assertTemporaryDatabase(jdbcClient);
+        }
+
+    }
+
+    @Nested
+    @SpringBootTest(properties = PLACEHOLDER_URL)
+    class FullApplicationWithPlaceholder {
 
         @Autowired
         private JdbcClient jdbcClient;

@@ -215,7 +215,7 @@ Maven::
 ----
 ======
 
-With the starter, each test application context gets a temporary SQLite database of its own, whatever JDBC URL your application configures, so tests never use the database of your application. That works for tests annotated with `@SpringBootTest`, `@DataJdbcTest`, or `@JdbcTest`, without any database setup:
+With the starter, each test application context gets a temporary SQLite database of its own, whatever SQLite JDBC URL your application configures, so tests never use the database of your application. That works for tests annotated with `@SpringBootTest`, `@DataJdbcTest`, or `@JdbcTest`, without any database setup:
 
 [source,java]
 ----

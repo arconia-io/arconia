@@ -69,6 +69,32 @@ class SqliteTestDatabaseContextCustomizerFactoryTests {
                 .endsWith("test.db?journal_mode=WAL&foreign_keys=true");
     }
 
+    @Test
+    void temporaryDatabaseReplacesUrlFromPlaceholderKeepingParameters() {
+        TestPropertyValues.of(URL + "=${app.db.url:jdbc:sqlite:./data/app.db?foreign_keys=true}").applyTo(context);
+
+        assertThat(refresh().getProperty(URL))
+                .startsWith("jdbc:sqlite:")
+                .endsWith("test.db?foreign_keys=true");
+    }
+
+    @Test
+    void temporaryDatabaseWhenUrlIsBlank() {
+        TestPropertyValues.of(URL + "=${app.db.url:}").applyTo(context);
+
+        assertThat(refresh().getProperty(URL)).startsWith("jdbc:sqlite:").endsWith("test.db");
+    }
+
+    @Test
+    void urlOfAnotherDatabaseFromPlaceholderIsKept() {
+        TestPropertyValues.of(URL + "=${app.db.url}", "app.db.url=jdbc:postgresql://localhost/app").applyTo(context);
+
+        Environment environment = refresh();
+
+        assertThat(environment.getProperty(URL)).isEqualTo("jdbc:postgresql://localhost/app");
+        assertThat(environment.containsProperty(REPLACE)).isFalse();
+    }
+
     @ParameterizedTest
     @ValueSource(strings = { "jdbc:sqlite::memory:?foreign_keys=true", "jdbc:sqlite:file:app?mode=memory&cache=shared" })
     void temporaryDatabaseReplacesInMemoryUrlDroppingParameters(String url) {

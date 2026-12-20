@@ -27,11 +27,12 @@ import org.springframework.test.context.ContextCustomizer;
 import org.springframework.test.context.ContextCustomizerFactory;
 import org.springframework.test.context.MergedContextConfiguration;
 import org.springframework.util.FileSystemUtils;
+import org.springframework.util.StringUtils;
 
 /**
- * Gives each test application context a temporary SQLite database of its own, whatever JDBC URL
- * the application configures, so that tests never use the database of the application. The
- * parameters of a configured SQLite URL, such as {@code foreign_keys=true}, are kept.
+ * Gives each test application context a temporary SQLite database of its own, whatever SQLite
+ * JDBC URL the application configures, so that tests never use the database of the application.
+ * The parameters of the configured URL, such as {@code foreign_keys=true}, are kept.
  * <p>
  * A test keeps its own database in the ways Spring Boot recognizes for its test database
  * replacement: a JDBC URL from a {@code @DynamicPropertySource} method, a Testcontainers JDBC
@@ -119,11 +120,21 @@ class SqliteTestDatabaseContextCustomizerFactory implements ContextCustomizerFac
             logger.info("Using a temporary SQLite database for tests: {}", url);
         }
 
+        /**
+         * Returns the configured JDBC URL with its placeholders resolved, together with its
+         * origin. A blank URL counts as not configured, as in Spring Boot.
+         */
         private @Nullable ConfigurationProperty findConfiguredUrl() {
             List<ConfigurationProperty> bound = new ArrayList<>();
-            Binder.get(environment, new BoundPropertiesTrackingBindHandler(bound::add))
-                    .bind(URL_PROPERTY, Bindable.of(String.class));
-            return bound.isEmpty() ? null : bound.getFirst();
+            String url = Binder.get(environment, new BoundPropertiesTrackingBindHandler(bound::add))
+                    .bind(URL_PROPERTY, Bindable.of(String.class))
+                    .orElse("");
+            if (!StringUtils.hasText(url)) {
+                return null;
+            }
+            // The tracked property holds the value before its placeholders are resolved.
+            ConfigurationProperty property = bound.getFirst();
+            return new ConfigurationProperty(property.getName(), url, property.getOrigin());
         }
 
         /**
