@@ -24,10 +24,12 @@ New to Arconia? The xref:getting-started.adoc[Getting Started] guide takes you f
 * *xref:opentelemetry:index.adoc[OpenTelemetry]*. Unified observability for logs, metrics, and traces with one dependency, built on Spring's Micrometer observability foundation.
 * *xref:observability:semantic-conventions/index.adoc[Semantic Conventions]*. Telemetry that means the same on any platform that understands OpenTelemetry, with first-class observability for generative AI applications.
 * *xref:openfeature:index.adoc[OpenFeature]*. Feature flags with the open standard, from your configuration or from a platform like Unleash, with method-level gates and built-in observability.
-* *xref:docling:index.adoc[Docling]*. Structured content from PDFs, Office files, and HTML documents, ready for your Generative AI workflows.
-* *xref:multitenancy:index.adoc[Multitenancy]*. The web, data, security, and configuration sides of an application that serves several tenants, without the boilerplate.
+* *xref:multitenancy:index.adoc[Multitenancy]*. The tenant of each web request, resolved and carried through data access, caching, and observability, without the boilerplate.
+* *xref:docling:index.adoc[Docling]*. Structured content from PDFs, Office files, and HTML documents, ready for your generative AI workflows.
 * *xref:data:index.adoc[Data]*. Databases and data access scenarios that Spring Data doesn't cover out of the box.
 * *xref:testcontainers:index.adoc[Testcontainers]*. Testcontainers modules for services that have no actively maintained one, usable in any Java project.
+
+Each feature is either stable or incubating. See xref:stability.adoc[Stability and Versioning] for the status of each one and what you can rely on.
 
 == Community
 

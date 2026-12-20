@@ -4,7 +4,7 @@ Arconia is made of modules that mature at their own pace. Each module is either 
 
 == Module Status
 
-A stable module keeps its public surface compatible as described on this page. An incubating module is ready to use, but it's still taking shape: its features, configuration, and APIs may change in any release, without a deprecation period. A module becomes stable once its features have proven themselves in use.
+A stable module is generally available: it keeps its public surface compatible as described on this page. An incubating module is ready to use, but it's still taking shape: its features, configuration, and APIs may change in any release, without a deprecation period. A module becomes stable once its features have proven themselves in use.
 
 [cols="1,1"]
 |===

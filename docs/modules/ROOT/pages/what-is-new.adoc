@@ -1,13 +1,13 @@
 [[what-is-new]]
 = What's New in Arconia {page-component-version}
 
-This page describes the highlights of Arconia {page-component-version}, grouped by area. When a change needs something from you, its entry says what to do. The xref:upgrading-arconia.adoc[automated upgrade] takes care of many changes for you, such as renamed modules and properties.
+With Arconia 1.0, the main modules are stable and generally available: the core features, Testcontainers, Data JDBC SQLite, OpenTelemetry, the OpenTelemetry Semantic Conventions, and Dev Services, including the API for building your own. The Dev UI, Docling, Multitenancy, OpenFeature, the Semantic Conventions for Generative AI, and the two OpenTelemetry bridges, for Logback and for the Micrometer metrics, are incubating. Learn more about xref:stability.adoc[Stability and Versioning].
 
-Arconia 1.0 is the first release with stable modules. Learn more about xref:stability.adoc[Stability and Versioning].
+This page describes the changes in Arconia {page-component-version}, grouped by area. When a change needs something from you, its entry says what to do. The xref:upgrading-arconia.adoc[automated upgrade] takes care of many changes for you, such as renamed modules and properties.
 
 == Highlights
 
-* *Stable modules.* The core features, Dev Services, including the API for building your own, Testcontainers, Data JDBC SQLite, OpenTelemetry, and the OpenTelemetry Semantic Conventions are now stable.
+* *General availability.* Thanks to the feedback of everyone who has used Arconia along the way, its main modules are now stable and generally available.
 * *SQLite tests with no setup.* A new test starter gives each test application context a temporary SQLite database of its own.
 * *Users ready to log in.* The LLDAP Dev Service creates users and groups for your application.
 * *Your choice of AWS services.* The Floci AWS Dev Service enables only the AWS services you select.
@@ -47,11 +47,13 @@ Arconia 1.0 is the first release with stable modules. Learn more about xref:stab
 
 === Oracle
 
-* The Oracle XE Dev Service is removed. It ran Oracle Database 21c XE, whose image is only available for x86-64 machines. Use the xref:dev-services:oracle.adoc[Oracle Dev Service] instead, which runs Oracle Database Free, the successor of XE, on both x86-64 and ARM machines: replace the `arconia-dev-services-oracle-xe` dependency with `arconia-dev-services-oracle`, and rename your `arconia.dev.services.oracle-xe` properties to `arconia.dev.services.oracle`, leaving out an `image-name` that points to an Oracle XE image.
+* The Oracle XE Dev Service is removed. It ran Oracle Database 21c XE, whose image is only available for x86-64 machines. Use the xref:dev-services:oracle.adoc[Oracle Dev Service] instead, which runs Oracle Database Free, the successor of XE, on both x86-64 and ARM machines.
+* To move to it, replace the `arconia-dev-services-oracle-xe` dependency with `arconia-dev-services-oracle`, and rename your `arconia.dev.services.oracle-xe` properties to `arconia.dev.services.oracle`. Leave out an `image-name` that points to an Oracle XE image.
 
 === Pulsar
 
-* The Apache Pulsar Dev Service is removed. Spring Boot 4.2 deprecates its Apache Pulsar support, which moves to the https://github.com/apache/pulsar-spring[Apache Pulsar project], and the Dev Service was built on it. To keep running Pulsar as a Dev Service, xref:dev-services:guides/custom-dev-services.adoc[build your own], providing the connection details of the Pulsar library your application uses, and remove the `arconia-dev-services-pulsar` dependency and the `arconia.dev.services.pulsar` properties. If you use it and would like it back, let us know in https://github.com/arconia-io/arconia/discussions/345[this discussion]: once the Apache Pulsar project releases its Spring support, we'll consider adding it again.
+* The Apache Pulsar Dev Service is removed. It was built on the Apache Pulsar support of Spring Boot, which Spring Boot 4.2 deprecates as it moves to the https://github.com/apache/pulsar-spring[Apache Pulsar project]. Remove the `arconia-dev-services-pulsar` dependency and the `arconia.dev.services.pulsar` properties.
+* To keep running Pulsar as a Dev Service, xref:dev-services:guides/custom-dev-services.adoc[build your own], providing the connection details of the Pulsar library your application uses. If you'd like it back, let us know in https://github.com/arconia-io/arconia/discussions/345[this discussion]: once the Apache Pulsar project releases its Spring support, we'll consider adding it again.
 
 == Dev UI
 
@@ -73,19 +75,13 @@ Arconia 1.0 is the first release with stable modules. Learn more about xref:stab
 * A SQLite value that doesn't match the type of its column, such as text in an `INTEGER PRIMARY KEY`, is now translated into a `DataIntegrityViolationException`.
 * A SQLite error raised in a batch of SQL statements, such as with `JdbcTemplate.batchUpdate(String...)`, is now translated like any other, for example, into a `DuplicateKeyException`.
 
-== Multitenancy
-
-* Your IDE now shows the description and default value of all the `arconia.multitenancy.details.jdbc` properties, including the ones that control how the database schema is initialized. Learn more about xref:multitenancy:tenant-details.adoc#_jdbc_based_tenant_details[JDBC-Based Tenant Details].
-
 == OpenTelemetry
 
-* The Logback bridge and the Micrometer metrics bridge are still incubating, unlike the rest of Arconia OpenTelemetry, since they build on bridges from the OpenTelemetry Java Instrumentation project that are still experimental. Learn more about xref:stability.adoc[Stability and Versioning].
 * An application with OpenTelemetry or its traces disabled now passes on the tracing context and the baggage it receives to the services it calls, as the OpenTelemetry specification defines for `OTEL_SDK_DISABLED`. Previously, a trace going through it was split in two. Learn more about xref:opentelemetry:traces.adoc#_propagation[Propagation].
 * The OpenTelemetry `Meter` bean is removed, since the metrics recorded with it were reported as coming from Spring Boot (`org.springframework.boot`) rather than from your application. If you inject it, inject the `OpenTelemetry` bean instead and call `getMeter()` with the name of your own instrumentation scope. Learn more about the xref:opentelemetry:instrumentation.adoc#_opentelemetry_apis[OpenTelemetry APIs].
 
 == Semantic Conventions
 
-* The xref:observability:semantic-conventions/generative-ai.adoc[Semantic Conventions for Generative AI] are still incubating, unlike the xref:observability:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions]. Learn more about xref:stability.adoc[Stability and Versioning].
 * The `uri` attribute of the HTTP client observations no longer includes the query string, which it did when your application called a full URL as a string. A query string can hold credentials, such as the signature of a presigned URL, and filled the metrics with a new `uri` value for each request. Learn more about the xref:observability:semantic-conventions/opentelemetry.adoc#_http_client[HTTP Client] conventions.
 
 == Full Changelog

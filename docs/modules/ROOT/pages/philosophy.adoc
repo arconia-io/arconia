@@ -40,9 +40,11 @@ OpenTelemetry is the standard for observability in cloud native systems. Arconia
 * xref:opentelemetry:index.adoc[OpenTelemetry] for logs, metrics, and traces with one dependency, built on Spring's Micrometer observability foundation and configured the way the OpenTelemetry specification describes.
 * xref:observability:semantic-conventions/index.adoc[Semantic Conventions], so that the telemetry of your application means the same on any platform that understands OpenTelemetry, with first-class observability for generative AI applications.
 
+Feature flags follow an open standard too. xref:openfeature:index.adoc[OpenFeature] brings them to your application, from your configuration or from a platform like Unleash, with method-level gates and built-in observability.
+
 === Enterprise Features
 
-Some needs come up again and again in enterprise applications, and each team ends up solving them on its own. xref:multitenancy:index.adoc[Multitenancy] is the first one Arconia takes on: it covers the web, data, security, and configuration sides of an application that serves several tenants, without the boilerplate.
+Some needs come up again and again in enterprise applications, and each team ends up solving them on its own. xref:multitenancy:index.adoc[Multitenancy] is the first one Arconia takes on: it resolves the tenant of each web request and carries it through data access, caching, and observability, without the boilerplate.
 
 == Working with the Open Source Community
 
