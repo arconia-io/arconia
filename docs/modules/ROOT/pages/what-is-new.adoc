@@ -17,10 +17,22 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 * When two Dev Services of the same kind are enabled, such as two JDBC databases, the startup failure now lists the property that disables each of them, including for xref:dev-services:guides/custom-dev-services.adoc[your own Dev Services] with a configuration prefix of their own. Previously, it suggested one `arconia.dev.services` property as an example. Learn more about xref:dev-services:guides/connections-and-lifecycle.adoc[Connections and Lifecycle].
 * In dev mode, the Dev Services now turn down the logs Testcontainers writes about its own setup, such as connecting to the container runtime, since each Dev Service logs a line when it's ready. Set `logging.level.org.testcontainers` yourself to change the level. Learn more about xref:dev-services:guides/troubleshooting.adoc#_quieting_the_testcontainers_logs[Quieting the Testcontainers Logs].
 * For xref:dev-services:guides/custom-dev-services.adoc[your own Dev Services], `DevServicesRegistrar.bindProperties()` now takes only the properties class, and binds it under the prefix of its `@ConfigurationProperties` annotation. Replace `bindProperties("acme.dev.services.fancydb", FancyDbDevServicesProperties.class)` with `bindProperties(FancyDbDevServicesProperties.class)`. The `DevServicesRegistrar.DYNAMIC_PROPERTY_SOURCE_NAME` constant is no longer public.
-* The `arconia-dev-services-oidc` module is removed, and what it provided is now part of the xref:dev-services:keycloak.adoc[Keycloak Dev Service], its only user. If you depend on the module directly, remove the dependency: the Keycloak Dev Service works as before. `KeycloakConnectionDetails` keeps the `getIssuerUri()` method, and no longer extends `OidcConnectionDetails`.
-* The Oracle XE Dev Service is removed. It ran Oracle Database 21c XE, whose image is only available for x86-64 machines. Use the xref:dev-services:oracle.adoc[Oracle Dev Service] instead, which runs Oracle Database Free, the successor of XE, on both x86-64 and ARM machines: replace the `arconia-dev-services-oracle-xe` dependency with `arconia-dev-services-oracle`, and rename your `arconia.dev.services.oracle-xe` properties to `arconia.dev.services.oracle`, leaving out an `image-name` that points to an Oracle XE image.
-* The Apache Pulsar Dev Service is removed. Spring Boot 4.2 deprecates its Apache Pulsar support, which moves to the https://github.com/apache/pulsar-spring[Apache Pulsar project], and the Dev Service was built on it. To keep running Pulsar as a Dev Service, xref:dev-services:guides/custom-dev-services.adoc[build your own], providing the connection details of the Pulsar library your application uses, and remove the `arconia-dev-services-pulsar` dependency and the `arconia.dev.services.pulsar` properties. If you use it and would like it back, let us know in https://github.com/arconia-io/arconia/discussions/345[this discussion]: once the Apache Pulsar project releases its Spring support, we'll consider adding it again.
+
+=== Grafana LGTM
+
 * The titles of the xref:dev-services:lgtm.adoc#_grafana_dashboards[Grafana LGTM dashboards] that come in a version for each metrics convention now name it, such as "JVM (Micrometer)" and "JVM (OpenTelemetry)". When applications following different conventions share the Dev Service, Grafana lists both versions, which previously had the same title.
+
+=== Keycloak
+
+* The `arconia-dev-services-oidc` module is removed, and what it provided is now part of the xref:dev-services:keycloak.adoc[Keycloak Dev Service], its only user. If you depend on the module directly, remove the dependency: the Keycloak Dev Service works as before. `KeycloakConnectionDetails` keeps the `getIssuerUri()` method, and no longer extends `OidcConnectionDetails`.
+
+=== Oracle
+
+* The Oracle XE Dev Service is removed. It ran Oracle Database 21c XE, whose image is only available for x86-64 machines. Use the xref:dev-services:oracle.adoc[Oracle Dev Service] instead, which runs Oracle Database Free, the successor of XE, on both x86-64 and ARM machines: replace the `arconia-dev-services-oracle-xe` dependency with `arconia-dev-services-oracle`, and rename your `arconia.dev.services.oracle-xe` properties to `arconia.dev.services.oracle`, leaving out an `image-name` that points to an Oracle XE image.
+
+=== Pulsar
+
+* The Apache Pulsar Dev Service is removed. Spring Boot 4.2 deprecates its Apache Pulsar support, which moves to the https://github.com/apache/pulsar-spring[Apache Pulsar project], and the Dev Service was built on it. To keep running Pulsar as a Dev Service, xref:dev-services:guides/custom-dev-services.adoc[build your own], providing the connection details of the Pulsar library your application uses, and remove the `arconia-dev-services-pulsar` dependency and the `arconia.dev.services.pulsar` properties. If you use it and would like it back, let us know in https://github.com/arconia-io/arconia/discussions/345[this discussion]: once the Apache Pulsar project releases its Spring support, we'll consider adding it again.
 
 == Testcontainers
 
