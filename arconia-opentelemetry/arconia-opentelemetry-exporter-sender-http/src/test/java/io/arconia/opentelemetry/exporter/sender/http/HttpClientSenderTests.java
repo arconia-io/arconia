@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
@@ -178,6 +179,31 @@ class HttpClientSenderTests {
             responses.add(new ScriptedResponse(200, new byte[10], Map.of()));
 
             assertThat(send(sender(config().maxResponseBodySize(10))).getResponseBody()).hasSize(10);
+        }
+
+        @Test
+        void stopsReadingStalledResponseBodyAtTimeout() throws Exception {
+            CountDownLatch testCompleted = new CountDownLatch(1);
+            server.createContext("/v1/stalled", exchange -> {
+                exchange.sendResponseHeaders(200, 10);
+                exchange.getResponseBody().write(1);
+                exchange.getResponseBody().flush();
+                try {
+                    testCompleted.await();
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                }
+                exchange.close();
+            });
+            URI endpoint = URI.create("http://localhost:%d/v1/stalled".formatted(server.getAddress().getPort()));
+            try {
+                HttpResponse response = send(sender(config().endpoint(endpoint).timeout(Duration.ofSeconds(1))));
+
+                assertThat(response.getStatusCode()).isEqualTo(200);
+                assertThat(response.getResponseBody()).isEmpty();
+            } finally {
+                testCompleted.countDown();
+            }
         }
 
     }

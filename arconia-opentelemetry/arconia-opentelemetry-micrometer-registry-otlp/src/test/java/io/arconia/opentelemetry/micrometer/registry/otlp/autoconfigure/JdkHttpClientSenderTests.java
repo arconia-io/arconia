@@ -7,6 +7,7 @@ import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicReference;
 
 import javax.net.ssl.SSLContext;
@@ -17,6 +18,7 @@ import io.micrometer.core.ipc.http.HttpSender;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.SslOptions;
 import org.springframework.boot.ssl.pem.PemSslStoreBundle;
@@ -112,6 +114,33 @@ class JdkHttpClientSenderTests {
 
         assertThat(response.code()).isEqualTo(400);
         assertThat(response.body()).hasSize(4 * 1024 * 1024);
+    }
+
+    @Test
+    @Timeout(value = 30, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    void stopsReadingStalledResponseBodyAtTimeout() throws Throwable {
+        CountDownLatch testCompleted = new CountDownLatch(1);
+        server.createContext("/v1/stalled", exchange -> {
+            exchange.sendResponseHeaders(200, 10);
+            exchange.getResponseBody().write(1);
+            exchange.getResponseBody().flush();
+            try {
+                testCompleted.await();
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+            }
+            exchange.close();
+        });
+        JdkHttpClientSender sender = new JdkHttpClientSender(ENDPOINT, Duration.ofSeconds(1), Duration.ofSeconds(1), null, null);
+        URI uri = URI.create("http://localhost:%d/v1/stalled".formatted(server.getAddress().getPort()));
+        try {
+            HttpSender.Response response = sender.send(new HttpSender.Request(uri.toURL(), new byte[0], HttpSender.Method.POST, Map.of()));
+
+            assertThat(response.code()).isEqualTo(200);
+            assertThat(response.body()).isEqualTo(HttpSender.Response.NO_RESPONSE_BODY);
+        } finally {
+            testCompleted.countDown();
+        }
     }
 
     @Test

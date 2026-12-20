@@ -1,9 +1,13 @@
 package io.arconia.opentelemetry.autoconfigure.exporter.otlp;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.ProxySelector;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLParameters;
@@ -16,7 +20,8 @@ import org.springframework.util.Assert;
 import io.arconia.core.annotations.Internal;
 
 /**
- * Creates the JDK {@link HttpClient} used to send telemetry to an OTLP endpoint over HTTP.
+ * Creates the JDK {@link HttpClient} used to send telemetry to an OTLP endpoint over HTTP, and limits the
+ * time spent reading its responses.
  * <p>
  * The client uses HTTP/1.1, which every OTLP endpoint supports. By default, the JDK client asks plaintext
  * servers to upgrade to HTTP/2 (h2c), which many servers and proxies reject by closing the connection, and it
@@ -62,6 +67,26 @@ public final class OtlpHttpClients {
             builder.proxy(proxySelector);
         }
         return builder.build();
+    }
+
+    /**
+     * Closes the response body when the timeout expires, which makes a read still in progress fail with an
+     * {@link IOException}. The timeout of a JDK client request only covers the wait for the response headers,
+     * so without this a server that stops sending the body would block the reading thread forever.
+     * @return the pending timeout, to cancel once the body has been read
+     */
+    public static CompletableFuture<?> closeOnTimeout(InputStream body, Duration timeout) {
+        Assert.notNull(body, "body cannot be null");
+        Assert.notNull(timeout, "timeout cannot be null");
+        CompletableFuture<Void> pendingTimeout = new CompletableFuture<>();
+        pendingTimeout.thenRun(() -> {
+            try {
+                body.close();
+            } catch (IOException ex) {
+                logger.debug("Failed to close the body of the OTLP response", ex);
+            }
+        });
+        return pendingTimeout.completeOnTimeout(null, timeout.toNanos(), TimeUnit.NANOSECONDS);
     }
 
     /**

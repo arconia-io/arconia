@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.OptionalLong;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.SynchronousQueue;
@@ -45,6 +46,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.util.Assert;
+
+import io.arconia.opentelemetry.autoconfigure.exporter.otlp.OtlpHttpClients;
 
 /**
  * {@link HttpSender} based on the JDK {@link HttpClient}. Each export is sent on a thread of the executor,
@@ -142,7 +145,7 @@ final class HttpClientSender implements HttpSender {
         long startNanos = System.nanoTime();
         HttpRequest.Builder request = newRequest(messageWriter);
         if (retryPolicy == null) {
-            return sendOnce(request, timeout);
+            return toHttpResponse(send(request, timeout), remainingTime(startNanos));
         }
 
         int attempts = 0;
@@ -152,7 +155,7 @@ final class HttpClientSender implements HttpSender {
         while (true) {
             Duration requestTimeout = timeout;
             if (attempts > 0) {
-                requestTimeout = timeout.minusNanos(System.nanoTime() - startNanos);
+                requestTimeout = remainingTime(startNanos);
                 if (!requestTimeout.isPositive()) {
                     // The backoff ended at the export timeout, so the last attempt decides the result.
                     return lastResult(response, failure);
@@ -163,7 +166,7 @@ final class HttpClientSender implements HttpSender {
             OptionalLong retryAfterNanos = OptionalLong.empty();
             try {
                 java.net.http.HttpResponse<InputStream> rawResponse = send(request, requestTimeout);
-                response = toHttpResponse(rawResponse);
+                response = toHttpResponse(rawResponse, remainingTime(startNanos));
                 if (!RETRYABLE_STATUS_CODES.contains(rawResponse.statusCode())) {
                     return response;
                 }
@@ -180,7 +183,7 @@ final class HttpClientSender implements HttpSender {
             attempts++;
             long cappedBackoffNanos = Math.min(backoffNanos, retryPolicy.getMaxBackoff().toNanos());
             long delayNanos = retryAfterNanos.orElse((long) (cappedBackoffNanos * ThreadLocalRandom.current().nextDouble(0.8, 1.2)));
-            long remainingNanos = timeout.toNanos() - (System.nanoTime() - startNanos);
+            long remainingNanos = remainingTime(startNanos).toNanos();
             if (attempts >= retryPolicy.getMaxAttempts() || delayNanos >= remainingNanos || !sleep(delayNanos)) {
                 return lastResult(response, failure);
             }
@@ -207,8 +210,11 @@ final class HttpClientSender implements HttpSender {
         return request.POST(body.publisher());
     }
 
-    private HttpResponse sendOnce(HttpRequest.Builder request, Duration requestTimeout) throws IOException {
-        return toHttpResponse(send(request, requestTimeout));
+    /**
+     * The time left before the export timeout, which is negative once it has expired.
+     */
+    private Duration remainingTime(long startNanos) {
+        return timeout.minusNanos(System.nanoTime() - startNanos);
     }
 
     private java.net.http.HttpResponse<InputStream> send(HttpRequest.Builder request, Duration requestTimeout) throws IOException {
@@ -221,16 +227,17 @@ final class HttpClientSender implements HttpSender {
     }
 
     /**
-     * Reads the response body, decompressed if needed, up to the configured limit. A body that can't be read
-     * is reported as empty, since the server has already processed the request and sending it again would
-     * duplicate the telemetry.
+     * Reads the response body, decompressed if needed, up to the configured limit. A body that can't be read,
+     * or not within the given time, is reported as empty, since the server has already processed the request
+     * and sending it again would duplicate the telemetry.
      */
-    private HttpResponse toHttpResponse(java.net.http.HttpResponse<InputStream> response) throws IOException {
+    private HttpResponse toHttpResponse(java.net.http.HttpResponse<InputStream> response, Duration readTimeout) throws IOException {
         String contentEncoding = response.headers().firstValue("Content-Encoding").orElse("identity");
         boolean gzip = "gzip".equalsIgnoreCase(contentEncoding);
         // Reading one byte more than the limit detects a body exceeding it.
         int readLimit = maxResponseBodySize >= Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) maxResponseBodySize + 1;
         byte[] bytes;
+        CompletableFuture<?> pendingTimeout = OtlpHttpClients.closeOnTimeout(response.body(), readTimeout);
         try (InputStream rawBody = response.body()) {
             if (!gzip && !"identity".equalsIgnoreCase(contentEncoding)) {
                 throw new UnsupportedContentEncodingException("Unsupported Content-Encoding in the OTLP response: " + contentEncoding);
@@ -242,6 +249,8 @@ final class HttpClientSender implements HttpSender {
         } catch (IOException ex) {
             logger.warn("Failed to read the body of the OTLP response", ex);
             bytes = new byte[0];
+        } finally {
+            pendingTimeout.cancel(false);
         }
         if (bytes.length > maxResponseBodySize) {
             throw new ResponseBodyTooLargeException("The OTLP response body exceeds the limit of " + maxResponseBodySize + " bytes");
