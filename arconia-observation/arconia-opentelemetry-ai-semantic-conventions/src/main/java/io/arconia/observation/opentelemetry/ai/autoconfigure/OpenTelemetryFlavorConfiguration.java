@@ -34,7 +34,7 @@ class OpenTelemetryFlavorConfiguration {
     }
 
     @Bean
-    @ConditionalOnMissingBean(OpenTelemetryChatModelEventObservationHandler.class)
+    @ConditionalOnMissingBean
     @ConditionalOnBean(OpenTelemetry.class)
     @ConditionalOnClass(name = "io.micrometer.tracing.otel.bridge.OtelSpan")
     OpenTelemetryChatModelEventObservationHandler chatModelEventObservationHandler(OpenTelemetryAiConventionsProperties properties, OpenTelemetry openTelemetry) {
@@ -52,7 +52,7 @@ class OpenTelemetryFlavorConfiguration {
         }
 
         @Bean
-        @ConditionalOnMissingBean(GenAiConversationIdObservationHandler.class)
+        @ConditionalOnMissingBean
         GenAiConversationIdObservationHandler conversationIdObservationHandler() {
             return new GenAiConversationIdObservationHandler(List.of(GenAiIncubatingAttributes.GEN_AI_CONVERSATION_ID.getKey()));
         }

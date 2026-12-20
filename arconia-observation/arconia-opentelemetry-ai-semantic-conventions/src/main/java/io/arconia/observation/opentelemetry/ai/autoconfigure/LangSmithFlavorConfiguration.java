@@ -80,7 +80,7 @@ class LangSmithFlavorConfiguration {
     }
 
     @Bean
-    @ConditionalOnMissingBean(LangSmithTokenUsageObservationHandler.class)
+    @ConditionalOnMissingBean
     @ConditionalOnClass(name = "io.micrometer.tracing.otel.bridge.OtelSpan")
     LangSmithTokenUsageObservationHandler tokenUsageObservationHandler() {
         return new LangSmithTokenUsageObservationHandler();
@@ -103,7 +103,7 @@ class LangSmithFlavorConfiguration {
         }
 
         @Bean
-        @ConditionalOnMissingBean(GenAiConversationIdObservationHandler.class)
+        @ConditionalOnMissingBean
         GenAiConversationIdObservationHandler conversationIdObservationHandler() {
             return new GenAiConversationIdObservationHandler(List.of(LangSmithAttributes.LANGSMITH_METADATA_THREAD_ID));
         }

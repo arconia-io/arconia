@@ -75,7 +75,7 @@ final class TenantDetailsConfiguration {
      * they are reported as ignored when another service is in use.
      */
     @Bean
-    @ConditionalOnMissingBean(TenantVerifier.class)
+    @ConditionalOnMissingBean
     TenantVerifier tenantVerifier(ObjectProvider<TenantDetailsService> tenantDetailsService,
             TenantDetailsProperties tenantDetailsProperties, ResourceLoader resourceLoader) {
         var service = tenantDetailsService.getIfAvailable();

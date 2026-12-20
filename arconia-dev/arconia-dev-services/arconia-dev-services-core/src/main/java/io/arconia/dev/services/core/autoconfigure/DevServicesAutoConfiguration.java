@@ -28,7 +28,7 @@ public final class DevServicesAutoConfiguration {
     @Bean
     @Lazy
     @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
-    @ConditionalOnMissingBean(Network.class)
+    @ConditionalOnMissingBean
     Network devServicesNetwork() {
         return Network.SHARED;
     }

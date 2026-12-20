@@ -57,13 +57,13 @@ class OpenLLMetryFlavorConfiguration {
         }
 
         @Bean
-        @ConditionalOnMissingBean(OpenLLMetryWorkflowNameObservationHandler.class)
+        @ConditionalOnMissingBean
         OpenLLMetryWorkflowNameObservationHandler workflowNameObservationHandler() {
             return new OpenLLMetryWorkflowNameObservationHandler();
         }
 
         @Bean
-        @ConditionalOnMissingBean(GenAiConversationIdObservationHandler.class)
+        @ConditionalOnMissingBean
         GenAiConversationIdObservationHandler conversationIdObservationHandler() {
             return new GenAiConversationIdObservationHandler(List.of(GenAiIncubatingAttributes.GEN_AI_CONVERSATION_ID.getKey(),
                     OpenLLMetryAttributes.TRACELOOP_ASSOCIATION_PROPERTIES_SESSION_ID));

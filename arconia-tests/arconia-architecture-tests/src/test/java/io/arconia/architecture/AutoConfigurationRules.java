@@ -1,12 +1,20 @@
 package io.arconia.architecture;
 
+import java.util.List;
+import java.util.stream.Stream;
+
+import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Condition;
 
@@ -53,6 +61,34 @@ final class AutoConfigurationRules {
             .should().beStatic()
             .because("a post-processor is created early, and would bring the configuration class declaring it along");
 
+    @ArchTest
+    static final ArchRule missingBeanConditionsDoNotRepeatTheReturnType = methods()
+            .that().areAnnotatedWith(ConditionalOnMissingBean.class)
+            .should(notRepeatTheReturnTypeInTheCondition())
+            .because("@ConditionalOnMissingBean looks for the return type of the method by default");
+
     private AutoConfigurationRules() {}
+
+    /**
+     * Only the exact return type is a repetition. For a generic one, naming the type has an effect:
+     * the condition then ignores the type arguments.
+     */
+    private static ArchCondition<JavaMethod> notRepeatTheReturnTypeInTheCondition() {
+        return new ArchCondition<>("not repeat the return type in the condition") {
+
+            @Override
+            public void check(JavaMethod method, ConditionEvents events) {
+                var condition = method.getAnnotationOfType(ConditionalOnMissingBean.class.getName());
+                boolean hasOtherCriteria = Stream.of("type", "name", "annotation")
+                        .anyMatch(attribute -> ((Object[]) condition.get(attribute).orElseThrow()).length > 0);
+                var types = List.of((Object[]) condition.get("value").orElseThrow());
+                if (!hasOtherCriteria && types.equals(List.of(method.getReturnType()))) {
+                    events.add(SimpleConditionEvent.violated(method,
+                            "%s repeats its return type in @ConditionalOnMissingBean".formatted(method.getFullName())));
+                }
+            }
+
+        };
+    }
 
 }

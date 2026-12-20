@@ -47,7 +47,7 @@ class LangfuseFlavorConfiguration {
         }
 
         @Bean
-        @ConditionalOnMissingBean(GenAiConversationIdObservationHandler.class)
+        @ConditionalOnMissingBean
         GenAiConversationIdObservationHandler conversationIdObservationHandler() {
             return new GenAiConversationIdObservationHandler(List.of(GenAiIncubatingAttributes.GEN_AI_CONVERSATION_ID.getKey()));
         }

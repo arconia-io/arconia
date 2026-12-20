@@ -1,15 +1,19 @@
 package io.arconia.architecture;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionMessage;
 import org.springframework.boot.autoconfigure.condition.ConditionOutcome;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.SpringBootCondition;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ConditionContext;
 import org.springframework.core.type.AnnotatedTypeMetadata;
 
+import static io.arconia.architecture.RuleAssertions.assertNoViolation;
 import static io.arconia.architecture.RuleAssertions.assertViolation;
 
 /**
@@ -52,8 +56,57 @@ class AutoConfigurationRulesTests {
                 "postProcessor()");
     }
 
+    @Test
+    void repeatedReturnTypeIsReported() {
+        assertViolation(AutoConfigurationRules.missingBeanConditionsDoNotRepeatTheReturnType, RepeatedReturnType.class,
+                "repeats its return type");
+    }
+
+    @Test
+    void conditionThatDiffersFromTheReturnTypeIsIgnored() {
+        assertNoViolation(AutoConfigurationRules.missingBeanConditionsDoNotRepeatTheReturnType, MeaningfulConditions.class);
+    }
+
     @AutoConfiguration
     static final class NonPublicAutoConfiguration {}
+
+    static class RepeatedReturnType {
+
+        @Bean
+        @ConditionalOnMissingBean(String.class)
+        String bean() {
+            return "bean";
+        }
+
+    }
+
+    static class MeaningfulConditions {
+
+        @Bean
+        @ConditionalOnMissingBean
+        String defaultType() {
+            return "bean";
+        }
+
+        @Bean
+        @ConditionalOnMissingBean(CharSequence.class)
+        String parentType() {
+            return "bean";
+        }
+
+        @Bean
+        @ConditionalOnMissingBean(value = String.class, name = "namedBean")
+        String namedBean() {
+            return "bean";
+        }
+
+        @Bean
+        @ConditionalOnMissingBean(List.class)
+        List<String> genericType() {
+            return List.of("bean");
+        }
+
+    }
 
     @AutoConfiguration
     public static class BrokenAutoConfiguration {

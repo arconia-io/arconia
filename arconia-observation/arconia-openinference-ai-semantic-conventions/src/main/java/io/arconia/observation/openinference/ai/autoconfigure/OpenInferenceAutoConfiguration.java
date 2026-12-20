@@ -42,7 +42,7 @@ public final class OpenInferenceAutoConfiguration {
     }
 
     @Bean
-    @ConditionalOnMissingBean(OpenInferenceChatModelObservationHandler.class)
+    @ConditionalOnMissingBean
     @ConditionalOnClass(name = "io.micrometer.tracing.otel.bridge.OtelSpan")
     OpenInferenceChatModelObservationHandler chatModelObservationHandler() {
         return new OpenInferenceChatModelObservationHandler();

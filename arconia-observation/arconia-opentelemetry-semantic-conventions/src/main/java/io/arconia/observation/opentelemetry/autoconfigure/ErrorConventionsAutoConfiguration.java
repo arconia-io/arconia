@@ -18,7 +18,7 @@ import io.arconia.observation.opentelemetry.error.OpenTelemetryErrorTypeObservat
 public final class ErrorConventionsAutoConfiguration {
 
     @Bean
-    @ConditionalOnMissingBean(OpenTelemetryErrorTypeObservationFilter.class)
+    @ConditionalOnMissingBean
     OpenTelemetryErrorTypeObservationFilter openTelemetryErrorTypeObservationFilter() {
         return new OpenTelemetryErrorTypeObservationFilter();
     }
