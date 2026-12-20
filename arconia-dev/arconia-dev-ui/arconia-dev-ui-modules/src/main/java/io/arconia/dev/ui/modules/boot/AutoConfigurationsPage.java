@@ -55,14 +55,14 @@ final class AutoConfigurationsPage {
     }
 
     int count() {
-        return configurations(ConditionEvaluationReport.get(this.beanFactory)).size();
+        return configurations(ConditionEvaluationReport.get(beanFactory)).size();
     }
 
     /**
      * The configurations by the short name of their class, which is what the table shows.
      */
     private List<TableRow> rows() {
-        ConditionEvaluationReport report = ConditionEvaluationReport.get(this.beanFactory);
+        ConditionEvaluationReport report = ConditionEvaluationReport.get(beanFactory);
         List<Map.Entry<String, Configuration>> configurations = new ArrayList<>(configurations(report).entrySet());
         configurations.sort(Comparator.comparing(entry -> ClassUtils.getShortName(entry.getKey()), String.CASE_INSENSITIVE_ORDER));
         List<TableRow> rows = new ArrayList<>();

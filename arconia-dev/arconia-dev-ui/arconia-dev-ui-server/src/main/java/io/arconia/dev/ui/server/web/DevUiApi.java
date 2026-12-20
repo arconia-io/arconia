@@ -44,7 +44,7 @@ final class DevUiApi {
         this.application = application;
         this.modules = modules;
         this.content = new DevUiPageContent(icons, logs);
-        this.modulesApi = new DevUiModulesApi(modules, this.content, logs, cardTimeLimit);
+        this.modulesApi = new DevUiModulesApi(modules, content, logs, cardTimeLimit);
     }
 
     /**
@@ -53,22 +53,22 @@ final class DevUiApi {
     void write(String path, HttpServletRequest request, HttpServletResponse response) throws IOException {
         switch (DevUiAddress.of(path)) {
             case DevUiAddress.Navigation navigation ->
-                    DevUiResponses.writeJson(response, HttpServletResponse.SC_OK, NavigationJson.of(this.pages, this.modules));
-            case DevUiAddress.ApplicationLog log -> this.logs.write(DevUiApi::followApplicationLogs, response);
+                    DevUiResponses.writeJson(response, HttpServletResponse.SC_OK, NavigationJson.of(pages, modules));
+            case DevUiAddress.ApplicationLog log -> logs.write(DevUiApi::followApplicationLogs, response);
             case DevUiAddress.Page(String module, String page) when module != null ->
-                    this.modulesApi.write(module, page, false, request, response);
+                    modulesApi.write(module, page, false, request, response);
             // The Modules page only exists when the application has modules.
             case DevUiAddress.Page(String module, String page) when page.equals(DevUiModules.PAGE_ID) && !this.modules.isEmpty() ->
-                    this.modulesApi.writeModules(request, response);
+                    modulesApi.writeModules(request, response);
             case DevUiAddress.Page(String module, String page) -> writePage(page, request, response);
             case DevUiAddress.Log(String module, String page) when module != null ->
-                    this.modulesApi.write(module, page, true, request, response);
+                    modulesApi.write(module, page, true, request, response);
             case DevUiAddress.Log(String module, String id) -> {
-                DevUiPage page = this.pages.find(id);
+                DevUiPage page = pages.find(id);
                 if (page == null) {
-                    this.logs.writeFailure("The page '%s' doesn't exist".formatted(id), response);
+                    logs.writeFailure("The page '%s' doesn't exist".formatted(id), response);
                 } else {
-                    this.content.writeLog(page, request.getParameter("card"), request.getParameter("item"), response);
+                    content.writeLog(page, request.getParameter("card"), request.getParameter("item"), response);
                 }
             }
             // An action must be a POST request. Any other method gets a "not found" response.
@@ -88,7 +88,7 @@ final class DevUiApi {
      * the failure is logged and returned to the frontend, which shows it instead of the page.
      */
     private void writePage(String id, HttpServletRequest request, HttpServletResponse response) throws IOException {
-        DevUiPage page = this.pages.find(id);
+        DevUiPage page = pages.find(id);
         if (page == null && !id.equals(DevUiPages.OVERVIEW_ID)) {
             DevUiResponses.writeError(response, HttpServletResponse.SC_NOT_FOUND, "The page '%s' doesn't exist".formatted(id));
             return;

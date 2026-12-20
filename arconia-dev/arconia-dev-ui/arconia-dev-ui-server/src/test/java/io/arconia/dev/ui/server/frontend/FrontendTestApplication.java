@@ -173,7 +173,7 @@ class FrontendTestApplication {
             return PRODUCTS.stream()
                     .map(product -> TableRow.builder()
                             .id(product)
-                            .cells(List.of(TableCell.text(product), TableCell.text(String.valueOf(this.stock.get(product))),
+                            .cells(List.of(TableCell.text(product), TableCell.text(String.valueOf(stock.get(product))),
                                     TableCell.button("sell-out", "Sell out")))
                             .build())
                     .toList();
@@ -183,19 +183,19 @@ class FrontendTestApplication {
             if (product.equals("gift-card")) {
                 throw new IllegalArgumentException("Gift cards cannot sell out");
             }
-            this.stock.put(product, 0);
+            stock.put(product, 0);
         }
 
         void empty() {
-            PRODUCTS.forEach(product -> this.stock.put(product, 0));
+            PRODUCTS.forEach(product -> stock.put(product, 0));
         }
 
         void restock() {
-            PRODUCTS.forEach(product -> this.stock.put(product, FULL_STOCK));
+            PRODUCTS.forEach(product -> stock.put(product, FULL_STOCK));
         }
 
         int inStock() {
-            return this.stock.values().stream().mapToInt(Integer::intValue).sum();
+            return stock.values().stream().mapToInt(Integer::intValue).sum();
         }
 
     }
@@ -289,18 +289,18 @@ class FrontendTestApplication {
             if (name.equals("payments")) {
                 throw new IllegalArgumentException("Payments cannot be turned off from here");
             }
-            if (this.frozen) {
+            if (frozen) {
                 return;
             }
             if (value.equals("On")) {
-                this.on.add(name);
+                on.add(name);
             } else {
-                this.on.remove(name);
+                on.remove(name);
             }
         }
 
         boolean isOn(String name) {
-            return this.on.contains(name);
+            return on.contains(name);
         }
 
         void freeze() {
@@ -309,7 +309,7 @@ class FrontendTestApplication {
 
         void reset() {
             this.frozen = false;
-            this.on.retainAll(List.of("payments"));
+            on.retainAll(List.of("payments"));
         }
 
     }
@@ -330,15 +330,15 @@ class FrontendTestApplication {
         private final Set<String> removedKinds = new CopyOnWriteArraySet<>();
 
         List<TableRow> rows() {
-            return ROWS.stream().filter(row -> !this.removedKinds.contains(row.getCells().get(2).text())).toList();
+            return ROWS.stream().filter(row -> !removedKinds.contains(row.getCells().get(2).text())).toList();
         }
 
         void remove(String kind) {
-            this.removedKinds.add(kind);
+            removedKinds.add(kind);
         }
 
         void reset() {
-            this.removedKinds.clear();
+            removedKinds.clear();
         }
 
         private static TableRow row(String name, TableCell value, String kind) {
@@ -364,7 +364,7 @@ class FrontendTestApplication {
 
         void follow(Consumer<String> lines) throws InterruptedException {
             BlockingQueue<String> next = new LinkedBlockingQueue<>();
-            this.viewers.add(next);
+            viewers.add(next);
             try {
                 lines.accept("Server started");
                 lines.accept("Connection error on port 8081");
@@ -373,16 +373,16 @@ class FrontendTestApplication {
                     lines.accept(next.take());
                 }
             } finally {
-                this.viewers.remove(next);
+                viewers.remove(next);
             }
         }
 
         void write(String line) {
-            this.viewers.forEach(next -> next.add(line));
+            viewers.forEach(next -> next.add(line));
         }
 
         int viewers() {
-            return this.viewers.size();
+            return viewers.size();
         }
 
     }

@@ -55,7 +55,7 @@ final class InterceptorsPage {
     }
 
     private HandlerInterceptor[] interceptors() {
-        RequestMappingHandlerMapping mapping = WebMvcSupport.requestMapping(this.applicationContext);
+        RequestMappingHandlerMapping mapping = WebMvcSupport.requestMapping(applicationContext);
         HandlerInterceptor[] interceptors = (mapping != null) ? mapping.getAdaptedInterceptors() : null;
         return (interceptors != null) ? interceptors : new HandlerInterceptor[0];
     }
@@ -66,7 +66,7 @@ final class InterceptorsPage {
      * shows them, and the paths it excludes are in its details.
      */
     private List<TableRow> rows() {
-        Origins origins = new Origins(this.applicationContext);
+        Origins origins = new Origins(applicationContext);
         List<TableRow> rows = new ArrayList<>();
         for (HandlerInterceptor registered : interceptors()) {
             MappedInterceptor mapped = (registered instanceof MappedInterceptor mappedInterceptor) ? mappedInterceptor : null;

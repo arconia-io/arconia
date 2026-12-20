@@ -89,7 +89,7 @@ class DevUiModulesApiTests {
                     }).build(), () -> 7)
                     .build();
 
-    private final DevUiApi api = api(this.cache, this.flyway);
+    private final DevUiApi api = api(cache, flyway);
 
     @Nested
     class Modules {
@@ -442,13 +442,13 @@ class DevUiModulesApiTests {
     }
 
     private DevUiApi api(Duration cardTimeLimit, DevUiModule... modules) {
-        return new DevUiApi(new DevUiPages(List.of(), this.icons), this.logs, application(),
-                new DevUiModules(List.of(modules), this.icons), this.icons, cardTimeLimit);
+        return new DevUiApi(new DevUiPages(List.of(), icons), logs, application(),
+                new DevUiModules(List.of(modules), icons), icons, cardTimeLimit);
     }
 
     private DevUiApi api(DevUiModule... modules) {
-        return new DevUiApi(new DevUiPages(List.of(), this.icons), this.logs, application(),
-                new DevUiModules(List.of(modules), this.icons), this.icons);
+        return new DevUiApi(new DevUiPages(List.of(), icons), logs, application(),
+                new DevUiModules(List.of(modules), icons), icons);
     }
 
     private static MockHttpServletResponse write(DevUiApi api, String path) throws Exception {

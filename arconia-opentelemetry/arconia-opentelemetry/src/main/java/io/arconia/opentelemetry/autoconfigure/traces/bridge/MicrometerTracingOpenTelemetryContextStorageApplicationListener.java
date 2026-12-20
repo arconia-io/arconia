@@ -125,26 +125,26 @@ class MicrometerTracingOpenTelemetryContextStorageApplicationListener implements
 
 		void put(ApplicationContext applicationContext, List<EventPublishingContextWrapper> publishers) {
 			synchronized (this) {
-				this.beans.addAll(applicationContext, publishers);
+				beans.addAll(applicationContext, publishers);
 				this.storageDelegate = null;
 			}
 		}
 
 		void remove(ApplicationContext applicationContext) {
 			synchronized (this) {
-				this.beans.remove(applicationContext);
+				beans.remove(applicationContext);
 				this.storageDelegate = null;
 			}
 		}
 
 		ContextStorage getStorageDelegate(ContextStorage parent) {
-			ContextStorage delegate = this.storageDelegate;
+			ContextStorage delegate = storageDelegate;
 			if (delegate == null) {
 				synchronized (this) {
-					delegate = this.storageDelegate;
+					delegate = storageDelegate;
 					if (delegate == null) {
 						delegate = parent;
-						for (List<EventPublishingContextWrapper> publishers : this.beans.values()) {
+						for (List<EventPublishingContextWrapper> publishers : beans.values()) {
 							for (EventPublishingContextWrapper publisher : publishers) {
 								delegate = publisher.apply(delegate);
 							}
@@ -183,7 +183,7 @@ class MicrometerTracingOpenTelemetryContextStorageApplicationListener implements
 			}
 
 			private ContextStorage getDelegate() {
-				return getStorageDelegate(this.parent);
+				return getStorageDelegate(parent);
 			}
 
 		}

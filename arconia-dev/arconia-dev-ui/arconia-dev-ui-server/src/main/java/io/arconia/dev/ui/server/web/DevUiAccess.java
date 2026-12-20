@@ -276,18 +276,18 @@ public final class DevUiAccess {
          * The message written to the application log for the rejection.
          */
         String message() {
-            return switch (this.kind) {
+            return switch (kind) {
                 case HOST -> "the host '%s' is not the local machine. The Dev UI only accepts requests addressed to 'localhost', '127.0.0.1' or '::1'."
-                        .formatted(this.value);
+                        .formatted(value);
                 case CLIENT -> "the client '%s' is another machine. The Dev UI only accepts requests that come from the local machine."
-                        .formatted(this.value);
+                        .formatted(value);
                 case FORWARDED -> "the request carries the '%s' header, so it was passed on by a proxy or a tunnel on the local machine, "
-                        .formatted(this.value) + "and whoever sent it cannot be told to be on the local machine. "
+                        .formatted(value) + "and whoever sent it cannot be told to be on the local machine. "
                         + "The Dev UI only accepts requests that come straight from the local machine.";
                 case ORIGIN -> "the request was sent by a page of '%s', another origin. The Dev UI only accepts requests sent by its own pages."
-                        .formatted(this.value);
+                        .formatted(value);
                 case WRITE -> "a %s request changes something, and is only accepted from the Dev UI itself, with the '%s' header."
-                        .formatted(this.value, WRITE_HEADER);
+                        .formatted(value, WRITE_HEADER);
             };
         }
 

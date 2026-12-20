@@ -46,11 +46,11 @@ class DevUiServletTests {
                     .title("Loggers")
                     .columns("Logger", "Level")
                     .rows(List::of)
-                    .action("level", (rowId, value) -> this.performed.add(rowId + "=" + value))
+                    .action("level", (rowId, value) -> performed.add(rowId + "=" + value))
                     .build()),
             () -> List.of(DevUiModule.builder().id("cache").title("Cache")
                     .page(TablePage.builder().id("caches").title("Caches").columns("Cache").rows(List::of).build())
-                    .action("clear-all", () -> this.performed.add("clear-all"))
+                    .action("clear-all", () -> performed.add("clear-all"))
                     .build()),
             new DevUiLogs(), application());
 
@@ -58,7 +58,7 @@ class DevUiServletTests {
     void initializeServlet() throws Exception {
         MockServletContext servletContext = new MockServletContext();
         servletContext.setContextPath("/app");
-        this.servlet.init(new MockServletConfig(servletContext));
+        servlet.init(new MockServletConfig(servletContext));
     }
 
     @Test
@@ -121,10 +121,10 @@ class DevUiServletTests {
         request.setPathInfo("/api/actions/restart");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        this.servlet.service(request, response);
+        servlet.service(request, response);
 
         assertThat(response.getStatus()).isEqualTo(409);
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 {
                   "error": {
                     "status": 409,
@@ -145,11 +145,11 @@ class DevUiServletTests {
                 """.getBytes(StandardCharsets.UTF_8));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        this.servlet.service(request, response);
+        servlet.service(request, response);
 
         assertThat(response.getStatus()).isEqualTo(204);
         assertThat(response.getHeader("Arconia-Dev-UI-Started-At")).isNotNull();
-        assertThat(this.performed).containsExactly("ROOT=DEBUG");
+        assertThat(performed).containsExactly("ROOT=DEBUG");
     }
 
     @Test
@@ -158,10 +158,10 @@ class DevUiServletTests {
         action.setPathInfo("/api/modules/cache/actions/clear-all");
         MockHttpServletResponse acted = new MockHttpServletResponse();
 
-        this.servlet.service(action, acted);
+        servlet.service(action, acted);
 
         assertThat(acted.getStatus()).isEqualTo(204);
-        assertThat(this.performed).containsExactly("clear-all");
+        assertThat(performed).containsExactly("clear-all");
         assertThat(get("/api/pages/modules").getStatus()).isEqualTo(200);
         assertThat(get("/api/modules/cache/pages/caches").getStatus()).isEqualTo(200);
         assertThat(get("/pages/modules/cache/caches").getStatus()).isEqualTo(200);
@@ -174,7 +174,7 @@ class DevUiServletTests {
         request.setPathInfo(pathInfo);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        this.servlet.service(request, response);
+        servlet.service(request, response);
 
         assertThat(response.getStatus()).isEqualTo(405);
         assertThat(response.getHeader("Allow")).isEqualTo("GET, HEAD");
@@ -196,7 +196,7 @@ class DevUiServletTests {
         request.setPathInfo(pathInfo);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        this.servlet.service(request, response);
+        servlet.service(request, response);
 
         assertThat(response.getStatus()).isEqualTo(405);
         assertThat(response.getHeader("Allow")).isEqualTo("GET");
@@ -254,7 +254,7 @@ class DevUiServletTests {
         request.setServletPath(DevUiServlet.BASE_PATH);
         request.setPathInfo(pathInfo);
         MockHttpServletResponse response = new MockHttpServletResponse();
-        this.servlet.service(request, response);
+        servlet.service(request, response);
         return response;
     }
 

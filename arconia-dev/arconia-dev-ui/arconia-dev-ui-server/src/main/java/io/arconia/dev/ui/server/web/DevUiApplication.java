@@ -90,7 +90,7 @@ public final class DevUiApplication {
         if (StringUtils.hasText(version)) {
             return version;
         }
-        BuildProperties build = this.applicationContext.getBeanProvider(BuildProperties.class).getIfAvailable();
+        BuildProperties build = applicationContext.getBeanProvider(BuildProperties.class).getIfAvailable();
         return (build != null) ? build.getVersion() : null;
     }
 
@@ -100,7 +100,7 @@ public final class DevUiApplication {
      * Spring Boot DevTools after a code change.
      */
     long startedAt() {
-        return this.applicationContext.getStartupDate();
+        return applicationContext.getStartupDate();
     }
 
     /**
@@ -108,15 +108,15 @@ public final class DevUiApplication {
      * which requires Spring Boot DevTools.
      */
     boolean canRestart() {
-        return this.restartAvailable.getAsBoolean();
+        return restartAvailable.getAsBoolean();
     }
 
     /**
      * Restarts the application. Calling it again while a restart is in progress does nothing.
      */
     void restart() {
-        if (this.restarting.compareAndSet(false, true)) {
-            this.restarter.accept(() -> this.restarting.set(false));
+        if (restarting.compareAndSet(false, true)) {
+            restarter.accept(() -> restarting.set(false));
         }
     }
 
@@ -175,7 +175,7 @@ public final class DevUiApplication {
         items.add(InfoItem.of("Profiles", profiles()));
         items.add(InfoItem.of("Port", String.valueOf(request.getLocalPort())));
         items.add(InfoItem.of("Virtual threads", environment.getProperty("spring.threads.virtual.enabled", Boolean.class, false) ? "Enabled" : "Disabled"));
-        items.add(InfoItem.of("DevTools", DevToolsRestart.isPresent(this.applicationContext.getClassLoader()) ? "Present" : "Not present"));
+        items.add(InfoItem.of("DevTools", DevToolsRestart.isPresent(applicationContext.getClassLoader()) ? "Present" : "Not present"));
         return Card.builder().id("spring").title("Spring").icon("leaf").items(items).build();
     }
 

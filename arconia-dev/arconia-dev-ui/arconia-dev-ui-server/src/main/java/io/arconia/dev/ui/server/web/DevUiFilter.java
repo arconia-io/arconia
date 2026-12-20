@@ -78,7 +78,7 @@ public final class DevUiFilter extends OncePerRequestFilter {
             return;
         }
         if (!HttpMethod.GET.matches(request.getMethod()) && !HttpMethod.HEAD.matches(request.getMethod())) {
-            Rejection writeRejection = this.access.writeRejection(request);
+            Rejection writeRejection = access.writeRejection(request);
             if (writeRejection != null) {
                 warnAbout(writeRejection);
                 DevUiResponses.writeStatus(request, response, HttpServletResponse.SC_FORBIDDEN,
@@ -116,7 +116,7 @@ public final class DevUiFilter extends OncePerRequestFilter {
      * sending requests in a loop can't fill the application log.
      */
     private void warnAbout(Rejection rejection) {
-        if (this.reportedRejections.size() < MAX_REPORTED_REJECTIONS && this.reportedRejections.add(rejection)) {
+        if (reportedRejections.size() < MAX_REPORTED_REJECTIONS && reportedRejections.add(rejection)) {
             logger.warn("Rejected a Dev UI request: {}", rejection.message());
         }
     }

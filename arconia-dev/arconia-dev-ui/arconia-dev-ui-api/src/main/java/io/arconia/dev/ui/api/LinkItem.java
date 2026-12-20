@@ -77,8 +77,8 @@ public final class LinkItem implements CardItem {
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof LinkItem item && this.label.equals(item.label) && this.url.equals(item.url)
-                && Objects.equals(this.icon, item.icon);
+        return other instanceof LinkItem item && label.equals(item.label) && url.equals(item.url)
+                && Objects.equals(icon, item.icon);
     }
 
     @Override

@@ -271,8 +271,8 @@ public final class TablePage implements DevUiPage {
         public Builder action(String name, RowAction action) {
             Names.validate(name, "action name");
             Assert.notNull(action, () -> "action '%s' cannot be null".formatted(name));
-            Assert.isTrue(!this.actions.containsKey(name), () -> "action '%s' is already declared".formatted(name));
-            this.actions.put(name, action);
+            Assert.isTrue(!actions.containsKey(name), () -> "action '%s' is already declared".formatted(name));
+            actions.put(name, action);
             return this;
         }
 

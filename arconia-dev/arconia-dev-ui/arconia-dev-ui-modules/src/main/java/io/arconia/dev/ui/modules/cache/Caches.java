@@ -137,7 +137,7 @@ final class Caches {
      * The cache managers by bean name, sorted by name.
      */
     private Map<String, CacheManager> managers() {
-        return new TreeMap<>(this.cacheManagers.get());
+        return new TreeMap<>(cacheManagers.get());
     }
 
 }

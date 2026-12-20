@@ -74,14 +74,14 @@ final class DevUiModulesApi {
      */
     void writeModules(HttpServletRequest request, HttpServletResponse response) throws IOException {
         String contextPath = request.getContextPath();
-        List<DevUiModule> all = this.modules.all();
+        List<DevUiModule> all = modules.all();
         List<FutureTask<ModuleJson>> loading = new ArrayList<>();
         for (DevUiModule module : all) {
             FutureTask<ModuleJson> card = new FutureTask<>(() -> card(module, contextPath));
             Thread.ofVirtual().name("arconia-dev-ui-module-" + module.getId()).start(card);
             loading.add(card);
         }
-        long deadline = System.nanoTime() + this.cardTimeLimit.toNanos();
+        long deadline = System.nanoTime() + cardTimeLimit.toNanos();
         List<ModuleJson> cards = new ArrayList<>();
         for (int index = 0; index < all.size(); index++) {
             cards.add(awaited(all.get(index), loading.get(index), deadline));
@@ -117,20 +117,20 @@ final class DevUiModulesApi {
      * Writes a page of a module, or the log of one of its cards.
      */
     void write(String moduleId, String pageId, boolean log, HttpServletRequest request, HttpServletResponse response) throws IOException {
-        DevUiModule module = this.modules.find(moduleId);
+        DevUiModule module = modules.find(moduleId);
         DevUiPage page = (module != null) ? DevUiModules.findPage(module, pageId) : null;
         if (module == null || page == null) {
             String problem = (module == null) ? "The module '%s' doesn't exist".formatted(moduleId)
                     : "The module '%s' has no page '%s'".formatted(module.getTitle(), pageId);
             if (log) {
-                this.logs.writeFailure(problem, response);
+                logs.writeFailure(problem, response);
             } else {
                 DevUiResponses.writeError(response, HttpServletResponse.SC_NOT_FOUND, problem);
             }
             return;
         }
         if (log) {
-            this.content.writeLog(page, request.getParameter("card"), request.getParameter("item"), response);
+            content.writeLog(page, request.getParameter("card"), request.getParameter("item"), response);
             return;
         }
         writePage(module, page, request, response);
@@ -143,7 +143,7 @@ final class DevUiModulesApi {
     private void writePage(DevUiModule module, DevUiPage page, HttpServletRequest request, HttpServletResponse response) throws IOException {
         PageJson pageJson;
         try {
-            pageJson = this.content.of(page, this.modules.icon(page), request);
+            pageJson = content.of(page, modules.icon(page), request);
         } catch (RuntimeException | LinkageError ex) {
             DevUiResponses.writeError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
                     DevUiPageContent.failure(module.getId() + "/" + page.getId(), page.getTitle(), ex));
@@ -161,7 +161,7 @@ final class DevUiModulesApi {
         try {
             StatusJson status = StatusJson.of(module.getStatus().get());
             List<CardItemJson> items = DevUiJson.supplied(module.getItems().get(), "items of the module").stream()
-                    .map(item -> CardItemJson.of(item, contextPath, icon -> this.content.itemIcon(module, icon), module.getActions().keySet()))
+                    .map(item -> CardItemJson.of(item, contextPath, icon -> content.itemIcon(module, icon), module.getActions().keySet()))
                     .toList();
             return moduleJson(module, true, status, items, null);
         } catch (RuntimeException | LinkageError ex) {
@@ -175,12 +175,12 @@ final class DevUiModulesApi {
      * not be loaded. The page links include their counts when {@code counted} is set.
      */
     private ModuleJson moduleJson(DevUiModule module, boolean counted, @Nullable StatusJson status, @Nullable List<CardItemJson> items, @Nullable String error) {
-        return new ModuleJson(module.getId(), module.getTitle(), module.getDescription(), this.modules.icon(module),
+        return new ModuleJson(module.getId(), module.getTitle(), module.getDescription(), modules.icon(module),
                 module.getDocumentation(), module.getPropertiesPrefix(), libraries(module), pages(module, counted), status, items, error);
     }
 
     private List<LibraryJson> libraries(DevUiModule module) {
-        return module.getLibraries().stream().map(library -> new LibraryJson(library.name(), this.modules.version(library))).toList();
+        return module.getLibraries().stream().map(library -> new LibraryJson(library.name(), modules.version(library))).toList();
     }
 
     /**
@@ -191,7 +191,7 @@ final class DevUiModulesApi {
         for (ModulePage modulePage : module.getPages()) {
             DevUiPage page = modulePage.page();
             Supplier<Integer> count = modulePage.count();
-            pages.add(new ModulePageJson.LinkJson(page.getId(), page.getTitle(), this.modules.icon(page),
+            pages.add(new ModulePageJson.LinkJson(page.getId(), page.getTitle(), modules.icon(page),
                     (counted && count != null) ? count.get() : null));
         }
         return pages;

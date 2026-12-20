@@ -27,7 +27,7 @@ class HealthSummaryTests {
 
     private final Map<String, HealthContributor> contributors = new LinkedHashMap<>();
 
-    private final HealthComponents components = new HealthComponents(contributors(this.contributors));
+    private final HealthComponents components = new HealthComponents(contributors(contributors));
 
     @Nested
     class Summary {
@@ -39,9 +39,9 @@ class HealthSummaryTests {
             contributors.put("db", indicator(Health.up().build()));
             contributors.put("ping", indicator(Health.up().build()));
 
-            assertThat(this.summary.status()).isEqualTo(Status.success("Up"));
+            assertThat(summary.status()).isEqualTo(Status.success("Up"));
             // The status of the card is enough.
-            assertThat(this.summary.items()).isEmpty();
+            assertThat(summary.items()).isEmpty();
         }
 
         @Test
@@ -54,8 +54,8 @@ class HealthSummaryTests {
             contributors.put("mail", indicator(Health.unknown().build()));
             contributors.put("ping", indicator(Health.up().build()));
 
-            assertThat(this.summary.status()).isEqualTo(Status.error("Down"));
-            assertThat(this.summary.items()).containsExactly(
+            assertThat(summary.status()).isEqualTo(Status.error("Down"));
+            assertThat(summary.items()).containsExactly(
                     InfoItem.of("Health checks", "1 down, 1 out of service, 1 unknown, 2 up"),
                     InfoItem.builder().label("Not working").values(List.of("Database / archive", "Redis")).icon("triangle-alert").build());
         }
@@ -71,8 +71,8 @@ class HealthSummaryTests {
 
         @Test
         void applicationWithoutHealthChecksIsUnknown() {
-            assertThat(this.summary.status()).isEqualTo(Status.neutral("Unknown"));
-            assertThat(this.summary.items()).isEmpty();
+            assertThat(summary.status()).isEqualTo(Status.neutral("Unknown"));
+            assertThat(summary.items()).isEmpty();
         }
 
     }
@@ -84,11 +84,11 @@ class HealthSummaryTests {
     @Test
     void statusAndItemsOfACardComeFromTheSameRunOfTheChecks() {
         AtomicInteger runs = new AtomicInteger();
-        this.contributors.put("counted", (HealthIndicator) () -> {
+        contributors.put("counted", (HealthIndicator) () -> {
             runs.incrementAndGet();
             return Health.up().build();
         });
-        HealthSummary summary = new HealthSummary(this.components, StatusAggregator.getDefault());
+        HealthSummary summary = new HealthSummary(components, StatusAggregator.getDefault());
 
         summary.status();
         summary.items();

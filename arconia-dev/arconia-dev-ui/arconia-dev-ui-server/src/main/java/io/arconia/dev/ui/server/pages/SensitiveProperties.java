@@ -66,7 +66,7 @@ final class SensitiveProperties {
      * is sensitive. The value itself is kept, so that the developer can reveal it.
      */
     boolean isSensitive(@Nullable PropertySource<?> propertySource, String name, Object value) {
-        Object sanitizedValue = this.sanitizer.sanitize(new SanitizableData(propertySource, name, value), true);
+        Object sanitizedValue = sanitizer.sanitize(new SanitizableData(propertySource, name, value), true);
         return !value.equals(sanitizedValue);
     }
 

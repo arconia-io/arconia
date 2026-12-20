@@ -83,7 +83,7 @@ public final class JdbcTenantDetailsService implements TenantDetailsService {
     }
 
     private List<Tenant> query(String sql, Object... params) {
-        var tenants = this.jdbcClient.sql(sql).params(params).query(TENANT_EXTRACTOR);
+        var tenants = jdbcClient.sql(sql).params(params).query(TENANT_EXTRACTOR);
         return tenants != null ? tenants : List.of();
     }
 

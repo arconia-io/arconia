@@ -147,7 +147,7 @@ final class FlywayMigrations {
      */
     void migrate() {
         try {
-            new TreeMap<>(this.flyways.get()).values().forEach(Flyway::migrate);
+            new TreeMap<>(flyways.get()).values().forEach(Flyway::migrate);
         } finally {
             forget();
         }
@@ -247,22 +247,22 @@ final class FlywayMigrations {
      * application log.
      */
     private Answer answer() {
-        this.lock.lock();
+        lock.lock();
         try {
             return currentAnswer();
         } finally {
-            this.lock.unlock();
+            lock.unlock();
         }
     }
 
     private Answer currentAnswer() {
-        Answer kept = this.answer;
+        Answer kept = answer;
         if (kept != null && Duration.between(kept.at(), Instant.now()).compareTo(KEPT_FOR) < 0) {
             return kept;
         }
         List<Migration> migrations = new ArrayList<>();
         Map<String, String> currentVersions = new HashMap<>();
-        new TreeMap<>(this.flyways.get()).forEach((name, flyway) -> {
+        new TreeMap<>(flyways.get()).forEach((name, flyway) -> {
             MigrationInfoService service = flyway.info();
             MigrationInfo current = service.current();
             currentVersions.put(name, (current != null && current.getVersion() != null) ? current.getVersion().getVersion() : NO_VERSION);
@@ -283,7 +283,7 @@ final class FlywayMigrations {
      * cleaned.
      */
     void clean() {
-        List<Flyway> allowed = new TreeMap<>(this.flyways.get()).values().stream().filter(FlywayMigrations::canClean).toList();
+        List<Flyway> allowed = new TreeMap<>(flyways.get()).values().stream().filter(FlywayMigrations::canClean).toList();
         if (allowed.isEmpty()) {
             throw new IllegalStateException("Flyway is not allowed to clean the database: spring.flyway.clean-disabled is true");
         }
@@ -314,11 +314,11 @@ final class FlywayMigrations {
      * Drops the cached result, after something changed the migrations of the database.
      */
     void forget() {
-        this.lock.lock();
+        lock.lock();
         try {
             this.answer = null;
         } finally {
-            this.lock.unlock();
+            lock.unlock();
         }
     }
 

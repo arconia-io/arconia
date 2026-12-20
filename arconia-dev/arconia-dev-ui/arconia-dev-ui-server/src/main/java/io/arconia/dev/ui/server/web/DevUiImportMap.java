@@ -43,7 +43,7 @@ final class DevUiImportMap {
      */
     @Nullable
     String path(String specifier) {
-        return this.imports.get(specifier);
+        return imports.get(specifier);
     }
 
     /**
@@ -51,7 +51,7 @@ final class DevUiImportMap {
      */
     String toJson(String basePath) {
         Map<String, String> resolvedImports = new TreeMap<>();
-        this.imports.forEach((specifier, path) -> resolvedImports.put(specifier, basePath + path));
+        imports.forEach((specifier, path) -> resolvedImports.put(specifier, basePath + path));
 
         // The Vaadin components collect usage statistics in the browser and send them to Vaadin
         // when they run on a development machine. The Dev UI turns that off, so that using it
@@ -74,7 +74,7 @@ final class DevUiImportMap {
      * The path of the theme stylesheet, for a Dev UI served at the given path.
      */
     String themeStylesheet(String basePath) {
-        String themePath = this.imports.get(THEME);
+        String themePath = imports.get(THEME);
         Assert.state(themePath != null, "The theme of the Dev UI is not on the class path");
         return basePath + themePath + "dist/aura.css";
     }

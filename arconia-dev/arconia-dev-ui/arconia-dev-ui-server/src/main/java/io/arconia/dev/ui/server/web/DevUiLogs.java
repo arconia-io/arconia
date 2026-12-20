@@ -59,18 +59,18 @@ public final class DevUiLogs implements SmartLifecycle {
      * browser goes away, or the application stops.
      */
     void write(LogSource source, HttpServletResponse response) throws IOException {
-        if (!this.running) {
+        if (!running) {
             writeFailure("The application is stopping", response);
             return;
         }
         startStream(response);
 
         Viewer viewer = new Viewer(Thread.currentThread());
-        this.viewers.add(viewer);
+        viewers.add(viewer);
         Thread follower = Thread.ofVirtual().name("arconia-dev-ui-log").start(() -> follow(source, viewer));
         try {
             OutputStream output = response.getOutputStream();
-            while (this.running) {
+            while (running) {
                 Object next = viewer.queue.poll(HEARTBEAT_SECONDS, TimeUnit.SECONDS);
                 if (next == null) {
                     output.write(HEARTBEAT);
@@ -93,7 +93,7 @@ public final class DevUiLogs implements SmartLifecycle {
             // goes back to the web server.
         } finally {
             viewer.leave();
-            this.viewers.remove(viewer);
+            viewers.remove(viewer);
             follower.interrupt();
         }
     }
@@ -155,12 +155,12 @@ public final class DevUiLogs implements SmartLifecycle {
     @Override
     public void stop() {
         this.running = false;
-        this.viewers.forEach(Viewer::interrupt);
+        viewers.forEach(Viewer::interrupt);
     }
 
     @Override
     public boolean isRunning() {
-        return this.running;
+        return running;
     }
 
     /**
@@ -184,8 +184,8 @@ public final class DevUiLogs implements SmartLifecycle {
          * another request.
          */
         private synchronized void interrupt() {
-            if (!this.gone) {
-                this.thread.interrupt();
+            if (!gone) {
+                thread.interrupt();
             }
         }
 
@@ -203,7 +203,7 @@ public final class DevUiLogs implements SmartLifecycle {
          */
         private void accept(Object item) {
             try {
-                while (!this.gone && !this.queue.offer(item, 200, TimeUnit.MILLISECONDS)) {
+                while (!gone && !queue.offer(item, 200, TimeUnit.MILLISECONDS)) {
                     // Wait for the browser to catch up.
                 }
             } catch (InterruptedException ex) {

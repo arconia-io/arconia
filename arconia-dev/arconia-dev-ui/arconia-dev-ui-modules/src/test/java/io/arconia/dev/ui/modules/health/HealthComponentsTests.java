@@ -36,23 +36,23 @@ class HealthComponentsTests {
 
     private final Map<String, HealthContributor> contributors = new LinkedHashMap<>();
 
-    private final HealthComponents components = new HealthComponents(contributors(this.contributors));
+    private final HealthComponents components = new HealthComponents(contributors(contributors));
 
-    private final TablePage page = this.components.page();
+    private final TablePage page = components.page();
 
     @Test
     void pageListsTheComponentsWithTheirStatus() {
-        assertThat(this.page.getId()).isEqualTo("components");
-        assertThat(this.page.getTitle()).isEqualTo("Components");
-        assertThat(this.page.getColumns()).containsExactly("Component", "Status", "Summary");
-        assertThat(this.page.getFilterColumn()).isEqualTo("Status");
-        assertThat(this.page.getSection()).isNull();
+        assertThat(page.getId()).isEqualTo("components");
+        assertThat(page.getTitle()).isEqualTo("Components");
+        assertThat(page.getColumns()).containsExactly("Component", "Status", "Summary");
+        assertThat(page.getFilterColumn()).isEqualTo("Status");
+        assertThat(page.getSection()).isNull();
     }
 
     @Test
     void applicationWithoutContributorsHasNoRows() {
-        assertThat(this.page.getRows().get()).isEmpty();
-        assertThat(this.components.count()).isZero();
+        assertThat(page.getRows().get()).isEmpty();
+        assertThat(components.count()).isZero();
     }
 
     @Nested
@@ -192,8 +192,8 @@ class HealthComponentsTests {
         contributors.put("redis", indicator(Health.outOfService().build()));
         contributors.put("db", indicator(Health.down().build()));
 
-        assertThat(this.page.getRows().get()).extracting(TableRow::getId).containsExactly("db", "redis", "mail", "alpha", "ping");
-        assertThat(this.components.count()).isEqualTo(5);
+        assertThat(page.getRows().get()).extracting(TableRow::getId).containsExactly("db", "redis", "mail", "alpha", "ping");
+        assertThat(components.count()).isEqualTo(5);
     }
 
     @Test
@@ -202,7 +202,7 @@ class HealthComponentsTests {
             throw new IllegalStateException("asked");
         });
 
-        assertThat(this.components.count()).isEqualTo(1);
+        assertThat(components.count()).isEqualTo(1);
     }
 
     @ParameterizedTest
@@ -224,7 +224,7 @@ class HealthComponentsTests {
     }
 
     private TableRow row(String id) {
-        return this.page.getRows().get().stream().filter(row -> row.getId().equals(id)).findFirst().orElseThrow();
+        return page.getRows().get().stream().filter(row -> row.getId().equals(id)).findFirst().orElseThrow();
     }
 
     static HealthIndicator indicator(Health health) {

@@ -66,8 +66,8 @@ final class ApplicationEndpoints {
          * path has no variable or pattern.
          */
         boolean canBeOpened() {
-            boolean answersToGet = this.methods.isEmpty() || this.methods.contains(RequestMethod.GET.name());
-            return answersToGet && !this.path.contains("{") && !this.path.contains("*");
+            boolean answersToGet = methods.isEmpty() || methods.contains(RequestMethod.GET.name());
+            return answersToGet && !path.contains("{") && !path.contains("*");
         }
 
     }

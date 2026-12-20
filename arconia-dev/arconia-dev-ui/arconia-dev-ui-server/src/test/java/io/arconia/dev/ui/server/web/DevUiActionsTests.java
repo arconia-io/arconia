@@ -42,7 +42,7 @@ class DevUiActionsTests {
                     .title("Loggers")
                     .columns("Logger", "Level")
                     .rows(List::of)
-                    .action("level", (rowId, value) -> this.performed.add(rowId + "=" + value))
+                    .action("level", (rowId, value) -> performed.add(rowId + "=" + value))
                     .action("picky", (rowId, value) -> {
                         throw new IllegalArgumentException("'%s' is not a level".formatted(value));
                     })
@@ -58,7 +58,7 @@ class DevUiActionsTests {
                     DevUiModule.builder()
                             .id("cache")
                             .title("Cache")
-                            .action("clear-all", () -> this.performed.add("clear-all"))
+                            .action("clear-all", () -> performed.add("clear-all"))
                             .action("picky", () -> {
                                 throw new IllegalArgumentException("There is nothing to clear");
                             })
@@ -70,7 +70,7 @@ class DevUiActionsTests {
                                     .title("Caches")
                                     .columns("Cache", "Action")
                                     .rows(List::of)
-                                    .action("clear", (rowId, value) -> this.performed.add("clear " + rowId + "=" + value))
+                                    .action("clear", (rowId, value) -> performed.add("clear " + rowId + "=" + value))
                                     .build())
                             .build()),
                     new DevUiIcons(DevUiImportMap.load())));
@@ -431,7 +431,7 @@ class DevUiActionsTests {
 
     private MockHttpServletResponse perform(String path, MockHttpServletRequest request) throws Exception {
         MockHttpServletResponse response = new MockHttpServletResponse();
-        this.actions.perform(path, request, response);
+        actions.perform(path, request, response);
         return response;
     }
 

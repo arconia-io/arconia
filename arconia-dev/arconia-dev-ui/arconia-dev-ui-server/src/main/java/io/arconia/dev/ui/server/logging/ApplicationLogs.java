@@ -46,7 +46,7 @@ public final class ApplicationLogs {
     }
 
     public boolean isCapturing() {
-        return this.capturing;
+        return capturing;
     }
 
     /**
@@ -55,17 +55,17 @@ public final class ApplicationLogs {
      */
     synchronized void startCapturing() {
         this.capturing = true;
-        if (!this.lines.isEmpty()) {
+        if (!lines.isEmpty()) {
             add(LogLine.marker("The application was restarted"));
         }
     }
 
     synchronized void add(LogLine line) {
-        this.lines.addLast(line);
-        if (this.lines.size() > CAPACITY) {
-            this.lines.removeFirst();
+        lines.addLast(line);
+        if (lines.size() > CAPACITY) {
+            lines.removeFirst();
         }
-        this.followers.forEach(follower -> follower.offer(line));
+        followers.forEach(follower -> follower.offer(line));
     }
 
     /**
@@ -75,8 +75,8 @@ public final class ApplicationLogs {
     public void follow(Consumer<LogLine> consumer) throws InterruptedException {
         Follower follower = new Follower();
         synchronized (this) {
-            follower.queue.addAll(this.lines);
-            this.followers.add(follower);
+            follower.queue.addAll(lines);
+            followers.add(follower);
         }
         try {
             while (true) {
@@ -84,17 +84,17 @@ public final class ApplicationLogs {
             }
         } finally {
             synchronized (this) {
-                this.followers.remove(follower);
+                followers.remove(follower);
             }
         }
     }
 
     synchronized List<LogLine> lines() {
-        return List.copyOf(this.lines);
+        return List.copyOf(lines);
     }
 
     synchronized int followerCount() {
-        return this.followers.size();
+        return followers.size();
     }
 
     /**
@@ -110,15 +110,15 @@ public final class ApplicationLogs {
         private int missed;
 
         void offer(LogLine line) {
-            if (this.missed > 0) {
-                if (this.queue.remainingCapacity() < 2) {
+            if (missed > 0) {
+                if (queue.remainingCapacity() < 2) {
                     this.missed++;
                     return;
                 }
-                this.queue.offer(LogLine.marker(missedMessage(this.missed)));
+                queue.offer(LogLine.marker(missedMessage(missed)));
                 this.missed = 0;
             }
-            if (!this.queue.offer(line)) {
+            if (!queue.offer(line)) {
                 this.missed++;
             }
         }

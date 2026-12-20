@@ -220,7 +220,7 @@ final class DevUiErrorPage implements View {
     }
 
     String html() {
-        String devUiPath = escape(this.contextPath) + DevUiServlet.BASE_PATH;
+        String devUiPath = escape(contextPath) + DevUiServlet.BASE_PATH;
         return """
                 <!DOCTYPE html>
                 <html lang="en">
@@ -243,7 +243,7 @@ final class DevUiErrorPage implements View {
                     %s
                 </body>
                 </html>
-                """.formatted(escape(this.title), devUiPath, devUiPath, devUiPath, devUiPath, devUiPath, body(devUiPath));
+                """.formatted(escape(title), devUiPath, devUiPath, devUiPath, devUiPath, devUiPath, body(devUiPath));
     }
 
     /**
@@ -251,13 +251,13 @@ final class DevUiErrorPage implements View {
      * description of the Dev UI and a button to open it, above the content.
      */
     private String body(String devUiPath) {
-        if (!this.welcome) {
+        if (!welcome) {
             return """
                     <main>
                         <h1>%s</h1>
                         <p class="lead">%s</p>
                         %s
-                    </main>""".formatted(escape(this.title), this.lead, this.content);
+                    </main>""".formatted(escape(title), lead, content);
         }
         return """
                 <div class="welcome">
@@ -271,7 +271,7 @@ final class DevUiErrorPage implements View {
                 </div>
                 <main>
                     %s
-                </main>""".formatted(escape(this.title), this.lead, devUiPath, this.content);
+                </main>""".formatted(escape(title), lead, devUiPath, content);
     }
 
 }

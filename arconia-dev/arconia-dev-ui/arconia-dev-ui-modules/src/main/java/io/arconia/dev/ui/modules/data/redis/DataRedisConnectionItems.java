@@ -53,7 +53,7 @@ final class DataRedisConnectionItems {
 
     List<CardItem> items() {
         List<CardItem> items = new ArrayList<>();
-        DataRedisConnectionDetails details = this.connectionDetails.getIfUnique();
+        DataRedisConnectionDetails details = connectionDetails.getIfUnique();
         if (details != null) {
             // How the server is set up comes first, since it explains the lines that follow.
             if (details.getCluster() != null) {
@@ -79,8 +79,8 @@ final class DataRedisConnectionItems {
                 items.add(InfoItem.builder().label("SSL").value("On").build());
             }
         }
-        if (!this.client.isEmpty()) {
-            items.add(InfoItem.builder().label("Client").value(this.client).build());
+        if (!client.isEmpty()) {
+            items.add(InfoItem.builder().label("Client").value(client).build());
         }
         return items;
     }
@@ -91,8 +91,8 @@ final class DataRedisConnectionItems {
      */
     Map<String, Class<?>> libraries() {
         for (Client known : CLIENTS) {
-            if (known.name().equals(this.client) && ClassUtils.isPresent(known.type(), this.classLoader)) {
-                return Map.of(known.name(), ClassUtils.resolveClassName(known.type(), this.classLoader));
+            if (known.name().equals(client) && ClassUtils.isPresent(known.type(), classLoader)) {
+                return Map.of(known.name(), ClassUtils.resolveClassName(known.type(), classLoader));
             }
         }
         return Map.of();

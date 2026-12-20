@@ -35,7 +35,7 @@ public final class ActionItem implements CardItem {
         this.icon = Names.validateOptional(builder.icon, "icon");
         this.message = Texts.orNull(builder.message);
         this.confirmation = Texts.orNull(builder.confirmation);
-        this.confirmationTitle = (this.confirmation != null) ? Texts.orNull(builder.confirmationTitle) : null;
+        this.confirmationTitle = (confirmation != null) ? Texts.orNull(builder.confirmationTitle) : null;
     }
 
     /**
@@ -98,9 +98,9 @@ public final class ActionItem implements CardItem {
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof ActionItem item && this.label.equals(item.label) && this.action.equals(item.action)
-                && Objects.equals(this.icon, item.icon) && Objects.equals(this.message, item.message)
-                && Objects.equals(this.confirmation, item.confirmation) && Objects.equals(this.confirmationTitle, item.confirmationTitle);
+        return other instanceof ActionItem item && label.equals(item.label) && action.equals(item.action)
+                && Objects.equals(icon, item.icon) && Objects.equals(message, item.message)
+                && Objects.equals(confirmation, item.confirmation) && Objects.equals(confirmationTitle, item.confirmationTitle);
     }
 
     @Override

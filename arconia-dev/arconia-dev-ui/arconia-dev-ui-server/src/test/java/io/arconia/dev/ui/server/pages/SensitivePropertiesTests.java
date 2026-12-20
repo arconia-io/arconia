@@ -23,14 +23,14 @@ class SensitivePropertiesTests {
             "arconia.otel.exporter.otlp.headers.Authorization", "arconia.openfeature.unleash.headers.authorization",
             "OTEL_EXPORTER_OTLP_HEADERS", "OTEL_EXPORTER_OTLP_TRACES_HEADERS", "otel.exporter.otlp.headers" })
     void propertyThatIsLikelyToHoldSecretIsSensitive(String name) {
-        assertThat(this.sensitiveProperties.isSensitive(null, name, "value")).isTrue();
+        assertThat(sensitiveProperties.isSensitive(null, name, "value")).isTrue();
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "server.port", "spring.application.name", "spring.datasource.url", "spring.ai.ollama.base-url",
             "spring.cache.redis.key-prefix", "spring.ssl.bundle.jks.web.keystore.location", "user.home", "PATH" })
     void anyOtherPropertyIsNot(String name) {
-        assertThat(this.sensitiveProperties.isSensitive(null, name, "value")).isFalse();
+        assertThat(sensitiveProperties.isSensitive(null, name, "value")).isFalse();
     }
 
     @ParameterizedTest
@@ -43,7 +43,7 @@ class SensitivePropertiesTests {
             "jdbc:mysql://address=(host=localhost)(port=3306)(user=app)(password=s3cret)/catalog",
             "jdbc:oracle:thin:app/s3cret@localhost:1521/XEPDB1", "jdbc:oracle:thin:app/s3@cret@//localhost:1521/catalog" })
     void valueThatIsUrlWithCredentialsIsSensitiveWhateverThePropertyIsNamed(String value) {
-        assertThat(this.sensitiveProperties.isSensitive(null, "app.location", value)).isTrue();
+        assertThat(sensitiveProperties.isSensitive(null, "app.location", value)).isTrue();
     }
 
     @ParameterizedTest
@@ -53,7 +53,7 @@ class SensitivePropertiesTests {
             "jdbc:oracle:thin:@localhost:1521/catalog", "jdbc:oracle:thin:@//localhost:1521/catalog",
             "jdbc:sqlserver://localhost:1433;user=app@example.com" })
     void valueThatIsUrlWithoutCredentialsIsNot(String value) {
-        assertThat(this.sensitiveProperties.isSensitive(null, "spring.datasource.url", value)).isFalse();
+        assertThat(sensitiveProperties.isSensitive(null, "spring.datasource.url", value)).isFalse();
     }
 
     @Test

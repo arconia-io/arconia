@@ -81,9 +81,9 @@ final class DataSourceItems {
      */
     List<CardItem> items() {
         List<CardItem> items = new ArrayList<>();
-        Map<String, DataSource> dataSources = new TreeMap<>(this.beanFactory.getBeansOfType(DataSource.class, false, false));
+        Map<String, DataSource> dataSources = new TreeMap<>(beanFactory.getBeansOfType(DataSource.class, false, false));
         JdbcConnectionDetails resolved = (dataSources.size() <= 1)
-                ? this.beanFactory.getBeanProvider(JdbcConnectionDetails.class).getIfUnique() : null;
+                ? beanFactory.getBeanProvider(JdbcConnectionDetails.class).getIfUnique() : null;
         if (resolved != null) {
             String database = database(resolved.getJdbcUrl());
             if (database != null) {
@@ -120,9 +120,9 @@ final class DataSourceItems {
      * it.
      */
     Map<String, Class<?>> libraries() {
-        ClassLoader classLoader = this.beanFactory.getBeanClassLoader();
+        ClassLoader classLoader = beanFactory.getBeanClassLoader();
         Map<String, Class<?>> libraries = new LinkedHashMap<>();
-        JdbcConnectionDetails connectionDetails = this.beanFactory.getBeanProvider(JdbcConnectionDetails.class).getIfUnique();
+        JdbcConnectionDetails connectionDetails = beanFactory.getBeanProvider(JdbcConnectionDetails.class).getIfUnique();
         if (connectionDetails != null) {
             String driver = connectionDetails.getDriverClassName();
             if (StringUtils.hasText(driver) && ClassUtils.isPresent(driver, classLoader)) {
@@ -130,7 +130,7 @@ final class DataSourceItems {
                 libraries.put((database != null) ? database + " driver" : "Driver", ClassUtils.resolveClassName(driver, classLoader));
             }
         }
-        new TreeMap<>(this.beanFactory.getBeansOfType(DataSource.class, false, false)).values().forEach(dataSource -> {
+        new TreeMap<>(beanFactory.getBeansOfType(DataSource.class, false, false)).values().forEach(dataSource -> {
             Class<?> type = ClassUtils.getUserClass(AopProxyUtils.ultimateTargetClass(dataSource));
             String pool = POOLS.get(type.getName());
             if (pool != null) {

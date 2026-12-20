@@ -33,7 +33,7 @@ final class WebMvcItems {
 
     List<CardItem> items() {
         List<CardItem> items = new ArrayList<>();
-        DispatcherServletPath servletPath = this.dispatcherServletPath.getIfUnique();
+        DispatcherServletPath servletPath = dispatcherServletPath.getIfUnique();
         String path = (servletPath != null) ? servletPath.getPath() : "";
         if (!path.isEmpty() && !path.equals("/")) {
             items.add(InfoItem.code("Servlet path", path));
@@ -41,7 +41,7 @@ final class WebMvcItems {
         // Errors are returned as problem details by a dedicated handler, which Spring Boot adds
         // on request and which an application can also define itself. Neither feature is on
         // unless the application turns it on, so the card only shows it when it is.
-        if (this.applicationContext.getBeanNamesForType(ResponseEntityExceptionHandler.class, false, false).length > 0) {
+        if (applicationContext.getBeanNamesForType(ResponseEntityExceptionHandler.class, false, false).length > 0) {
             items.add(InfoItem.of("Problem details", "Enabled"));
         }
         List<String> apiVersioning = apiVersioning();
@@ -57,11 +57,11 @@ final class WebMvcItems {
      * up in code, and then the card only knows that it is on.
      */
     private List<String> apiVersioning() {
-        if (this.applicationContext.getBeanProvider(ApiVersionStrategy.class).getIfUnique() == null) {
+        if (applicationContext.getBeanProvider(ApiVersionStrategy.class).getIfUnique() == null) {
             return List.of();
         }
         List<String> sources = new ArrayList<>();
-        WebMvcProperties properties = this.applicationContext.getBeanProvider(WebMvcProperties.class).getIfUnique();
+        WebMvcProperties properties = applicationContext.getBeanProvider(WebMvcProperties.class).getIfUnique();
         if (properties != null) {
             WebMvcProperties.Apiversion.Use use = properties.getApiversion().getUse();
             if (StringUtils.hasText(use.getHeader())) {

@@ -35,7 +35,7 @@ class DevUiPageContentTests {
 
     private final DevUiLogs logs = new DevUiLogs();
 
-    private final DevUiPageContent content = new DevUiPageContent(new DevUiIcons(DevUiImportMap.load()), this.logs);
+    private final DevUiPageContent content = new DevUiPageContent(new DevUiIcons(DevUiImportMap.load()), logs);
 
     @Nested
     class Content {
@@ -169,7 +169,7 @@ class DevUiPageContentTests {
             logs.start();
             MockHttpServletResponse response = new MockHttpServletResponse();
 
-            content.writeLog(this.page, "redis", "Logs", response);
+            content.writeLog(page, "redis", "Logs", response);
 
             assertThat(response.getStatus()).isEqualTo(200);
             assertThat(response.getContentType()).isEqualTo("text/event-stream;charset=UTF-8");
@@ -181,7 +181,7 @@ class DevUiPageContentTests {
         void whenThereIsNoSuchLogThenTheStreamTellsWhy(String card, String item) throws Exception {
             MockHttpServletResponse response = new MockHttpServletResponse();
 
-            content.writeLog(this.page, card, item, response);
+            content.writeLog(page, card, item, response);
 
             assertThat(response.getStatus()).isEqualTo(200);
             assertThat(response.getContentType()).isEqualTo("text/event-stream;charset=UTF-8");

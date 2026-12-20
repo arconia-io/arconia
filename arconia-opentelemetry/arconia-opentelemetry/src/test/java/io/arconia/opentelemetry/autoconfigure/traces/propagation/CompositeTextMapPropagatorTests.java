@@ -109,11 +109,11 @@ class CompositeTextMapPropagatorTests {
     }
 
     private DummyTextMapPropagator field(String field) {
-        return new DummyTextMapPropagator(field, this.contextKeyRegistry);
+        return new DummyTextMapPropagator(field, contextKeyRegistry);
     }
 
     private ContextKey<Object> getObjectContextKey(String name) {
-        return this.contextKeyRegistry.get(name);
+        return contextKeyRegistry.get(name);
     }
 
     @SuppressWarnings("unchecked")
@@ -134,7 +134,7 @@ class CompositeTextMapPropagatorTests {
         private final Map<String, ContextKey<Object>> contextKeys = new HashMap<>();
 
         private ContextKey<Object> get(String name) {
-            return this.contextKeys.computeIfAbsent(name, (ignore) -> ContextKey.named(name));
+            return contextKeys.computeIfAbsent(name, (ignore) -> ContextKey.named(name));
         }
 
     }
@@ -169,19 +169,19 @@ class CompositeTextMapPropagatorTests {
 
         @Override
         public Collection<String> fields() {
-            return List.of(this.field);
+            return List.of(field);
         }
 
         @Override
         public <C> void inject(Context context, @Nullable C carrier, TextMapSetter<C> setter) {
-            setter.set(carrier, this.field, this.field + "-value");
+            setter.set(carrier, field, field + "-value");
         }
 
         @Override
         public <C> Context extract(Context context, @Nullable C carrier, TextMapGetter<C> getter) {
-            String value = getter.get(carrier, this.field);
+            String value = getter.get(carrier, field);
             if (value != null) {
-                return context.with(this.contextKeyRegistry.get(this.field), value);
+                return context.with(contextKeyRegistry.get(field), value);
             }
             return context;
         }

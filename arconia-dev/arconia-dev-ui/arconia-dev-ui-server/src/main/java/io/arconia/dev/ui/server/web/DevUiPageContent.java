@@ -71,7 +71,7 @@ final class DevUiPageContent {
             int columns = pageJson.table().columns().size();
             for (TableRowJson row : pageJson.table().rows()) {
                 Assert.state(ids.add(row.id()), () -> "There are several rows with the identifier '%s'".formatted(row.id()));
-                if (row.cells().size() != columns && this.reportedProblems.add("page " + page.getId() + "/cells")) {
+                if (row.cells().size() != columns && reportedProblems.add("page " + page.getId() + "/cells")) {
                     logger.warn("The Dev UI page '{}' has rows that don't have one cell for each of its {} columns, such as the row '{}'",
                             page.getTitle(), columns, row.id());
                 }
@@ -95,10 +95,10 @@ final class DevUiPageContent {
     }
 
     private @Nullable String knownIcon(@Nullable String icon, String ownerKind, String ownerId, String ownerTitle, String what) {
-        if (icon == null || this.icons.has(icon)) {
+        if (icon == null || icons.has(icon)) {
             return icon;
         }
-        if (this.reportedProblems.add(ownerKind + " " + ownerId + "/icon " + icon)) {
+        if (reportedProblems.add(ownerKind + " " + ownerId + "/icon " + icon)) {
             logger.warn("The Dev UI {} '{}' has {} with the icon '{}', and there is no icon with that name", ownerKind, ownerTitle, what, icon);
         }
         return null;
@@ -117,14 +117,14 @@ final class DevUiPageContent {
         try {
             source = findLog(page, cardId, itemLabel);
         } catch (RuntimeException | LinkageError ex) {
-            this.logs.writeFailure(failure(page.getId(), page.getTitle(), ex), response);
+            logs.writeFailure(failure(page.getId(), page.getTitle(), ex), response);
             return;
         }
         if (source == null) {
-            this.logs.writeFailure("The page '%s' has no log '%s' for the card '%s'".formatted(page.getTitle(), itemLabel, cardId), response);
+            logs.writeFailure("The page '%s' has no log '%s' for the card '%s'".formatted(page.getTitle(), itemLabel, cardId), response);
             return;
         }
-        this.logs.write(source, response);
+        logs.write(source, response);
     }
 
     private static @Nullable LogSource findLog(DevUiPage page, @Nullable String cardId, @Nullable String itemLabel) {

@@ -26,19 +26,19 @@ class DataSourceItemsTests {
 
     private final DefaultListableBeanFactory beanFactory = new DefaultListableBeanFactory();
 
-    private final DataSourceItems dataSources = new DataSourceItems(this.beanFactory);
+    private final DataSourceItems dataSources = new DataSourceItems(beanFactory);
 
     @Test
     void connectionIsToldAsSpringBootResolvedItWithoutItsPassword() {
-        this.beanFactory.registerSingleton("jdbcConnectionDetails", connectionDetails("jdbc:postgresql://localhost:54321/shop", "shop", "s3cret"));
-        this.beanFactory.registerSingleton("dataSource", new SimpleDriverDataSource());
+        beanFactory.registerSingleton("jdbcConnectionDetails", connectionDetails("jdbc:postgresql://localhost:54321/shop", "shop", "s3cret"));
+        beanFactory.registerSingleton("dataSource", new SimpleDriverDataSource());
 
-        assertThat(this.dataSources.items()).containsExactly(
+        assertThat(dataSources.items()).containsExactly(
                 InfoItem.of("Database", "PostgreSQL"),
                 InfoItem.builder().label("URL").value("jdbc:postgresql://localhost:54321/shop").code(true).build(),
                 InfoItem.builder().label("User").value("shop").code(true).build(),
                 InfoItem.builder().label("Data source").value("SimpleDriverDataSource").code(true).build());
-        assertThat(this.dataSources.items().toString()).doesNotContain("s3cret");
+        assertThat(dataSources.items().toString()).doesNotContain("s3cret");
     }
 
     /**
@@ -49,9 +49,9 @@ class DataSourceItemsTests {
     void poolIsToldByWhatItIs() {
         HikariDataSource dataSource = new HikariDataSource();
         dataSource.setMaximumPoolSize(12);
-        this.beanFactory.registerSingleton("dataSource", dataSource);
+        beanFactory.registerSingleton("dataSource", dataSource);
 
-        assertThat(this.dataSources.items()).containsExactly(
+        assertThat(dataSources.items()).containsExactly(
                 InfoItem.of("Connection pool", "HikariCP"));
     }
 
@@ -59,9 +59,9 @@ class DataSourceItemsTests {
     void wrappedDataSourceIsToldByWhatIsWrapped() {
         ProxyFactory proxyFactory = new ProxyFactory(new SimpleDriverDataSource());
         proxyFactory.setInterfaces(DataSource.class);
-        this.beanFactory.registerSingleton("dataSource", proxyFactory.getProxy());
+        beanFactory.registerSingleton("dataSource", proxyFactory.getProxy());
 
-        assertThat(this.dataSources.items()).containsExactly(
+        assertThat(dataSources.items()).containsExactly(
                 InfoItem.builder().label("Data source").value("SimpleDriverDataSource").code(true).build());
     }
 
@@ -69,17 +69,17 @@ class DataSourceItemsTests {
     void dataSourceThatCannotBeToldIsLeftOut() {
         DataSource proxy = (DataSource) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] { DataSource.class },
                 (instance, method, arguments) -> null);
-        this.beanFactory.registerSingleton("dataSource", proxy);
+        beanFactory.registerSingleton("dataSource", proxy);
 
-        assertThat(this.dataSources.items()).isEmpty();
+        assertThat(dataSources.items()).isEmpty();
     }
 
     @Test
     void severalDataSourcesAreToldApartByName() {
-        this.beanFactory.registerSingleton("ordersDataSource", new SimpleDriverDataSource());
-        this.beanFactory.registerSingleton("archiveDataSource", new SimpleDriverDataSource());
+        beanFactory.registerSingleton("ordersDataSource", new SimpleDriverDataSource());
+        beanFactory.registerSingleton("archiveDataSource", new SimpleDriverDataSource());
 
-        assertThat(this.dataSources.items()).extracting(item -> item.getLabel())
+        assertThat(dataSources.items()).extracting(item -> item.getLabel())
                 .containsExactly("Data source of archiveDataSource", "Data source of ordersDataSource");
     }
 
@@ -90,15 +90,15 @@ class DataSourceItemsTests {
      */
     @Test
     void severalDataSourcesTellTheirOwnUrl() {
-        this.beanFactory.registerSingleton("jdbcConnectionDetails", connectionDetails("jdbc:postgresql://localhost:54321/shop", "shop", "s3cret"));
+        beanFactory.registerSingleton("jdbcConnectionDetails", connectionDetails("jdbc:postgresql://localhost:54321/shop", "shop", "s3cret"));
         HikariDataSource orders = new HikariDataSource();
         orders.setJdbcUrl("jdbc:postgresql://localhost:54321/shop");
         SimpleDriverDataSource archive = new SimpleDriverDataSource();
         archive.setUrl("jdbc:mysql://archive:s3cret@localhost:3306/archive");
-        this.beanFactory.registerSingleton("ordersDataSource", orders);
-        this.beanFactory.registerSingleton("archiveDataSource", archive);
+        beanFactory.registerSingleton("ordersDataSource", orders);
+        beanFactory.registerSingleton("archiveDataSource", archive);
 
-        assertThat(this.dataSources.items()).containsExactly(
+        assertThat(dataSources.items()).containsExactly(
                 InfoItem.builder().label("URL of archiveDataSource").value("jdbc:mysql://archive:******@localhost:3306/archive").code(true).build(),
                 InfoItem.builder().label("Data source of archiveDataSource").value("SimpleDriverDataSource").code(true).build(),
                 InfoItem.builder().label("URL of ordersDataSource").value("jdbc:postgresql://localhost:54321/shop").code(true).build(),
@@ -113,24 +113,24 @@ class DataSourceItemsTests {
     void dataSourceWithoutWhatSpringBootResolvedTellsItsOwnUrl() {
         SimpleDriverDataSource dataSource = new SimpleDriverDataSource();
         dataSource.setUrl("jdbc:h2:mem:shop");
-        this.beanFactory.registerSingleton("dataSource", dataSource);
+        beanFactory.registerSingleton("dataSource", dataSource);
 
-        assertThat(this.dataSources.items()).containsExactly(
+        assertThat(dataSources.items()).containsExactly(
                 InfoItem.builder().label("URL").value("jdbc:h2:mem:shop").code(true).build(),
                 InfoItem.builder().label("Data source").value("SimpleDriverDataSource").code(true).build());
     }
 
     @Test
     void severalConnectionsAreNotGuessedBetween() {
-        this.beanFactory.registerSingleton("first", connectionDetails("jdbc:h2:mem:first", "sa", ""));
-        this.beanFactory.registerSingleton("second", connectionDetails("jdbc:h2:mem:second", "sa", ""));
+        beanFactory.registerSingleton("first", connectionDetails("jdbc:h2:mem:first", "sa", ""));
+        beanFactory.registerSingleton("second", connectionDetails("jdbc:h2:mem:second", "sa", ""));
 
-        assertThat(this.dataSources.items()).isEmpty();
+        assertThat(dataSources.items()).isEmpty();
     }
 
     @Test
     void applicationWithoutAnyOfItHasNoItems() {
-        assertThat(this.dataSources.items()).isEmpty();
+        assertThat(dataSources.items()).isEmpty();
     }
 
     @ParameterizedTest

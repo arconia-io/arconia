@@ -33,18 +33,18 @@ class CachesTests {
 
     private final ConcurrentMapCacheManager adminCaches = new ConcurrentMapCacheManager();
 
-    private final Map<String, CacheManager> managers = new LinkedHashMap<>(Map.of("shopCaches", this.shopCaches, "adminCaches", this.adminCaches));
+    private final Map<String, CacheManager> managers = new LinkedHashMap<>(Map.of("shopCaches", shopCaches, "adminCaches", adminCaches));
 
-    private final Caches caches = new Caches(() -> this.managers);
+    private final Caches caches = new Caches(() -> managers);
 
-    private final TablePage page = this.caches.page();
+    private final TablePage page = caches.page();
 
     @BeforeEach
     void fillCaches() {
-        this.shopCaches.getCache("products").put(1, "Chair");
-        this.shopCaches.getCache("products").put(2, "Table");
-        this.shopCaches.getCache("orders").put(42, "Two chairs");
-        this.adminCaches.getCache("users/roles").put("ada", "admin");
+        shopCaches.getCache("products").put(1, "Chair");
+        shopCaches.getCache("products").put(2, "Table");
+        shopCaches.getCache("orders").put(42, "Two chairs");
+        adminCaches.getCache("users/roles").put("ada", "admin");
     }
 
     @Nested
@@ -148,7 +148,7 @@ class CachesTests {
     }
 
     private TableRow row(String id) {
-        return this.page.getRows().get().stream().filter(row -> row.getId().equals(id)).findFirst().orElseThrow();
+        return page.getRows().get().stream().filter(row -> row.getId().equals(id)).findFirst().orElseThrow();
     }
 
 }

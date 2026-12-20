@@ -15,14 +15,14 @@ class DevUiIconsTests {
 
     @Test
     void iconsAreServedFromTheIconLibrary() {
-        assertThat(this.icons.path("/app/a/dev")).matches("/app/a/dev/_static/lucide-static/[^/]+/icons/");
+        assertThat(icons.path("/app/a/dev")).matches("/app/a/dev/_static/lucide-static/[^/]+/icons/");
     }
 
     @Test
     void iconIsServedAtItsPath() throws Exception {
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        DevUiStaticResources.write(this.icons.path("") + "container.svg", new MockHttpServletRequest("GET", "/"), response);
+        DevUiStaticResources.write(icons.path("") + "container.svg", new MockHttpServletRequest("GET", "/"), response);
 
         assertThat(response.getStatus()).isEqualTo(200);
         assertThat(response.getContentType()).isEqualTo("image/svg+xml");
@@ -30,13 +30,13 @@ class DevUiIconsTests {
 
     @Test
     void iconOfTheIconSetExists() {
-        assertThat(this.icons.has("container")).isTrue();
-        assertThat(this.icons.has(DevUiIcons.FALLBACK)).isTrue();
+        assertThat(icons.has("container")).isTrue();
+        assertThat(icons.has(DevUiIcons.FALLBACK)).isTrue();
     }
 
     @Test
     void iconThatIsNotInTheIconSetDoesNotExist() {
-        assertThat(this.icons.has("no-such-icon")).isFalse();
+        assertThat(icons.has("no-such-icon")).isFalse();
     }
 
 }

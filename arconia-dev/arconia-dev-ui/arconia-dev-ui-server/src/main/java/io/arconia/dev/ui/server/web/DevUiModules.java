@@ -79,23 +79,23 @@ final class DevUiModules {
             for (Library library : module.getLibraries()) {
                 String version = LibraryVersion.of(library.type());
                 if (version != null) {
-                    this.versions.put(library.type(), version);
+                    versions.put(library.type(), version);
                 }
             }
         });
     }
 
     boolean isEmpty() {
-        return this.modules.isEmpty();
+        return modules.isEmpty();
     }
 
     List<DevUiModule> all() {
-        return List.copyOf(this.modules.values());
+        return List.copyOf(modules.values());
     }
 
     @Nullable
     DevUiModule find(String id) {
-        return this.modules.get(id);
+        return modules.get(id);
     }
 
     static @Nullable DevUiPage findPage(DevUiModule module, String pageId) {
@@ -107,16 +107,16 @@ final class DevUiModules {
     }
 
     String icon(DevUiModule module) {
-        return this.icons.getOrDefault(module.getId(), FALLBACK_ICON);
+        return icons.getOrDefault(module.getId(), FALLBACK_ICON);
     }
 
     String icon(DevUiPage page) {
-        return this.iconSet.has(page.getIcon()) ? page.getIcon() : DevUiIcons.FALLBACK;
+        return iconSet.has(page.getIcon()) ? page.getIcon() : DevUiIcons.FALLBACK;
     }
 
     @Nullable
     String version(Library library) {
-        return this.versions.get(library.type());
+        return versions.get(library.type());
     }
 
 }

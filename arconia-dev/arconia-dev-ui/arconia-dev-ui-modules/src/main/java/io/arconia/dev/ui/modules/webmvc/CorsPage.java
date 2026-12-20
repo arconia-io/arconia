@@ -69,14 +69,14 @@ final class CorsPage {
      */
     private List<Rule> rules() {
         List<Rule> rules = new ArrayList<>();
-        RequestMappingHandlerMapping mapping = WebMvcSupport.requestMapping(this.applicationContext);
+        RequestMappingHandlerMapping mapping = WebMvcSupport.requestMapping(applicationContext);
         Set<UrlBasedCorsConfigurationSource> seen = new HashSet<>();
         if (mapping != null && mapping.getCorsConfigurationSource() instanceof UrlBasedCorsConfigurationSource source) {
             seen.add(source);
             source.getCorsConfigurations().forEach((path, configuration) -> rules.add(new Rule(path, configuration, CORS_MAPPINGS, null)));
         }
         // A source defined as a bean belongs to a filter, as with Spring Security.
-        this.applicationContext.getBeansOfType(UrlBasedCorsConfigurationSource.class, false, false).forEach((name, source) -> {
+        applicationContext.getBeansOfType(UrlBasedCorsConfigurationSource.class, false, false).forEach((name, source) -> {
             if (seen.add(source)) {
                 source.getCorsConfigurations().forEach((path, configuration) -> rules.add(new Rule(path, configuration, "Bean " + name, null)));
             }
@@ -142,7 +142,7 @@ final class CorsPage {
     }
 
     private String resolve(String value) {
-        return this.applicationContext.getEnvironment().resolvePlaceholders(value);
+        return applicationContext.getEnvironment().resolvePlaceholders(value);
     }
 
     private static TableRow row(Set<String> ids, String path, CorsConfiguration configuration, String declaredBy, @Nullable String handler) {

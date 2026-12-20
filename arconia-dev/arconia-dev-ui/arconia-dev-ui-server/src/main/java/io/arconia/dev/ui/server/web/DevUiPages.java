@@ -69,19 +69,19 @@ final class DevUiPages {
     }
 
     List<DevUiPage> all() {
-        return List.copyOf(this.pages.values());
+        return List.copyOf(pages.values());
     }
 
     /**
      * The icon to show for the given page, which always exists in the icon set.
      */
     String icon(DevUiPage page) {
-        return this.icons.getOrDefault(page.getId(), DevUiIcons.FALLBACK);
+        return icons.getOrDefault(page.getId(), DevUiIcons.FALLBACK);
     }
 
     @Nullable
     DevUiPage find(String id) {
-        return this.pages.get(id);
+        return pages.get(id);
     }
 
 }

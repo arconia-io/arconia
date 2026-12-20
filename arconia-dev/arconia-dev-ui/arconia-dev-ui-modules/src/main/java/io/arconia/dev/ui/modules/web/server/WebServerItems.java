@@ -39,18 +39,18 @@ final class WebServerItems {
     }
 
     List<CardItem> items() {
-        ServletContext servletContext = this.applicationContext.getServletContext();
+        ServletContext servletContext = applicationContext.getServletContext();
         String contextPath = (servletContext != null) ? servletContext.getContextPath() : "";
         List<CardItem> items = new ArrayList<>();
         Server server = server();
         if (server != null) {
             items.add(InfoItem.of("Server", server.name()));
         }
-        ServerProperties properties = this.serverProperties.getIfUnique();
+        ServerProperties properties = serverProperties.getIfUnique();
         if (properties != null) {
             items.add(InfoItem.builder().label("Protocol").values(protocols(properties)).build());
         }
-        WebServer webServer = (this.applicationContext instanceof WebServerApplicationContext context) ? context.getWebServer() : null;
+        WebServer webServer = (applicationContext instanceof WebServerApplicationContext context) ? context.getWebServer() : null;
         if (webServer != null && webServer.getPort() > 0) {
             items.add(InfoItem.of("Port", String.valueOf(webServer.getPort())));
         }
@@ -62,7 +62,7 @@ final class WebServerItems {
      * The server of the application, if it identifies itself.
      */
     @Nullable Server server() {
-        return Server.of(this.applicationContext.getServletContext(), this.applicationContext.getClassLoader());
+        return Server.of(applicationContext.getServletContext(), applicationContext.getClassLoader());
     }
 
     /**

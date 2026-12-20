@@ -16,7 +16,7 @@ public class OpenTelemetryMetricsProperties {
     private int cardinalityLimit = 2000;
 
     public int getCardinalityLimit() {
-        return this.cardinalityLimit;
+        return cardinalityLimit;
     }
 
     public void setCardinalityLimit(int cardinalityLimit) {

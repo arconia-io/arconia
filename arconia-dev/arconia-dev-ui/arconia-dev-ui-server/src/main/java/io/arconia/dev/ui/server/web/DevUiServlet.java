@@ -98,11 +98,11 @@ public final class DevUiServlet extends HttpServlet {
             String basePath = getServletContext().getContextPath() + BASE_PATH;
             DevUiImportMap importMap = DevUiImportMap.load();
             DevUiIcons icons = new DevUiIcons(importMap);
-            this.shell = DevUiShell.render(basePath, importMap, icons, this.application);
-            DevUiPages devUiPages = new DevUiPages(this.pages.get(), icons);
-            DevUiModules devUiModules = new DevUiModules(this.modules.get(), icons);
-            this.actions = new DevUiActions(devUiPages, this.application, devUiModules);
-            this.api = new DevUiApi(devUiPages, this.logs, this.application, devUiModules, icons);
+            this.shell = DevUiShell.render(basePath, importMap, icons, application);
+            DevUiPages devUiPages = new DevUiPages(pages.get(), icons);
+            DevUiModules devUiModules = new DevUiModules(modules.get(), icons);
+            this.actions = new DevUiActions(devUiPages, application, devUiModules);
+            this.api = new DevUiApi(devUiPages, logs, application, devUiModules, icons);
         } catch (RuntimeException | LinkageError ex) {
             logger.warn("The Dev UI is not available because it could not be initialized. The application is not affected.", ex);
         }
@@ -123,7 +123,7 @@ public final class DevUiServlet extends HttpServlet {
         String path = request.getPathInfo();
         if (HttpMethod.POST.matches(method) && path != null && DevUiActions.handles(path)) {
             // Anything that changes the application is requested with a POST.
-            response.setHeader(STARTED_AT_HEADER, String.valueOf(this.application.startedAt()));
+            response.setHeader(STARTED_AT_HEADER, String.valueOf(application.startedAt()));
             actions.perform(path, request, response);
             return;
         }
@@ -149,7 +149,7 @@ public final class DevUiServlet extends HttpServlet {
                 return;
             }
             // Every response lets the frontend detect that the application was restarted.
-            response.setHeader(STARTED_AT_HEADER, String.valueOf(this.application.startedAt()));
+            response.setHeader(STARTED_AT_HEADER, String.valueOf(application.startedAt()));
             api.write(path, request, response);
             return;
         }

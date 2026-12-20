@@ -42,8 +42,8 @@ final class BeansPage {
      * How many beans the page lists, without inspecting each of them.
      */
     int count() {
-        return (int) Arrays.stream(this.beanFactory.getBeanDefinitionNames())
-                .filter(name -> isListed(this.beanFactory.getBeanDefinition(name)))
+        return (int) Arrays.stream(beanFactory.getBeanDefinitionNames())
+                .filter(name -> isListed(beanFactory.getBeanDefinition(name)))
                 .count();
     }
 

@@ -35,29 +35,29 @@ class BeansPageTests {
 
     @BeforeEach
     void startApplication() {
-        AutoConfigurationPackages.register(this.context, BeansPageTests.class.getPackageName());
-        this.context.register(ShopConfiguration.class);
-        this.context.registerBean("libraryClock", Clock.class, Clock::systemUTC);
+        AutoConfigurationPackages.register(context, BeansPageTests.class.getPackageName());
+        context.register(ShopConfiguration.class);
+        context.registerBean("libraryClock", Clock.class, Clock::systemUTC);
         RootBeanDefinition infrastructure = new RootBeanDefinition(String.class, () -> "internal");
         infrastructure.setRole(BeanDefinition.ROLE_INFRASTRUCTURE);
-        this.context.registerBeanDefinition("internalWorkings", infrastructure);
-        this.context.registerAlias("catalog", "products");
-        this.context.refresh();
-        this.beans = new BeansPage(this.context.getBeanFactory());
-        this.page = this.beans.page();
+        context.registerBeanDefinition("internalWorkings", infrastructure);
+        context.registerAlias("catalog", "products");
+        context.refresh();
+        this.beans = new BeansPage(context.getBeanFactory());
+        this.page = beans.page();
     }
 
     @AfterEach
     void stopApplication() {
-        this.context.close();
+        context.close();
     }
 
     @Test
     void pageListsTheBeansByWhoDefinesThem() {
-        assertThat(this.page.getId()).isEqualTo("beans");
-        assertThat(this.page.getColumns()).containsExactly("Bean", "Type", "Defined by");
-        assertThat(this.page.getFilterColumn()).isEqualTo("Defined by");
-        assertThat(this.page.getSection()).isNull();
+        assertThat(page.getId()).isEqualTo("beans");
+        assertThat(page.getColumns()).containsExactly("Bean", "Type", "Defined by");
+        assertThat(page.getFilterColumn()).isEqualTo("Defined by");
+        assertThat(page.getSection()).isNull();
     }
 
     @Test
@@ -90,7 +90,7 @@ class BeansPageTests {
 
     @Test
     void configurationClassIsShownAsTheApplicationWroteIt() {
-        TableRow configuration = this.page.getRows().get().stream()
+        TableRow configuration = page.getRows().get().stream()
                 .filter(row -> row.getCells().get(1).text().equals(ShopConfiguration.class.getName()))
                 .findFirst().orElseThrow();
 
@@ -99,13 +99,13 @@ class BeansPageTests {
 
     @Test
     void beansThatSpringUsesForItsOwnWorkingsAreLeftOut() {
-        assertThat(this.page.getRows().get()).extracting(TableRow::getId).doesNotContain("internalWorkings")
+        assertThat(page.getRows().get()).extracting(TableRow::getId).doesNotContain("internalWorkings")
                 .noneMatch(id -> id.startsWith("org.springframework.context.annotation.internal"));
     }
 
     @Test
     void beansAreSortedByName() {
-        assertThat(this.page.getRows().get()).extracting(TableRow::getId).isSortedAccordingTo(String.CASE_INSENSITIVE_ORDER);
+        assertThat(page.getRows().get()).extracting(TableRow::getId).isSortedAccordingTo(String.CASE_INSENSITIVE_ORDER);
     }
 
     @Test
@@ -129,18 +129,18 @@ class BeansPageTests {
     void detailsTellWhatABeanDependsOnOnceItIsCreated() {
         assertThat(row("orders").getDetails()).extracting(InfoItem::getLabel).doesNotContain("Depends on");
 
-        this.context.getBean("orders");
+        context.getBean("orders");
 
         assertThat(detail(row("orders"), "Depends on")).contains("catalog");
     }
 
     @Test
     void countIsTheNumberOfBeansListed() {
-        assertThat(this.beans.count()).isEqualTo(this.page.getRows().get().size());
+        assertThat(beans.count()).isEqualTo(page.getRows().get().size());
     }
 
     private TableRow row(String id) {
-        return this.page.getRows().get().stream().filter(row -> row.getId().equals(id)).findFirst().orElseThrow();
+        return page.getRows().get().stream().filter(row -> row.getId().equals(id)).findFirst().orElseThrow();
     }
 
     private static List<String> texts(TableRow row) {

@@ -40,7 +40,7 @@ class DevUiResponsesTests {
         assertThat(response.getStatus()).isEqualTo(405);
         assertThat(response.getContentType()).isEqualTo("application/json");
         assertThat(response.getHeader("Cache-Control")).isEqualTo("no-store");
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 {
                   "error": {
                     "status": 405,

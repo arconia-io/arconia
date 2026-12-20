@@ -39,16 +39,16 @@ final class ServletsPage {
     }
 
     int count() {
-        ServletContext servletContext = this.applicationContext.getServletContext();
+        ServletContext servletContext = applicationContext.getServletContext();
         return (servletContext != null) ? servletContext.getServletRegistrations().size() : 0;
     }
 
     private List<TableRow> rows() {
-        ServletContext servletContext = this.applicationContext.getServletContext();
+        ServletContext servletContext = applicationContext.getServletContext();
         if (servletContext == null) {
             return List.of();
         }
-        Origins origins = new Origins(this.applicationContext);
+        Origins origins = new Origins(applicationContext);
         List<ServletRegistration> registrations = new ArrayList<>(servletContext.getServletRegistrations().values());
         registrations.sort(Comparator.comparing(ServletRegistration::getName, String.CASE_INSENSITIVE_ORDER));
         List<TableRow> rows = new ArrayList<>();

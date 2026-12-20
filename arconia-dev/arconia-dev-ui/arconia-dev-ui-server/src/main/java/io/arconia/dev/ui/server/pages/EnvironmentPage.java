@@ -154,11 +154,11 @@ public final class EnvironmentPage {
     private record EarlierSource(PropertySource<?> source, @Nullable ConfigurationPropertySource configurationSource) {
 
         boolean holds(String name, @Nullable ConfigurationPropertyName configurationName) {
-            if (this.source.containsProperty(name)) {
+            if (source.containsProperty(name)) {
                 return true;
             }
-            return this.configurationSource != null && configurationName != null
-                    && this.configurationSource.getConfigurationProperty(configurationName) != null;
+            return configurationSource != null && configurationName != null
+                    && configurationSource.getConfigurationProperty(configurationName) != null;
         }
 
     }

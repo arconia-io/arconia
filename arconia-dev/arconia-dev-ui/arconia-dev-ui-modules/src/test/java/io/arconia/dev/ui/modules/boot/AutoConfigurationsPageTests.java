@@ -38,13 +38,13 @@ class AutoConfigurationsPageTests {
 
     private final DefaultListableBeanFactory beanFactory = new DefaultListableBeanFactory();
 
-    private final AutoConfigurationsPage autoConfigurations = new AutoConfigurationsPage(this.beanFactory);
+    private final AutoConfigurationsPage autoConfigurations = new AutoConfigurationsPage(beanFactory);
 
-    private final TablePage page = this.autoConfigurations.page();
+    private final TablePage page = autoConfigurations.page();
 
     @BeforeEach
     void recordConditions() {
-        ConditionEvaluationReport report = ConditionEvaluationReport.get(this.beanFactory);
+        ConditionEvaluationReport report = ConditionEvaluationReport.get(beanFactory);
         report.recordEvaluationCandidates(List.of(DATA_SOURCE, MONGO, AOP, GSON, ADMIN));
         report.recordConditionEvaluation(DATA_SOURCE, condition, ConditionOutcome.match("@ConditionalOnClass found required class 'javax.sql.DataSource'"));
         report.recordConditionEvaluation(DATA_SOURCE + "$PooledConfiguration", condition, ConditionOutcome.match("found a pool"));
@@ -64,11 +64,11 @@ class AutoConfigurationsPageTests {
 
     @Test
     void pageListsTheConfigurationsByTheirState() {
-        assertThat(this.page.getId()).isEqualTo("auto-configurations");
-        assertThat(this.page.getColumns()).containsExactly("Configuration", "State");
-        assertThat(this.page.getFilterColumn()).isEqualTo("State");
-        assertThat(this.page.getRows().get()).extracting(TableRow::getId).containsExactly(ADMIN, AOP, DATA_SOURCE, POOLS, GSON, CONVERTERS, MONGO);
-        assertThat(this.autoConfigurations.count()).isEqualTo(7);
+        assertThat(page.getId()).isEqualTo("auto-configurations");
+        assertThat(page.getColumns()).containsExactly("Configuration", "State");
+        assertThat(page.getFilterColumn()).isEqualTo("State");
+        assertThat(page.getRows().get()).extracting(TableRow::getId).containsExactly(ADMIN, AOP, DATA_SOURCE, POOLS, GSON, CONVERTERS, MONGO);
+        assertThat(autoConfigurations.count()).isEqualTo(7);
     }
 
     @Test
@@ -126,7 +126,7 @@ class AutoConfigurationsPageTests {
     }
 
     private TableRow row(String id) {
-        return this.page.getRows().get().stream().filter(row -> row.getId().equals(id)).findFirst().orElseThrow();
+        return page.getRows().get().stream().filter(row -> row.getId().equals(id)).findFirst().orElseThrow();
     }
 
     private static List<String> texts(TableRow row) {

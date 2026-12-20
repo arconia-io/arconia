@@ -29,7 +29,7 @@ class DevUiPagesTests {
                 page("health", "Health", 0),
                 page("configuration", "configuration", 0),
                 page("beans", "Beans", 0),
-                page("dev-services", "Dev Services", -10)), this.icons);
+                page("dev-services", "Dev Services", -10)), icons);
 
         assertThat(pages.all()).extracting(DevUiPage::getId)
                 .containsExactly("dev-services", "beans", "configuration", "health");
@@ -43,7 +43,7 @@ class DevUiPagesTests {
                 CardsPage.builder().id("properties").title("Properties").section(DevUiSection.CONFIGURATION).order(-5).cards(List::of).build(),
                 page("first", "First", -200),
                 page("last", "Last", 200),
-                page("dev-services", "Dev Services", -10)), this.icons);
+                page("dev-services", "Dev Services", -10)), icons);
 
         // The section comes after the pages with the default order, and before the pages ordered
         // after it.
@@ -54,7 +54,7 @@ class DevUiPagesTests {
     @Test
     void pageIsFoundByIdentifier() {
         DevUiPage devServices = page("dev-services", "Dev Services", 0);
-        DevUiPages pages = new DevUiPages(List.of(devServices), this.icons);
+        DevUiPages pages = new DevUiPages(List.of(devServices), icons);
 
         assertThat(pages.find("dev-services")).isSameAs(devServices);
         assertThat(pages.find("unknown")).isNull();
@@ -65,7 +65,7 @@ class DevUiPagesTests {
         DevUiPage first = page("services", "Dev Services", 0);
         DevUiPage second = page("services", "Other Services", 0);
 
-        DevUiPages pages = new DevUiPages(List.of(second, first), this.icons);
+        DevUiPages pages = new DevUiPages(List.of(second, first), icons);
 
         assertThat(pages.all()).containsExactly(first);
         assertThat(output).contains(
@@ -77,7 +77,7 @@ class DevUiPagesTests {
     void whenAPageHasTheIdentifierOfAPageOfTheDevUiThenItIsLeftOut(String id, CapturedOutput output) {
         DevUiPage services = page("services", "Dev Services", 0);
 
-        DevUiPages pages = new DevUiPages(List.of(page(id, "Mine", 0), services), this.icons);
+        DevUiPages pages = new DevUiPages(List.of(page(id, "Mine", 0), services), icons);
 
         assertThat(pages.all()).containsExactly(services);
         assertThat(output).contains(
@@ -88,7 +88,7 @@ class DevUiPagesTests {
     void pageIsShownWithItsIcon() {
         DevUiPage page = CardsPage.builder().id("dev-services").title("Dev Services").icon("container").cards(List::of).build();
 
-        DevUiPages pages = new DevUiPages(List.of(page), this.icons);
+        DevUiPages pages = new DevUiPages(List.of(page), icons);
 
         assertThat(pages.icon(page)).isEqualTo("container");
     }
@@ -97,7 +97,7 @@ class DevUiPagesTests {
     void whenTheIconDoesNotExistThenThePageIsShownWithGenericIcon(CapturedOutput output) {
         DevUiPage page = CardsPage.builder().id("dev-services").title("Dev Services").icon("no-such-icon").cards(List::of).build();
 
-        DevUiPages pages = new DevUiPages(List.of(page), this.icons);
+        DevUiPages pages = new DevUiPages(List.of(page), icons);
 
         assertThat(pages.icon(page)).isEqualTo("file");
         assertThat(output).contains(

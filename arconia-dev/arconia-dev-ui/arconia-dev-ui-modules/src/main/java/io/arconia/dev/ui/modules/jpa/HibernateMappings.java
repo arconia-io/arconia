@@ -42,7 +42,7 @@ final class HibernateMappings {
      * The table of the entity of the given class, if Hibernate knows the entity.
      */
     @Nullable String table(Class<?> entityType) {
-        EntityPersister entity = this.metamodel.findEntityDescriptor(entityType);
+        EntityPersister entity = metamodel.findEntityDescriptor(entityType);
         return (entity != null) ? entity.getMappedTableDetails().getTableName() : null;
     }
 
@@ -54,7 +54,7 @@ final class HibernateMappings {
     List<String> columns(Class<?> entityType, String attributeName) {
         List<String> columns = new ArrayList<>();
         try {
-            EntityPersister entity = this.metamodel.findEntityDescriptor(entityType);
+            EntityPersister entity = metamodel.findEntityDescriptor(entityType);
             AttributeMapping attribute = (entity != null) ? entity.findAttributeMapping(attributeName) : null;
             if (attribute != null) {
                 attribute.forEachSelectable((index, selectable) -> columns.add(selectable.getSelectionExpression()));

@@ -50,7 +50,7 @@ class OpenTelemetryEnvironmentPostProcessorIT {
     @BeforeEach
     void setup() {
         this.application = new SpringApplication(Config.class);
-        this.application.setWebApplicationType(WebApplicationType.NONE);
+        application.setWebApplicationType(WebApplicationType.NONE);
     }
 
     @AfterEach
@@ -72,7 +72,7 @@ class OpenTelemetryEnvironmentPostProcessorIT {
         System.setProperty("otel.metrics.exporter", "otlp");
         System.setProperty("otel.traces.exporter", "otlp");
 
-        ConfigurableApplicationContext context = this.application.run();
+        ConfigurableApplicationContext context = application.run();
 
         assertThat(context.getEnvironment().getProperty(OpenTelemetryProperties.CONFIG_PREFIX + ".enabled"))
             .isNull();
@@ -97,9 +97,9 @@ class OpenTelemetryEnvironmentPostProcessorIT {
         envVars.put("OTEL_METRICS_EXPORTER", "otlp");
         envVars.put("OTEL_TRACES_EXPORTER", "otlp");
         environment.getPropertySources().addFirst(new MapPropertySource(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME, envVars));
-        this.application.setEnvironment(environment);
+        application.setEnvironment(environment);
 
-        ConfigurableApplicationContext context = this.application.run();
+        ConfigurableApplicationContext context = application.run();
 
         assertThat(context.getEnvironment().getProperty(OpenTelemetryProperties.CONFIG_PREFIX + ".enabled"))
             .isNull();
@@ -115,7 +115,7 @@ class OpenTelemetryEnvironmentPostProcessorIT {
 
     @Test
     void runWhenCompatibilityIsDisabledInCommandLineArgumentsShouldNotConvertProperties() {
-        ConfigurableApplicationContext context = this.application.run(
+        ConfigurableApplicationContext context = application.run(
             "--arconia.otel.compatibility.environment-variable-specification=false",
             "--otel.sdk.disabled=true",
             "--otel.service.name=test-service",
@@ -144,7 +144,7 @@ class OpenTelemetryEnvironmentPostProcessorIT {
         System.setProperty("otel.metrics.exporter", "otlp");
         System.setProperty("otel.traces.exporter", "otlp");
 
-        ConfigurableApplicationContext context = this.application.run();
+        ConfigurableApplicationContext context = application.run();
 
         assertThat(context.getEnvironment().getProperty(OpenTelemetryProperties.CONFIG_PREFIX + ".enabled"))
             .isEqualTo("false");
@@ -168,9 +168,9 @@ class OpenTelemetryEnvironmentPostProcessorIT {
         envVars.put("OTEL_METRICS_EXPORTER", "otlp");
         envVars.put("OTEL_TRACES_EXPORTER", "otlp");
         environment.getPropertySources().addFirst(new MapPropertySource(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME, envVars));
-        this.application.setEnvironment(environment);
+        application.setEnvironment(environment);
 
-        ConfigurableApplicationContext context = this.application.run();
+        ConfigurableApplicationContext context = application.run();
 
         assertThat(context.getEnvironment().getProperty(OpenTelemetryProperties.CONFIG_PREFIX + ".enabled"))
             .isEqualTo("false");
@@ -186,7 +186,7 @@ class OpenTelemetryEnvironmentPostProcessorIT {
 
     @Test
     void runWhenHasOtelPropertiesInCommandLineArgumentsShouldConvertToArconiaProperties() {
-        ConfigurableApplicationContext context = this.application.run(
+        ConfigurableApplicationContext context = application.run(
             "--otel.sdk.disabled=true",
             "--otel.service.name=test-service",
             "--otel.logs.exporter=otlp",
@@ -208,7 +208,7 @@ class OpenTelemetryEnvironmentPostProcessorIT {
 
     @Test
     void runWhenHasOtelPropertiesInApplicationPropertiesShouldConvertToArconiaProperties() {
-        ConfigurableApplicationContext context = this.application.run(
+        ConfigurableApplicationContext context = application.run(
             "--spring.config.location=classpath:application-otel.properties"
         );
 
@@ -226,7 +226,7 @@ class OpenTelemetryEnvironmentPostProcessorIT {
 
     @Test
     void runWhenHasOtelPropertiesInApplicationYamlShouldConvertToArconiaProperties() {
-        ConfigurableApplicationContext context = this.application.run(
+        ConfigurableApplicationContext context = application.run(
             "--spring.config.location=classpath:application-otel.yml"
         );
 
@@ -244,7 +244,7 @@ class OpenTelemetryEnvironmentPostProcessorIT {
 
     @Test
     void runWhenCompatibilityIsDisabledInApplicationPropertiesShouldNotConvertProperties() {
-        ConfigurableApplicationContext context = this.application.run(
+        ConfigurableApplicationContext context = application.run(
             "--spring.config.location=classpath:application-otel-disabled.properties"
         );
 
@@ -262,7 +262,7 @@ class OpenTelemetryEnvironmentPostProcessorIT {
 
     @Test
     void runWhenCompatibilityIsDisabledInApplicationYamlShouldNotConvertProperties() {
-        ConfigurableApplicationContext context = this.application.run(
+        ConfigurableApplicationContext context = application.run(
             "--spring.config.location=classpath:application-otel-disabled.yml"
         );
 
@@ -280,7 +280,7 @@ class OpenTelemetryEnvironmentPostProcessorIT {
 
     @Test
     void runWhenMapIsSetWithOtelAndArconiaPropertiesShouldMergeEntries() {
-        ConfigurableApplicationContext context = this.application.run(
+        ConfigurableApplicationContext context = application.run(
             "--otel.resource.attributes=k8s.pod.name=pod-1,team=platform",
             "--arconia.otel.resource.attributes.region=eu",
             "--arconia.otel.resource.attributes.team=payments",

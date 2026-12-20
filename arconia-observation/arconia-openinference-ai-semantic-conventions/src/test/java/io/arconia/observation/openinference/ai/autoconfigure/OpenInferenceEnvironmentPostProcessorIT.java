@@ -26,7 +26,7 @@ class OpenInferenceEnvironmentPostProcessorIT {
     @BeforeEach
     void setup() {
         this.application = new SpringApplication(Config.class);
-        this.application.setWebApplicationType(WebApplicationType.NONE);
+        application.setWebApplicationType(WebApplicationType.NONE);
     }
 
     @Test
@@ -40,9 +40,9 @@ class OpenInferenceEnvironmentPostProcessorIT {
         envVars.put("OPENINFERENCE_BASE64_IMAGE_MAX_LENGTH", "64000");
         environment.getPropertySources()
             .addFirst(new MapPropertySource(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME, envVars));
-        this.application.setEnvironment(environment);
+        application.setEnvironment(environment);
 
-        ConfigurableApplicationContext context = this.application.run();
+        ConfigurableApplicationContext context = application.run();
 
         assertThat(context.getEnvironment().getProperty(PREFIX + ".hide-inputs")).isEqualTo("true");
         assertThat(context.getEnvironment().getProperty(PREFIX + ".hide-outputs")).isEqualTo("true");
@@ -53,7 +53,7 @@ class OpenInferenceEnvironmentPostProcessorIT {
 
     @Test
     void runWhenHasOpenInferencePropertiesInApplicationPropertiesShouldConvertToArconiaProperties() {
-        ConfigurableApplicationContext context = this.application.run(
+        ConfigurableApplicationContext context = application.run(
             "--spring.config.location=classpath:application-openinference.properties"
         );
 
@@ -73,7 +73,7 @@ class OpenInferenceEnvironmentPostProcessorIT {
 
     @Test
     void runWhenHasNoOpenInferencePropertiesShouldNotSetArconiaProperties() {
-        ConfigurableApplicationContext context = this.application.run();
+        ConfigurableApplicationContext context = application.run();
 
         assertThat(context.getEnvironment().getProperty(PREFIX + ".hide-inputs")).isNull();
         assertThat(context.getEnvironment().getProperty(PREFIX + ".hide-outputs")).isNull();

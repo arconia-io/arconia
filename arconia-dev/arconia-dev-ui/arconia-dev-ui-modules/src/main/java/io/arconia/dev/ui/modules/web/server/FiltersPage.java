@@ -54,16 +54,16 @@ final class FiltersPage {
     }
 
     int count() {
-        ServletContext servletContext = this.applicationContext.getServletContext();
+        ServletContext servletContext = applicationContext.getServletContext();
         return (servletContext != null) ? servletContext.getFilterRegistrations().size() : 0;
     }
 
     private List<TableRow> rows() {
-        ServletContext servletContext = this.applicationContext.getServletContext();
+        ServletContext servletContext = applicationContext.getServletContext();
         if (servletContext == null) {
             return List.of();
         }
-        Origins origins = new Origins(this.applicationContext);
+        Origins origins = new Origins(applicationContext);
         Map<String, AbstractFilterRegistrationBean<?>> registrationBeans = registrationBeans();
         List<String> ordered = List.copyOf(registrationBeans.keySet());
         List<FilterRegistration> registrations = new ArrayList<>(servletContext.getFilterRegistrations().values());
@@ -105,7 +105,7 @@ final class FiltersPage {
      */
     private Map<String, AbstractFilterRegistrationBean<?>> registrationBeans() {
         Map<String, AbstractFilterRegistrationBean<?>> registrationBeans = new LinkedHashMap<>();
-        for (ServletContextInitializer initializer : new ServletContextInitializerBeans(this.applicationContext)) {
+        for (ServletContextInitializer initializer : new ServletContextInitializerBeans(applicationContext)) {
             if (initializer instanceof AbstractFilterRegistrationBean<?> registrationBean) {
                 registrationBeans.putIfAbsent(registrationBean.getFilterName(), registrationBean);
             }
@@ -124,8 +124,8 @@ final class FiltersPage {
      * which is registered under the bean name.
      */
     private @Nullable String className(FilterRegistration registration, @Nullable AbstractFilterRegistrationBean<?> registrationBean) {
-        if (registrationBean instanceof DelegatingFilterProxyRegistrationBean && this.applicationContext.containsBean(registration.getName())) {
-            Class<?> type = this.applicationContext.getType(registration.getName());
+        if (registrationBean instanceof DelegatingFilterProxyRegistrationBean && applicationContext.containsBean(registration.getName())) {
+            Class<?> type = applicationContext.getType(registration.getName());
             if (type != null) {
                 return ClassUtils.getUserClass(type).getName();
             }

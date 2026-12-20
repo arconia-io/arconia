@@ -47,29 +47,29 @@ class LoggersPageTests {
 
     private final LoggerGroups loggerGroups = new LoggerGroups();
 
-    private final TablePage page = LoggersPage.create(this.loggingSystem, this.loggerGroups);
+    private final TablePage page = LoggersPage.create(loggingSystem, loggerGroups);
 
     @BeforeEach
     void createLoggers() {
         LoggerFactory.getLogger(LOGGER);
         LoggerFactory.getLogger(OTHER_LOGGER);
-        this.loggingSystem.setLogLevel(PARENT, LogLevel.WARN);
+        loggingSystem.setLogLevel(PARENT, LogLevel.WARN);
     }
 
     @AfterEach
     void resetLoggers() {
-        List.of(PARENT, LOGGER, OTHER_LOGGER).forEach(name -> this.loggingSystem.setLogLevel(name, null));
+        List.of(PARENT, LOGGER, OTHER_LOGGER).forEach(name -> loggingSystem.setLogLevel(name, null));
     }
 
     @Test
     void pageIsListedWithTheConfiguration() {
-        assertThat(this.page.getId()).isEqualTo("loggers");
-        assertThat(this.page.getTitle()).isEqualTo("Loggers");
-        assertThat(this.page.getIcon()).isEqualTo("logs");
-        assertThat(this.page.getSection()).isSameAs(DevUiSection.CONFIGURATION);
-        assertThat(this.page.getColumns()).containsExactly("Logger", "Effective level", "Configured level");
-        assertThat(this.page.getFilterColumn()).isEqualTo("Effective level");
-        assertThat(this.page.getActions()).containsOnlyKeys("level");
+        assertThat(page.getId()).isEqualTo("loggers");
+        assertThat(page.getTitle()).isEqualTo("Loggers");
+        assertThat(page.getIcon()).isEqualTo("logs");
+        assertThat(page.getSection()).isSameAs(DevUiSection.CONFIGURATION);
+        assertThat(page.getColumns()).containsExactly("Logger", "Effective level", "Configured level");
+        assertThat(page.getFilterColumn()).isEqualTo("Effective level");
+        assertThat(page.getActions()).containsOnlyKeys("level");
     }
 
     @Nested
@@ -205,18 +205,18 @@ class LoggersPageTests {
 
     @Test
     void whenAnArgumentIsNullThenThrow() {
-        assertThatIllegalArgumentException().isThrownBy(() -> LoggersPage.create(null, this.loggerGroups))
+        assertThatIllegalArgumentException().isThrownBy(() -> LoggersPage.create(null, loggerGroups))
                 .withMessage("loggingSystem cannot be null");
-        assertThatIllegalArgumentException().isThrownBy(() -> LoggersPage.create(this.loggingSystem, null))
+        assertThatIllegalArgumentException().isThrownBy(() -> LoggersPage.create(loggingSystem, null))
                 .withMessage("loggerGroups cannot be null");
     }
 
     private TableRow row(String id) {
-        return this.page.getRows().get().stream().filter(row -> row.getId().equals(id)).findFirst().orElseThrow();
+        return page.getRows().get().stream().filter(row -> row.getId().equals(id)).findFirst().orElseThrow();
     }
 
     private LoggerConfiguration configuration(String name) {
-        LoggerConfiguration configuration = this.loggingSystem.getLoggerConfiguration(name);
+        LoggerConfiguration configuration = loggingSystem.getLoggerConfiguration(name);
         assertThat(configuration).isNotNull();
         return configuration;
     }

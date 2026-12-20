@@ -98,7 +98,7 @@ final class HealthComponents {
      * How many components there are, without running any health check.
      */
     int count() {
-        return count(this.contributors);
+        return count(contributors);
     }
 
     private static int count(HealthContributors contributors) {
@@ -113,7 +113,7 @@ final class HealthComponents {
      */
     List<Component> check() {
         List<Component> components = new ArrayList<>();
-        this.contributors.stream().forEach(entry -> {
+        contributors.stream().forEach(entry -> {
             String title = KNOWN.getOrDefault(entry.name(), words(entry.name()));
             switch (entry.contributor()) {
                 case HealthIndicator indicator -> components.add(component(entry.name(), title, entry.name(), indicator));

@@ -39,15 +39,15 @@ final class DevUiIcons {
      * The path where the icons are served, for a Dev UI served at the given path.
      */
     String path(String basePath) {
-        return basePath + this.path;
+        return basePath + path;
     }
 
     /**
      * Whether the icon set has an icon with the given name.
      */
     boolean has(String name) {
-        return this.known.computeIfAbsent(name,
-                icon -> new ClassPathResource(DevUiStaticResources.LIBRARIES_LOCATION + this.path + icon + ".svg").exists());
+        return known.computeIfAbsent(name,
+                icon -> new ClassPathResource(DevUiStaticResources.LIBRARIES_LOCATION + path + icon + ".svg").exists());
     }
 
 }

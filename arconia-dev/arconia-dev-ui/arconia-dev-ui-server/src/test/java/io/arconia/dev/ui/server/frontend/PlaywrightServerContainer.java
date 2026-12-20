@@ -25,7 +25,7 @@ final class PlaywrightServerContainer extends GenericContainer<PlaywrightServerC
         super(DockerImageName.parse("mcr.microsoft.com/playwright").withTag("v" + VERSION + "-noble"));
         this.withExposedPorts(PORT);
         this.withCommand("/bin/sh", "-c",
-                "npx -y playwright@%s run-server --port %d --host 0.0.0.0 --path %s".formatted(VERSION, PORT, this.path));
+                "npx -y playwright@%s run-server --port %d --host 0.0.0.0 --path %s".formatted(VERSION, PORT, path));
         this.withCreateContainerCmdModifier(command -> {
             command.withUser("pwuser").withWorkingDir("/home/pwuser");
             command.getHostConfig().withInit(true);
@@ -39,7 +39,7 @@ final class PlaywrightServerContainer extends GenericContainer<PlaywrightServerC
      * Returns the address the Playwright library connects to.
      */
     String wsEndpoint() {
-        return "ws://%s:%d%s".formatted(getHost(), getMappedPort(PORT), this.path);
+        return "ws://%s:%d%s".formatted(getHost(), getMappedPort(PORT), path);
     }
 
     private static String playwrightVersion() {

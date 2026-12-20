@@ -71,7 +71,7 @@ final class RequestMappingsPage {
      */
     int count() {
         int count = 0;
-        for (List<DispatcherServletMappingDescription> descriptions : this.mappings.describeMappings(this.applicationContext).values()) {
+        for (List<DispatcherServletMappingDescription> descriptions : mappings.describeMappings(applicationContext).values()) {
             for (DispatcherServletMappingDescription description : descriptions) {
                 RequestMappingConditionsDescription conditions = conditions(description);
                 count += paths(description, conditions).size() * methods(conditions).size();
@@ -87,9 +87,9 @@ final class RequestMappingsPage {
      * Each group is sorted by path and then by method, in the order Spring lists the methods.
      */
     private List<TableRow> rows() {
-        Origins origins = new Origins(this.applicationContext);
-        Map<String, List<DispatcherServletMappingDescription>> servlets = this.mappings.describeMappings(this.applicationContext);
-        DispatcherServletPath servletPath = (servlets.size() == 1) ? this.dispatcherServletPath.getIfUnique() : null;
+        Origins origins = new Origins(applicationContext);
+        Map<String, List<DispatcherServletMappingDescription>> servlets = mappings.describeMappings(applicationContext);
+        DispatcherServletPath servletPath = (servlets.size() == 1) ? dispatcherServletPath.getIfUnique() : null;
         List<Mapping> found = new ArrayList<>();
         servlets.forEach((servlet, descriptions) -> {
             for (DispatcherServletMappingDescription description : descriptions) {
@@ -154,14 +154,14 @@ final class RequestMappingsPage {
             // A row is identified by its method, when it has one, and its path. Two mappings
             // can share both, as when they differ by what they consume.
             return TableRow.builder()
-                    .id(WebMvcSupport.uniqueId(ids, (this.conditions != null) ? methodName() + " " + this.path : this.path))
-                    .cells(List.of(pathCell(servletPath), methodCell(), TableCell.text(this.handler), TableCell.text(this.origin)))
-                    .details(this.details)
+                    .id(WebMvcSupport.uniqueId(ids, (conditions != null) ? methodName() + " " + path : path))
+                    .cells(List.of(pathCell(servletPath), methodCell(), TableCell.text(handler), TableCell.text(origin)))
+                    .details(details)
                     .build();
         }
 
         private String methodName() {
-            return (this.method != null) ? this.method.name() : ANY_METHOD;
+            return (method != null) ? method.name() : ANY_METHOD;
         }
 
         /**
@@ -172,11 +172,11 @@ final class RequestMappingsPage {
          * known when there is a single one.
          */
         private TableCell pathCell(@Nullable DispatcherServletPath servletPath) {
-            boolean browsable = this.method == RequestMethod.GET && this.conditions != null && this.conditions.getHeaders().isEmpty()
-                    && this.conditions.getParams().isEmpty() && this.conditions.getConsumes().isEmpty() && this.path.startsWith("/")
-                    && this.path.chars().noneMatch(character -> "{*?".indexOf(character) >= 0);
-            return (browsable && servletPath != null) ? TableCell.link(this.path, servletPath.getRelativePath(this.path))
-                    : TableCell.text(this.path);
+            boolean browsable = method == RequestMethod.GET && conditions != null && conditions.getHeaders().isEmpty()
+                    && conditions.getParams().isEmpty() && conditions.getConsumes().isEmpty() && path.startsWith("/")
+                    && path.chars().noneMatch(character -> "{*?".indexOf(character) >= 0);
+            return (browsable && servletPath != null) ? TableCell.link(path, servletPath.getRelativePath(path))
+                    : TableCell.text(path);
         }
 
         /**
@@ -184,13 +184,13 @@ final class RequestMappingsPage {
          * a read-only method, a little for GET, the most for DELETE.
          */
         private TableCell methodCell() {
-            if (this.conditions == null) {
+            if (conditions == null) {
                 return TableCell.text("");
             }
-            if (this.method == null) {
+            if (method == null) {
                 return TableCell.badge(ANY_METHOD);
             }
-            return TableCell.badge(this.method.name(), switch (this.method) {
+            return TableCell.badge(method.name(), switch (method) {
                 case GET -> BadgeEmphasis.LOW;
                 case POST -> BadgeEmphasis.MEDIUM;
                 case PUT, PATCH -> BadgeEmphasis.HIGH;

@@ -127,8 +127,8 @@ public final class InfoItem implements CardItem {
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof InfoItem item && this.label.equals(item.label) && this.values.equals(item.values)
-                && Objects.equals(this.icon, item.icon) && this.code == item.code;
+        return other instanceof InfoItem item && label.equals(item.label) && values.equals(item.values)
+                && Objects.equals(icon, item.icon) && code == item.code;
     }
 
     @Override

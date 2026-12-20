@@ -68,7 +68,7 @@ class CompositeTextMapPropagator implements TextMapPropagator {
 		this.extractors = withSingleB3Extractor(mutuallyExclusiveExtractors);
 		this.baggagePropagator = baggagePropagator;
 		Set<String> initFields = new LinkedHashSet<>();
-		fields(this.injectors).forEach(initFields::add);
+		fields(injectors).forEach(initFields::add);
 		fields(mutuallyExclusiveExtractors).forEach(initFields::add);
 		if (baggagePropagator != null) {
 			initFields.addAll(baggagePropagator.fields());

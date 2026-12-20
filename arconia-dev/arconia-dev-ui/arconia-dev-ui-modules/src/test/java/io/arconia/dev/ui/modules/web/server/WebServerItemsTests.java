@@ -21,7 +21,7 @@ class WebServerItemsTests {
 
     @Test
     void knownServerIsShownUnderItsNameWithAClassToReadItsVersionFrom() {
-        assertThat(Server.of(servletContext("Apache Tomcat/11.0.0"), this.classLoader)).isEqualTo(new Server("Apache Tomcat", Tomcat.class));
+        assertThat(Server.of(servletContext("Apache Tomcat/11.0.0"), classLoader)).isEqualTo(new Server("Apache Tomcat", Tomcat.class));
     }
 
     /**
@@ -37,13 +37,13 @@ class WebServerItemsTests {
 
     @Test
     void unknownServerIsShownAsItReportsItself() {
-        assertThat(Server.of(servletContext("Undertow - 2.3.0"), this.classLoader)).isEqualTo(new Server("Undertow - 2.3.0", null));
+        assertThat(Server.of(servletContext("Undertow - 2.3.0"), classLoader)).isEqualTo(new Server("Undertow - 2.3.0", null));
     }
 
     @Test
     void serverIsNotKnownWithoutAServletContextOrWhenItDoesNotReportItself() {
-        assertThat(Server.of(null, this.classLoader)).isNull();
-        assertThat(Server.of(servletContext(" "), this.classLoader)).isNull();
+        assertThat(Server.of(null, classLoader)).isNull();
+        assertThat(Server.of(servletContext(" "), classLoader)).isNull();
     }
 
     private static ServletContext servletContext(String serverInfo) {

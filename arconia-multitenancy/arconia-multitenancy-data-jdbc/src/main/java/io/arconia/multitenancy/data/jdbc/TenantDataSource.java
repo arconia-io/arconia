@@ -247,7 +247,7 @@ public final class TenantDataSource extends AbstractRoutingDataSource implements
         public Builder dataSource(String tenantIdentifier, DataSource dataSource) {
             Assert.hasText(tenantIdentifier, "tenantIdentifier cannot be null or empty");
             Assert.notNull(dataSource, "dataSource cannot be null");
-            this.dataSources.put(tenantIdentifier, dataSource);
+            dataSources.put(tenantIdentifier, dataSource);
             return this;
         }
 

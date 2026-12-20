@@ -22,19 +22,19 @@ class LogbackCaptureTests {
 
     @AfterEach
     void stopCapturing() {
-        this.rootLogger.detachAppender(LogbackCapture.APPENDER_NAME);
-        this.logger.setLevel(null);
+        rootLogger.detachAppender(LogbackCapture.APPENDER_NAME);
+        logger.setLevel(null);
     }
 
     @Test
     void lineLoggedByTheApplicationIsCaptured() {
-        this.rootLogger.detachAppender(LogbackCapture.APPENDER_NAME);
-        assertThat(LogbackCapture.start(this.logs)).isTrue();
-        this.logger.setLevel(Level.INFO);
+        rootLogger.detachAppender(LogbackCapture.APPENDER_NAME);
+        assertThat(LogbackCapture.start(logs)).isTrue();
+        logger.setLevel(Level.INFO);
 
-        this.logger.info("Loaded shelf {} with {} books", 4, 12);
+        logger.info("Loaded shelf {} with {} books", 4, 12);
 
-        LogLine line = this.logs.lines().getLast();
+        LogLine line = logs.lines().getLast();
         assertThat(line.level()).isEqualTo("INFO");
         assertThat(line.logger()).isEqualTo("com.example.shop.CatalogService");
         assertThat(line.message()).isEqualTo("Loaded shelf 4 with 12 books");
@@ -49,26 +49,26 @@ class LogbackCaptureTests {
      */
     @Test
     void lineLoggedWithoutMessageIsCapturedToo() {
-        this.rootLogger.detachAppender(LogbackCapture.APPENDER_NAME);
-        LogbackCapture.start(this.logs);
+        rootLogger.detachAppender(LogbackCapture.APPENDER_NAME);
+        LogbackCapture.start(logs);
         IllegalStateException exception = new IllegalStateException();
 
-        this.logger.error(exception.getMessage(), exception);
+        logger.error(exception.getMessage(), exception);
 
-        assertThat(this.logs.lines()).hasSize(1);
-        LogLine line = this.logs.lines().getLast();
+        assertThat(logs.lines()).hasSize(1);
+        LogLine line = logs.lines().getLast();
         assertThat(line.message()).isEqualTo("null");
         assertThat(line.stackTrace()).startsWith("java.lang.IllegalStateException");
     }
 
     @Test
     void exceptionLoggedWithLineIsCapturedAsItsStackTrace() {
-        this.rootLogger.detachAppender(LogbackCapture.APPENDER_NAME);
-        LogbackCapture.start(this.logs);
+        rootLogger.detachAppender(LogbackCapture.APPENDER_NAME);
+        LogbackCapture.start(logs);
 
-        this.logger.error("Cannot load the shelf", new IllegalStateException("The catalog is closed", new IllegalArgumentException("No such shelf")));
+        logger.error("Cannot load the shelf", new IllegalStateException("The catalog is closed", new IllegalArgumentException("No such shelf")));
 
-        LogLine line = this.logs.lines().getLast();
+        LogLine line = logs.lines().getLast();
         assertThat(line.level()).isEqualTo("ERROR");
         assertThat(line.message()).isEqualTo("Cannot load the shelf");
         assertThat(line.stackTrace())
@@ -79,13 +79,13 @@ class LogbackCaptureTests {
 
     @Test
     void textThatIsTooLongToKeepIsCut() {
-        this.rootLogger.detachAppender(LogbackCapture.APPENDER_NAME);
-        LogbackCapture.start(this.logs);
-        this.logger.setLevel(Level.INFO);
+        rootLogger.detachAppender(LogbackCapture.APPENDER_NAME);
+        LogbackCapture.start(logs);
+        logger.setLevel(Level.INFO);
 
-        this.logger.info("x".repeat(LogbackCapture.MAX_LENGTH + 500));
+        logger.info("x".repeat(LogbackCapture.MAX_LENGTH + 500));
 
-        assertThat(this.logs.lines().getLast().message())
+        assertThat(logs.lines().getLast().message())
                 .hasSize(LogbackCapture.MAX_LENGTH + "... (500 more characters)".length())
                 .endsWith("x... (500 more characters)");
         assertThat(LogbackCapture.shortened("short")).isEqualTo("short");
@@ -93,13 +93,13 @@ class LogbackCaptureTests {
 
     @Test
     void captureIsStartedOnce() {
-        this.rootLogger.detachAppender(LogbackCapture.APPENDER_NAME);
+        rootLogger.detachAppender(LogbackCapture.APPENDER_NAME);
 
-        assertThat(LogbackCapture.start(this.logs)).isTrue();
-        assertThat(LogbackCapture.start(this.logs)).isFalse();
+        assertThat(LogbackCapture.start(logs)).isTrue();
+        assertThat(LogbackCapture.start(logs)).isFalse();
 
-        this.logger.warn("Shelf is almost empty");
-        assertThat(this.logs.lines()).filteredOn(line -> line.message().equals("Shelf is almost empty")).hasSize(1);
+        logger.warn("Shelf is almost empty");
+        assertThat(logs.lines()).filteredOn(line -> line.message().equals("Shelf is almost empty")).hasSize(1);
     }
 
 }

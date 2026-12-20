@@ -50,7 +50,7 @@ final class JpaItems {
 
     List<CardItem> items() {
         List<CardItem> items = new ArrayList<>();
-        if (this.hibernate) {
+        if (hibernate) {
             items.add(InfoItem.of("Provider", "Hibernate"));
         }
         entityManagerFactories().values().stream()
@@ -72,7 +72,7 @@ final class JpaItems {
     private boolean isOpenInView() {
         for (String type : OPEN_IN_VIEW_TYPES) {
             try {
-                if (this.beanFactory.getBeanNamesForType(ClassUtils.forName(type, this.beanFactory.getBeanClassLoader()), false, false).length > 0) {
+                if (beanFactory.getBeanNamesForType(ClassUtils.forName(type, beanFactory.getBeanClassLoader()), false, false).length > 0) {
                     return true;
                 }
             } catch (ClassNotFoundException | LinkageError ex) {
@@ -101,7 +101,7 @@ final class JpaItems {
      * The entity manager factories of the application by bean name, sorted by name.
      */
     private Map<String, EntityManagerFactory> entityManagerFactories() {
-        return new TreeMap<>(this.beanFactory.getBeansOfType(EntityManagerFactory.class, false, false));
+        return new TreeMap<>(beanFactory.getBeansOfType(EntityManagerFactory.class, false, false));
     }
 
 }

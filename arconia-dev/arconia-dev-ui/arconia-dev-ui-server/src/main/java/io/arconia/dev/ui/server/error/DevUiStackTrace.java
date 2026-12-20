@@ -59,7 +59,7 @@ final class DevUiStackTrace {
      */
     String original() {
         LimitedWriter trace = new LimitedWriter();
-        this.exception.printStackTrace(new PrintWriter(trace));
+        exception.printStackTrace(new PrintWriter(trace));
         return html(trace);
     }
 
@@ -117,7 +117,7 @@ final class DevUiStackTrace {
     private List<Throwable> chain() {
         List<Throwable> chain = new ArrayList<>();
         Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (Throwable throwable = this.exception; throwable != null && seen.add(throwable); throwable = throwable.getCause()) {
+        for (Throwable throwable = exception; throwable != null && seen.add(throwable); throwable = throwable.getCause()) {
             chain.add(throwable);
         }
         return chain;
@@ -136,7 +136,7 @@ final class DevUiStackTrace {
     }
 
     private void appendFrame(StringBuilder html, String line, String className) {
-        if (this.applicationPackages.isEmpty()) {
+        if (applicationPackages.isEmpty()) {
             html.append(escape(line)).append('\n');
             return;
         }
@@ -145,7 +145,7 @@ final class DevUiStackTrace {
     }
 
     private boolean belongsToTheApplication(String className) {
-        return this.applicationPackages.stream().anyMatch(packageName -> className.startsWith(packageName + "."));
+        return applicationPackages.stream().anyMatch(packageName -> className.startsWith(packageName + "."));
     }
 
     /**
@@ -176,7 +176,7 @@ final class DevUiStackTrace {
 
         @Override
         public void write(char[] chars, int offset, int length) {
-            this.text.append(chars, offset, keep(length));
+            text.append(chars, offset, keep(length));
         }
 
         @Override
@@ -186,14 +186,14 @@ final class DevUiStackTrace {
 
         @Override
         public void write(String string, int offset, int length) {
-            this.text.append(string, offset, offset + keep(length));
+            text.append(string, offset, offset + keep(length));
         }
 
         /**
          * How many of the characters to write fit, noting when some don't.
          */
         private int keep(int length) {
-            int room = MAX_LENGTH - this.text.length();
+            int room = MAX_LENGTH - text.length();
             if (length > room) {
                 this.full = true;
                 return Math.max(room, 0);
@@ -202,7 +202,7 @@ final class DevUiStackTrace {
         }
 
         boolean isFull() {
-            return this.full;
+            return full;
         }
 
         @Override
@@ -213,7 +213,7 @@ final class DevUiStackTrace {
 
         @Override
         public String toString() {
-            return this.text.toString();
+            return text.toString();
         }
 
     }

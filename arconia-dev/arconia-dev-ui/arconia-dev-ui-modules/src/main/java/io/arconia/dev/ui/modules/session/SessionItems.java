@@ -51,9 +51,9 @@ final class SessionItems {
     }
 
     List<CardItem> items() {
-        ClassLoader classLoader = this.beanFactory.getBeanClassLoader();
+        ClassLoader classLoader = beanFactory.getBeanClassLoader();
         List<CardItem> items = new ArrayList<>();
-        SessionRepository<?> repository = this.beanFactory.getBeanProvider(SessionRepository.class).getIfUnique();
+        SessionRepository<?> repository = beanFactory.getBeanProvider(SessionRepository.class).getIfUnique();
         String repositoryType = (repository != null) ? ClassUtils.getUserClass(repository).getSimpleName() : "";
         String store = store(repositoryType);
         if (!store.isEmpty()) {
@@ -61,9 +61,9 @@ final class SessionItems {
         }
         // What Spring Boot resolved from its properties only applies to the sessions when
         // Spring Boot applied it to the session repository.
-        if (this.beanFactory.containsBean(SPRING_BOOT_CUSTOMIZER)) {
+        if (beanFactory.containsBean(SPRING_BOOT_CUSTOMIZER)) {
             if (ClassUtils.isPresent(TIMEOUT_TYPE, classLoader)) {
-                Duration timeout = BootTimeout.of(this.beanFactory);
+                Duration timeout = BootTimeout.of(beanFactory);
                 if (timeout != null) {
                     items.add(InfoItem.of("Timeout", readable(timeout)));
                 }
@@ -71,9 +71,9 @@ final class SessionItems {
             if (store.equals("Redis") && ClassUtils.isPresent(REDIS_PROPERTIES_TYPE, classLoader)) {
                 // Only the indexed repository can find the sessions of a user.
                 items.add(InfoItem.of("Repository type", repositoryType.contains("Indexed") ? "Indexed" : "Default"));
-                RedisStore.add(items, this.beanFactory);
+                RedisStore.add(items, beanFactory);
             } else if (store.equals("JDBC") && ClassUtils.isPresent(JDBC_PROPERTIES_TYPE, classLoader)) {
-                JdbcStore.add(items, this.beanFactory);
+                JdbcStore.add(items, beanFactory);
             }
         }
         return items;

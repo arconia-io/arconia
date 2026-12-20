@@ -69,7 +69,7 @@ class DevUiApiTests {
                     .cards(() -> {
                         throw new IllegalStateException("container runtime not available");
                     })
-                    .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                    .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
 
     @Test
     void pagesAreListedWithoutTheirContent() throws Exception {
@@ -78,7 +78,7 @@ class DevUiApiTests {
         assertThat(response.getStatus()).isEqualTo(200);
         assertThat(response.getContentType()).isEqualTo("application/json");
         assertThat(response.getHeader("Cache-Control")).isEqualTo("no-store");
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 {
                   "navigation": [
                     { "page": { "id": "overview", "title": "Overview", "type": "overview", "icon": "house" } },
@@ -98,12 +98,12 @@ class DevUiApiTests {
                 CardsPage.builder().id("environment").title("Environment").section(DevUiSection.CONFIGURATION).cards(List::of).build(),
                 CardsPage.builder().id("services").title("Services").cards(List::of).build(),
                 CardsPage.builder().id("properties").title("Properties").section(DevUiSection.CONFIGURATION).cards(List::of).build()),
-                new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         sections.write("/api/pages", new MockHttpServletRequest("GET", "/api/pages"), response);
 
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 {
                   "navigation": [
                     { "page": { "id": "overview", "title": "Overview", "type": "overview", "icon": "house" } },
@@ -125,7 +125,7 @@ class DevUiApiTests {
         MockHttpServletResponse response = write("/api/pages/dev-services");
 
         assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 {
                   "id": "dev-services",
                   "title": "Dev Services",
@@ -155,7 +155,7 @@ class DevUiApiTests {
         MockHttpServletResponse response = write("/api/pages/unknown");
 
         assertThat(response.getStatus()).isEqualTo(404);
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 { "error": { "status": 404, "message": "The page 'unknown' doesn't exist" } }
                 """);
     }
@@ -166,7 +166,7 @@ class DevUiApiTests {
 
         assertThat(response.getStatus()).isEqualTo(500);
         assertThat(response.getErrorMessage()).isNull();
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 {
                   "error": {
                     "status": 500,
@@ -186,12 +186,12 @@ class DevUiApiTests {
                         InfoItem.builder().label("Image").value("postgres").icon("package").code(true).build(),
                         InfoItem.builder().label("Owner").value("shop").icon("no-such-icon").build(),
                         InfoItem.of("Size", "12 MB"))).build()))
-                .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         icons.write("/api/pages/databases", new MockHttpServletRequest("GET", "/api/pages/databases"), response);
 
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 {
                   "id": "databases",
                   "title": "Databases",
@@ -222,16 +222,16 @@ class DevUiApiTests {
                 .title("Docs")
                 .cards(() -> List.of(Card.builder().id("OpenAPI 3").title("OpenAPI")
                         .items(LinkItem.of("Swagger UI", "/swagger-ui.html"), LinkItem.of("Specification", "https://spec.openapis.org")).build()))
-                .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/shop/a/dev/api/pages/docs");
         request.setContextPath("/shop");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         links.write("/api/pages/docs", request, response);
 
-        assertThat(this.json.from(response.getContentAsString())).extractingJsonPathArrayValue("$.cards[0].items[*].url")
+        assertThat(json.from(response.getContentAsString())).extractingJsonPathArrayValue("$.cards[0].items[*].url")
                 .containsExactly("/shop/swagger-ui.html", "https://spec.openapis.org");
-        assertThat(this.json.from(response.getContentAsString())).extractingJsonPathStringValue("$.cards[0].id").isEqualTo("OpenAPI 3");
+        assertThat(json.from(response.getContentAsString())).extractingJsonPathStringValue("$.cards[0].id").isEqualTo("OpenAPI 3");
     }
 
     @Test
@@ -248,16 +248,16 @@ class DevUiApiTests {
                         // The first column is always shown in full, so its text is not repeated.
                         TableRow.builder().id("logger")
                                 .cells("io.arconia.opentelemetry.autoconfigure.config.ReplacedSpringBootPropertiesApplicationListener", "INFO", "").build()))
-                .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         tables.write("/api/pages/tables", new MockHttpServletRequest("GET", "/api/pages/tables"), response);
 
-        assertThat(this.json.from(response.getContentAsString())).extractingJsonPathValue("$.table.rows[0].details")
+        assertThat(json.from(response.getContentAsString())).extractingJsonPathValue("$.table.rows[0].details")
                 .isEqualTo(List.of(Map.of("label", "Value", "values", List.of(longText)),
                         Map.of("label", "Source", "values", List.of("application.yaml"))));
-        assertThat(this.json.from(response.getContentAsString())).doesNotHaveJsonPath("$.table.rows[1].details");
-        assertThat(this.json.from(response.getContentAsString())).doesNotHaveJsonPath("$.table.rows[2].details");
+        assertThat(json.from(response.getContentAsString())).doesNotHaveJsonPath("$.table.rows[1].details");
+        assertThat(json.from(response.getContentAsString())).doesNotHaveJsonPath("$.table.rows[2].details");
     }
 
     @Test
@@ -269,12 +269,12 @@ class DevUiApiTests {
                 .columns("Path", "Handler")
                 .rows(() -> List.of(TableRow.builder().id("resources").cells("/**", longText)
                         .details(List.of(InfoItem.builder().label("Handler").value(longText).code(true).build())).build()))
-                .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         tables.write("/api/pages/mappings", new MockHttpServletRequest("GET", "/api/pages/mappings"), response);
 
-        assertThat(this.json.from(response.getContentAsString())).extractingJsonPathValue("$.table.rows[0].details")
+        assertThat(json.from(response.getContentAsString())).extractingJsonPathValue("$.table.rows[0].details")
                 .isEqualTo(List.of(Map.of("label", "Handler", "values", List.of(longText), "code", true)));
     }
 
@@ -286,12 +286,12 @@ class DevUiApiTests {
                 .cards(() -> List.of(Card.builder().id("postgresql").title("PostgreSQL")
                         .items(InfoItem.builder().label("Image").value(null).code(true).build())
                         .build()))
-                .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         unknown.write("/api/pages/databases", new MockHttpServletRequest("GET", "/api/pages/databases"), response);
 
-        assertThat(this.json.from(response.getContentAsString())).extractingJsonPathValue("$.cards[0].items[0]")
+        assertThat(json.from(response.getContentAsString())).extractingJsonPathValue("$.cards[0].items[0]")
                 .isEqualTo(Map.of("type", "info", "label", "Image", "values", List.of("—")));
     }
 
@@ -299,7 +299,7 @@ class DevUiApiTests {
     @SuppressWarnings("NullAway")
     void whenTheSupplierOfThePageReturnsNullThenTheFailureSaysSo() throws Exception {
         DevUiApi nothing = new DevUiApi(new DevUiPages(List.of(CardsPage.builder().id("nothing").title("Nothing").cards(() -> null).build()),
-                new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         nothing.write("/api/pages/nothing", new MockHttpServletRequest("GET", "/api/pages/nothing"), response);
@@ -319,14 +319,14 @@ class DevUiApiTests {
 
     @Test
     void pageWithTheIdentifierLogsIsReturnedAndItsLogIsFound() throws Exception {
-        this.logs.start();
+        logs.start();
         DevUiApi api = new DevUiApi(new DevUiPages(List.of(CardsPage.builder().id("logs").title("Logs")
                 .cards(() -> List.of(Card.builder()
                         .id("main")
                         .title("Main")
                         .items(List.of(LogItem.of("Logs", lines -> lines.accept("started"))))
                         .build()))
-                .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletResponse page = new MockHttpServletResponse();
         MockHttpServletRequest logRequest = new MockHttpServletRequest("GET", "/api/pages/logs/logs");
         logRequest.setParameter("card", "main");
@@ -347,7 +347,7 @@ class DevUiApiTests {
         MockHttpServletResponse response = write("/api/pages/logs");
 
         assertThat(response.getStatus()).isEqualTo(404);
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 { "error": { "status": 404, "message": "The page 'logs' doesn't exist" } }
                 """);
     }
@@ -378,13 +378,13 @@ class DevUiApiTests {
                                 .details(List.of(InfoItem.builder().label("Origin").value("application.yml - 3:9").icon("map-pin").build())).build(),
                         TableRow.builder().id("db.password")
                                 .cells(List.of(TableCell.text("db.password"), TableCell.secret("s3cret"))).build()))
-                .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         tables.write("/api/pages/environment", new MockHttpServletRequest("GET", "/api/pages/environment"), response);
 
         assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 {
                   "id": "environment",
                   "title": "Environment",
@@ -424,13 +424,13 @@ class DevUiApiTests {
                                 .build(),
                         TableRow.builder().id("web").cells(List.of(TableCell.text("web"), TableCell.choice("level", "DEBUG", List.of("INFO", "DEBUG")))).build()))
                 .action("level", (rowId, value) -> {})
-                .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         tables.write("/api/pages/loggers", new MockHttpServletRequest("GET", "/api/pages/loggers"), response);
 
         assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 {
                   "id": "loggers",
                   "title": "Loggers",
@@ -467,13 +467,13 @@ class DevUiApiTests {
                 .rows(() -> List.of(TableRow.builder().id("products")
                         .cells(List.of(TableCell.text("products"), TableCell.button("clear", "Clear"))).build()))
                 .action("clear", (rowId, value) -> {})
-                .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         tables.write("/api/pages/caches", new MockHttpServletRequest("GET", "/api/pages/caches"), response);
 
         assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 {
                   "id": "caches",
                   "title": "Caches",
@@ -503,13 +503,13 @@ class DevUiApiTests {
                                 .cells(List.of(TableCell.text("db"), TableCell.status(Status.success("Up")))).build(),
                         TableRow.builder().id("mail")
                                 .cells(List.of(TableCell.text("mail"), TableCell.status(Status.neutral("Unknown")))).build()))
-                .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         tables.write("/api/pages/components", new MockHttpServletRequest("GET", "/api/pages/components"), response);
 
         assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 {
                   "id": "components",
                   "title": "Components",
@@ -540,7 +540,7 @@ class DevUiApiTests {
                                 .cells(List.of(TableCell.link("/products", "/products"), TableCell.badge("GET", BadgeEmphasis.LOW))).build(),
                         TableRow.builder().id("guide")
                                 .cells(List.of(TableCell.link("Guide", "https://example.com/guide"), TableCell.badge("Any"))).build()))
-                .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/shop/a/dev/api/pages/endpoints");
         request.setContextPath("/shop");
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -548,7 +548,7 @@ class DevUiApiTests {
         tables.write("/api/pages/endpoints", request, response);
 
         assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 {
                   "id": "endpoints",
                   "title": "Endpoints",
@@ -590,7 +590,7 @@ class DevUiApiTests {
                 .columns("Cache", "Action")
                 .rows(() -> List.of(TableRow.builder().id("products")
                         .cells(List.of(TableCell.text("products"), TableCell.button("clear", "Clear"))).build()))
-                .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         tables.write("/api/pages/caches", new MockHttpServletRequest("GET", "/api/pages/caches"), response);
@@ -608,13 +608,13 @@ class DevUiApiTests {
                 .cards(() -> List.of(Card.builder().id("lgtm").title("Grafana LGTM")
                         .items(LinkItem.of("Grafana", "http://localhost:3000", "chart-spline"), LinkItem.of("Prometheus", "/prometheus"))
                         .build()))
-                .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         cards.write("/api/pages/services", new MockHttpServletRequest("GET", "/api/pages/services"), response);
 
         assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 {
                   "id": "services",
                   "title": "Services",
@@ -644,13 +644,13 @@ class DevUiApiTests {
                                 .description("The ports of the container.").collapseAfter(6).build(),
                                 MappingItem.builder().label("Volumes").mapping("/data", "/tmp/redis").build())
                         .build()))
-                .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         cards.write("/api/pages/services", new MockHttpServletRequest("GET", "/api/pages/services"), response);
 
         assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 {
                   "id": "services",
                   "title": "Services",
@@ -693,13 +693,13 @@ class DevUiApiTests {
                 .title("Services")
                 .cards(() -> List.of(Card.builder().id("redis").title("Redis")
                         .tags(new Tag("Shared", "Other applications can connect to it."), Tag.of("Discovered")).build()))
-                .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         cards.write("/api/pages/services", new MockHttpServletRequest("GET", "/api/pages/services"), response);
 
         assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 {
                   "id": "services",
                   "title": "Services",
@@ -726,7 +726,7 @@ class DevUiApiTests {
                 .id("caching")
                 .title("Caching")
                 .cards(() -> List.of(Card.builder().id("caches").title("Caches").items(ActionItem.of("Clear all caches", "clear-all")).build()))
-                .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         cards.write("/api/pages/caching", new MockHttpServletRequest("GET", "/api/pages/caching"), response);
@@ -744,7 +744,7 @@ class DevUiApiTests {
                 .columns("Logger", "Level")
                 .rows(() -> List.of(TableRow.builder().id("ROOT")
                         .cells(List.of(TableCell.text("ROOT"), TableCell.choice("level", "INFO", List.of("INFO")))).build()))
-                .build()), new DevUiIcons(DevUiImportMap.load())), this.logs, application(), noModules(), ICONS);
+                .build()), new DevUiIcons(DevUiImportMap.load())), logs, application(), noModules(), ICONS);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         tables.write("/api/pages/loggers", new MockHttpServletRequest("GET", "/api/pages/loggers"), response);
@@ -762,9 +762,9 @@ class DevUiApiTests {
         MockHttpServletResponse response = write("/api/pages/overview");
 
         assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(this.json.from(response.getContentAsString()))
+        assertThat(json.from(response.getContentAsString()))
                 .extractingJsonPathStringValue("$.type").isEqualTo("overview");
-        assertThat(this.json.from(response.getContentAsString()))
+        assertThat(json.from(response.getContentAsString()))
                 .extractingJsonPathStringValue("$.application.name").isEqualTo("catalog-service");
     }
 
@@ -781,7 +781,7 @@ class DevUiApiTests {
 
     private MockHttpServletResponse write(String path) throws Exception {
         MockHttpServletResponse response = new MockHttpServletResponse();
-        this.api.write(path, new MockHttpServletRequest("GET", path), response);
+        api.write(path, new MockHttpServletRequest("GET", path), response);
         return response;
     }
 

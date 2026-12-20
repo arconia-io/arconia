@@ -85,9 +85,9 @@ public final class MappingItem implements CardItem {
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof MappingItem item && this.label.equals(item.label) && this.mappings.equals(item.mappings)
-                && Objects.equals(this.icon, item.icon) && Objects.equals(this.description, item.description)
-                && Objects.equals(this.collapseAfter, item.collapseAfter);
+        return other instanceof MappingItem item && label.equals(item.label) && mappings.equals(item.mappings)
+                && Objects.equals(icon, item.icon) && Objects.equals(description, item.description)
+                && Objects.equals(collapseAfter, item.collapseAfter);
     }
 
     @Override
@@ -154,7 +154,7 @@ public final class MappingItem implements CardItem {
          * @param to the target, which is the value the developer needs
          */
         public Builder mapping(String from, String to) {
-            this.mappings.add(new Mapping(from, to));
+            mappings.add(new Mapping(from, to));
             return this;
         }
 

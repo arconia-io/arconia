@@ -695,7 +695,7 @@ class DevUiIT {
 
         @Override
         public void onStart(ServerRequestObservationContext context) {
-            this.requests.add(context.getCarrier().getRequestURI());
+            requests.add(context.getCarrier().getRequestURI());
         }
 
         @Override

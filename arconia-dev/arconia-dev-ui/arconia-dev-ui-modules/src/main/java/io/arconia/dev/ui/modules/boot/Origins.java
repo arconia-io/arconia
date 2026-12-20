@@ -38,7 +38,7 @@ public final class Origins {
             return LIBRARY;
         }
         String classPackage = ClassUtils.getPackageName(className);
-        boolean application = this.applicationPackages.stream().anyMatch(candidate -> !candidate.isEmpty()
+        boolean application = applicationPackages.stream().anyMatch(candidate -> !candidate.isEmpty()
                 && (classPackage.equals(candidate) || classPackage.startsWith(candidate + ".")));
         return application ? APPLICATION : LIBRARY;
     }

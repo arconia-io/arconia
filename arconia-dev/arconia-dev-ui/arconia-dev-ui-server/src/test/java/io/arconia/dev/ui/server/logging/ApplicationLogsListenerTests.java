@@ -31,7 +31,7 @@ class ApplicationLogsListenerTests {
     @BeforeEach
     @AfterEach
     void stopCapturing() {
-        this.rootLogger.detachAppender(LogbackCapture.APPENDER_NAME);
+        rootLogger.detachAppender(LogbackCapture.APPENDER_NAME);
         System.clearProperty(BootstrapMode.SYSTEM_PROPERTY);
     }
 
@@ -39,9 +39,9 @@ class ApplicationLogsListenerTests {
     void logsAreCapturedInDevMode() {
         System.setProperty(BootstrapMode.SYSTEM_PROPERTY, "dev");
 
-        this.listener.onApplicationEvent(event(new MockEnvironment()));
+        listener.onApplicationEvent(event(new MockEnvironment()));
 
-        assertThat(this.rootLogger.getAppender(LogbackCapture.APPENDER_NAME)).isNotNull();
+        assertThat(rootLogger.getAppender(LogbackCapture.APPENDER_NAME)).isNotNull();
         assertThat(ApplicationLogs.get().isCapturing()).isTrue();
     }
 
@@ -51,15 +51,15 @@ class ApplicationLogsListenerTests {
         LoggerContext loggerContext = (LoggerContext) LoggerFactory.getILoggerFactory();
         Logger logger = loggerContext.getLogger(ApplicationLogsListenerTests.class);
         try {
-            this.listener.onApplicationEvent(event(new MockEnvironment()));
+            listener.onApplicationEvent(event(new MockEnvironment()));
             logger.info("Before the restart");
 
             loggerContext.reset();
             logger.info("While Logback is set up again");
-            this.listener.onApplicationEvent(event(new MockEnvironment()));
+            listener.onApplicationEvent(event(new MockEnvironment()));
             logger.info("After the restart");
 
-            assertThat(this.rootLogger.getAppender(LogbackCapture.APPENDER_NAME)).isNotNull();
+            assertThat(rootLogger.getAppender(LogbackCapture.APPENDER_NAME)).isNotNull();
             assertThat(ApplicationLogs.get().lines()).extracting(LogLine::message)
                     .containsSubsequence("Before the restart", "The application was restarted", "After the restart")
                     .doesNotContain("While Logback is set up again");
@@ -74,18 +74,18 @@ class ApplicationLogsListenerTests {
     void logsAreNotCapturedOutsideDevMode() {
         System.setProperty(BootstrapMode.SYSTEM_PROPERTY, "prod");
 
-        this.listener.onApplicationEvent(event(new MockEnvironment()));
+        listener.onApplicationEvent(event(new MockEnvironment()));
 
-        assertThat(this.rootLogger.getAppender(LogbackCapture.APPENDER_NAME)).isNull();
+        assertThat(rootLogger.getAppender(LogbackCapture.APPENDER_NAME)).isNull();
     }
 
     @Test
     void logsAreNotCapturedWhenTheDevUiIsTurnedOff() {
         System.setProperty(BootstrapMode.SYSTEM_PROPERTY, "dev");
 
-        this.listener.onApplicationEvent(event(new MockEnvironment().withProperty("arconia.dev.ui.enabled", "false")));
+        listener.onApplicationEvent(event(new MockEnvironment().withProperty("arconia.dev.ui.enabled", "false")));
 
-        assertThat(this.rootLogger.getAppender(LogbackCapture.APPENDER_NAME)).isNull();
+        assertThat(rootLogger.getAppender(LogbackCapture.APPENDER_NAME)).isNull();
     }
 
     @Test
@@ -94,15 +94,15 @@ class ApplicationLogsListenerTests {
         SpringApplication application = new SpringApplication();
         application.setWebApplicationType(WebApplicationType.NONE);
 
-        this.listener.onApplicationEvent(
+        listener.onApplicationEvent(
                 new ApplicationEnvironmentPreparedEvent(new DefaultBootstrapContext(), application, new String[0], new MockEnvironment()));
 
-        assertThat(this.rootLogger.getAppender(LogbackCapture.APPENDER_NAME)).isNull();
+        assertThat(rootLogger.getAppender(LogbackCapture.APPENDER_NAME)).isNull();
     }
 
     @Test
     void listenerRunsAfterTheApplicationHasSetUpItsLogging() {
-        assertThat(this.listener.getOrder()).isGreaterThan(LoggingApplicationListener.DEFAULT_ORDER);
+        assertThat(listener.getOrder()).isGreaterThan(LoggingApplicationListener.DEFAULT_ORDER);
     }
 
     private static ApplicationEnvironmentPreparedEvent event(MockEnvironment environment) {

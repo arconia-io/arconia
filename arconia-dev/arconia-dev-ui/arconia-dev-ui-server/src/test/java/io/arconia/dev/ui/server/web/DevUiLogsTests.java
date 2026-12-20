@@ -34,19 +34,19 @@ class DevUiLogsTests {
 
     @BeforeEach
     void start() {
-        this.logs.start();
+        logs.start();
     }
 
     @AfterEach
     void stop() {
-        this.logs.stop();
+        logs.stop();
     }
 
     @Test
     void linesAreSentAsEventsUntilTheLogEnds() throws Exception {
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        this.logs.write(lines -> {
+        logs.write(lines -> {
             lines.accept("database system is ready");
             lines.accept("");
             lines.accept("first\nsecond");
@@ -73,7 +73,7 @@ class DevUiLogsTests {
     void whenTheLogCannotBeFollowedThenTheFailureIsReported(CapturedOutput output) throws Exception {
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        this.logs.write(lines -> {
+        logs.write(lines -> {
             lines.accept("starting");
             throw new IllegalStateException("container not found");
         }, response);
@@ -103,7 +103,7 @@ class DevUiLogsTests {
         AtomicBoolean interruptedAfterwards = new AtomicBoolean(true);
         Thread request = Thread.ofPlatform().start(() -> {
             try {
-                this.logs.write(endless, response);
+                logs.write(endless, response);
                 interruptedAfterwards.set(Thread.currentThread().isInterrupted());
             } catch (Exception ex) {
                 throw new IllegalStateException(ex);
@@ -112,7 +112,7 @@ class DevUiLogsTests {
         await().atMost(Duration.ofSeconds(5))
             .untilAsserted(() -> assertThat(response.getContentAsString()).startsWith("data: started\n\n"));
 
-        this.logs.stop();
+        logs.stop();
 
         request.join(5000);
         assertThat(request.isAlive()).isFalse();
@@ -148,18 +148,18 @@ class DevUiLogsTests {
 
         };
 
-        this.logs.write(endless, response);
+        logs.write(endless, response);
 
         assertThat(released.await(5, TimeUnit.SECONDS)).isTrue();
     }
 
     @Test
     void whenTheApplicationIsStoppingThenNoLogIsFollowed() throws Exception {
-        this.logs.stop();
+        logs.stop();
         MockHttpServletResponse response = new MockHttpServletResponse();
         AtomicBoolean followed = new AtomicBoolean();
 
-        this.logs.write(lines -> followed.set(true), response);
+        logs.write(lines -> followed.set(true), response);
 
         assertThat(response.getStatus()).isEqualTo(200);
         assertThat(response.getContentAsString()).isEqualTo("event: failure\ndata: The application is stopping\n\n");

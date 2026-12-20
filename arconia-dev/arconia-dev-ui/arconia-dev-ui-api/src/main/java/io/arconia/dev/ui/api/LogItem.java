@@ -48,7 +48,7 @@ public final class LogItem implements CardItem {
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof LogItem item && this.label.equals(item.label) && this.source.equals(item.source);
+        return other instanceof LogItem item && label.equals(item.label) && source.equals(item.source);
     }
 
     @Override

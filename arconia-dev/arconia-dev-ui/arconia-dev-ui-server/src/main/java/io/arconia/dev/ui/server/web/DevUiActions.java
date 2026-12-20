@@ -90,7 +90,7 @@ final class DevUiActions {
                 performOnPage(page, action, request, response);
             }
             case DevUiAddress.PageAction(String moduleId, String pageId, String action) -> {
-                DevUiPage page = this.pages.find(pageId);
+                DevUiPage page = pages.find(pageId);
                 if (page == null) {
                     DevUiResponses.writeError(response, HttpServletResponse.SC_NOT_FOUND, "The page '%s' doesn't exist".formatted(pageId));
                     return;
@@ -107,7 +107,7 @@ final class DevUiActions {
     }
 
     private @Nullable DevUiModule find(String moduleId, HttpServletResponse response) throws IOException {
-        DevUiModule module = this.modules.find(moduleId);
+        DevUiModule module = modules.find(moduleId);
         if (module == null) {
             DevUiResponses.writeError(response, HttpServletResponse.SC_NOT_FOUND, "The module '%s' doesn't exist".formatted(moduleId));
         }
@@ -115,7 +115,7 @@ final class DevUiActions {
     }
 
     private void restart(HttpServletResponse response) throws IOException {
-        if (!this.application.canRestart()) {
+        if (!application.canRestart()) {
             DevUiResponses.writeError(response, HttpServletResponse.SC_CONFLICT,
                     "Can't restart your application: Spring Boot DevTools is missing or its restart support is turned off");
             return;

@@ -69,7 +69,7 @@ final class ExceptionHandlersPage {
     }
 
     private List<TableRow> rows() {
-        Origins origins = new Origins(this.applicationContext);
+        Origins origins = new Origins(applicationContext);
         return handlers().stream()
                 .map(handler -> TableRow.builder()
                         .id(handler.id())
@@ -108,15 +108,15 @@ final class ExceptionHandlersPage {
     private record Handler(Class<?> type, Method method, Class<?> exception, @Nullable ControllerAdvice advice) {
 
         String id() {
-            return this.type.getName() + "#" + this.method.getName() + " " + this.exception.getName();
+            return type.getName() + "#" + method.getName() + " " + exception.getName();
         }
 
         String exceptionName() {
-            return ClassUtils.getShortName(this.exception);
+            return ClassUtils.getShortName(exception);
         }
 
         String name() {
-            return ClassUtils.getShortName(this.type) + "#" + this.method.getName();
+            return ClassUtils.getShortName(type) + "#" + method.getName();
         }
 
     }
@@ -127,13 +127,13 @@ final class ExceptionHandlersPage {
      */
     private Map<Class<?>, @Nullable ControllerAdvice> handlerTypes() {
         Map<Class<?>, @Nullable ControllerAdvice> types = new LinkedHashMap<>();
-        for (String name : this.applicationContext.getBeanNamesForAnnotation(ControllerAdvice.class)) {
+        for (String name : applicationContext.getBeanNamesForAnnotation(ControllerAdvice.class)) {
             Class<?> type = userType(name);
             if (type != null) {
                 types.put(type, AnnotatedElementUtils.findMergedAnnotation(type, ControllerAdvice.class));
             }
         }
-        for (String name : this.applicationContext.getBeanNamesForAnnotation(Controller.class)) {
+        for (String name : applicationContext.getBeanNamesForAnnotation(Controller.class)) {
             Class<?> type = userType(name);
             if (type != null) {
                 types.putIfAbsent(type, null);
@@ -143,7 +143,7 @@ final class ExceptionHandlersPage {
     }
 
     private @Nullable Class<?> userType(String beanName) {
-        Class<?> type = this.applicationContext.getType(beanName, false);
+        Class<?> type = applicationContext.getType(beanName, false);
         return (type != null) ? ClassUtils.getUserClass(type) : null;
     }
 

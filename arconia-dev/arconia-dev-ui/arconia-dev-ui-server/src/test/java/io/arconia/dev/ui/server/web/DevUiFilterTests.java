@@ -34,14 +34,14 @@ class DevUiFilterTests {
 
     private final RecordingServlet servlet = new RecordingServlet();
 
-    private final DevUiFilter filter = new DevUiFilter(this.servlet, new DevUiAccess());
+    private final DevUiFilter filter = new DevUiFilter(servlet, new DevUiAccess());
 
     @Test
     void rejectedRequestGetsForbiddenStatusWithoutErrorDispatch() throws Exception {
         MockHttpServletRequest request = request("evil.example.com");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        this.filter.doFilter(request, response, new MockFilterChain());
+        filter.doFilter(request, response, new MockFilterChain());
 
         assertThat(response.getStatus()).isEqualTo(403);
         assertThat(response.getContentAsString()).isEqualTo("The Dev UI only accepts requests for the local machine");
@@ -53,8 +53,8 @@ class DevUiFilterTests {
         MockHttpServletResponse accepted = new MockHttpServletResponse();
         MockHttpServletResponse rejected = new MockHttpServletResponse();
 
-        this.filter.doFilter(request("localhost"), accepted, new MockFilterChain());
-        this.filter.doFilter(request("evil.example.com"), rejected, new MockFilterChain());
+        filter.doFilter(request("localhost"), accepted, new MockFilterChain());
+        filter.doFilter(request("evil.example.com"), rejected, new MockFilterChain());
 
         assertThat(accepted.getHeader("X-Content-Type-Options")).isEqualTo("nosniff");
         assertThat(rejected.getHeader("X-Content-Type-Options")).isEqualTo("nosniff");
@@ -66,10 +66,10 @@ class DevUiFilterTests {
         MockHttpServletResponse response = new MockHttpServletResponse();
         MockFilterChain filterChain = new MockFilterChain();
 
-        this.filter.doFilter(request, response, filterChain);
+        filter.doFilter(request, response, filterChain);
 
-        assertThat(this.servlet.request).isSameAs(request);
-        assertThat(this.servlet.response).isSameAs(response);
+        assertThat(servlet.request).isSameAs(request);
+        assertThat(servlet.response).isSameAs(response);
         assertThat(filterChain.getRequest()).isNull();
     }
 
@@ -77,19 +77,19 @@ class DevUiFilterTests {
     void rejectedRequestGoesNeitherToTheServletNorThroughTheOtherFilters() throws Exception {
         MockFilterChain filterChain = new MockFilterChain();
 
-        this.filter.doFilter(request("evil.example.com"), new MockHttpServletResponse(), filterChain);
+        filter.doFilter(request("evil.example.com"), new MockHttpServletResponse(), filterChain);
 
-        assertThat(this.servlet.request).isNull();
+        assertThat(servlet.request).isNull();
         assertThat(filterChain.getRequest()).isNull();
     }
 
     @ParameterizedTest
     @MethodSource("failures")
     void failureOfTheServletIsAnsweredHereAndNotLeftToTheApplication(Throwable failure, CapturedOutput output) throws Exception {
-        this.servlet.failure = failure;
+        servlet.failure = failure;
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        this.filter.doFilter(request("localhost"), response, new MockFilterChain());
+        filter.doFilter(request("localhost"), response, new MockFilterChain());
 
         assertThat(response.getStatus()).isEqualTo(500);
         assertThat(response.getContentAsString())
@@ -105,21 +105,21 @@ class DevUiFilterTests {
 
     @Test
     void responseThatCannotBeWrittenIsNotReportedAsFailure(CapturedOutput output) throws Exception {
-        this.servlet.failure = new IOException("Broken pipe");
+        servlet.failure = new IOException("Broken pipe");
         MockHttpServletResponse response = new MockHttpServletResponse();
         response.setCommitted(true);
 
-        this.filter.doFilter(request("localhost"), response, new MockFilterChain());
+        filter.doFilter(request("localhost"), response, new MockFilterChain());
 
         assertThat(output).doesNotContain("Broken pipe").doesNotContain("failed to handle");
     }
 
     @Test
     void responseThatCannotBeWrittenBeforeItStartsGetsServerErrorStatus() throws Exception {
-        this.servlet.failure = new IOException("Broken pipe");
+        servlet.failure = new IOException("Broken pipe");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        this.filter.doFilter(request("localhost"), response, new MockFilterChain());
+        filter.doFilter(request("localhost"), response, new MockFilterChain());
 
         assertThat(response.getStatus()).isEqualTo(500);
         assertThat(response.getContentAsString()).isEmpty();
@@ -127,12 +127,12 @@ class DevUiFilterTests {
 
     @Test
     void failureAfterTheResponseHasStartedLeavesTheResponseAsItIs() throws Exception {
-        this.servlet.failure = new IllegalStateException("Broken page");
+        servlet.failure = new IllegalStateException("Broken page");
         MockHttpServletResponse response = new MockHttpServletResponse();
         response.setStatus(200);
         response.setCommitted(true);
 
-        this.filter.doFilter(request("localhost"), response, new MockFilterChain());
+        filter.doFilter(request("localhost"), response, new MockFilterChain());
 
         assertThat(response.getStatus()).isEqualTo(200);
     }
@@ -140,9 +140,9 @@ class DevUiFilterTests {
     @Test
     void rejectedHostIsReportedOnce(CapturedOutput output) throws Exception {
         for (int i = 0; i < 3; i++) {
-            this.filter.doFilter(request("evil.example.com"), new MockHttpServletResponse(), new MockFilterChain());
+            filter.doFilter(request("evil.example.com"), new MockHttpServletResponse(), new MockFilterChain());
         }
-        this.filter.doFilter(request("other.example.com"), new MockHttpServletResponse(), new MockFilterChain());
+        filter.doFilter(request("other.example.com"), new MockHttpServletResponse(), new MockFilterChain());
 
         assertThat(output.getOut().split("the host 'evil.example.com' is not the local machine", -1)).hasSize(2);
         assertThat(output).contains("the host 'other.example.com' is not the local machine");
@@ -159,16 +159,16 @@ class DevUiFilterTests {
         request.setDispatcherType(dispatcherType);
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        this.filter.doFilter(request, response, new MockFilterChain());
+        filter.doFilter(request, response, new MockFilterChain());
 
         assertThat(response.getStatus()).isEqualTo(403);
-        assertThat(this.servlet.request).isNull();
+        assertThat(servlet.request).isNull();
     }
 
     @Test
     void reportedRejectionsAreCappedSoThatTheLogCannotBeFilled(CapturedOutput output) throws Exception {
         for (int i = 0; i < 60; i++) {
-            this.filter.doFilter(request("evil" + i + ".example.com"), new MockHttpServletResponse(), new MockFilterChain());
+            filter.doFilter(request("evil" + i + ".example.com"), new MockHttpServletResponse(), new MockFilterChain());
         }
 
         assertThat(output.getOut().split("Rejected a Dev UI request", -1)).hasSize(51);
@@ -178,9 +178,9 @@ class DevUiFilterTests {
     void headRequestGoesToTheServletWithoutTheHeaderOfTheDevUi() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("HEAD", "/a/dev/");
 
-        this.filter.doFilter(request, new MockHttpServletResponse(), new MockFilterChain());
+        filter.doFilter(request, new MockHttpServletResponse(), new MockFilterChain());
 
-        assertThat(this.servlet.request).isSameAs(request);
+        assertThat(servlet.request).isSameAs(request);
     }
 
     @Test
@@ -188,9 +188,9 @@ class DevUiFilterTests {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/a/dev/api/actions/restart");
         request.addHeader("Arconia-Dev-UI", "1");
 
-        this.filter.doFilter(request, new MockHttpServletResponse(), new MockFilterChain());
+        filter.doFilter(request, new MockHttpServletResponse(), new MockFilterChain());
 
-        assertThat(this.servlet.request).isSameAs(request);
+        assertThat(servlet.request).isSameAs(request);
     }
 
     @Test
@@ -200,11 +200,11 @@ class DevUiFilterTests {
         request.addHeader("Origin", "http://localhost:8080");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        this.filter.doFilter(request, response, new MockFilterChain());
+        filter.doFilter(request, response, new MockFilterChain());
 
         assertThat(response.getStatus()).isEqualTo(403);
         assertThat(response.getContentAsString()).isEqualTo("The Dev UI only accepts a mutating request from the Dev UI itself");
-        assertThat(this.servlet.request).isNull();
+        assertThat(servlet.request).isNull();
         assertThat(output).contains("a POST request changes something, and is only accepted from the Dev UI itself, with the 'Arconia-Dev-UI' header.");
     }
 
@@ -215,11 +215,11 @@ class DevUiFilterTests {
         request.addHeader("Origin", "https://evil.example.com");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        this.filter.doFilter(request, response, new MockFilterChain());
+        filter.doFilter(request, response, new MockFilterChain());
 
         assertThat(response.getStatus()).isEqualTo(403);
         assertThat(response.getContentAsString()).isEqualTo("The Dev UI only accepts requests sent by its own pages");
-        assertThat(this.servlet.request).isNull();
+        assertThat(servlet.request).isNull();
         assertThat(output).contains("the request was sent by a page of 'https://evil.example.com', another origin.");
     }
 
@@ -229,11 +229,11 @@ class DevUiFilterTests {
         request.setPathInfo("/api/pages/loggers/actions/level");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        this.filter.doFilter(request, response, new MockFilterChain());
+        filter.doFilter(request, response, new MockFilterChain());
 
         assertThat(response.getStatus()).isEqualTo(403);
         assertThat(response.getContentType()).isEqualTo("application/json");
-        assertThat(this.json.from(response.getContentAsString())).isStrictlyEqualToJson("""
+        assertThat(json.from(response.getContentAsString())).isStrictlyEqualToJson("""
                 {
                   "error": {
                     "status": 403,
@@ -241,7 +241,7 @@ class DevUiFilterTests {
                   }
                 }
                 """);
-        assertThat(this.servlet.request).isNull();
+        assertThat(servlet.request).isNull();
     }
 
     @Test
@@ -254,7 +254,7 @@ class DevUiFilterTests {
     @Test
     void accessCannotBeNull() {
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> new DevUiFilter(this.servlet, null))
+                .isThrownBy(() -> new DevUiFilter(servlet, null))
                 .withMessage("access cannot be null");
     }
 
@@ -268,13 +268,13 @@ class DevUiFilterTests {
 
         @Override
         public void service(ServletRequest request, ServletResponse response) throws ServletException, IOException {
-            switch (this.failure) {
+            switch (failure) {
                 case null -> {}
                 case IOException ex -> throw ex;
                 case ServletException ex -> throw ex;
                 case RuntimeException ex -> throw ex;
                 case Error ex -> throw ex;
-                default -> throw new IllegalStateException(this.failure);
+                default -> throw new IllegalStateException(failure);
             }
             this.request = request;
             this.response = response;

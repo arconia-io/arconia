@@ -37,57 +37,57 @@ class ContainerLogsIT {
 
     @BeforeEach
     void startTheContainerAndFollowItsLog() {
-        this.container.start();
+        container.start();
         this.follower = new Thread(() -> {
             try {
-                ContainerLogs.follow(this.container.getContainerId(), this.lines::add);
+                ContainerLogs.follow(container.getContainerId(), lines::add);
             } catch (Exception ex) {
                 // Following ends with the interruption of the thread.
             }
         }, "container-logs-it");
-        this.follower.start();
+        follower.start();
     }
 
     @AfterEach
     void stopFollowingAndTheContainer() throws InterruptedException {
-        this.follower.interrupt();
-        this.follower.join(TIMEOUT.toMillis());
-        this.container.stop();
+        follower.interrupt();
+        follower.join(TIMEOUT.toMillis());
+        container.stop();
     }
 
     @Test
     void linesAlreadyWrittenAreToldFromBothOutputs() {
-        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(this.lines).contains("ready to serve", "careful with that"));
+        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(lines).contains("ready to serve", "careful with that"));
     }
 
     @Test
     void linesWrittenLaterAreToldAsTheyAreWritten() throws Exception {
-        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(this.lines).contains("ready to serve"));
+        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(lines).contains("ready to serve"));
 
         // What the first process of a container writes to its output is the log of the container.
-        this.container.execInContainer("sh", "-c", "echo 'one more request' > /proc/1/fd/1");
+        container.execInContainer("sh", "-c", "echo 'one more request' > /proc/1/fd/1");
 
-        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(this.lines).contains("one more request"));
+        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(lines).contains("one more request"));
     }
 
     @Test
     void followingEndsWhenTheThreadIsInterrupted() throws InterruptedException {
-        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(this.lines).isNotEmpty());
+        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(lines).isNotEmpty());
 
-        this.follower.interrupt();
-        this.follower.join(TIMEOUT.toMillis());
+        follower.interrupt();
+        follower.join(TIMEOUT.toMillis());
 
-        assertThat(this.follower.isAlive()).isFalse();
+        assertThat(follower.isAlive()).isFalse();
     }
 
     @Test
     void followingEndsWhenTheContainerStops() throws InterruptedException {
-        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(this.lines).isNotEmpty());
+        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(lines).isNotEmpty());
 
-        this.container.stop();
-        this.follower.join(TIMEOUT.toMillis());
+        container.stop();
+        follower.join(TIMEOUT.toMillis());
 
-        assertThat(this.follower.isAlive()).isFalse();
+        assertThat(follower.isAlive()).isFalse();
     }
 
 }

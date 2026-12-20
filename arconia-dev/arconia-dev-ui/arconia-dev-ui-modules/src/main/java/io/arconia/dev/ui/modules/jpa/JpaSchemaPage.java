@@ -121,7 +121,7 @@ final class JpaSchemaPage {
      * they are generated each time, while the create and drop statements are generated once.
      */
     private List<Statement> statements() {
-        List<Statement> written = this.statements;
+        List<Statement> written = statements;
         if (written == null) {
             written = write(Map.of(CREATE, "create", DROP, "drop"));
             this.statements = written;
@@ -138,7 +138,7 @@ final class JpaSchemaPage {
      */
     private List<Statement> write(Map<String, String> scripts) {
         List<Statement> statements = new ArrayList<>();
-        new TreeMap<>(this.beanFactory.getBeansOfType(LocalContainerEntityManagerFactoryBean.class, false, false)).values().forEach(factory -> {
+        new TreeMap<>(beanFactory.getBeansOfType(LocalContainerEntityManagerFactoryBean.class, false, false)).values().forEach(factory -> {
             PersistenceProvider provider = factory.getPersistenceProvider();
             PersistenceUnitInfo unit = factory.getPersistenceUnitInfo();
             if (provider == null || unit == null) {

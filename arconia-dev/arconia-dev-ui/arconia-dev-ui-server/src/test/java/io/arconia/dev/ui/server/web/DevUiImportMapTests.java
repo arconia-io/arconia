@@ -115,18 +115,18 @@ class DevUiImportMapTests {
 
     @Test
     void libraryIsFoundByItsImportSpecifier() {
-        assertThat(this.importMap.path("lit/")).startsWith("/_static/lit/");
-        assertThat(this.importMap.path("no-such-library/")).isNull();
+        assertThat(importMap.path("lit/")).startsWith("/_static/lit/");
+        assertThat(importMap.path("no-such-library/")).isNull();
     }
 
     @Test
     void closingTagCannotEndTheScript() {
-        assertThat(this.importMap.toJson("</script>")).doesNotContain("<");
+        assertThat(importMap.toJson("</script>")).doesNotContain("<");
     }
 
     @Test
     void themeStylesheetIsOnTheClassPath() {
-        String themeStylesheet = this.importMap.themeStylesheet(BASE_PATH);
+        String themeStylesheet = importMap.themeStylesheet(BASE_PATH);
 
         assertThat(themeStylesheet).startsWith(LIBRARIES_PATH).endsWith("/dist/aura.css");
         String resource = "META-INF/resources/_static/" + themeStylesheet.substring(LIBRARIES_PATH.length());
@@ -135,7 +135,7 @@ class DevUiImportMapTests {
 
     private Map<String, String> imports() {
         Map<String, Map<String, String>> json = JsonMapper.builder().build()
-                .readValue(this.importMap.toJson(BASE_PATH), new TypeReference<>() {});
+                .readValue(importMap.toJson(BASE_PATH), new TypeReference<>() {});
         return json.get("imports");
     }
 

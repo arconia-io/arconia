@@ -49,15 +49,15 @@ final class MessageConvertersPage {
     }
 
     private List<HttpMessageConverter<?>> converters() {
-        if (!this.applicationContext.containsBean(ADAPTER_BEAN)
-                || !this.applicationContext.isTypeMatch(ADAPTER_BEAN, RequestMappingHandlerAdapter.class)) {
+        if (!applicationContext.containsBean(ADAPTER_BEAN)
+                || !applicationContext.isTypeMatch(ADAPTER_BEAN, RequestMappingHandlerAdapter.class)) {
             return List.of();
         }
-        return this.applicationContext.getBean(ADAPTER_BEAN, RequestMappingHandlerAdapter.class).getMessageConverters();
+        return applicationContext.getBean(ADAPTER_BEAN, RequestMappingHandlerAdapter.class).getMessageConverters();
     }
 
     private List<TableRow> rows() {
-        Origins origins = new Origins(this.applicationContext);
+        Origins origins = new Origins(applicationContext);
         List<TableRow> rows = new ArrayList<>();
         for (HttpMessageConverter<?> converter : converters()) {
             String className = ClassUtils.getUserClass(converter).getName();

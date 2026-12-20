@@ -60,7 +60,7 @@ public final class JpaEntitiesPage {
                 .id("entities")
                 .title("Entities")
                 .icon("table-2")
-                .columns((this.repositories != null) ? List.of("Entity", "Table", "Identifier", "Repository") : List.of("Entity", "Table", "Identifier"))
+                .columns((repositories != null) ? List.of("Entity", "Table", "Identifier", "Repository") : List.of("Entity", "Table", "Identifier"))
                 .rows(this::rows)
                 .build();
     }
@@ -78,13 +78,13 @@ public final class JpaEntitiesPage {
      * The entity manager factories of the application by bean name, sorted by name.
      */
     private Map<String, EntityManagerFactory> entityManagerFactories() {
-        return new TreeMap<>(this.beanFactory.getBeansOfType(EntityManagerFactory.class, false, false));
+        return new TreeMap<>(beanFactory.getBeansOfType(EntityManagerFactory.class, false, false));
     }
 
     private List<TableRow> rows() {
-        Map<Class<?>, Class<?>> repositoriesByEntity = (this.repositories != null) ? this.repositories.get() : null;
+        Map<Class<?>, Class<?>> repositoriesByEntity = (repositories != null) ? repositories.get() : null;
         Map<String, EntityManagerFactory> factories = entityManagerFactories();
-        boolean hibernate = ClassUtils.isPresent(HibernateMappings.SESSION_FACTORY_TYPE, this.beanFactory.getBeanClassLoader());
+        boolean hibernate = ClassUtils.isPresent(HibernateMappings.SESSION_FACTORY_TYPE, beanFactory.getBeanClassLoader());
         // The entities of every factory, sorted by name.
         List<Mapped> mapped = new ArrayList<>();
         factories.forEach((factoryName, entityManagerFactory) -> {

@@ -45,12 +45,12 @@ final class DataRedisEntitiesPage {
     }
 
     int count() {
-        return this.mappingContext.getPersistentEntities().size();
+        return mappingContext.getPersistentEntities().size();
     }
 
     private List<TableRow> rows() {
-        Map<Class<?>, Class<?>> repositoriesByEntity = this.repositories.byEntity();
-        List<RedisPersistentEntity<?>> entities = new ArrayList<>(this.mappingContext.getPersistentEntities());
+        Map<Class<?>, Class<?>> repositoriesByEntity = repositories.byEntity();
+        List<RedisPersistentEntity<?>> entities = new ArrayList<>(mappingContext.getPersistentEntities());
         entities.sort(Comparator.comparing(entity -> ClassUtils.getShortName(entity.getType()), String.CASE_INSENSITIVE_ORDER));
         List<TableRow> rows = new ArrayList<>();
         for (RedisPersistentEntity<?> entity : entities) {

@@ -98,15 +98,15 @@ abstract class BaseFrontendIT {
     void recordErrors(Page page) {
         page.onConsoleMessage(message -> {
             if ("error".equals(message.type()) && !isExpectedFailedRequest(message.text(), message.location())) {
-                this.errors.add(message.text() + " (" + message.location() + ")");
+                errors.add(message.text() + " (" + message.location() + ")");
             }
         });
-        page.onPageError(this.errors::add);
+        page.onPageError(errors::add);
     }
 
     @AfterEach
     void noErrorsInTheBrowser() {
-        assertThat(this.errors).isEmpty();
+        assertThat(errors).isEmpty();
     }
 
     /**
@@ -114,12 +114,12 @@ abstract class BaseFrontendIT {
      * such as the request for a page the application doesn't have.
      */
     void expectFailedRequest(String path) {
-        this.expectedFailedRequests.add(devUi(path));
+        expectedFailedRequests.add(devUi(path));
     }
 
     private boolean isExpectedFailedRequest(String text, String location) {
         return text.startsWith("Failed to load resource")
-                && this.expectedFailedRequests.stream().anyMatch(location::startsWith);
+                && expectedFailedRequests.stream().anyMatch(location::startsWith);
     }
 
     /**

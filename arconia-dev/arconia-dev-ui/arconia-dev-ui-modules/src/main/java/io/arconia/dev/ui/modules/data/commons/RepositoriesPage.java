@@ -67,7 +67,7 @@ public final class RepositoriesPage {
      * How many repositories the page lists.
      */
     public int count() {
-        return BeanFactoryUtils.beanNamesForTypeIncludingAncestors(this.beanFactory, this.factoryType, false, false).length;
+        return BeanFactoryUtils.beanNamesForTypeIncludingAncestors(beanFactory, factoryType, false, false).length;
     }
 
     /**
@@ -122,8 +122,8 @@ public final class RepositoriesPage {
      */
     private List<RepositoryInformation> repositories() {
         List<RepositoryInformation> repositories = new ArrayList<>();
-        for (String name : BeanFactoryUtils.beanNamesForTypeIncludingAncestors(this.beanFactory, this.factoryType, false, false)) {
-            if (this.beanFactory.getBean(name) instanceof RepositoryFactoryInformation<?, ?> factory) {
+        for (String name : BeanFactoryUtils.beanNamesForTypeIncludingAncestors(beanFactory, factoryType, false, false)) {
+            if (beanFactory.getBean(name) instanceof RepositoryFactoryInformation<?, ?> factory) {
                 repositories.add(factory.getRepositoryInformation());
             }
         }

@@ -69,7 +69,7 @@ final class HealthSummary {
     Status status() {
         Set<org.springframework.boot.health.contributor.Status> statuses = new LinkedHashSet<>();
         checked().forEach(component -> statuses.add(component.health()));
-        return HealthComponents.status(this.statusAggregator.getAggregateStatus(statuses));
+        return HealthComponents.status(statusAggregator.getAggregateStatus(statuses));
     }
 
     /**
@@ -101,9 +101,9 @@ final class HealthSummary {
     }
 
     private List<Component> checked() {
-        this.lock.lock();
+        lock.lock();
         try {
-            Checked kept = this.checked;
+            Checked kept = checked;
             if (kept != null && Duration.between(kept.at(), Instant.now()).compareTo(KEPT_FOR) < 0) {
                 return kept.components();
             }
@@ -111,7 +111,7 @@ final class HealthSummary {
             this.checked = new Checked(components, Instant.now());
             return components;
         } finally {
-            this.lock.unlock();
+            lock.unlock();
         }
     }
 

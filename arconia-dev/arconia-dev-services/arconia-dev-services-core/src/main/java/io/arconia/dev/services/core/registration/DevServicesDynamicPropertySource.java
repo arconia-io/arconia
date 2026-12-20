@@ -48,7 +48,7 @@ final class DevServicesDynamicPropertySource extends MapPropertySource {
     void add(String name, Supplier<Object> valueSupplier) {
         Assert.hasText(name, "name cannot be null or empty");
         Assert.notNull(valueSupplier, "valueSupplier cannot be null");
-        this.valueSuppliers.put(name, valueSupplier);
+        valueSuppliers.put(name, valueSupplier);
     }
 
     @Override

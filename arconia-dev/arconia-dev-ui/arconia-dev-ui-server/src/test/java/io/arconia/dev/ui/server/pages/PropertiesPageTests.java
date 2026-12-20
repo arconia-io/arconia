@@ -103,14 +103,14 @@ class PropertiesPageTests {
 
     @BeforeEach
     void writeMetadata() throws Exception {
-        Files.createDirectories(this.directory.resolve("META-INF"));
-        Files.writeString(this.directory.resolve("META-INF/spring-configuration-metadata.json"), METADATA);
-        this.classLoader = new URLClassLoader(new URL[] { this.directory.toUri().toURL() }, null);
+        Files.createDirectories(directory.resolve("META-INF"));
+        Files.writeString(directory.resolve("META-INF/spring-configuration-metadata.json"), METADATA);
+        this.classLoader = new URLClassLoader(new URL[] { directory.toUri().toURL() }, null);
     }
 
     @Test
     void pageShowsTheConfigurationAsTable() {
-        TablePage page = PropertiesPage.create(new MockEnvironment(), this.classLoader, List.of());
+        TablePage page = PropertiesPage.create(new MockEnvironment(), classLoader, List.of());
 
         assertThat(page.getId()).isEqualTo("properties");
         assertThat(page.getTitle()).isEqualTo("Properties");
@@ -231,7 +231,7 @@ class PropertiesPageTests {
     void sanitizingFunctionsOfTheApplicationDecideWhatIsSecretToo() {
         MockEnvironment environment = environment(new MapPropertySource("defaultProperties", Map.of("server.port", "9090")));
         List<TableRow> rows = PropertiesPage
-                .create(environment, this.classLoader, List.of(SanitizingFunction.sanitizeValue().ifKeyEquals("server.port")))
+                .create(environment, classLoader, List.of(SanitizingFunction.sanitizeValue().ifKeyEquals("server.port")))
                 .getRows().get();
 
         assertThat(row(rows, "server.port").getCells().get(1)).isEqualTo(TableCell.secret("9090"));
@@ -318,7 +318,7 @@ class PropertiesPageTests {
     @Test
     void environmentCannotBeNull() {
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> PropertiesPage.create(null, this.classLoader, List.of()))
+                .isThrownBy(() -> PropertiesPage.create(null, classLoader, List.of()))
                 .withMessage("environment cannot be null");
     }
 
@@ -383,7 +383,7 @@ class PropertiesPageTests {
     }
 
     private List<TableRow> rows(PropertySource<?>... propertySources) {
-        return PropertiesPage.create(environment(propertySources), this.classLoader, List.of()).getRows().get();
+        return PropertiesPage.create(environment(propertySources), classLoader, List.of()).getRows().get();
     }
 
     private static MockEnvironment environment(PropertySource<?>... propertySources) {

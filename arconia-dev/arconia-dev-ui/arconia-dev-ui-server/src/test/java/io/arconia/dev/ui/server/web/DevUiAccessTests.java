@@ -25,13 +25,13 @@ class DevUiAccessTests {
     @ParameterizedTest
     @ValueSource(strings = { "localhost", "LOCALHOST", "127.0.0.1", "::1", "[::1]" })
     void requestIsAcceptedWhenHostIsTheLocalMachine(String host) {
-        assertThat(this.access.accepts(request(host))).isTrue();
+        assertThat(access.accepts(request(host))).isTrue();
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "evil.example.com", "localhost.evil.example.com", "192.168.1.10", "dev.example.com" })
     void requestIsRejectedWhenHostIsNotTheLocalMachine(String host) {
-        DevUiAccess.Rejection rejection = this.access.rejection(request(host));
+        DevUiAccess.Rejection rejection = access.rejection(request(host));
 
         assertThat(rejection).isNotNull();
         assertThat(rejection).isEqualTo(new DevUiAccess.Rejection(DevUiAccess.Rejection.Kind.HOST, host));
@@ -44,12 +44,12 @@ class DevUiAccessTests {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/a/dev/");
         request.setServerName(null);
 
-        assertThat(this.access.rejection(request)).isEqualTo(new DevUiAccess.Rejection(DevUiAccess.Rejection.Kind.HOST, "null"));
+        assertThat(access.rejection(request)).isEqualTo(new DevUiAccess.Rejection(DevUiAccess.Rejection.Kind.HOST, "null"));
     }
 
     @Test
     void requestWithoutOriginIsAccepted() {
-        assertThat(this.access.accepts(request("localhost", 8080))).isTrue();
+        assertThat(access.accepts(request("localhost", 8080))).isTrue();
     }
 
     @ParameterizedTest
@@ -59,7 +59,7 @@ class DevUiAccessTests {
         MockHttpServletRequest request = request(host, port);
         request.addHeader(HttpHeaders.ORIGIN, origin);
 
-        assertThat(this.access.accepts(request)).isTrue();
+        assertThat(access.accepts(request)).isTrue();
     }
 
     @Test
@@ -68,7 +68,7 @@ class DevUiAccessTests {
         request.setScheme("https");
         request.addHeader(HttpHeaders.ORIGIN, "https://localhost");
 
-        assertThat(this.access.accepts(request)).isTrue();
+        assertThat(access.accepts(request)).isTrue();
     }
 
     @ParameterizedTest
@@ -78,7 +78,7 @@ class DevUiAccessTests {
         MockHttpServletRequest request = request("localhost", 8080);
         request.addHeader(HttpHeaders.ORIGIN, origin);
 
-        DevUiAccess.Rejection rejection = this.access.rejection(request);
+        DevUiAccess.Rejection rejection = access.rejection(request);
 
         assertThat(rejection).isNotNull();
         assertThat(rejection).isEqualTo(new DevUiAccess.Rejection(DevUiAccess.Rejection.Kind.ORIGIN, origin));
@@ -104,7 +104,7 @@ class DevUiAccessTests {
 
         };
 
-        assertThat(this.access.rejection(forwarded)).isEqualTo(new DevUiAccess.Rejection(DevUiAccess.Rejection.Kind.ORIGIN, "https://localhost"));
+        assertThat(access.rejection(forwarded)).isEqualTo(new DevUiAccess.Rejection(DevUiAccess.Rejection.Kind.ORIGIN, "https://localhost"));
     }
 
     @ParameterizedTest
@@ -113,7 +113,7 @@ class DevUiAccessTests {
         MockHttpServletRequest request = request("localhost");
         request.addHeader(HttpHeaders.HOST, hostHeader);
 
-        assertThat(this.access.accepts(request)).isTrue();
+        assertThat(access.accepts(request)).isTrue();
     }
 
     @ParameterizedTest
@@ -128,7 +128,7 @@ class DevUiAccessTests {
             }
         };
 
-        assertThat(this.access.rejection(forwardedRequest)).isEqualTo(new DevUiAccess.Rejection(DevUiAccess.Rejection.Kind.HOST, hostHeader));
+        assertThat(access.rejection(forwardedRequest)).isEqualTo(new DevUiAccess.Rejection(DevUiAccess.Rejection.Kind.HOST, hostHeader));
     }
 
     @ParameterizedTest
@@ -137,7 +137,7 @@ class DevUiAccessTests {
         MockHttpServletRequest request = request("localhost");
         request.setRemoteAddr(remoteAddress);
 
-        assertThat(this.access.accepts(request)).isTrue();
+        assertThat(access.accepts(request)).isTrue();
     }
 
     @ParameterizedTest
@@ -146,7 +146,7 @@ class DevUiAccessTests {
         MockHttpServletRequest request = request("localhost");
         request.setRemoteAddr(remoteAddress);
 
-        DevUiAccess.Rejection rejection = this.access.rejection(request);
+        DevUiAccess.Rejection rejection = access.rejection(request);
 
         assertThat(rejection).isNotNull();
         assertThat(rejection).isEqualTo(new DevUiAccess.Rejection(DevUiAccess.Rejection.Kind.CLIENT, remoteAddress));
@@ -167,8 +167,8 @@ class DevUiAccessTests {
 
         };
 
-        assertThat(this.access.accepts(forwarded)).isFalse();
-        assertThat(this.access.rejection(forwarded).value()).isEqualTo("192.168.1.20");
+        assertThat(access.accepts(forwarded)).isFalse();
+        assertThat(access.rejection(forwarded).value()).isEqualTo("192.168.1.20");
     }
 
     @ParameterizedTest
@@ -178,7 +178,7 @@ class DevUiAccessTests {
         request.setRemoteAddr("127.0.0.1");
         request.addHeader(header, "203.0.113.7");
 
-        DevUiAccess.Rejection rejection = this.access.rejection(request);
+        DevUiAccess.Rejection rejection = access.rejection(request);
 
         assertThat(rejection).isNotNull();
         assertThat(rejection).isEqualTo(new DevUiAccess.Rejection(DevUiAccess.Rejection.Kind.FORWARDED, header));
@@ -200,7 +200,7 @@ class DevUiAccessTests {
 
         };
 
-        assertThat(this.access.accepts(withoutForwardedHeaders)).isFalse();
+        assertThat(access.accepts(withoutForwardedHeaders)).isFalse();
     }
 
     @Test
@@ -210,7 +210,7 @@ class DevUiAccessTests {
         request.addHeader("X-Request-Id", "42");
         request.addHeader("Accept", "application/json");
 
-        assertThat(this.access.accepts(request)).isTrue();
+        assertThat(access.accepts(request)).isTrue();
     }
 
     @ParameterizedTest
@@ -220,7 +220,7 @@ class DevUiAccessTests {
         request.setRemoteAddr("127.0.0.1");
         request.setLocalAddr(localAddress);
 
-        DevUiAccess.Rejection rejection = this.access.rejection(request);
+        DevUiAccess.Rejection rejection = access.rejection(request);
 
         assertThat(rejection).isEqualTo(new DevUiAccess.Rejection(DevUiAccess.Rejection.Kind.CLIENT, "unknown"));
     }
@@ -232,7 +232,7 @@ class DevUiAccessTests {
         request.setLocalAddr("192.168.1.10");
         request.addHeader("X-Forwarded-For", "127.0.0.1");
 
-        assertThat(this.access.rejection(request)).isEqualTo(new DevUiAccess.Rejection(DevUiAccess.Rejection.Kind.CLIENT, "unknown"));
+        assertThat(access.rejection(request)).isEqualTo(new DevUiAccess.Rejection(DevUiAccess.Rejection.Kind.CLIENT, "unknown"));
     }
 
     @Test
@@ -249,7 +249,7 @@ class DevUiAccessTests {
 
         };
 
-        assertThat(this.access.accepts(forwarded)).isFalse();
+        assertThat(access.accepts(forwarded)).isFalse();
     }
 
     @ParameterizedTest
@@ -259,7 +259,7 @@ class DevUiAccessTests {
         request.setRemoteAddr(address);
         request.setLocalAddr(address);
 
-        assertThat(this.access.accepts(request)).isTrue();
+        assertThat(access.accepts(request)).isTrue();
     }
 
     @Test
@@ -282,7 +282,7 @@ class DevUiAccessTests {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/a/dev/api/actions/restart");
         request.addHeader("Arconia-Dev-UI", "1");
 
-        assertThat(this.access.writeRejection(request)).isNull();
+        assertThat(access.writeRejection(request)).isNull();
     }
 
     @Test
@@ -290,7 +290,7 @@ class DevUiAccessTests {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/a/dev/api/actions/restart");
         request.addHeader(HttpHeaders.ORIGIN, "http://localhost:8080");
 
-        assertThat(this.access.writeRejection(request))
+        assertThat(access.writeRejection(request))
                 .isEqualTo(new DevUiAccess.Rejection(DevUiAccess.Rejection.Kind.WRITE, "POST"));
     }
 

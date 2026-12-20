@@ -169,7 +169,7 @@ public sealed interface TableCell {
 
         @Override
         public String text() {
-            return this.selected;
+            return selected;
         }
 
     }
@@ -186,7 +186,7 @@ public sealed interface TableCell {
 
         @Override
         public String text() {
-            return this.label;
+            return label;
         }
 
     }
@@ -202,7 +202,7 @@ public sealed interface TableCell {
 
         @Override
         public String text() {
-            return this.status.text();
+            return status.text();
         }
 
     }

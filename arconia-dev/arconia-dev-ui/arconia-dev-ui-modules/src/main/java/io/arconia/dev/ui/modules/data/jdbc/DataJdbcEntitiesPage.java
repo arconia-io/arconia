@@ -51,7 +51,7 @@ final class DataJdbcEntitiesPage {
     }
 
     private List<TableRow> rows() {
-        Map<Class<?>, Class<?>> repositoriesByEntity = this.repositories.byEntity();
+        Map<Class<?>, Class<?>> repositoriesByEntity = repositories.byEntity();
         Parts parts = parts();
         List<RelationalPersistentEntity<?>> entities = listed(parts);
         entities.sort(Comparator.comparing(entity -> ClassUtils.getShortName(entity.getType()), String.CASE_INSENSITIVE_ORDER));
@@ -87,7 +87,7 @@ final class DataJdbcEntitiesPage {
      */
     private Parts parts() {
         Parts parts = new Parts(new HashSet<>(), new HashSet<>());
-        for (RelationalPersistentEntity<?> entity : this.mappingContext.getPersistentEntities()) {
+        for (RelationalPersistentEntity<?> entity : mappingContext.getPersistentEntities()) {
             entity.doWithAll(property -> {
                 if (property.isEmbedded()) {
                     parts.embedded().add(property.getActualType());
@@ -106,7 +106,7 @@ final class DataJdbcEntitiesPage {
      */
     private List<RelationalPersistentEntity<?>> listed(Parts parts) {
         List<RelationalPersistentEntity<?>> listed = new ArrayList<>();
-        for (RelationalPersistentEntity<?> entity : this.mappingContext.getPersistentEntities()) {
+        for (RelationalPersistentEntity<?> entity : mappingContext.getPersistentEntities()) {
             Class<?> type = entity.getType();
             if (!parts.embedded().contains(type) || parts.referenced().contains(type) || entity.getIdProperty() != null) {
                 listed.add(entity);

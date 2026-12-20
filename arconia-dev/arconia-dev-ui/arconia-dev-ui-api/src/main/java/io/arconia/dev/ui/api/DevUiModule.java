@@ -309,7 +309,7 @@ public final class DevUiModule {
          * @param type a class of the library, used to find its version
          */
         public Builder library(String name, Class<?> type) {
-            this.libraries.add(new Library(name, type));
+            libraries.add(new Library(name, type));
             return this;
         }
 
@@ -348,7 +348,7 @@ public final class DevUiModule {
          * among the pages of the module, and the page cannot have a section.
          */
         public Builder page(DevUiPage page) {
-            this.pages.add(new ModulePage(page, null));
+            pages.add(new ModulePage(page, null));
             return this;
         }
 
@@ -359,7 +359,7 @@ public final class DevUiModule {
          */
         public Builder page(DevUiPage page, Supplier<Integer> count) {
             Assert.notNull(count, "count cannot be null");
-            this.pages.add(new ModulePage(page, count));
+            pages.add(new ModulePage(page, count));
             return this;
         }
 
@@ -375,8 +375,8 @@ public final class DevUiModule {
         public Builder action(String name, Runnable action) {
             Names.validate(name, "action name");
             Assert.notNull(action, () -> "action '%s' cannot be null".formatted(name));
-            Assert.isTrue(!this.actions.containsKey(name), () -> "action '%s' is already declared".formatted(name));
-            this.actions.put(name, action);
+            Assert.isTrue(!actions.containsKey(name), () -> "action '%s' is already declared".formatted(name));
+            actions.put(name, action);
             return this;
         }
 

@@ -27,7 +27,7 @@ class DevUiModulesTests {
     @Test
     void modulesComeByOrderAndThenByTitle() {
         DevUiModules modules = new DevUiModules(List.of(module("flyway", "Flyway").build(), module("cache", "cache").build(),
-                module("spring-boot", "Spring Boot").order(-100).build()), this.icons);
+                module("spring-boot", "Spring Boot").order(-100).build()), icons);
 
         assertThat(modules.isEmpty()).isFalse();
         assertThat(modules.all()).extracting(DevUiModule::getId).containsExactly("spring-boot", "cache", "flyway");
@@ -37,7 +37,7 @@ class DevUiModulesTests {
 
     @Test
     void thereCanBeNoModules() {
-        assertThat(new DevUiModules(List.of(), this.icons).isEmpty()).isTrue();
+        assertThat(new DevUiModules(List.of(), icons).isEmpty()).isTrue();
     }
 
     @Test
@@ -45,7 +45,7 @@ class DevUiModulesTests {
         DevUiModule first = module("cache", "Cache").build();
         DevUiModule second = module("cache", "Other Cache").build();
 
-        DevUiModules modules = new DevUiModules(List.of(second, first), this.icons);
+        DevUiModules modules = new DevUiModules(List.of(second, first), icons);
 
         assertThat(modules.all()).containsExactly(first);
         assertThat(output).contains("The Dev UI module 'Other Cache' is left out because the module 'Cache' has the same identifier 'cache'");
@@ -56,7 +56,7 @@ class DevUiModulesTests {
         DevUiModule known = module("cache", "Cache").icon("database-zap").build();
         DevUiModule unknown = module("flyway", "Flyway").icon("no-such-icon").build();
 
-        DevUiModules modules = new DevUiModules(List.of(known, unknown), this.icons);
+        DevUiModules modules = new DevUiModules(List.of(known, unknown), icons);
 
         assertThat(modules.icon(known)).isEqualTo("database-zap");
         assertThat(modules.icon(unknown)).isEqualTo("package");
@@ -67,7 +67,7 @@ class DevUiModulesTests {
     void pageOfAModuleIsFoundByItsIdentifier(CapturedOutput output) {
         TablePage caches = TablePage.builder().id("caches").title("Caches").icon("no-such-icon").columns("Cache").rows(List::of).build();
         DevUiModule module = module("cache", "Cache").page(caches).build();
-        DevUiModules modules = new DevUiModules(List.of(module), this.icons);
+        DevUiModules modules = new DevUiModules(List.of(module), icons);
 
         assertThat(DevUiModules.findPage(module, "caches")).isSameAs(caches);
         assertThat(DevUiModules.findPage(module, "unknown")).isNull();
