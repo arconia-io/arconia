@@ -29,7 +29,7 @@ public class PhoenixDevServicesProperties implements DevServicesProperties {
     /**
      * Full name of the container image used in the dev service.
      */
-    private String imageName = "arizephoenix/phoenix:version-23.0-nonroot";
+    private String imageName = "arizephoenix/phoenix:version-23.2-nonroot";
 
     /**
      * Environment variables to set in the service.

@@ -33,7 +33,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @EnabledIfDockerAvailable
 class LangfuseContainerIT {
 
-    private static final DockerImageName IMAGE = DockerImageName.parse("langfuse/langfuse:4.99");
+    private static final DockerImageName IMAGE = DockerImageName.parse("langfuse/langfuse:4.101");
     private static final String POSTGRES_IMAGE = "postgres:19.0-alpine";
     private static final String CLICKHOUSE_IMAGE = "clickhouse/clickhouse-server:26.11-distroless";
     private static final String REDIS_IMAGE = "redis:8.12-alpine";
@@ -151,9 +151,9 @@ class LangfuseContainerIT {
             List<String> containerIds = containersOnNetwork(networkId);
             assertThat(containerIds).hasSize(6);
             // The worker runs the same version as Langfuse, unless its image is set explicitly.
-            // Podman reports the fully qualified name, such as docker.io/langfuse/langfuse-worker:4.99.
+            // Podman reports the fully qualified name, such as docker.io/langfuse/langfuse-worker:4.101.
             assertThat(existingContainers(containerIds)).extracting(Container::getImage)
-                    .anySatisfy(image -> assertThat(image).endsWith("langfuse/langfuse-worker:4.99"));
+                    .anySatisfy(image -> assertThat(image).endsWith("langfuse/langfuse-worker:4.101"));
 
             container.stop();
             assertThat(existingContainers(containerIds)).isEmpty();
@@ -186,8 +186,8 @@ class LangfuseContainerIT {
 
     @Test
     void containerAcceptsTheImageFromTheLangfuseRegistry() {
-        try (var container = new LangfuseContainer("docker.langfuse.com/langfuse/langfuse:4.99")) {
-            assertThat(container.getDockerImageName()).isEqualTo("docker.langfuse.com/langfuse/langfuse:4.99");
+        try (var container = new LangfuseContainer("docker.langfuse.com/langfuse/langfuse:4.101")) {
+            assertThat(container.getDockerImageName()).isEqualTo("docker.langfuse.com/langfuse/langfuse:4.101");
         }
     }
 

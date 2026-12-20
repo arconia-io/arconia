@@ -29,7 +29,7 @@ public class ElasticsearchDevServicesProperties implements DevServicesProperties
     /**
      * Full name of the container image used in the dev service.
      */
-    private String imageName = "elasticsearch:9.5.7";
+    private String imageName = "elasticsearch:9.6.0";
 
     /**
      * Environment variables to set in the service.

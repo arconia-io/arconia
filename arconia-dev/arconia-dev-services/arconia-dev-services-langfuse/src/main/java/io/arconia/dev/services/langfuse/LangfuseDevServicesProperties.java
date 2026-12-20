@@ -30,7 +30,7 @@ public class LangfuseDevServicesProperties implements DevServicesProperties {
     /**
      * Full name of the container image used in the dev service.
      */
-    private String imageName = "langfuse/langfuse:4.99";
+    private String imageName = "langfuse/langfuse:4.101";
 
     /**
      * Full name of the container image used for the Langfuse worker. By default, the image used in the dev service
