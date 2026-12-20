@@ -3,8 +3,6 @@ package io.arconia.multitenancy.core.context;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Provides access to the current tenant identifier via a {@link ScopedValue}.
  *
@@ -21,7 +19,6 @@ import io.arconia.core.annotations.Incubating;
  * <p>
  * The binding is automatically removed when the scope exits.
  */
-@Incubating
 public final class TenantContext {
 
     private static final ScopedValue<String> TENANT_IDENTIFIER = ScopedValue.newInstance();

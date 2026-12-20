@@ -6,12 +6,9 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A page of the Dev UI that shows a set of cards.
  */
-@Incubating
 public final class CardsPage implements DevUiPage {
 
     private static final String DEFAULT_ICON = "layout-grid";

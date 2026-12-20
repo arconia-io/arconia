@@ -22,7 +22,6 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.ai.provider.AiProviderOptions;
 import io.arconia.observation.ai.provider.AiProviderUsage;
 import io.arconia.observation.ai.provider.OpenAiProviderOptions;
@@ -38,7 +37,6 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
  *
  * @see <a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">OpenTelemetry Semantic Conventions for Generative AI</a>
  */
-@Incubating
 public class OpenTelemetryChatModelObservationConvention extends DefaultChatModelObservationConvention {
 
     private final JsonHelper jsonHelper = new JsonHelper();

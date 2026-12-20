@@ -14,9 +14,12 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 
+import io.arconia.core.annotations.Incubating;
 import io.arconia.core.annotations.Internal;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 
 /**
  * Rules about what is part of the API.
@@ -28,6 +31,30 @@ final class ApiStabilityRules {
             .that(arePartOfTheApi())
             .should(notExposeInternalTypes())
             .because("applications must not use internal types (ADR 1)");
+
+    /**
+     * Each entry is a stable module, or a group of them. Add the ones that become stable.
+     */
+    private static final String[] STABLE_MODULES = {
+            "io.arconia.core..",
+            "io.arconia.data..",
+            "io.arconia.dev.services..",
+            "io.arconia.testcontainers.."
+    };
+
+    @ArchTest
+    static final ArchRule incubatingModulesHaveNoIncubatingTypes = noClasses()
+            .that().resideOutsideOfPackages(STABLE_MODULES)
+            .should().beAnnotatedWith(Incubating.class)
+            .because("everything is incubating in an incubating module, and the marker is for the exceptions "
+                    + "in a stable one (ADR 1)");
+
+    @ArchTest
+    static final ArchRule incubatingModulesHaveNoIncubatingMethods = noMethods()
+            .that().areDeclaredInClassesThat().resideOutsideOfPackages(STABLE_MODULES)
+            .should().beAnnotatedWith(Incubating.class)
+            .because("everything is incubating in an incubating module, and the marker is for the exceptions "
+                    + "in a stable one (ADR 1)");
 
     private ApiStabilityRules() {}
 

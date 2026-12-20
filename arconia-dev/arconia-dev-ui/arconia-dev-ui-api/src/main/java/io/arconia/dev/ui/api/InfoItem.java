@@ -8,8 +8,6 @@ import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A piece of information with a label and one or more values.
  * <p>
@@ -19,7 +17,6 @@ import io.arconia.core.annotations.Incubating;
  * A {@code null} value is left out, so that an item built from the state of the application
  * doesn't have to check for it. An item without any value is shown with a dash.
  */
-@Incubating
 public final class InfoItem implements CardItem {
 
     private final String label;

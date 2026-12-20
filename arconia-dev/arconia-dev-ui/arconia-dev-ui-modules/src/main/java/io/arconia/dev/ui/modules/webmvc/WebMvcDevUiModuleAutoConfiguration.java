@@ -13,7 +13,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.DispatcherServlet;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.core.bootstrap.autoconfigure.ConditionalOnDevMode;
 import io.arconia.dev.ui.api.DevUiModule;
 
@@ -25,7 +24,6 @@ import io.arconia.dev.ui.api.DevUiModule;
 @ConditionalOnWebApplication(type = Type.SERVLET)
 @ConditionalOnClass({ DispatcherServlet.class, DispatcherServletsMappingDescriptionProvider.class, MappingDescriptionProvider.class })
 @ConditionalOnBean(DispatcherServlet.class)
-@Incubating
 public final class WebMvcDevUiModuleAutoConfiguration {
 
     @Bean

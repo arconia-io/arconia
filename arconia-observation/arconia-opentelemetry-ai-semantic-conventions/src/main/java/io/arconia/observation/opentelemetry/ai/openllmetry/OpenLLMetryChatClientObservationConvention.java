@@ -10,7 +10,6 @@ import org.springframework.ai.chat.client.observation.ChatClientObservationConte
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.util.CollectionUtils;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryChatClientObservationConvention;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiContent;
@@ -21,7 +20,6 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConversations;
  *
  * @see <a href="https://github.com/traceloop/openllmetry">OpenLLMetry</a>
  */
-@Incubating
 public final class OpenLLMetryChatClientObservationConvention extends OpenTelemetryChatClientObservationConvention {
 
     /**

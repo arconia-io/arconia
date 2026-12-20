@@ -7,7 +7,6 @@ import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.util.ClassUtils;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.core.bootstrap.autoconfigure.ConditionalOnDevMode;
 import io.arconia.dev.ui.api.DevUiModule;
 
@@ -17,7 +16,6 @@ import io.arconia.dev.ui.api.DevUiModule;
 @AutoConfiguration(afterName = CacheDevUiModuleAutoConfiguration.SPRING_BOOT_CACHE)
 @ConditionalOnDevMode
 @ConditionalOnBean(CacheManager.class)
-@Incubating
 public final class CacheDevUiModuleAutoConfiguration {
 
     static final String SPRING_BOOT_CACHE = "org.springframework.boot.cache.autoconfigure.CacheAutoConfiguration";

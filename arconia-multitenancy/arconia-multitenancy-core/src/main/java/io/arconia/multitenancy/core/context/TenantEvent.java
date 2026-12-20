@@ -3,8 +3,6 @@ package io.arconia.multitenancy.core.context;
 import org.springframework.context.ApplicationEvent;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Abstract superclass for all tenant-related events.
  *
@@ -13,7 +11,6 @@ import io.arconia.core.annotations.Incubating;
  * extend {@link ApplicationEvent} directly, since nothing in the framework dispatches on
  * this type.
  */
-@Incubating
 public abstract sealed class TenantEvent extends ApplicationEvent permits TenantContextAttachedEvent, TenantContextClosedEvent {
 
     private final String tenantIdentifier;

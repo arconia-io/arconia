@@ -10,7 +10,6 @@ import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
 import org.springframework.ai.chat.observation.ChatModelObservationContext;
 
 import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryChatModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiContent;
@@ -21,7 +20,6 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
  *
  * @see <a href="https://github.com/openlit/openlit">OpenLIT</a>
  */
-@Incubating
 public final class OpenLitChatModelObservationConvention extends OpenTelemetryChatModelObservationConvention {
 
     public OpenLitChatModelObservationConvention(OpenTelemetryAiConventionsProperties properties) {

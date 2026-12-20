@@ -8,8 +8,6 @@ import io.opentelemetry.sdk.resources.ResourceBuilder;
 import org.springframework.boot.info.ProcessInfo;
 import org.springframework.util.StringUtils;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A {@link ResourceContributor} that contributes attributes about the Java process,
  * following the OpenTelemetry Semantic Conventions.
@@ -25,7 +23,6 @@ import io.arconia.core.annotations.Incubating;
  *
  * @see <a href="https://opentelemetry.io/docs/specs/semconv/resource/process/#process">Resource Process Semantic Conventions</a>
  */
-@Incubating
 public final class ProcessResourceContributor implements ResourceContributor {
 
     // These semantic conventions are experimental, so we define them explicitly to be able to ensure backward

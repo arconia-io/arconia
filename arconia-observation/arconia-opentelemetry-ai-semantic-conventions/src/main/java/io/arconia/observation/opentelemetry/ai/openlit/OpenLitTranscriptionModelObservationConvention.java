@@ -6,7 +6,6 @@ import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
 
 import org.springframework.ai.audio.transcription.observation.TranscriptionModelObservationContext;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryTranscriptionModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
@@ -17,7 +16,6 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
  *
  * @see <a href="https://github.com/openlit/openlit">OpenLIT</a>
  */
-@Incubating
 public final class OpenLitTranscriptionModelObservationConvention extends OpenTelemetryTranscriptionModelObservationConvention {
 
     public OpenLitTranscriptionModelObservationConvention(OpenTelemetryAiConventionsProperties properties) {

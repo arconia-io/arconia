@@ -1,11 +1,8 @@
 package io.arconia.multitenancy.core.resolution;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Thrown when tenant verification fails.
  */
-@Incubating
 public class TenantVerificationException extends IllegalStateException {
 
     public TenantVerificationException() {

@@ -2,13 +2,10 @@ package io.arconia.dev.ui.api;
 
 import org.jspecify.annotations.Nullable;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A page of the Dev UI. A library contributes a page by declaring a bean
  * of one of the permitted types.
  */
-@Incubating
 public sealed interface DevUiPage permits CardsPage, TablePage {
 
     /**

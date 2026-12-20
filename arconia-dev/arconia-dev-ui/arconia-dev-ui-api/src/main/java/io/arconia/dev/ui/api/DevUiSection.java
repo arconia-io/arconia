@@ -1,14 +1,11 @@
 package io.arconia.dev.ui.api;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A section of the Dev UI navigation, which groups the pages about one subject under a title. A
  * page declares which section it belongs to, and a page without a section is listed on its own.
  * <p>
  * Only the sections defined here are available.
  */
-@Incubating
 public final class DevUiSection {
 
     /**

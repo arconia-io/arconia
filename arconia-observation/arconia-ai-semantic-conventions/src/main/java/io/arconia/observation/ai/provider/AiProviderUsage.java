@@ -11,8 +11,6 @@ import org.springframework.ai.chat.metadata.EmptyUsage;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.util.ClassUtils;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Reads the token usage that the semantic conventions define for every provider, but that the generic Spring AI usage
  * doesn't have, from the usage reported by the provider that handled the request.
@@ -32,7 +30,6 @@ import io.arconia.core.annotations.Incubating;
  * The Spring AI modules of the providers are optional: the usage of a provider is read only when its module is on the
  * classpath, and the generic usage is used otherwise.
  */
-@Incubating
 public final class AiProviderUsage {
 
     private static final List<ProviderUsageReader> READERS = readers();

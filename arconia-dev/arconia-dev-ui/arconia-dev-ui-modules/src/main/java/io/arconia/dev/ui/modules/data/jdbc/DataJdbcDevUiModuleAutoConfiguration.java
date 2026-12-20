@@ -8,7 +8,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.data.jdbc.core.mapping.JdbcMappingContext;
 import org.springframework.data.jdbc.repository.support.JdbcRepositoryFactoryBean;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.core.bootstrap.autoconfigure.ConditionalOnDevMode;
 import io.arconia.dev.ui.api.DevUiModule;
 import io.arconia.dev.ui.modules.data.commons.RepositoriesPage;
@@ -20,7 +19,6 @@ import io.arconia.dev.ui.modules.data.commons.RepositoriesPage;
 @ConditionalOnDevMode
 @ConditionalOnClass(JdbcMappingContext.class)
 @ConditionalOnSingleCandidate(JdbcMappingContext.class)
-@Incubating
 public final class DataJdbcDevUiModuleAutoConfiguration {
 
     @Bean

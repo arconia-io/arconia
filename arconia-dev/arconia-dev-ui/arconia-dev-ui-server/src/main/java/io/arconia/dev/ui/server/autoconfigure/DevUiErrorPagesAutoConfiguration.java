@@ -12,7 +12,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.servlet.DispatcherServlet;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.core.bootstrap.autoconfigure.ConditionalOnDevMode;
 import io.arconia.dev.ui.server.error.DevUiErrorViewResolver;
 import io.arconia.dev.ui.server.web.DevUiAccess;
@@ -26,7 +25,6 @@ import io.arconia.dev.ui.server.web.DevUiAccess;
 @ConditionalOnClass({ DispatcherServlet.class, ErrorViewResolver.class })
 @ConditionalOnBean(DevUiAccess.class)
 @ConditionalOnBooleanProperty(prefix = DevUiProperties.CONFIG_PREFIX, name = "error-pages.enabled", matchIfMissing = true)
-@Incubating
 public final class DevUiErrorPagesAutoConfiguration {
 
     @Bean

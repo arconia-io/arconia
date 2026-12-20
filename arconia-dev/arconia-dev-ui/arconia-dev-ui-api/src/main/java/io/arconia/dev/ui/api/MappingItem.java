@@ -7,8 +7,6 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * An item of a card that shows a few mappings, such as the ports of a container and the ports
  * of the local machine they are published to. Each mapping is shown on its own line: the
@@ -17,7 +15,6 @@ import io.arconia.core.annotations.Incubating;
  * there are more mappings than the item shows at first, the rest are shown when the developer
  * asks for them.
  */
-@Incubating
 public final class MappingItem implements CardItem {
 
     private final String label;

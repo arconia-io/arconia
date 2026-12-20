@@ -3,13 +3,11 @@ package io.arconia.observation.opentelemetry.autoconfigure;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.NestedConfigurationProperty;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.http.OpenTelemetryHttpOptions;
 
 /**
  * Configuration properties for the OpenTelemetry Semantic Conventions.
  */
-@Incubating
 @ConfigurationProperties(prefix = OpenTelemetryConventionsProperties.CONFIG_PREFIX)
 public class OpenTelemetryConventionsProperties {
 

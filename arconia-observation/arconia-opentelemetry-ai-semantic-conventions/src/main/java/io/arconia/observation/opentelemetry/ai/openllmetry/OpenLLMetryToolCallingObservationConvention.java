@@ -5,7 +5,6 @@ import io.micrometer.common.KeyValues;
 
 import org.springframework.ai.tool.observation.ToolCallingObservationContext;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryToolCallingObservationConvention;
 
@@ -14,7 +13,6 @@ import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryToolCa
  *
  * @see <a href="https://github.com/traceloop/openllmetry">OpenLLMetry</a>
  */
-@Incubating
 public final class OpenLLMetryToolCallingObservationConvention extends OpenTelemetryToolCallingObservationConvention {
 
     public OpenLLMetryToolCallingObservationConvention(OpenTelemetryAiConventionsProperties properties) {

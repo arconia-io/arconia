@@ -2,8 +2,6 @@ package io.arconia.dev.ui.api;
 
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * The status of the subject of a {@link Card}, as a word or two with a level, such as "Running"
  * for a container that works as expected.
@@ -13,7 +11,6 @@ import io.arconia.core.annotations.Incubating;
  * @param text the status in a word or two (e.g. {@code Running})
  * @param level the meaning of the status, which decides how it is shown
  */
-@Incubating
 public record Status(String text, StatusLevel level) {
 
     public Status {

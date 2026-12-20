@@ -38,8 +38,6 @@ import org.springframework.ai.util.JsonHelper;
 import org.springframework.util.MimeTypeUtils;
 import org.springframework.util.StringUtils;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Convention for the calls to decision models, recorded as {@code DECISION} spans following the OpenInference
  * specification. The input and the questions are recorded as JSON in {@code input.value}, and the answers with
@@ -48,7 +46,6 @@ import io.arconia.core.annotations.Incubating;
  *
  * @see <a href="https://github.com/Arize-ai/openinference/blob/main/spec/spans/decision.md">OpenInference: Decision Spans</a>
  */
-@Incubating
 public final class OpenInferenceDecisionModelObservationConvention extends DefaultDecisionModelObservationConvention {
 
     private final JsonHelper jsonHelper = new JsonHelper();

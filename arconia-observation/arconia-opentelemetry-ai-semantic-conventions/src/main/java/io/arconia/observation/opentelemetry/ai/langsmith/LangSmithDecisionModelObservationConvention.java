@@ -5,7 +5,6 @@ import io.micrometer.common.KeyValues;
 
 import org.springframework.ai.decision.observation.DecisionModelObservationContext;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryDecisionModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
 
@@ -14,7 +13,6 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
  *
  * @see <a href="https://docs.langchain.com/langsmith/trace-with-opentelemetry">LangSmith</a>
  */
-@Incubating
 public final class LangSmithDecisionModelObservationConvention extends OpenTelemetryDecisionModelObservationConvention {
 
     // LOW CARDINALITY

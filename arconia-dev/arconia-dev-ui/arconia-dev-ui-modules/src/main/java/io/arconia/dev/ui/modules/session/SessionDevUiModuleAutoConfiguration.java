@@ -8,7 +8,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.session.Session;
 import org.springframework.session.SessionRepository;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.core.bootstrap.autoconfigure.ConditionalOnDevMode;
 import io.arconia.dev.ui.api.DevUiModule;
 
@@ -21,7 +20,6 @@ import io.arconia.dev.ui.api.DevUiModule;
 @ConditionalOnDevMode
 @ConditionalOnClass({ Session.class, SessionRepository.class })
 @ConditionalOnBean(SessionRepository.class)
-@Incubating
 public final class SessionDevUiModuleAutoConfiguration {
 
     @Bean

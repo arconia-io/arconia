@@ -5,13 +5,10 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * An item of a {@link Card} that links to a page outside the Dev UI,
  * such as the console of a service or an endpoint of the application.
  */
-@Incubating
 public final class LinkItem implements CardItem {
 
     private final String label;

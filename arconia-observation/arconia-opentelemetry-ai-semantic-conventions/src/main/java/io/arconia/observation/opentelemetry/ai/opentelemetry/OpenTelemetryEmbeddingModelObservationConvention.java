@@ -12,12 +12,10 @@ import org.springframework.ai.embedding.EmbeddingOptions;
 import org.springframework.ai.embedding.observation.DefaultEmbeddingModelObservationConvention;
 import org.springframework.ai.embedding.observation.EmbeddingModelObservationContext;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.ai.provider.AiProviderOptions;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
 
-@Incubating
 public class OpenTelemetryEmbeddingModelObservationConvention extends DefaultEmbeddingModelObservationConvention {
 
     @Override

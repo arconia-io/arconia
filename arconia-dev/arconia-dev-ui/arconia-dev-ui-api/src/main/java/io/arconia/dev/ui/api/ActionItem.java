@@ -5,14 +5,11 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * An item of a card that the developer clicks to run an action, such as clearing the caches of
  * the application. Only the card of a {@link DevUiModule} can have one. It refers by name to an
  * action declared by that module.
  */
-@Incubating
 public final class ActionItem implements CardItem {
 
     private final String label;

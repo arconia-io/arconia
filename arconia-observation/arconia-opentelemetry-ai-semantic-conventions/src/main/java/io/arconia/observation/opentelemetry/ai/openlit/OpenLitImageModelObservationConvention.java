@@ -7,7 +7,6 @@ import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
 import org.springframework.ai.image.observation.ImageModelObservationContext;
 import org.springframework.util.StringUtils;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryImageModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
@@ -17,7 +16,6 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
  *
  * @see <a href="https://github.com/openlit/openlit">OpenLIT</a>
  */
-@Incubating
 public final class OpenLitImageModelObservationConvention extends OpenTelemetryImageModelObservationConvention {
 
     public OpenLitImageModelObservationConvention(OpenTelemetryAiConventionsProperties properties) {

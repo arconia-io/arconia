@@ -8,14 +8,11 @@ import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * An implementation of {@link TenantDetailsService} backed by a fixed list of tenants
  * held in memory, for example bound from application properties.
  * Identifiers must be unique.
  */
-@Incubating
 public final class InMemoryTenantDetailsService implements TenantDetailsService {
 
     private final List<? extends TenantDetails> tenants;

@@ -6,7 +6,6 @@ import org.slf4j.MDC;
 import org.springframework.context.event.EventListener;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.multitenancy.core.context.TenantContextAttachedEvent;
 import io.arconia.multitenancy.core.context.TenantContextClosedEvent;
 
@@ -17,7 +16,6 @@ import io.arconia.multitenancy.core.context.TenantContextClosedEvent;
  * context is bound to. An asynchronous {@code ApplicationEventMulticaster} would apply
  * the MDC value to the wrong thread.
  */
-@Incubating
 public final class MdcTenantEventListener {
 
     private static final Logger logger = LoggerFactory.getLogger(MdcTenantEventListener.class);

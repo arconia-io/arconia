@@ -10,7 +10,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.util.ClassUtils;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.core.bootstrap.autoconfigure.ConditionalOnDevMode;
 import io.arconia.dev.ui.api.DevUiModule;
 
@@ -21,7 +20,6 @@ import io.arconia.dev.ui.api.DevUiModule;
 @ConditionalOnDevMode
 @ConditionalOnClass({ EntityManagerFactory.class, LocalContainerEntityManagerFactoryBean.class })
 @ConditionalOnBean(EntityManagerFactory.class)
-@Incubating
 public final class JpaDevUiModuleAutoConfiguration {
 
     @Bean

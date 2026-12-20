@@ -11,7 +11,6 @@ import org.springframework.ai.decision.DecisionOptions;
 import org.springframework.ai.decision.observation.DecisionModelObservationContext;
 import org.springframework.ai.decision.observation.DefaultDecisionModelObservationConvention;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.ai.provider.AiProviderUsage;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
@@ -22,7 +21,6 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
  * {@code decision} name of Spring AI, like image generation keeps {@code image}. The questions and answers aren't
  * captured: they don't fit the message format of the conventions.
  */
-@Incubating
 public class OpenTelemetryDecisionModelObservationConvention extends DefaultDecisionModelObservationConvention {
 
     @Override

@@ -5,7 +5,6 @@ import io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes;
 
 import org.springframework.ai.decision.observation.DecisionModelObservationContext;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryDecisionModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
 
@@ -15,7 +14,6 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
  *
  * @see <a href="https://github.com/openlit/openlit">OpenLIT</a>
  */
-@Incubating
 public final class OpenLitDecisionModelObservationConvention extends OpenTelemetryDecisionModelObservationConvention {
 
     @Override

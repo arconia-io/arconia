@@ -14,8 +14,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.info.OsInfo;
 import org.springframework.util.StringUtils;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A {@link ResourceContributor} that contributes attributes about the host the application is running on,
  * following the OpenTelemetry Semantic Conventions.
@@ -28,7 +26,6 @@ import io.arconia.core.annotations.Incubating;
  *
  * @see <a href="https://opentelemetry.io/docs/specs/semconv/resource/host/">Resource Host Semantic Conventions</a>
  */
-@Incubating
 public final class HostResourceContributor implements ResourceContributor {
 
     private static final Logger logger = LoggerFactory.getLogger(HostResourceContributor.class);

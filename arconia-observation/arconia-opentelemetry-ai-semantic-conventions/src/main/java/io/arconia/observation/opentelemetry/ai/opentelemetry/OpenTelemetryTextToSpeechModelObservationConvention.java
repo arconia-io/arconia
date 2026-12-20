@@ -13,7 +13,6 @@ import org.springframework.ai.util.JsonHelper;
 import org.springframework.util.StringUtils;
 
 import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiContent;
@@ -30,7 +29,6 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
  * The conventions define the content events for inference operations only, so it isn't recorded when the content
  * goes to span events or log events.
  */
-@Incubating
 public class OpenTelemetryTextToSpeechModelObservationConvention extends DefaultTextToSpeechModelObservationConvention {
 
     private final JsonHelper jsonHelper = new JsonHelper();

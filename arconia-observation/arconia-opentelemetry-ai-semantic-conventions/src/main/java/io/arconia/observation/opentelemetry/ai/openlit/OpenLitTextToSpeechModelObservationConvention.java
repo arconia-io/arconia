@@ -8,7 +8,6 @@ import org.springframework.ai.audio.tts.TextToSpeechOptions;
 import org.springframework.ai.audio.tts.observation.TextToSpeechModelObservationContext;
 import org.springframework.util.StringUtils;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryTextToSpeechModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
@@ -20,7 +19,6 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
  *
  * @see <a href="https://github.com/openlit/openlit">OpenLIT</a>
  */
-@Incubating
 public final class OpenLitTextToSpeechModelObservationConvention extends OpenTelemetryTextToSpeechModelObservationConvention {
 
     public OpenLitTextToSpeechModelObservationConvention(OpenTelemetryAiConventionsProperties properties) {

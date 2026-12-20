@@ -15,14 +15,12 @@ import org.springframework.ai.util.JsonHelper;
 import org.springframework.util.CollectionUtils;
 
 import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiContent;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
 
-@Incubating
 public class OpenTelemetryImageModelObservationConvention extends DefaultImageModelObservationConvention {
 
     private final JsonHelper jsonHelper = new JsonHelper();

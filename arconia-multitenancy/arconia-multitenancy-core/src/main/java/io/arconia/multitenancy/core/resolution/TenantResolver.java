@@ -2,8 +2,6 @@ package io.arconia.multitenancy.core.resolution;
 
 import org.jspecify.annotations.Nullable;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Strategy used to resolve the current tenant from a given source context.
  * <p>
@@ -21,7 +19,6 @@ import io.arconia.core.annotations.Incubating;
  * Exception messages may be logged and returned to the caller, so they should describe
  * the rule that was violated rather than embed the raw source value.
  */
-@Incubating
 @FunctionalInterface
 public interface TenantResolver<T> {
 

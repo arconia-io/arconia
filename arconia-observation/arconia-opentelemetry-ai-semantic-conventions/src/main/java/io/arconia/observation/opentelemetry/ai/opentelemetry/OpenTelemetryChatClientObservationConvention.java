@@ -16,7 +16,6 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiContent;
@@ -29,7 +28,6 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConversations;
  *
  * @see <a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/">OpenTelemetry Semantic Conventions for GenAI Agent Spans</a>
  */
-@Incubating
 public class OpenTelemetryChatClientObservationConvention extends DefaultChatClientObservationConvention {
 
     private final JsonHelper jsonHelper = new JsonHelper();

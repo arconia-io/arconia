@@ -2,12 +2,9 @@ package io.arconia.multitenancy.core.resolution;
 
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Strategy to use a fixed value as the current tenant, regardless of the source context.
  */
-@Incubating
 public final class FixedTenantResolver implements TenantResolver<Object> {
 
     private static final String DEFAULT_FIXED_TENANT_IDENTIFIER = "default";

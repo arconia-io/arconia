@@ -9,7 +9,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 
 import io.arconia.core.ArconiaDocumentation;
-import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.ui.api.DevUiModule;
 import io.arconia.docling.autoconfigure.DoclingAutoConfiguration;
 import io.arconia.docling.autoconfigure.DoclingServeConnectionDetails;
@@ -20,7 +19,6 @@ import io.arconia.docling.autoconfigure.DoclingServeConnectionDetails;
 @AutoConfiguration(after = DoclingAutoConfiguration.class)
 @ConditionalOnClass(DevUiModule.class)
 @ConditionalOnBean(DoclingServeConnectionDetails.class)
-@Incubating
 public final class DoclingDevUiAutoConfiguration {
 
     @Bean

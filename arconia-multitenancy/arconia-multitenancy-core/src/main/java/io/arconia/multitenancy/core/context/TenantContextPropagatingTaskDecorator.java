@@ -5,8 +5,6 @@ import org.slf4j.MDC;
 import org.springframework.core.task.TaskDecorator;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A {@link TaskDecorator} that propagates the tenant context to the thread running a
  * task.
@@ -16,7 +14,6 @@ import io.arconia.core.annotations.Incubating;
  * {@link MDC} for the duration of the task, and the previous value is restored
  * afterwards. A task submitted with no tenant bound runs unchanged.
  */
-@Incubating
 public final class TenantContextPropagatingTaskDecorator implements TaskDecorator {
 
     @Nullable

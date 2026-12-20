@@ -1,7 +1,5 @@
 package io.arconia.dev.ui.api;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * An action the developer can run on a row of a {@link TablePage}, such as changing the level
  * of a logger. A page declares its actions by name, and the cells of its rows refer to them.
@@ -15,7 +13,6 @@ import io.arconia.core.annotations.Incubating;
  * message for the developer when it cannot accept them. Any other exception is reported as a
  * failure of the action.
  */
-@Incubating
 @FunctionalInterface
 public interface RowAction {
 

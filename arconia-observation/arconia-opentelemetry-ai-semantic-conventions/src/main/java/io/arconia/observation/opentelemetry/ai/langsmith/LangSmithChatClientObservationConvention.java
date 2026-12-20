@@ -10,7 +10,6 @@ import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.util.CollectionUtils;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryChatClientObservationConvention;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
@@ -21,7 +20,6 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConversations;
  *
  * @see <a href="https://docs.langchain.com/langsmith/trace-with-opentelemetry">LangSmith</a>
  */
-@Incubating
 public final class LangSmithChatClientObservationConvention extends OpenTelemetryChatClientObservationConvention {
 
     public LangSmithChatClientObservationConvention(OpenTelemetryAiConventionsProperties properties) {

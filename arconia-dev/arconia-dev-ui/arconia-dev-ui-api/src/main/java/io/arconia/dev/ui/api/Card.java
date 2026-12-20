@@ -8,13 +8,10 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A card on a {@link CardsPage}, describing one thing with a title
  * and a list of items.
  */
-@Incubating
 public final class Card {
 
     private final String id;

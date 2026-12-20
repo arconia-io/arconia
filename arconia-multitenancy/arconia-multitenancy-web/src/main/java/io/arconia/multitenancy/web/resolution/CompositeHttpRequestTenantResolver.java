@@ -7,7 +7,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.multitenancy.core.resolution.InvalidTenantIdentifierException;
 import io.arconia.multitenancy.core.resolution.TenantResolver;
 
@@ -20,7 +19,6 @@ import io.arconia.multitenancy.core.resolution.TenantResolver;
  * {@link InvalidTenantIdentifierException} stops the chain, so that unusable input from
  * one source never falls through to a less trusted one.
  */
-@Incubating
 public final class CompositeHttpRequestTenantResolver implements HttpRequestTenantResolver {
 
     private final List<TenantResolver<? super HttpServletRequest>> resolvers;

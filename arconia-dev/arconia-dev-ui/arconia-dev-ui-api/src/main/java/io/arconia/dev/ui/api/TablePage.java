@@ -11,13 +11,10 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A page of the Dev UI that shows a table, for long lists such as the properties of an
  * application. The developer can filter the rows by the text they contain.
  */
-@Incubating
 public final class TablePage implements DevUiPage {
 
     private static final String DEFAULT_ICON = "table";

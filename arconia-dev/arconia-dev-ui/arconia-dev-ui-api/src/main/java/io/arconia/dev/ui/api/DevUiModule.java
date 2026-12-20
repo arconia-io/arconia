@@ -12,8 +12,6 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A technology the application uses, such as its caches or its database migrations, shown as a
  * card on the Modules page of the Dev UI.
@@ -27,7 +25,6 @@ import io.arconia.core.annotations.Incubating;
  * A module deserves a card when it has something to show about the running application. One
  * that only shows that a library is present is better left out.
  */
-@Incubating
 public final class DevUiModule {
 
     private static final String DEFAULT_ICON = "package";

@@ -8,7 +8,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.data.jpa.mapping.JpaMetamodelMappingContext;
 import org.springframework.data.jpa.repository.support.JpaRepositoryFactoryBean;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.core.bootstrap.autoconfigure.ConditionalOnDevMode;
 import io.arconia.dev.ui.api.DevUiModule;
 import io.arconia.dev.ui.modules.data.commons.RepositoriesPage;
@@ -21,7 +20,6 @@ import io.arconia.dev.ui.modules.jpa.JpaEntitiesPage;
 @ConditionalOnDevMode
 @ConditionalOnClass({ JpaRepositoryFactoryBean.class, JpaMetamodelMappingContext.class })
 @ConditionalOnBean(JpaMetamodelMappingContext.class)
-@Incubating
 public final class DataJpaDevUiModuleAutoConfiguration {
 
     @Bean

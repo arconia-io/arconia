@@ -2,12 +2,9 @@ package io.arconia.dev.ui.api;
 
 import java.util.function.Consumer;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A log that the Dev UI can follow, such as the output of a container.
  */
-@Incubating
 @FunctionalInterface
 public interface LogSource {
 

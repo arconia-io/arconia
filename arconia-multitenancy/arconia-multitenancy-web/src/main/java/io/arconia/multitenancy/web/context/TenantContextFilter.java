@@ -18,7 +18,6 @@ import org.springframework.web.cors.CorsUtils;
 import org.springframework.web.filter.ServerHttpObservationFilter;
 import org.springframework.web.util.WebUtils;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.multitenancy.core.context.TenantContext;
 import io.arconia.multitenancy.core.context.TenantContextAttachedEvent;
 import io.arconia.multitenancy.core.context.TenantContextClosedEvent;
@@ -43,7 +42,6 @@ import io.arconia.multitenancy.web.resolution.TenantResolutionFailureHandler;
  * no tenant context can be established, the request is handed to a
  * {@link TenantResolutionFailureHandler}.
  */
-@Incubating
 public final class TenantContextFilter extends OncePerRequestFilter implements Ordered {
 
     private static final String MISSING_TENANT_MESSAGE = "A tenant identifier must be specified for the HTTP request";

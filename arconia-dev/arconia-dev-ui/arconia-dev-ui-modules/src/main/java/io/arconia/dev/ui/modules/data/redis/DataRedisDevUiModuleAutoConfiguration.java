@@ -11,7 +11,6 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.mapping.RedisMappingContext;
 import org.springframework.data.redis.repository.support.RedisRepositoryFactoryBean;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.core.bootstrap.autoconfigure.ConditionalOnDevMode;
 import io.arconia.dev.ui.api.DevUiModule;
 import io.arconia.dev.ui.modules.data.commons.RepositoriesPage;
@@ -24,7 +23,6 @@ import io.arconia.dev.ui.modules.data.commons.RepositoriesPage;
 @ConditionalOnDevMode
 @ConditionalOnClass({ RedisConnectionFactory.class, DataRedisConnectionDetails.class })
 @ConditionalOnBean(RedisConnectionFactory.class)
-@Incubating
 public final class DataRedisDevUiModuleAutoConfiguration {
 
     @Bean

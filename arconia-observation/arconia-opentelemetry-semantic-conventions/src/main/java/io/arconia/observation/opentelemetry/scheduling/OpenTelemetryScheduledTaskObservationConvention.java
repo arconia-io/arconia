@@ -13,8 +13,6 @@ import org.springframework.scheduling.support.DefaultScheduledTaskObservationCon
 import org.springframework.scheduling.support.ScheduledTaskObservationContext;
 import org.springframework.scheduling.support.ScheduledTaskObservationDocumentation;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Convention for the observations of scheduled tasks, recording the stable {@code code.function.name}
  * attribute of the OpenTelemetry Semantic Conventions in place of the {@code code.function} and
@@ -35,7 +33,6 @@ import io.arconia.core.annotations.Incubating;
  * @see <a href="https://github.com/spring-projects/spring-framework/issues/32563">spring-framework#32563</a>
  * @see <a href="https://github.com/spring-projects/spring-framework/issues/37807">spring-framework#37807</a>
  */
-@Incubating
 public final class OpenTelemetryScheduledTaskObservationConvention extends DefaultScheduledTaskObservationConvention
         implements GlobalObservationConvention<ScheduledTaskObservationContext> {
 

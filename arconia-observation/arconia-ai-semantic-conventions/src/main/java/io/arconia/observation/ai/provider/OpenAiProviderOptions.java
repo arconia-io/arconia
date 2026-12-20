@@ -6,8 +6,6 @@ import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.responses.OpenAiResponsesChatOptions;
 import org.springframework.util.ClassUtils;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Reads the request settings that belong to OpenAI only, which the semantic conventions record under the
  * {@code openai} namespace, from the options of the OpenAI chat models. The settings that the conventions define for
@@ -22,7 +20,6 @@ import io.arconia.core.annotations.Incubating;
  * The Spring AI OpenAI module is optional: the options are read only when it's on the classpath, and nothing is read
  * otherwise.
  */
-@Incubating
 public final class OpenAiProviderOptions {
 
     /**

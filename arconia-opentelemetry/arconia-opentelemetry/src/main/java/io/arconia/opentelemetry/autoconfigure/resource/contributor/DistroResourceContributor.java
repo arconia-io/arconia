@@ -7,7 +7,6 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.util.StringUtils;
 
 import io.arconia.core.ArconiaVersion;
-import io.arconia.core.annotations.Incubating;
 
 /**
  * A {@link ResourceContributor} that contributes information about the Arconia OpenTelemetry distribution.
@@ -20,7 +19,6 @@ import io.arconia.core.annotations.Incubating;
  *
  * @see <a href="https://opentelemetry.io/docs/specs/semconv/resource/#telemetry-distribution">Resource Telemetry Distribution Semantic Conventions</a>
  */
-@Incubating
 public final class DistroResourceContributor implements ResourceContributor {
 
     public static final String DISTRO_NAME = "arconia-opentelemetry";

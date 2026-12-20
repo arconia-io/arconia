@@ -8,13 +8,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.multitenancy.core.resolution.InvalidTenantIdentifierException;
 
 /**
  * Strategy used to resolve the current tenant from a cookie in an HTTP request.
  */
-@Incubating
 public final class CookieTenantResolver implements HttpRequestTenantResolver {
 
     private static final String DEFAULT_COOKIE_NAME = "TENANT-ID";

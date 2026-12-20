@@ -1,11 +1,8 @@
 package io.arconia.observation.opentelemetry.ai;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Where to record the captured content of model calls and tool executions.
  */
-@Incubating
 public enum GenAiContentDestination {
 
     /**

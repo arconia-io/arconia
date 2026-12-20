@@ -1,7 +1,5 @@
 package io.arconia.multitenancy.core.observability;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * The cardinality of a tenant identifier key value in observations.
  *
@@ -10,7 +8,6 @@ import io.arconia.core.annotations.Incubating;
  * <li>{@link #LOW} the tenant identifier appears in both metrics and traces.
  * </ul>
  */
-@Incubating
 public enum Cardinality {
 
     /**

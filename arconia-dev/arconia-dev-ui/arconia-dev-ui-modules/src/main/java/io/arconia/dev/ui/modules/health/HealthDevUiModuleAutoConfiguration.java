@@ -10,7 +10,6 @@ import org.springframework.boot.health.registry.HealthContributorRegistry;
 import org.springframework.boot.health.registry.ReactiveHealthContributorRegistry;
 import org.springframework.context.annotation.Bean;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.core.bootstrap.autoconfigure.ConditionalOnDevMode;
 import io.arconia.dev.ui.api.DevUiModule;
 
@@ -22,7 +21,6 @@ import io.arconia.dev.ui.api.DevUiModule;
 @ConditionalOnDevMode
 @ConditionalOnClass(HealthContributorRegistry.class)
 @ConditionalOnBean(HealthContributorRegistry.class)
-@Incubating
 public final class HealthDevUiModuleAutoConfiguration {
 
     @Bean

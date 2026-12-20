@@ -40,7 +40,6 @@ import org.springframework.core.type.AnnotatedTypeMetadata;
 import org.springframework.http.server.observation.ServerRequestObservationContext;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.core.bootstrap.autoconfigure.ConditionalOnDevMode;
 import io.arconia.dev.ui.api.DevUiModule;
 import io.arconia.dev.ui.api.DevUiPage;
@@ -63,7 +62,6 @@ import io.arconia.dev.ui.server.web.DevUiServlet;
 @ConditionalOnWebApplication(type = Type.SERVLET)
 @ConditionalOnBooleanProperty(prefix = DevUiProperties.CONFIG_PREFIX, name = "enabled", matchIfMissing = true)
 @EnableConfigurationProperties(DevUiProperties.class)
-@Incubating
 public final class DevUiAutoConfiguration {
 
     private static final Logger logger = LoggerFactory.getLogger(DevUiAutoConfiguration.class);

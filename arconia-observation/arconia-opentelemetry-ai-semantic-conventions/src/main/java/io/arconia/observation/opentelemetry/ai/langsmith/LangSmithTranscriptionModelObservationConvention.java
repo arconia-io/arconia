@@ -5,7 +5,6 @@ import io.micrometer.common.KeyValues;
 
 import org.springframework.ai.audio.transcription.observation.TranscriptionModelObservationContext;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryTranscriptionModelObservationConvention;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
@@ -15,7 +14,6 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
  *
  * @see <a href="https://docs.langchain.com/langsmith/trace-with-opentelemetry">LangSmith</a>
  */
-@Incubating
 public final class LangSmithTranscriptionModelObservationConvention extends OpenTelemetryTranscriptionModelObservationConvention {
 
     public LangSmithTranscriptionModelObservationConvention(OpenTelemetryAiConventionsProperties properties) {

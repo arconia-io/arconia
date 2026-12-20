@@ -11,14 +11,12 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.source.InvalidConfigurationPropertyValueException;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
 import io.arconia.observation.opentelemetry.ai.GenAiConventionFlavor;
 
 /**
  * Configuration properties for the OpenTelemetry AI Semantic Conventions.
  */
-@Incubating
 @ConfigurationProperties(prefix = OpenTelemetryAiConventionsProperties.CONFIG_PREFIX)
 public class OpenTelemetryAiConventionsProperties implements InitializingBean {
 

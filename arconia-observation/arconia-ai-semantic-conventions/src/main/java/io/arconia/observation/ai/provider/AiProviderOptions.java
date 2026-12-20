@@ -11,8 +11,6 @@ import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.embedding.EmbeddingOptions;
 import org.springframework.util.ClassUtils;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Reads the request settings that the semantic conventions define for every provider, but that the generic Spring AI
  * options don't have, from the options of the provider that handles the request. Attributes that belong to a single
@@ -33,7 +31,6 @@ import io.arconia.core.annotations.Incubating;
  * The Spring AI modules of the providers are optional: the options of a provider are read only when its module is on
  * the classpath, and nothing is read otherwise.
  */
-@Incubating
 public final class AiProviderOptions {
 
     private static final List<ProviderOptionsReader> READERS = readers();

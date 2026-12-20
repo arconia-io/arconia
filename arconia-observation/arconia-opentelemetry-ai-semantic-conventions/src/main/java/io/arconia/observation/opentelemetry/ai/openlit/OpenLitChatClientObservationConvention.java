@@ -4,7 +4,6 @@ import io.micrometer.common.KeyValue;
 
 import org.springframework.ai.chat.client.observation.ChatClientObservationContext;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryChatClientObservationConvention;
 
@@ -13,7 +12,6 @@ import io.arconia.observation.opentelemetry.ai.opentelemetry.OpenTelemetryChatCl
  *
  * @see <a href="https://github.com/openlit/openlit">OpenLIT</a>
  */
-@Incubating
 public final class OpenLitChatClientObservationConvention extends OpenTelemetryChatClientObservationConvention {
 
     public OpenLitChatClientObservationConvention(OpenTelemetryAiConventionsProperties properties) {

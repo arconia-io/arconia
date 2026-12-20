@@ -8,15 +8,12 @@ import io.micrometer.core.instrument.binder.grpc.GrpcClientObservationConvention
 import io.opentelemetry.semconv.ErrorAttributes;
 import io.opentelemetry.semconv.ServerAttributes;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Convention for the observations of gRPC calls sent by the application, following the stable
  * OpenTelemetry Semantic Conventions for gRPC.
  *
  * @see <a href="https://opentelemetry.io/docs/specs/semconv/rpc/grpc/">OpenTelemetry Semantic Conventions for gRPC</a>
  */
-@Incubating
 public final class OpenTelemetryGrpcClientObservationConvention implements GrpcClientObservationConvention {
 
     public static final String METRIC_NAME = "rpc.client.call.duration";

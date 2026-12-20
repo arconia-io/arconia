@@ -1,12 +1,9 @@
 package io.arconia.multitenancy.core.resolution;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Strategy for verifying that a resolved tenant identifier is valid
  * and allowed to proceed.
  */
-@Incubating
 @FunctionalInterface
 public interface TenantVerifier {
 

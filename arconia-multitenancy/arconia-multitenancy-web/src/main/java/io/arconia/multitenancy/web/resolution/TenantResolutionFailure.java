@@ -3,8 +3,6 @@ package io.arconia.multitenancy.web.resolution;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Describes why no tenant context could be established for an HTTP request.
  *
@@ -12,7 +10,6 @@ import io.arconia.core.annotations.Incubating;
  * @param message a description of the failure, safe to log and to return to the caller
  * @param cause the exception behind the failure, if any
  */
-@Incubating
 public record TenantResolutionFailure(Outcome outcome, String message, @Nullable Throwable cause) {
 
     public TenantResolutionFailure {

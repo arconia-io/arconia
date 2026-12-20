@@ -3,8 +3,6 @@ package io.arconia.dev.ui.api;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A word or two that make a {@link Card} different from others of its kind, such as "Shared"
  * for a container that other applications use too. Use a tag for something worth noticing, not
@@ -15,7 +13,6 @@ import io.arconia.core.annotations.Incubating;
  * @param description what the tag means, in a sentence, shown when the developer points at the
  *                    tag, if any
  */
-@Incubating
 public record Tag(String text, @Nullable String description) {
 
     /**

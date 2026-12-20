@@ -11,7 +11,6 @@ import org.springframework.security.oauth2.core.ClaimAccessor;
 import org.springframework.security.oauth2.core.OAuth2AuthenticatedPrincipal;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.multitenancy.core.resolution.InvalidTenantIdentifierException;
 
 /**
@@ -25,7 +24,6 @@ import io.arconia.multitenancy.core.resolution.InvalidTenantIdentifierException;
  * does not carry the claim is rejected so that the tenant never falls back to a less
  * trusted source once a token has been inspected.
  */
-@Incubating
 public final class OAuth2TenantResolver implements HttpRequestTenantResolver {
 
     private static final String DEFAULT_CLAIM_NAME = "tenant_id";

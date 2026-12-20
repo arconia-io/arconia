@@ -11,7 +11,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.multitenancy.core.tenantdetails.Tenant;
 import io.arconia.multitenancy.core.tenantdetails.TenantDetails;
 import io.arconia.multitenancy.core.tenantdetails.TenantDetailsService;
@@ -24,7 +23,6 @@ import io.arconia.multitenancy.core.tenantdetails.TenantDetailsService;
  * {@code tenant_details_attributes} table. Schema scripts for the supported databases are
  * bundled with this module and can be applied at startup.
  */
-@Incubating
 public final class JdbcTenantDetailsService implements TenantDetailsService {
 
     private static final String SELECT_TENANTS = """

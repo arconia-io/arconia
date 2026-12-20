@@ -12,8 +12,6 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.util.pattern.PathPattern;
 import org.springframework.web.util.pattern.PathPatternParser;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Strategy used to resolve the current tenant from the subdomain of an HTTP request.
  * <p>
@@ -29,7 +27,6 @@ import io.arconia.core.annotations.Incubating;
  * The host is read from {@link HttpServletRequest#getServerName()}, so it honours
  * forwarded headers when the application is configured to process them.
  */
-@Incubating
 public final class SubdomainTenantResolver implements HttpRequestTenantResolver {
 
     /**

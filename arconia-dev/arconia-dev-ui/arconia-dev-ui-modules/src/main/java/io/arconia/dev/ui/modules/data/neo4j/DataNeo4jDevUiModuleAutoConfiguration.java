@@ -10,7 +10,6 @@ import org.springframework.data.neo4j.core.DatabaseSelectionProvider;
 import org.springframework.data.neo4j.core.mapping.Neo4jMappingContext;
 import org.springframework.data.neo4j.repository.support.Neo4jRepositoryFactoryBean;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.core.bootstrap.autoconfigure.ConditionalOnDevMode;
 import io.arconia.dev.ui.api.DevUiModule;
 import io.arconia.dev.ui.modules.data.commons.RepositoriesPage;
@@ -23,7 +22,6 @@ import io.arconia.dev.ui.modules.data.commons.RepositoriesPage;
 @ConditionalOnDevMode
 @ConditionalOnClass(Neo4jMappingContext.class)
 @ConditionalOnSingleCandidate(Neo4jMappingContext.class)
-@Incubating
 public final class DataNeo4jDevUiModuleAutoConfiguration {
 
     @Bean

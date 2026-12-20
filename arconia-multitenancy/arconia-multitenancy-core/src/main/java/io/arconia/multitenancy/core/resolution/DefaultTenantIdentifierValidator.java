@@ -6,14 +6,11 @@ import java.util.regex.PatternSyntaxException;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Default {@link TenantIdentifierValidator} implementation, accepting identifiers that
  * match a regular expression in full, up to a maximum length. By default, identifiers
  * are made up of alphanumeric characters, dashes, and underscores.
  */
-@Incubating
 public final class DefaultTenantIdentifierValidator implements TenantIdentifierValidator {
 
     private static final int DEFAULT_MAX_LENGTH = 64;

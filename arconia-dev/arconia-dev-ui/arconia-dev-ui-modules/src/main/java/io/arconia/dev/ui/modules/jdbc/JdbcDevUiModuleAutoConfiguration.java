@@ -9,7 +9,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
 import org.springframework.context.annotation.Bean;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.core.bootstrap.autoconfigure.ConditionalOnDevMode;
 import io.arconia.dev.ui.api.DevUiModule;
 
@@ -20,7 +19,6 @@ import io.arconia.dev.ui.api.DevUiModule;
 @ConditionalOnDevMode
 @ConditionalOnClass({ DataSource.class, JdbcConnectionDetails.class })
 @ConditionalOnBean(DataSource.class)
-@Incubating
 public final class JdbcDevUiModuleAutoConfiguration {
 
     @Bean

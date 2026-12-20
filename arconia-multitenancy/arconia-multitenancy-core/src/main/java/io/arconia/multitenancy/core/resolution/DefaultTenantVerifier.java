@@ -2,7 +2,6 @@ package io.arconia.multitenancy.core.resolution;
 
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.multitenancy.core.tenantdetails.TenantDetailsService;
 
 /**
@@ -10,7 +9,6 @@ import io.arconia.multitenancy.core.tenantdetails.TenantDetailsService;
  * enabled using a {@link TenantDetailsService}. The loaded tenant must carry exactly the
  * requested identifier.
  */
-@Incubating
 public final class DefaultTenantVerifier implements TenantVerifier {
 
     private final TenantDetailsService tenantDetailsService;

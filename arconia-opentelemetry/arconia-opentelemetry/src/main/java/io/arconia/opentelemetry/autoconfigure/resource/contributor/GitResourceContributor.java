@@ -11,8 +11,6 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.boot.info.GitProperties;
 import org.springframework.util.StringUtils;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A {@link ResourceContributor} that contributes attributes about the version control
  * revision the application was built from, following the OpenTelemetry Semantic Conventions.
@@ -28,7 +26,6 @@ import io.arconia.core.annotations.Incubating;
  *
  * @see <a href="https://opentelemetry.io/docs/specs/semconv/registry/attributes/vcs/">VCS Semantic Conventions</a>
  */
-@Incubating
 public final class GitResourceContributor implements ResourceContributor {
 
     // These semantic conventions are experimental, so we define them explicitly to be able to ensure backward

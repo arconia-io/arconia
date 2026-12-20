@@ -4,13 +4,10 @@ import java.util.Objects;
 
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * An item of a {@link Card} that opens a log and follows it. Within a page, a log is identified
  * by the identifier of its card and the label of its item.
  */
-@Incubating
 public final class LogItem implements CardItem {
 
     private final String label;

@@ -6,14 +6,12 @@ import io.micrometer.observation.ObservationFilter;
 
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.multitenancy.core.context.TenantContext;
 
 /**
  * An {@link ObservationFilter} that enriches all observations with the current tenant
  * identifier from the {@link TenantContext}.
  */
-@Incubating
 public final class TenantObservationFilter implements ObservationFilter {
 
     private static final String DEFAULT_TENANT_IDENTIFIER_KEY = "tenant.id";

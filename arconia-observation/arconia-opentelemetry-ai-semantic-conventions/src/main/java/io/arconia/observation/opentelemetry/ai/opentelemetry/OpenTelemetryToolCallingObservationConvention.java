@@ -10,12 +10,10 @@ import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
 import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiAttributes;
 import io.arconia.observation.opentelemetry.ai.shared.GenAiConventionsConverter;
 
-@Incubating
 public class OpenTelemetryToolCallingObservationConvention extends DefaultToolCallingObservationConvention {
 
     private final OpenTelemetryAiConventionsProperties properties;

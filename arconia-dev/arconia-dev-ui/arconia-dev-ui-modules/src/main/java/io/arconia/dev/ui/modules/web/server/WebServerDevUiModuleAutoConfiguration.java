@@ -13,7 +13,6 @@ import org.springframework.boot.web.servlet.AbstractFilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.context.WebApplicationContext;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.core.bootstrap.autoconfigure.ConditionalOnDevMode;
 import io.arconia.dev.ui.api.DevUiModule;
 import io.arconia.dev.ui.modules.web.server.WebServerItems.Server;
@@ -25,7 +24,6 @@ import io.arconia.dev.ui.modules.web.server.WebServerItems.Server;
 @ConditionalOnDevMode
 @ConditionalOnWebApplication(type = Type.SERVLET)
 @ConditionalOnClass({ ServletContext.class, WebServerApplicationContext.class, AbstractFilterRegistrationBean.class })
-@Incubating
 public final class WebServerDevUiModuleAutoConfiguration {
 
     @Bean

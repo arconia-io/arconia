@@ -6,8 +6,6 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A cell of a {@link TableRow}. There are a few kinds of cells, each with what the table needs
  * to show it, and every kind has a text.
@@ -15,7 +13,6 @@ import io.arconia.core.annotations.Incubating;
  * Create a cell with one of the methods of this interface, such as {@link #text(String)} or
  * {@link #status(Status)}.
  */
-@Incubating
 public sealed interface TableCell {
 
     /**

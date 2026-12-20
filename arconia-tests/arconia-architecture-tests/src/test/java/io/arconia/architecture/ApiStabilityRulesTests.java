@@ -37,4 +37,16 @@ class ApiStabilityRulesTests {
         assertNoViolation(ApiStabilityRules.apiDoesNotExposeInternalTypes.allowEmptyShould(true), type);
     }
 
+    @Test
+    void incubatingTypeInIncubatingModuleIsReported() {
+        assertViolation(ApiStabilityRules.incubatingModulesHaveNoIncubatingTypes, ApiStabilityFixtures.IncubatingType.class,
+                "IncubatingType");
+    }
+
+    @Test
+    void incubatingMethodInIncubatingModuleIsReported() {
+        assertViolation(ApiStabilityRules.incubatingModulesHaveNoIncubatingMethods,
+                ApiStabilityFixtures.IncubatingMethod.class, "incubating()");
+    }
+
 }

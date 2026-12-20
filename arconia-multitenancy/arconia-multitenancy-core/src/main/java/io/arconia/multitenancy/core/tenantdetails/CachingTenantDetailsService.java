@@ -9,8 +9,6 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A {@link TenantDetailsService} that caches the tenants loaded by identifier from
  * another {@link TenantDetailsService}, using Caffeine.
@@ -24,7 +22,6 @@ import io.arconia.core.annotations.Incubating;
  * A change to a tenant, such as disabling it, takes effect once its entry expires, so the
  * time to live bounds how long a disabled tenant keeps being accepted.
  */
-@Incubating
 public final class CachingTenantDetailsService implements TenantDetailsService {
 
     private static final long DEFAULT_MAX_SIZE = 1000;

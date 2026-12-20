@@ -1,9 +1,11 @@
 package io.arconia.architecture;
 
+import io.arconia.core.annotations.Incubating;
 import io.arconia.core.annotations.Internal;
 
 /**
- * Types exposing an internal type, where only the ones that are part of the API break the rules.
+ * Types exposing an internal type, where only the ones that are part of the API break the rules, and
+ * incubating types and methods outside of the stable modules.
  */
 public final class ApiStabilityFixtures {
 
@@ -46,6 +48,16 @@ public final class ApiStabilityFixtures {
         public InternalType expose() {
             return new InternalType();
         }
+
+    }
+
+    @Incubating
+    static class IncubatingType {}
+
+    static class IncubatingMethod {
+
+        @Incubating
+        void incubating() {}
 
     }
 

@@ -6,8 +6,6 @@ import io.opentelemetry.semconv.ServiceAttributes;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.util.StringUtils;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A {@link ResourceContributor} that contributes build information.
  * <p>
@@ -18,7 +16,6 @@ import io.arconia.core.annotations.Incubating;
  *
  * @see <a href="https://opentelemetry.io/docs/specs/semconv/resource/#service">Resource Service Semantic Conventions</a>
  */
-@Incubating
 public final class BuildResourceContributor implements ResourceContributor {
 
     private final BuildProperties buildProperties;

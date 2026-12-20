@@ -14,7 +14,6 @@ import org.springframework.boot.SpringBootVersion;
 import org.springframework.core.env.Environment;
 import org.springframework.util.StringUtils;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.opentelemetry.autoconfigure.resource.OpenTelemetryResourceProperties;
 
 /**
@@ -36,7 +35,6 @@ import io.arconia.opentelemetry.autoconfigure.resource.OpenTelemetryResourceProp
  * @see <a href="https://opentelemetry.io/docs/specs/semconv/resource/#service">Resource Service Semantic Conventions</a>
  * @see <a href="https://opentelemetry.io/docs/specs/semconv/resource/webengine">Resource WebEngine Semantic Conventions</a>
  */
-@Incubating
 public final class EnvironmentResourceContributor implements ResourceContributor {
 
     // These semantic conventions are experimental, so we define them explicitly to be able to ensure backward

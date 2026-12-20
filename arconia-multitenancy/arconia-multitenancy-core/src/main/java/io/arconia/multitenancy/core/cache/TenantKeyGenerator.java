@@ -6,7 +6,6 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.cache.interceptor.KeyGenerator;
 import org.springframework.cache.interceptor.SimpleKeyGenerator;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.multitenancy.core.context.TenantContext;
 import io.arconia.multitenancy.core.context.TenantNotFoundException;
 
@@ -19,7 +18,6 @@ import io.arconia.multitenancy.core.context.TenantNotFoundException;
  * Generation fails when no tenant is bound to the current context. Cache data that is
  * genuinely tenant-independent belongs in a separate cache using the default key generator.
  */
-@Incubating
 public final class TenantKeyGenerator implements KeyGenerator {
 
     @Override

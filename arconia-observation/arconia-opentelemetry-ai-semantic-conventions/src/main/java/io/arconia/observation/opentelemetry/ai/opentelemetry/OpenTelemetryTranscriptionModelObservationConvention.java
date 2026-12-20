@@ -13,7 +13,6 @@ import org.springframework.ai.util.JsonHelper;
 import org.springframework.util.StringUtils;
 
 import io.arconia.observation.opentelemetry.ai.GenAiContentDestination;
-import io.arconia.core.annotations.Incubating;
 import io.arconia.observation.ai.provider.AiProviderOptions;
 import io.arconia.observation.ai.provider.AiProviderUsage;
 import io.arconia.observation.opentelemetry.ai.autoconfigure.OpenTelemetryAiConventionsProperties;
@@ -31,7 +30,6 @@ import io.arconia.observation.opentelemetry.ai.shared.GenAiUsage;
  * audio sent to the model isn't recorded. The conventions define the content events for inference operations only,
  * so the transcript isn't recorded when the content goes to span events or log events.
  */
-@Incubating
 public class OpenTelemetryTranscriptionModelObservationConvention extends DefaultTranscriptionModelObservationConvention {
 
     private final JsonHelper jsonHelper = new JsonHelper();

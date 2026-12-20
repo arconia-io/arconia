@@ -7,12 +7,9 @@ import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Default implementation of {@link TenantDetails}.
  */
-@Incubating
 public record Tenant(String identifier, boolean enabled, Map<String, Object> attributes) implements TenantDetails {
 
     public Tenant {

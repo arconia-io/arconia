@@ -10,7 +10,6 @@ import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.multitenancy.core.context.TenantContext;
 
 /**
@@ -29,7 +28,6 @@ import io.arconia.multitenancy.core.context.TenantContext;
  * }
  * </pre>
  */
-@Incubating
 public final class TenantIdentifierArgumentResolver implements HandlerMethodArgumentResolver {
 
     @Override

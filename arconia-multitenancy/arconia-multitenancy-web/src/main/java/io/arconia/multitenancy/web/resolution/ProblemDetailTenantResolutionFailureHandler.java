@@ -19,7 +19,6 @@ import org.springframework.util.Assert;
 
 import tools.jackson.databind.json.JsonMapper;
 
-import io.arconia.core.annotations.Incubating;
 import io.arconia.multitenancy.web.resolution.TenantResolutionFailure.Outcome;
 
 /**
@@ -34,7 +33,6 @@ import io.arconia.multitenancy.web.resolution.TenantResolutionFailure.Outcome;
  * problem detail rendered by a controller while a customised application mapper cannot
  * break the error path.
  */
-@Incubating
 public final class ProblemDetailTenantResolutionFailureHandler implements TenantResolutionFailureHandler {
 
     private final JsonMapper jsonMapper = JsonMapper.builder()

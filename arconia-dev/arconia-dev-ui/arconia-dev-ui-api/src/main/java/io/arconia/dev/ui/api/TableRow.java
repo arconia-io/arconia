@@ -6,13 +6,10 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * A row of a {@link TablePage}: one cell for each column of the table and,
  * optionally, details shown below the row when the developer opens it.
  */
-@Incubating
 public final class TableRow {
 
     private final String id;

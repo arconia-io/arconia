@@ -10,8 +10,6 @@ import org.springframework.util.Assert;
 import org.springframework.web.util.pattern.PathPattern;
 import org.springframework.web.util.pattern.PathPatternParser;
 
-import io.arconia.core.annotations.Incubating;
-
 /**
  * Strategy used to resolve the current tenant from the path of an HTTP request.
  * <p>
@@ -25,7 +23,6 @@ import io.arconia.core.annotations.Incubating;
  * Patterns are matched against the path within the application, so they keep working
  * when the application is deployed under a context path.
  */
-@Incubating
 public final class PathTenantResolver implements HttpRequestTenantResolver {
 
     /**
