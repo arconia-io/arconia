@@ -30,7 +30,7 @@ Arconia 1.0 is the first release with stable modules. Learn more about xref:stab
 === Floci AWS
 
 * You can now choose which AWS services the xref:dev-services:floci-aws.adoc#_selecting_the_aws_services[Floci AWS Dev Service] enables, with the new `arconia.dev.services.floci-aws.services` property, for example `s3,sqs`. By default, all of them are enabled, as before.
-* The xref:dev-services:floci-aws.adoc#_accessing_the_floci_ui[Floci UI] now runs on a random available port instead of always using port `4500`, so several applications can each run their own Floci AWS Dev Service and console at the same time. To use a fixed port, set the new `arconia.dev.services.floci-aws.ui-port` property.
+* The xref:dev-services:floci-aws.adoc#_accessing_the_floci_ui[Floci UI] now runs on a random available port instead of always using port `4500`, so several applications can each run their own Floci AWS Dev Service and Floci UI at the same time. To use a fixed port, set the new `arconia.dev.services.floci-aws.ui-port` property.
 
 === Grafana LGTM
 

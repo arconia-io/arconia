@@ -39,9 +39,9 @@ The application logs show the URL of the Floci UI, a web console for browsing an
 
 include::partial$dev-ui-links.adoc[]
 
-Floci runs the console in a container of its own, which it starts the first time you open the URL. The page waits for the console to be ready, which includes pulling its image the first time, and then takes you to it. The console container is removed together with the Dev Service.
+Floci runs the Floci UI in a container of its own, which it starts the first time you open the URL. The page waits for the Floci UI to be ready, which includes pulling its image the first time, and then takes you to it. The Floci UI container is removed together with the Dev Service.
 
-The console is published on a random available port of the host, so several applications can each run their own Floci AWS Dev Service and console. To use a fixed port, set the `ui-port` property:
+The Floci UI is published on a random available port of the host, so several applications can each run their own Floci AWS Dev Service and Floci UI. To use a fixed port, set the `ui-port` property:
 
 [tabs]
 ======
@@ -64,11 +64,11 @@ arconia.dev.services.floci-aws.ui-port=4500
 ----
 ======
 
-With the `testcontainers` reuse strategy, the console uses port `4500` unless you set another one, since Testcontainers only reuses a container whose configuration doesn't change.
+With the `testcontainers` reuse strategy, the Floci UI uses port `4500` unless you set another one, since Testcontainers only reuses a container whose configuration doesn't change.
 
 [NOTE]
 ====
-Floci starts the console, and the containers it runs services like Lambda and RDS in, through the socket of the container runtime, which is mounted into the Floci container. On a host enforcing SELinux, such as a Podman machine, a confined container is denied access to that socket. The Dev Service therefore disables the SELinux label separation of the Floci container (the equivalent of `--security-opt label=disable`) whenever the socket is mounted, until the Floci Testcontainers module handles it (see https://github.com/floci-io/testcontainers-floci/issues/543[testcontainers-floci#543]). The option has no effect on a host without SELinux.
+Floci starts the Floci UI, and the containers it runs services like Lambda and RDS in, through the socket of the container runtime, which is mounted into the Floci container. On a host enforcing SELinux, such as a Podman machine, a confined container is denied access to that socket. The Dev Service therefore disables the SELinux label separation of the Floci container (the equivalent of `--security-opt label=disable`) whenever the socket is mounted, until the Floci Testcontainers module handles it (see https://github.com/floci-io/testcontainers-floci/issues/543[testcontainers-floci#543]). The option has no effect on a host without SELinux.
 ====
 
 If you don't want to give Floci access to the container runtime, or your setup doesn't allow it, use a customizer to leave the socket out (see xref:guides/configuration.adoc#_programmatic_customization[Programmatic Customization]):

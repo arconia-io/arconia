@@ -13,7 +13,6 @@ on:
       - '*.png'
       - '*.md'
       - '*.txt'
-      - 'catalog-info.yaml'
       - 'adr/**'
       - 'docs/**'
       - '.github/ISSUE_TEMPLATE/**'

@@ -63,7 +63,7 @@ The version of the dependency comes from the Arconia BOM. See [Getting Started](
 
 ### Enterprise Features
 
-- **Multitenancy.** Multitenancy without the boilerplate, covering the web, data, security, and configuration sides of an application that serves several tenants.
+- **Multitenancy.** Multitenancy without the boilerplate: the tenant of each web request is resolved and carried through data access, caching, and observability.
 
 ### And More
 
