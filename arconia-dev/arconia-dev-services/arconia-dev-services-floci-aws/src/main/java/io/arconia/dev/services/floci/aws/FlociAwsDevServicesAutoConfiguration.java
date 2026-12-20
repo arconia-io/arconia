@@ -75,6 +75,7 @@ public final class FlociAwsDevServicesAutoConfiguration {
     static FlociContainer createContainer(FlociAwsDevServicesProperties properties) {
         var container = new FlociContainer(DockerImageName.parse(properties.getImageName()).asCompatibleSubstituteFor(COMPATIBLE_IMAGE_NAME))
                 .withCreateContainerCmdModifier(FlociAwsDevServicesAutoConfiguration::disableSelinuxLabelsWithDockerSocket);
+        enableSelectedServices(container, properties.getServices());
         int uiPort = properties.getUiPort();
         // Testcontainers only reuses a container with the same environment, which a random port would change on every run.
         if (uiPort == 0 && properties.getReuseStrategy() != ReuseStrategy.TESTCONTAINERS) {
@@ -90,6 +91,19 @@ public final class FlociAwsDevServicesAutoConfiguration {
                     initScriptContainerPath(i, initScriptPath));
         }
         return container;
+    }
+
+    /**
+     * Enable only the given AWS services, or keep them all enabled when there are none. Floci
+     * starts its web console through the socket of the container runtime, which the Floci module
+     * only mounts when one of the enabled services needs it, so it's mounted here explicitly.
+     */
+    private static void enableSelectedServices(FlociContainer container, List<FlociAwsService> services) {
+        if (services.isEmpty()) {
+            return;
+        }
+        container.disableAllServices().withDockerSocket(true);
+        services.forEach(service -> service.enable(container));
     }
 
     /**

@@ -84,6 +84,11 @@ public class FlociAwsDevServicesProperties implements DevServicesProperties {
     private List<String> initScriptPaths = new ArrayList<>();
 
     /**
+     * AWS services to enable in Floci. When it's empty (default), all of them are enabled.
+     */
+    private List<FlociAwsService> services = new ArrayList<>();
+
+    /**
      * Fixed port for exposing the Floci UI to the host.
      * When it's 0 (default), a random available port is assigned dynamically, except with the
      * `testcontainers` reuse strategy, where the port is 4500.
@@ -177,6 +182,14 @@ public class FlociAwsDevServicesProperties implements DevServicesProperties {
 
     public void setInitScriptPaths(List<String> initScriptPaths) {
         this.initScriptPaths = initScriptPaths;
+    }
+
+    public List<FlociAwsService> getServices() {
+        return services;
+    }
+
+    public void setServices(List<FlociAwsService> services) {
+        this.services = services;
     }
 
     public int getUiPort() {

@@ -5,7 +5,10 @@ import java.util.List;
 
 import io.awspring.cloud.autoconfigure.core.AwsConnectionDetails;
 import io.floci.testcontainers.FlociContainer;
+import io.floci.testcontainers.core.config.services.AbstractServiceConfig;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.boot.test.context.assertj.AssertableApplicationContext;
 import org.testcontainers.containers.GenericContainer;
 
@@ -67,6 +70,30 @@ class FlociAwsDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfi
 
     @Test
     @DisabledIfDockerUnavailable
+    void dockerSocketMountedForFlociUiWithSelectedServices() {
+        contextRunnerWithContainerLifecycle()
+                .withPropertyValues("arconia.dev.services.floci-aws.services=s3")
+                .run(context -> {
+                    var hostConfig = context.getBean(FlociContainer.class).getContainerInfo().getHostConfig();
+                    assertThat(hostConfig.getBinds()).anyMatch(bind -> bind.getVolume().getPath().equals("/var/run/docker.sock"));
+                    assertThat(hostConfig.getSecurityOpts()).contains("label=disable");
+                });
+    }
+
+    @Test
+    @DisabledIfDockerUnavailable
+    void dockerSocketNotMountedWithSelectedServicesWhenCustomized() {
+        contextRunnerWithContainerLifecycle()
+                .withPropertyValues("arconia.dev.services.floci-aws.services=s3")
+                .withBean(DockerSocketCustomizer.class)
+                .run(context -> {
+                    var hostConfig = context.getBean(FlociContainer.class).getContainerInfo().getHostConfig();
+                    assertThat(hostConfig.getBinds()).noneMatch(bind -> bind.getVolume().getPath().equals("/var/run/docker.sock"));
+                });
+    }
+
+    @Test
+    @DisabledIfDockerUnavailable
     void devServiceLinksExposeFlociUi() {
         contextRunnerWithContainerLifecycle().run(context -> {
             var container = context.getBean(getContainerClass());
@@ -75,6 +102,49 @@ class FlociAwsDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfi
             assertThat(links).extracting(DevServiceLink::url).containsExactly(
                     "http://" + container.getHost() + ":" + container.getMappedPort(FlociContainer.PORT) + "/_floci/ui");
         });
+    }
+
+    @Test
+    void allServicesEnabledByDefault() {
+        getContextRunner().run(context -> assertThat(context.getBean(FlociContainer.class).getServiceConfigs())
+                .allMatch(AbstractServiceConfig::isEnabled));
+    }
+
+    @Test
+    void onlySelectedServicesEnabled() {
+        getContextRunner()
+                .withPropertyValues("arconia.dev.services.floci-aws.services=s3,secrets-manager")
+                .run(context -> {
+                    var container = context.getBean(FlociContainer.class);
+                    assertThat(container.getServiceConfigs()).filteredOn(AbstractServiceConfig::isEnabled)
+                            .containsExactlyInAnyOrder(container.getS3Config(), container.getSecretsManagerConfig());
+                    assertThat(container.getEnvMap())
+                            .containsEntry("FLOCI_SERVICES_S3_ENABLED", "true")
+                            .containsEntry("FLOCI_SERVICES_SECRETSMANAGER_ENABLED", "true")
+                            .containsEntry("FLOCI_SERVICES_SQS_ENABLED", "false");
+                    assertThat(container.getExposedPorts()).containsExactly(FlociContainer.PORT);
+                });
+    }
+
+    @Test
+    void unknownServiceFailsStartup() {
+        getContextRunner()
+                .withPropertyValues("arconia.dev.services.floci-aws.services=s4")
+                .run(context -> assertThat(context).hasFailed()
+                        .getFailure()
+                        .hasStackTraceContaining("arconia.dev.services.floci-aws.services")
+                        .hasStackTraceContaining("s4"));
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    void everyServiceCanBeSelected(FlociAwsService service) {
+        var properties = new FlociAwsDevServicesProperties();
+        properties.setServices(List.of(service));
+        assertThat(FlociAwsDevServicesAutoConfiguration.createContainer(properties).getServiceConfigs())
+                .filteredOn(AbstractServiceConfig::isEnabled)
+                .isNotEmpty()
+                .hasSizeLessThanOrEqualTo(2);
     }
 
     @Test
