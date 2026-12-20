@@ -9,7 +9,7 @@ repositories {
 }
 
 ext {
-    set("springBootVersion", '4.2.0')
+    set("springBootVersion", '4.2.1')
     set("dependencyManagementVersion", '1.1.7')
     set("errorPronePluginVersion", '5.2.0')
     set("nullAwayPluginVersion", '3.3.0')
