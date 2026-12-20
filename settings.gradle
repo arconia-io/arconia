@@ -94,6 +94,7 @@ module 'arconia-opentelemetry/arconia-opentelemetry-test'
 
 // Spring Boot Starters
 module 'spring-boot-starters/arconia-data-jdbc-sqlite-spring-boot-starter'
+module 'spring-boot-starters/arconia-data-jdbc-sqlite-spring-boot-starter-test'
 module 'spring-boot-starters/arconia-docling-spring-boot-starter'
 module 'spring-boot-starters/arconia-multitenancy-core-spring-boot-starter'
 module 'spring-boot-starters/arconia-multitenancy-details-jdbc-spring-boot-starter'

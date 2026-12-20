@@ -1,0 +1,23 @@
+plugins {
+    id "java-conventions"
+    id "release-conventions"
+}
+
+description = "Spring Boot starter for testing applications that use Spring Data JDBC with SQLite."
+
+dependencies {
+    api project(":arconia-data-jdbc-sqlite-spring-boot-starter")
+    api project(":arconia-data-jdbc-sqlite-test")
+    api "org.springframework.boot:spring-boot-starter-test"
+    api "org.springframework.boot:spring-boot-starter-data-jdbc-test"
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            pom {
+                name = "Arconia Data JDBC SQLite Spring Boot Starter Test"
+            }
+        }
+    }
+}

@@ -80,6 +80,7 @@ dependencies {
         api project(":arconia-opentelemetry-test")
 
         api project(":arconia-data-jdbc-sqlite-spring-boot-starter")
+        api project(":arconia-data-jdbc-sqlite-spring-boot-starter-test")
         api project(":arconia-docling-spring-boot-starter")
         api project(":arconia-multitenancy-core-spring-boot-starter")
         api project(":arconia-multitenancy-details-jdbc-spring-boot-starter")
