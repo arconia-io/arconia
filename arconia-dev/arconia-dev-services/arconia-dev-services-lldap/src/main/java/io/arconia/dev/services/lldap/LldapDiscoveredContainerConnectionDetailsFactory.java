@@ -32,9 +32,9 @@ class LldapDiscoveredContainerConnectionDetailsFactory extends DiscoveredContain
         private final String password;
 
         private LldapDiscoveredConnectionDetails(DiscoveredContainer container) {
-            LldapDevServicesProperties properties = container.properties(LldapDevServicesProperties.class);
+            LldapDevServicesProperties properties = container.getProperties(LldapDevServicesProperties.class);
             LLdapContainer configuration = LldapDevServicesAutoConfiguration.configuration(properties);
-            this.url = "ldap://%s:%d".formatted(container.host(), container.mappedPort(LldapDevServicesAutoConfiguration.LDAP_PORT));
+            this.url = "ldap://%s:%d".formatted(container.getHost(), container.getMappedPort(LldapDevServicesAutoConfiguration.LDAP_PORT));
             this.baseDn = configuration.getBaseDn();
             this.username = configuration.getUser();
             this.password = configuration.getPassword();

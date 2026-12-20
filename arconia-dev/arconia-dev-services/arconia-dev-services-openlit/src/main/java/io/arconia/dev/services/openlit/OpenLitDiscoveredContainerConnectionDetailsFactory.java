@@ -91,8 +91,8 @@ abstract class OpenLitDiscoveredContainerConnectionDetailsFactory<D extends Otlp
 
         static OtlpEndpoints of(DiscoveredContainer container) {
             return new OtlpEndpoints(
-                    "http://%s:%d".formatted(container.host(), container.mappedPort(OpenLitContainer.OTLP_HTTP_PORT)),
-                    "http://%s:%d".formatted(container.host(), container.mappedPort(OpenLitContainer.OTLP_GRPC_PORT)));
+                    "http://%s:%d".formatted(container.getHost(), container.getMappedPort(OpenLitContainer.OTLP_HTTP_PORT)),
+                    "http://%s:%d".formatted(container.getHost(), container.getMappedPort(OpenLitContainer.OTLP_GRPC_PORT)));
         }
 
         String url(Protocol protocol, String httpPath) {

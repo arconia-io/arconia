@@ -22,7 +22,7 @@ public abstract class JdbcDiscoveredContainerConnectionDetailsFactory
 
     @Override
     protected final JdbcConnectionDetails getDiscoveredContainerConnectionDetails(DiscoveredContainer container) {
-        JdbcDevServicesProperties properties = container.properties(JdbcDevServicesProperties.class);
+        JdbcDevServicesProperties properties = container.getProperties(JdbcDevServicesProperties.class);
         return new JdbcDiscoveredConnectionDetails(getJdbcUrl(container, properties), properties.getUsername(), properties.getPassword());
     }
 

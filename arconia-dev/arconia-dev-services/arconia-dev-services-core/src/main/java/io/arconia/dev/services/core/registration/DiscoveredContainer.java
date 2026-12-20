@@ -42,21 +42,21 @@ public final class DiscoveredContainer {
      * labelled it.
      */
     @Nullable
-    public String serviceName() {
+    public String getServiceName() {
         return containerInfo.getLabels().get(DevServiceLabels.NAME);
     }
 
     /**
      * Information about the discovered container.
      */
-    public ContainerInfo containerInfo() {
+    public ContainerInfo getContainerInfo() {
         return containerInfo;
     }
 
     /**
      * The host address to use for connecting to the discovered container.
      */
-    public String host() {
+    public String getHost() {
         return host;
     }
 
@@ -66,7 +66,7 @@ public final class DiscoveredContainer {
      *
      * @throws IllegalStateException if the properties are not of the given type
      */
-    public <P extends DevServicesProperties> P properties(Class<P> type) {
+    public <P extends DevServicesProperties> P getProperties(Class<P> type) {
         Assert.notNull(type, "type cannot be null");
         Assert.state(type.isInstance(properties),
                 () -> "The properties of the dev service are not of type %s".formatted(type.getName()));
@@ -77,9 +77,9 @@ public final class DiscoveredContainer {
      * The host port to which the given container port is mapped over TCP.
      * <p>
      * On dual-stack hosts reporting one mapping per IP family, the IPv4 binding wins,
-     * matching the address family of {@link #host()}.
+     * matching the address family of {@link #getHost()}.
      */
-    public int mappedPort(int containerPort) {
+    public int getMappedPort(int containerPort) {
         return containerInfo.getPorts().stream()
                 .filter(port -> port.privatePort() != null && port.privatePort() == containerPort)
                 // A UDP mapping on the same port number is a different endpoint.
@@ -98,13 +98,13 @@ public final class DiscoveredContainer {
      * the container may still be starting.
      */
     @Nullable
-    Instant createdAt() {
+    Instant getCreatedAt() {
         return createdAt;
     }
 
     @Override
     public String toString() {
-        return "discovered container %s of dev service '%s'".formatted(ContainerRuntimeInfo.shortId(containerInfo.getId()), serviceName());
+        return "discovered container %s of dev service '%s'".formatted(ContainerRuntimeInfo.shortId(containerInfo.getId()), getServiceName());
     }
 
     @Internal

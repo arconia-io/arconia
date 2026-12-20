@@ -30,8 +30,8 @@ class ArtemisDiscoveredContainerConnectionDetailsFactory extends DiscoveredConta
         private final String password;
 
         private ArtemisDiscoveredConnectionDetails(DiscoveredContainer container) {
-            ArtemisDevServicesProperties properties = container.properties(ArtemisDevServicesProperties.class);
-            this.brokerUrl = "tcp://%s:%d".formatted(container.host(), container.mappedPort(ArtemisDevServicesAutoConfiguration.TCP_PORT));
+            ArtemisDevServicesProperties properties = container.getProperties(ArtemisDevServicesProperties.class);
+            this.brokerUrl = "tcp://%s:%d".formatted(container.getHost(), container.getMappedPort(ArtemisDevServicesAutoConfiguration.TCP_PORT));
             this.user = properties.getUsername();
             this.password = properties.getPassword();
         }

@@ -253,23 +253,23 @@ public final class DevServicesRegistry {
         // to newest. A container no connection details can be provided for is skipped.
         for (DiscoveredContainer discovered : candidates) {
             DiscoveredContainer candidate = DiscoveredContainer.builder()
-                    .containerInfo(discovered.containerInfo())
-                    .host(discovered.host())
+                    .containerInfo(discovered.getContainerInfo())
+                    .host(discovered.getHost())
                     .properties(service.properties())
-                    .createdAt(discovered.createdAt())
+                    .createdAt(discovered.getCreatedAt())
                     .build();
             Map<Class<?>, ConnectionDetails> registered;
             try {
                 Map<Class<?>, ConnectionDetails> connectionDetails = createDiscoveredConnectionDetails(candidate);
                 if (connectionDetails.isEmpty()) {
                     logger.debug("Dev Service '{}': no connection details are provided for the discovered container {}",
-                            service.name(), ContainerRuntimeInfo.shortId(candidate.containerInfo().getId()));
+                            service.name(), ContainerRuntimeInfo.shortId(candidate.getContainerInfo().getId()));
                     continue;
                 }
                 registered = withDerivedConnectionDetails(service, connectionDetails);
             } catch (Exception ex) {
                 logger.info("Dev Service '{}': skipping the discovered container {}, its connection details could not be built ({})",
-                        service.name(), ContainerRuntimeInfo.shortId(candidate.containerInfo().getId()), ex.getMessage());
+                        service.name(), ContainerRuntimeInfo.shortId(candidate.getContainerInfo().getId()), ex.getMessage());
                 logger.debug("Dev Service '{}': connection details failure", service.name(), ex);
                 continue;
             }
@@ -278,7 +278,7 @@ public final class DevServicesRegistry {
             // so before a DevTools restart: a container is initialized once, as when the application
             // starts it. A failure stops the startup instead of skipping the container, since
             // starting another one would split a dev service the applications share on purpose.
-            String containerId = candidate.containerInfo().getId();
+            String containerId = candidate.getContainerInfo().getId();
             if (!restartSupport.hasInitialized(service.name(), containerId)) {
                 initialize(service, candidate);
                 restartSupport.rememberInitialized(service.name(), containerId);
@@ -286,7 +286,7 @@ public final class DevServicesRegistry {
 
             registered.forEach((type, details) ->
                     beanDefinitionRegistry.registerBeanDefinition(BeanName.CONNECTION_DETAILS.of(service.name(), type, registered.keySet()),
-                            createDiscoveredConnectionDetailsBeanDefinition(details, candidate.containerInfo())));
+                            createDiscoveredConnectionDetailsBeanDefinition(details, candidate.getContainerInfo())));
             beanDefinitionRegistry.registerBeanDefinition(registrationBeanName,
                     createDiscoveredRegistrationBeanDefinition(service, reuse, candidate));
             return true;
@@ -309,7 +309,7 @@ public final class DevServicesRegistry {
         if (initializer == null) {
             return;
         }
-        String containerId = ContainerRuntimeInfo.shortId(container.containerInfo().getId());
+        String containerId = ContainerRuntimeInfo.shortId(container.getContainerInfo().getId());
         ContainerState containerState = new DiscoveredContainerState(container);
         Instant startupDeadline = startupDeadline(service, container);
         Duration pause = INITIALIZER_RETRY_DELAY;
@@ -352,7 +352,7 @@ public final class DevServicesRegistry {
      * one of this machine, so the deadline is never further away than the startup timeout.
      */
     private static Instant startupDeadline(DevServiceDefinition service, DiscoveredContainer container) {
-        Instant createdAt = container.createdAt();
+        Instant createdAt = container.getCreatedAt();
         if (createdAt == null) {
             return Instant.MIN;
         }
@@ -438,14 +438,14 @@ public final class DevServicesRegistry {
             DiscoveredContainer discoveredContainer) {
         RootBeanDefinition beanDefinition = newRegistrationBeanDefinition(service);
 
-        ContainerInfo containerInfo = discoveredContainer.containerInfo();
+        ContainerInfo containerInfo = discoveredContainer.getContainerInfo();
         beanDefinition.setInstanceSupplier(() -> {
             // The links are resolved against the ports the discovered container publishes.
-            List<DevServiceLink> links = DevServiceLinks.resolve(service, discoveredContainer.host(), discoveredContainer::mappedPort,
+            List<DevServiceLink> links = DevServiceLinks.resolve(service, discoveredContainer.getHost(), discoveredContainer::getMappedPort,
                     DevServiceRegistration.Origin.DISCOVERED);
             DevServiceRegistration registration = createRegistration(service, DevServiceRegistration.Origin.DISCOVERED, containerInfo.getId(), links);
             DevServiceStartupLogger.ready(registration, containerInfo.getId(), containerInfo.getImageName(),
-                    resolveAddress(service, discoveredContainer.host(), discoveredContainer::mappedPort), false, reuse);
+                    resolveAddress(service, discoveredContainer.getHost(), discoveredContainer::getMappedPort), false, reuse);
             return registration;
         });
 

@@ -18,8 +18,8 @@ class MySqlDiscoveredContainerConnectionDetailsFactory extends JdbcDiscoveredCon
 
     @Override
     protected String getJdbcUrl(DiscoveredContainer container, JdbcDevServicesProperties properties) {
-        return "jdbc:mysql://%s:%d/%s".formatted(container.host(),
-                container.mappedPort(MySQLContainer.MYSQL_PORT), properties.getDbName());
+        return "jdbc:mysql://%s:%d/%s".formatted(container.getHost(),
+                container.getMappedPort(MySQLContainer.MYSQL_PORT), properties.getDbName());
     }
 
 }

@@ -20,7 +20,7 @@ class UnleashDiscoveredContainerConnectionDetailsFactory extends DiscoveredConta
 
     @Override
     protected UnleashConnectionDetails getDiscoveredContainerConnectionDetails(DiscoveredContainer container) {
-        URI url = URI.create("http://%s:%d/api".formatted(container.host(), container.mappedPort(UnleashContainer.HTTP_PORT)));
+        URI url = URI.create("http://%s:%d/api".formatted(container.getHost(), container.getMappedPort(UnleashContainer.HTTP_PORT)));
         return () -> url;
     }
 

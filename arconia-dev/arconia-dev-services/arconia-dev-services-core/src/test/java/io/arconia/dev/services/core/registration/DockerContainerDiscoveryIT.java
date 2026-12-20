@@ -48,10 +48,10 @@ class DockerContainerDiscoveryIT {
                         assertThat(discovery.discover(serviceName))
                                 .singleElement()
                                 .satisfies(candidate -> {
-                                    assertThat(candidate.containerInfo().getId()).isEqualTo(discoverable.getContainerId());
-                                    assertThat(candidate.containerInfo().getState()).isEqualTo("running");
-                                    assertThat(candidate.host()).isEqualTo(discoverable.getHost());
-                                    assertThat(candidate.mappedPort(80)).isEqualTo(discoverable.getMappedPort(80));
+                                    assertThat(candidate.getContainerInfo().getId()).isEqualTo(discoverable.getContainerId());
+                                    assertThat(candidate.getContainerInfo().getState()).isEqualTo("running");
+                                    assertThat(candidate.getHost()).isEqualTo(discoverable.getHost());
+                                    assertThat(candidate.getMappedPort(80)).isEqualTo(discoverable.getMappedPort(80));
                                 }));
             } finally {
                 DockerClientFactory.lazyClient().unpauseContainerCmd(paused.getContainerId()).exec();

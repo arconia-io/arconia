@@ -27,8 +27,8 @@ class KafkaDiscoveredContainerConnectionDetailsFactory extends DiscoveredContain
         private final List<String> bootstrapServers;
 
         private KafkaDiscoveredConnectionDetails(DiscoveredContainer container) {
-            this.bootstrapServers = List.of("%s:%d".formatted(container.host(),
-                    container.mappedPort(KafkaDevServicesAutoConfiguration.KAFKA_PORT)));
+            this.bootstrapServers = List.of("%s:%d".formatted(container.getHost(),
+                    container.getMappedPort(KafkaDevServicesAutoConfiguration.KAFKA_PORT)));
         }
 
         @Override

@@ -36,8 +36,8 @@ class ElasticsearchDiscoveredContainerConnectionDetailsFactory extends Discovere
         private final Node node;
 
         private ElasticsearchDiscoveredConnectionDetails(DiscoveredContainer container) {
-            ElasticsearchDevServicesProperties properties = container.properties(ElasticsearchDevServicesProperties.class);
-            this.node = new Node(container.host(), container.mappedPort(ElasticsearchDevServicesAutoConfiguration.ELASTICSEARCH_DEFAULT_PORT),
+            ElasticsearchDevServicesProperties properties = container.getProperties(ElasticsearchDevServicesProperties.class);
+            this.node = new Node(container.getHost(), container.getMappedPort(ElasticsearchDevServicesAutoConfiguration.ELASTICSEARCH_DEFAULT_PORT),
                     Node.Protocol.HTTP, USERNAME, password(properties));
         }
 

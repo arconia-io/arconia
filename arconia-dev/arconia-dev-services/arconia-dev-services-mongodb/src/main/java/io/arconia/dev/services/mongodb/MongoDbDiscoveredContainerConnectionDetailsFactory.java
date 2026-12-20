@@ -28,7 +28,7 @@ class MongoDbDiscoveredContainerConnectionDetailsFactory extends DiscoveredConta
 
         private MongoDbDiscoveredConnectionDetails(DiscoveredContainer container) {
             this.connectionString = new ConnectionString("mongodb://%s:%d/test"
-                    .formatted(container.host(), container.mappedPort(MongoDbDevServicesAutoConfiguration.MONGODB_PORT)));
+                    .formatted(container.getHost(), container.getMappedPort(MongoDbDevServicesAutoConfiguration.MONGODB_PORT)));
         }
 
         @Override

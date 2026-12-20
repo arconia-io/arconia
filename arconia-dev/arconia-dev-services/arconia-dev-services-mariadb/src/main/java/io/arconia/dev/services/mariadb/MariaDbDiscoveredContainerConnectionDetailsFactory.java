@@ -16,8 +16,8 @@ class MariaDbDiscoveredContainerConnectionDetailsFactory extends JdbcDiscoveredC
 
     @Override
     protected String getJdbcUrl(DiscoveredContainer container, JdbcDevServicesProperties properties) {
-        return "jdbc:mariadb://%s:%d/%s".formatted(container.host(),
-                container.mappedPort(MariaDbDevServicesAutoConfiguration.MARIADB_PORT), properties.getDbName());
+        return "jdbc:mariadb://%s:%d/%s".formatted(container.getHost(),
+                container.getMappedPort(MariaDbDevServicesAutoConfiguration.MARIADB_PORT), properties.getDbName());
     }
 
 }

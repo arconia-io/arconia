@@ -35,8 +35,8 @@ class DoclingDiscoveredContainerConnectionDetailsFactory extends DiscoveredConta
         private final String apiKey;
 
         private DoclingDiscoveredConnectionDetails(DiscoveredContainer container) {
-            DoclingDevServicesProperties properties = container.properties(DoclingDevServicesProperties.class);
-            this.baseUrl = URI.create("http://%s:%d".formatted(container.host(), container.mappedPort(DEFAULT_PORT)));
+            DoclingDevServicesProperties properties = container.getProperties(DoclingDevServicesProperties.class);
+            this.baseUrl = URI.create("http://%s:%d".formatted(container.getHost(), container.getMappedPort(DEFAULT_PORT)));
             // The container is only asked how it would be configured, it is never started. The
             // environment variables are applied as for a container the application starts itself,
             // since the API key can be configured through them.

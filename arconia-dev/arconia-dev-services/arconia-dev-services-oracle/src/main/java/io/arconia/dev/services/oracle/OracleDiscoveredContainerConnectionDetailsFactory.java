@@ -16,8 +16,8 @@ class OracleDiscoveredContainerConnectionDetailsFactory extends JdbcDiscoveredCo
 
     @Override
     protected String getJdbcUrl(DiscoveredContainer container, JdbcDevServicesProperties properties) {
-        return "jdbc:oracle:thin:@%s:%d/%s".formatted(container.host(),
-                container.mappedPort(OracleDevServicesAutoConfiguration.ORACLE_PORT), properties.getDbName());
+        return "jdbc:oracle:thin:@%s:%d/%s".formatted(container.getHost(),
+                container.getMappedPort(OracleDevServicesAutoConfiguration.ORACLE_PORT), properties.getDbName());
     }
 
 }

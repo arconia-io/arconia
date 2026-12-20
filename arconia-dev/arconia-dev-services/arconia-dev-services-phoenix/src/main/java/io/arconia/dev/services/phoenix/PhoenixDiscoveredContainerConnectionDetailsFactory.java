@@ -28,8 +28,8 @@ class PhoenixDiscoveredContainerConnectionDetailsFactory extends DiscoveredConta
         private final String grpcUrl;
 
         private PhoenixDiscoveredConnectionDetails(DiscoveredContainer container) {
-            this.httpUrl = "http://%s:%d".formatted(container.host(), container.mappedPort(PhoenixContainer.HTTP_PORT));
-            this.grpcUrl = "http://%s:%d".formatted(container.host(), container.mappedPort(PhoenixContainer.OTLP_GRPC_PORT));
+            this.httpUrl = "http://%s:%d".formatted(container.getHost(), container.getMappedPort(PhoenixContainer.HTTP_PORT));
+            this.grpcUrl = "http://%s:%d".formatted(container.getHost(), container.getMappedPort(PhoenixContainer.OTLP_GRPC_PORT));
         }
 
         @Override

@@ -27,12 +27,12 @@ final class DiscoveredContainerState implements ContainerState {
 
     @Override
     public String getContainerId() {
-        return container.containerInfo().getId();
+        return container.getContainerInfo().getId();
     }
 
     @Override
     public String getHost() {
-        return container.host();
+        return container.getHost();
     }
 
     /**

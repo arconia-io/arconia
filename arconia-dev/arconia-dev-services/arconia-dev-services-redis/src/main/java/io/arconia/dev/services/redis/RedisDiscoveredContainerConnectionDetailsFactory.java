@@ -26,7 +26,7 @@ class RedisDiscoveredContainerConnectionDetailsFactory extends DiscoveredContain
         private final Standalone standalone;
 
         private RedisDiscoveredConnectionDetails(DiscoveredContainer container) {
-            this.standalone = Standalone.of(container.host(), container.mappedPort(RedisContainer.REDIS_PORT));
+            this.standalone = Standalone.of(container.getHost(), container.getMappedPort(RedisContainer.REDIS_PORT));
         }
 
         @Override

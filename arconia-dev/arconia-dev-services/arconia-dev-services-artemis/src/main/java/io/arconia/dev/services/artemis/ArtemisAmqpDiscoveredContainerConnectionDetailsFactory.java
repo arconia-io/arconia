@@ -29,8 +29,8 @@ class ArtemisAmqpDiscoveredContainerConnectionDetailsFactory extends DiscoveredC
         private final String password;
 
         private ArtemisAmqpDiscoveredConnectionDetails(DiscoveredContainer container) {
-            ArtemisDevServicesProperties properties = container.properties(ArtemisDevServicesProperties.class);
-            this.address = new Address(container.host(), container.mappedPort(ArtemisDevServicesAutoConfiguration.AMQP_PORT));
+            ArtemisDevServicesProperties properties = container.getProperties(ArtemisDevServicesProperties.class);
+            this.address = new Address(container.getHost(), container.getMappedPort(ArtemisDevServicesAutoConfiguration.AMQP_PORT));
             this.username = properties.getUsername();
             this.password = properties.getPassword();
         }

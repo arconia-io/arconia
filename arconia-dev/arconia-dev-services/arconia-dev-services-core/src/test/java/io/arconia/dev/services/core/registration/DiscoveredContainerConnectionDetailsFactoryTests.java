@@ -41,7 +41,7 @@ class DiscoveredContainerConnectionDetailsFactoryTests {
         var classLoader = new HidingClassLoader(getClass().getClassLoader(), SharedConnectionDetails.class, SharedConnectionDetailsFactory.class);
 
         DiscoveredContainer container = DiscoveredContainer.builder()
-                .containerInfo(discoveredContainer("shared").containerInfo())
+                .containerInfo(discoveredContainer("shared").getContainerInfo())
                 .host("localhost")
                 .properties(TestDevServicesProperties.FRAMEWORK)
                 .build();

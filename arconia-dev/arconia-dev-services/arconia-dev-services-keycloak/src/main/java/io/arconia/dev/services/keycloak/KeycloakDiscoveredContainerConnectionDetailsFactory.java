@@ -25,9 +25,9 @@ class KeycloakDiscoveredContainerConnectionDetailsFactory extends DiscoveredCont
         private final String realm;
 
         private KeycloakDiscoveredConnectionDetails(DiscoveredContainer container) {
-            KeycloakDevServicesProperties properties = container.properties(KeycloakDevServicesProperties.class);
-            this.authServerUrl = "http://%s:%d".formatted(container.host(),
-                    container.mappedPort(ArconiaKeycloakContainer.HTTP_PORT));
+            KeycloakDevServicesProperties properties = container.getProperties(KeycloakDevServicesProperties.class);
+            this.authServerUrl = "http://%s:%d".formatted(container.getHost(),
+                    container.getMappedPort(ArconiaKeycloakContainer.HTTP_PORT));
             this.realm = KeycloakRealmMetadata.resolveRealmName(properties);
         }
 

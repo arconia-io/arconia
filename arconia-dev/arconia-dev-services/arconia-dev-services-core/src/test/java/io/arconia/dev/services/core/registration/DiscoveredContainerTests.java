@@ -35,13 +35,13 @@ class DiscoveredContainerTests {
     void whenContainerIsLabelledWithDevServiceNameThenReturnIt() {
         var container = DevServicesTestSupport.discoveredContainer("shared");
 
-        assertThat(container.serviceName()).isEqualTo("shared");
+        assertThat(container.getServiceName()).isEqualTo("shared");
         assertThat(container).hasToString("discovered container abc123 of dev service 'shared'");
     }
 
     @Test
     void whenContainerHasNoDevServiceNameLabelThenReturnNull() {
-        assertThat(discovered(containerInfo()).serviceName()).isNull();
+        assertThat(discovered(containerInfo()).getServiceName()).isNull();
     }
 
     @Test
@@ -49,7 +49,7 @@ class DiscoveredContainerTests {
         var container = DiscoveredContainer.builder().containerInfo(containerInfo()).host("localhost")
                 .properties(TestDevServicesProperties.FRAMEWORK).build();
 
-        assertThat(container.properties(TestDevServicesProperties.class)).isSameAs(TestDevServicesProperties.FRAMEWORK);
+        assertThat(container.getProperties(TestDevServicesProperties.class)).isSameAs(TestDevServicesProperties.FRAMEWORK);
     }
 
     @Test
@@ -58,14 +58,14 @@ class DiscoveredContainerTests {
                 .properties(TestDevServicesProperties.FRAMEWORK).build();
 
         assertThatIllegalStateException()
-                .isThrownBy(() -> container.properties(OtherProperties.class))
+                .isThrownBy(() -> container.getProperties(OtherProperties.class))
                 .withMessageContaining("The properties of the dev service are not of type");
     }
 
     @Test
     void whenPropertiesAreNotSetThenThrow() {
         assertThatIllegalStateException()
-                .isThrownBy(() -> discovered(containerInfo()).properties(TestDevServicesProperties.class))
+                .isThrownBy(() -> discovered(containerInfo()).getProperties(TestDevServicesProperties.class))
                 .withMessageContaining("The properties of the dev service are not of type");
     }
 
@@ -73,7 +73,7 @@ class DiscoveredContainerTests {
     void whenContainerPortIsMappedThenReturnHostPort() {
         var container = discovered(containerInfo());
 
-        assertThat(container.mappedPort(5432)).isEqualTo(54321);
+        assertThat(container.getMappedPort(5432)).isEqualTo(54321);
     }
 
     @Test
@@ -81,7 +81,7 @@ class DiscoveredContainerTests {
         var container = discovered(containerInfo());
 
         assertThatIllegalStateException()
-                .isThrownBy(() -> container.mappedPort(8080))
+                .isThrownBy(() -> container.getMappedPort(8080))
                 .withMessageContaining("No host port mapped to container port 8080");
     }
 
@@ -91,7 +91,7 @@ class DiscoveredContainerTests {
                 new ContainerInfo.ContainerPort("::", 5432, 54322, "tcp"),
                 new ContainerInfo.ContainerPort("0.0.0.0", 5432, 54321, "tcp")))).host("localhost").build();
 
-        assertThat(container.mappedPort(5432)).isEqualTo(54321);
+        assertThat(container.getMappedPort(5432)).isEqualTo(54321);
     }
 
     @Test
@@ -100,7 +100,7 @@ class DiscoveredContainerTests {
                 new ContainerInfo.ContainerPort("0.0.0.0", 5432, 54322, "udp"),
                 new ContainerInfo.ContainerPort("0.0.0.0", 5432, 54321, "tcp")))).host("localhost").build();
 
-        assertThat(container.mappedPort(5432)).isEqualTo(54321);
+        assertThat(container.getMappedPort(5432)).isEqualTo(54321);
     }
 
     @Test
@@ -109,7 +109,7 @@ class DiscoveredContainerTests {
                 new ContainerInfo.ContainerPort("0.0.0.0", 5432, 54321, "udp"))));
 
         assertThatIllegalStateException()
-                .isThrownBy(() -> container.mappedPort(5432))
+                .isThrownBy(() -> container.getMappedPort(5432))
                 .withMessageContaining("No host port mapped to container port 5432");
     }
 

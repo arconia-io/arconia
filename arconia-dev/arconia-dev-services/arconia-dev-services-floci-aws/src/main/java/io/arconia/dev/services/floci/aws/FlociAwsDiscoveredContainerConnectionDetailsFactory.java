@@ -35,13 +35,13 @@ class FlociAwsDiscoveredContainerConnectionDetailsFactory extends DiscoveredCont
         private final String secretKey;
 
         private FlociAwsDiscoveredConnectionDetails(DiscoveredContainer container) {
-            FlociAwsDevServicesProperties properties = container.properties(FlociAwsDevServicesProperties.class);
+            FlociAwsDevServicesProperties properties = container.getProperties(FlociAwsDevServicesProperties.class);
             // The container is only asked how it would be configured, it is never started. The
             // environment variables are applied as for a container the application starts itself,
             // since the region can be configured through them.
             FlociContainer configuration = FlociAwsDevServicesAutoConfiguration.createContainer(properties);
             configuration.withEnv(properties.getEnvironment());
-            this.endpoint = URI.create("http://%s:%d".formatted(container.host(), container.mappedPort(FlociContainer.PORT)));
+            this.endpoint = URI.create("http://%s:%d".formatted(container.getHost(), container.getMappedPort(FlociContainer.PORT)));
             this.region = configuration.getRegion();
             this.accessKey = configuration.getAccessKey();
             this.secretKey = configuration.getSecretKey();

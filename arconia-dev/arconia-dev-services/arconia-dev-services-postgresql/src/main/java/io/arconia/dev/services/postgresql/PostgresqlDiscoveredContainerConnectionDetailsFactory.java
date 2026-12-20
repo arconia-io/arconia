@@ -18,8 +18,8 @@ class PostgresqlDiscoveredContainerConnectionDetailsFactory extends JdbcDiscover
 
     @Override
     protected String getJdbcUrl(DiscoveredContainer container, JdbcDevServicesProperties properties) {
-        return "jdbc:postgresql://%s:%d/%s?loggerLevel=OFF".formatted(container.host(),
-                container.mappedPort(PostgreSQLContainer.POSTGRESQL_PORT), properties.getDbName());
+        return "jdbc:postgresql://%s:%d/%s?loggerLevel=OFF".formatted(container.getHost(),
+                container.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT), properties.getDbName());
     }
 
 }

@@ -36,8 +36,8 @@ class LangfuseDiscoveredContainerConnectionDetailsFactory extends DiscoveredCont
         private final Map<String, String> headers;
 
         private LangfuseDiscoveredConnectionDetails(DiscoveredContainer container) {
-            LangfuseDevServicesProperties properties = container.properties(LangfuseDevServicesProperties.class);
-            this.tracesUrl = "http://%s:%d%s%s".formatted(container.host(), container.mappedPort(LangfuseContainer.HTTP_PORT),
+            LangfuseDevServicesProperties properties = container.getProperties(LangfuseDevServicesProperties.class);
+            this.tracesUrl = "http://%s:%d%s%s".formatted(container.getHost(), container.getMappedPort(LangfuseContainer.HTTP_PORT),
                     LangfuseContainer.OTLP_PATH, TRACES_PATH);
             // As for a container the application starts itself, API keys set through the
             // environment variables take precedence over the public-key and secret-key properties.

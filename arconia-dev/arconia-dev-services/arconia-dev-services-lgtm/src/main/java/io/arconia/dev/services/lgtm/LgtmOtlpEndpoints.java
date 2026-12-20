@@ -14,8 +14,8 @@ record LgtmOtlpEndpoints(String httpUrl, String grpcUrl) {
 
     static LgtmOtlpEndpoints of(DiscoveredContainer container) {
         return new LgtmOtlpEndpoints(
-                "http://%s:%d".formatted(container.host(), container.mappedPort(LgtmDevServicesAutoConfiguration.OTLP_HTTP_PORT)),
-                "http://%s:%d".formatted(container.host(), container.mappedPort(LgtmDevServicesAutoConfiguration.OTLP_GRPC_PORT)));
+                "http://%s:%d".formatted(container.getHost(), container.getMappedPort(LgtmDevServicesAutoConfiguration.OTLP_HTTP_PORT)),
+                "http://%s:%d".formatted(container.getHost(), container.getMappedPort(LgtmDevServicesAutoConfiguration.OTLP_GRPC_PORT)));
     }
 
 }

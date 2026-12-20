@@ -32,7 +32,7 @@ public abstract class DiscoveredContainerConnectionDetailsFactory<D extends Conn
 
     @Override
     public final @Nullable D getConnectionDetails(DiscoveredContainer container) {
-        if (!serviceName.equals(container.serviceName())) {
+        if (!serviceName.equals(container.getServiceName())) {
             return null;
         }
         return getDiscoveredContainerConnectionDetails(container);

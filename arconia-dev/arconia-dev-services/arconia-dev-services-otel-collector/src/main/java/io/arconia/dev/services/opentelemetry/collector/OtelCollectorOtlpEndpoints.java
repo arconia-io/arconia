@@ -14,8 +14,8 @@ record OtelCollectorOtlpEndpoints(String httpUrl, String grpcUrl) {
 
     static OtelCollectorOtlpEndpoints of(DiscoveredContainer container) {
         return new OtelCollectorOtlpEndpoints(
-                "http://%s:%d".formatted(container.host(), container.mappedPort(ArconiaOtelCollectorContainer.OTLP_HTTP_PORT)),
-                "http://%s:%d".formatted(container.host(), container.mappedPort(ArconiaOtelCollectorContainer.OTLP_GRPC_PORT)));
+                "http://%s:%d".formatted(container.getHost(), container.getMappedPort(ArconiaOtelCollectorContainer.OTLP_HTTP_PORT)),
+                "http://%s:%d".formatted(container.getHost(), container.getMappedPort(ArconiaOtelCollectorContainer.OTLP_GRPC_PORT)));
     }
 
 }

@@ -318,8 +318,8 @@ class FancyDbDiscoveredContainerConnectionDetailsFactory
 
     @Override
     protected FancyDbConnectionDetails getDiscoveredContainerConnectionDetails(DiscoveredContainer container) {
-        var properties = container.properties(FancyDbDevServicesProperties.class);
-        String url = "fancydb://%s:%d".formatted(container.host(), container.mappedPort(FancyDbContainer.FANCYDB_PORT));
+        var properties = container.getProperties(FancyDbDevServicesProperties.class);
+        String url = "fancydb://%s:%d".formatted(container.getHost(), container.getMappedPort(FancyDbContainer.FANCYDB_PORT));
         return new FancyDbDiscoveredConnectionDetails(url, properties.getUsername(), properties.getPassword());
     }
 

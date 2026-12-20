@@ -31,8 +31,8 @@ class RabbitMqDiscoveredContainerConnectionDetailsFactory extends DiscoveredCont
         private final String password;
 
         private RabbitMqDiscoveredConnectionDetails(DiscoveredContainer container) {
-            RabbitMqDevServicesProperties properties = container.properties(RabbitMqDevServicesProperties.class);
-            this.address = new Address(container.host(), container.mappedPort(RabbitMqDevServicesAutoConfiguration.AMQP_PORT));
+            RabbitMqDevServicesProperties properties = container.getProperties(RabbitMqDevServicesProperties.class);
+            this.address = new Address(container.getHost(), container.getMappedPort(RabbitMqDevServicesAutoConfiguration.AMQP_PORT));
             this.username = properties.getUsername();
             this.password = properties.getPassword();
         }

@@ -28,7 +28,7 @@ class MongoDbAtlasDiscoveredContainerConnectionDetailsFactory extends Discovered
 
         private MongoDbAtlasDiscoveredConnectionDetails(DiscoveredContainer container) {
             this.connectionString = new ConnectionString("mongodb://%s:%d/test?directConnection=true"
-                    .formatted(container.host(), container.mappedPort(MongoDbAtlasDevServicesAutoConfiguration.MONGODB_PORT)));
+                    .formatted(container.getHost(), container.getMappedPort(MongoDbAtlasDevServicesAutoConfiguration.MONGODB_PORT)));
         }
 
         @Override

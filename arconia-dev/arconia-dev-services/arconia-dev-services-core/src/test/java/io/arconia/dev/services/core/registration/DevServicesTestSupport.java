@@ -160,8 +160,8 @@ final class DevServicesTestSupport {
     static DiscoveredContainer discoveredContainer(Instant createdAt) {
         DiscoveredContainer container = discoveredContainer();
         return DiscoveredContainer.builder()
-                .containerInfo(container.containerInfo())
-                .host(container.host())
+                .containerInfo(container.getContainerInfo())
+                .host(container.getHost())
                 .createdAt(createdAt)
                 .build();
     }
@@ -224,7 +224,7 @@ final class DevServicesTestSupport {
         @Override
         protected TestConnectionDetails getDiscoveredContainerConnectionDetails(DiscoveredContainer container) {
             lastContainer.set(container);
-            return new TestConnectionDetails(container.host() + ":" + container.mappedPort(5432));
+            return new TestConnectionDetails(container.getHost() + ":" + container.getMappedPort(5432));
         }
 
     }
@@ -240,7 +240,7 @@ final class DevServicesTestSupport {
 
         @Override
         protected SharedConnectionDetails getDiscoveredContainerConnectionDetails(DiscoveredContainer container) {
-            return new SharedConnectionDetails(container.host() + ":" + container.mappedPort(5432));
+            return new SharedConnectionDetails(container.getHost() + ":" + container.getMappedPort(5432));
         }
 
     }
@@ -257,7 +257,7 @@ final class DevServicesTestSupport {
 
         @Override
         protected SecondConnectionDetails getDiscoveredContainerConnectionDetails(DiscoveredContainer container) {
-            return new SecondConnectionDetails(container.properties(TestDevServicesProperties.class).getImageName());
+            return new SecondConnectionDetails(container.getProperties(TestDevServicesProperties.class).getImageName());
         }
 
     }

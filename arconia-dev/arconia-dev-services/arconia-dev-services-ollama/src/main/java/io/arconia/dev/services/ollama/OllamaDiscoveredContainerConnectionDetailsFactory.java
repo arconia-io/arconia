@@ -26,7 +26,7 @@ class OllamaDiscoveredContainerConnectionDetailsFactory extends DiscoveredContai
      * The endpoint of the Ollama service running in the given container.
      */
     static String endpoint(DiscoveredContainer container) {
-        return "http://%s:%d".formatted(container.host(), container.mappedPort(ArconiaOllamaContainer.OLLAMA_PORT));
+        return "http://%s:%d".formatted(container.getHost(), container.getMappedPort(ArconiaOllamaContainer.OLLAMA_PORT));
     }
 
 }

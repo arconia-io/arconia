@@ -29,8 +29,8 @@ class Neo4jDiscoveredContainerConnectionDetailsFactory extends DiscoveredContain
         private final URI uri;
 
         private Neo4jDiscoveredConnectionDetails(DiscoveredContainer container) {
-            this.uri = URI.create("bolt://%s:%d".formatted(container.host(),
-                    container.mappedPort(ArconiaNeo4jContainer.BOLT_PORT)));
+            this.uri = URI.create("bolt://%s:%d".formatted(container.getHost(),
+                    container.getMappedPort(ArconiaNeo4jContainer.BOLT_PORT)));
         }
 
         @Override
