@@ -8,8 +8,6 @@ Observability is not just for production. During development and testing, xref:d
 
 TIP: If you're currently using OpenTelemetry Spring Boot Starter or Spring Boot OpenTelemetry/OTLP, check out our xref:migration.adoc[Migration Guides] for a seamless migration to Arconia OpenTelemetry.
 
-include::ROOT:partial$incubating.adoc[]
-
 == Quick Start
 
 Let's see how you can get started with Arconia OpenTelemetry in your Spring Boot application.

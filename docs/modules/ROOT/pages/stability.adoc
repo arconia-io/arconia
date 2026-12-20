@@ -32,7 +32,7 @@ A stable module keeps its public surface compatible as described on this page. A
 |Incubating
 
 |xref:opentelemetry:index.adoc[OpenTelemetry]
-|Incubating
+|Stable
 
 |xref:observability:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions]
 |Incubating
