@@ -68,6 +68,17 @@ class LldapDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfigur
     }
 
     @Test
+    void containerConfigurationChangesWithPassword() {
+        var properties = new LldapDevServicesProperties();
+        properties.setPassword("another-password");
+
+        var defaultContainer = LldapDevServicesAutoConfiguration.createContainer(new LldapDevServicesProperties());
+        var container = LldapDevServicesAutoConfiguration.createContainer(properties);
+
+        assertThat(container.getEnvMap()).isNotEqualTo(defaultContainer.getEnvMap());
+    }
+
+    @Test
     @DisabledIfDockerUnavailable
     void devServiceLinksExposeManagementConsoleUrl() {
         contextRunnerWithContainerLifecycle()

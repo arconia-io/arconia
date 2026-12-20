@@ -23,6 +23,12 @@ final class ArconiaLldapContainer extends LLdapContainer {
     private static final String ADMIN_USERNAME_VARIABLE = "LLDAP_LDAP_USER_DN";
 
     /**
+     * Not read by LLDAP. It holds the configured password, which is applied after the container
+     * starts, so that a container kept by Testcontainers is reused only with the same password.
+     */
+    private static final String CONFIGURED_PASSWORD_VARIABLE = "ARCONIA_ADMIN_PASSWORD";
+
+    /**
      * The secret LLDAP signs its session tokens with, which it refuses to start without.
      * A fixed value, so that a container kept across restarts keeps its sessions valid.
      */
@@ -40,6 +46,7 @@ final class ArconiaLldapContainer extends LLdapContainer {
         this.withBaseDn(properties.getBaseDn());
         this.withEnv(ADMIN_USERNAME_VARIABLE, properties.getUsername());
         this.withUserPass(INITIAL_ADMIN_PASSWORD);
+        this.withEnv(CONFIGURED_PASSWORD_VARIABLE, properties.getPassword());
     }
 
     String getAdminUsername() {
