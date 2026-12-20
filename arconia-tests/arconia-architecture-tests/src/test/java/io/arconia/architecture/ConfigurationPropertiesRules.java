@@ -9,6 +9,7 @@ import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.NestedConfigurationProperty;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
@@ -28,11 +29,13 @@ final class ConfigurationPropertiesRules {
     private ConfigurationPropertiesRules() {}
 
     /**
-     * The types nested in a properties class hold the nested properties.
+     * Nested properties are held by the types nested in a properties class, and by the types of its fields
+     * annotated with {@link NestedConfigurationProperty}.
      */
     private static DescribedPredicate<JavaClass> holdConfigurationProperties() {
         return DescribedPredicate.describe("hold configuration properties", type ->
                 type.isAnnotatedWith(ConfigurationProperties.class)
+                        || type.getFieldsWithTypeOfSelf().stream().anyMatch(field -> field.isAnnotatedWith(NestedConfigurationProperty.class))
                         || type.getEnclosingClass().map(holdConfigurationProperties()::test).orElse(false));
     }
 

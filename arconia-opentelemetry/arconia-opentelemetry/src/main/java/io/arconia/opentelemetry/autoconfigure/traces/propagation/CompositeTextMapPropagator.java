@@ -22,6 +22,7 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -58,20 +59,28 @@ class CompositeTextMapPropagator implements TextMapPropagator {
 	 * @param injectors the injectors
 	 * @param mutuallyExclusiveExtractors the mutually exclusive extractors. They are
 	 * applied in order, and as soon as an extractor extracts a context, the other
-	 * extractors after it are no longer invoked
+	 * extractors after it are no longer invoked. Only the first B3 extractor is used, since
+	 * each one reads both B3 formats
 	 * @param baggagePropagator the baggage propagator to use, or {@code null}
 	 */
 	CompositeTextMapPropagator(Collection<TextMapPropagator> injectors, Collection<TextMapPropagator> mutuallyExclusiveExtractors, @Nullable TextMapPropagator baggagePropagator) {
 		this.injectors = injectors;
-		this.extractors = mutuallyExclusiveExtractors;
+		this.extractors = withSingleB3Extractor(mutuallyExclusiveExtractors);
 		this.baggagePropagator = baggagePropagator;
 		Set<String> initFields = new LinkedHashSet<>();
 		fields(this.injectors).forEach(initFields::add);
-		fields(this.extractors).forEach(initFields::add);
+		fields(mutuallyExclusiveExtractors).forEach(initFields::add);
 		if (baggagePropagator != null) {
 			initFields.addAll(baggagePropagator.fields());
 		}
 		this.fields = Collections.unmodifiableSet(initFields);
+	}
+
+	private static Collection<TextMapPropagator> withSingleB3Extractor(Collection<TextMapPropagator> extractors) {
+		AtomicBoolean b3Found = new AtomicBoolean();
+		return extractors.stream()
+			.filter(extractor -> !(extractor instanceof B3Propagator) || b3Found.compareAndSet(false, true))
+			.toList();
 	}
 
 	private Stream<String> fields(Collection<TextMapPropagator> propagators) {

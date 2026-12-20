@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.propagation.W3CTraceContextPropagator;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.context.ContextKey;
@@ -89,6 +90,22 @@ class CompositeTextMapPropagatorTests {
         CompositeTextMapPropagator propagator = (CompositeTextMapPropagator) CompositeTextMapPropagator.create(properties, null);
         assertThat(propagator.getInjectors()).hasExactlyElementsOfTypes(W3CTraceContextPropagator.class);
         assertThat(propagator.getExtractors()).hasExactlyElementsOfTypes(B3Propagator.class);
+    }
+
+    @Test
+    void createUsesSingleExtractorForBothB3Formats() {
+        CompositeTextMapPropagator propagator = (CompositeTextMapPropagator) CompositeTextMapPropagator.create(new TracingProperties.Propagation(), null);
+
+        assertThat(propagator.getExtractors()).hasExactlyElementsOfTypes(W3CTraceContextPropagator.class, B3Propagator.class);
+        assertThat(propagator.fields()).contains("b3", "X-B3-TraceId");
+        String traceId = "0af7651916cd43dd8448eb211c80319c";
+        String spanId = "b7ad6b7169203331";
+        assertThat(extractedTraceId(propagator, Map.of("b3", traceId + "-" + spanId + "-1"))).isEqualTo(traceId);
+        assertThat(extractedTraceId(propagator, Map.of("X-B3-TraceId", traceId, "X-B3-SpanId", spanId, "X-B3-Sampled", "1"))).isEqualTo(traceId);
+    }
+
+    private static String extractedTraceId(TextMapPropagator propagator, Map<String, String> carrier) {
+        return Span.fromContext(propagator.extract(Context.root(), carrier, new MapTextMapGetter())).getSpanContext().getTraceId();
     }
 
     private DummyTextMapPropagator field(String field) {
