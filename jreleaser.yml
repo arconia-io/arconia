@@ -32,7 +32,7 @@ deploy:
         checksums: false
         verifyUrl: "https://repo1.maven.org/maven2/{{path}}/{{filename}}"
         retryDelay: 20
-        maxRetries: 100
+        maxRetries: 200
         stagingRepositories:
           - build/staging-deploy
     nexus2:
