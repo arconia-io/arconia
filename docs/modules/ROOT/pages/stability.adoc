@@ -35,7 +35,7 @@ A stable module keeps its public surface compatible as described on this page. A
 |Stable
 
 |xref:observability:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions]
-|Incubating
+|Stable
 
 |xref:observability:semantic-conventions/generative-ai.adoc[Semantic Conventions for Generative AI]
 |Incubating

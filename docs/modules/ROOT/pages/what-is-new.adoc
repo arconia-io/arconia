@@ -67,6 +67,10 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 * An application with OpenTelemetry or its traces disabled now passes on the tracing context and the baggage it receives to the services it calls, as the OpenTelemetry specification defines for `OTEL_SDK_DISABLED`. Previously, a trace going through it was split in two. Learn more about xref:opentelemetry:traces.adoc#_propagation[Propagation].
 * The OpenTelemetry `Meter` bean is removed, since the metrics recorded with it were reported as coming from Spring Boot (`org.springframework.boot`) rather than from your application. If you inject it, inject the `OpenTelemetry` bean instead and call `getMeter()` with the name of your own instrumentation scope. Learn more about the xref:opentelemetry:instrumentation.adoc#_opentelemetry_apis[OpenTelemetry APIs].
 
+== Semantic Conventions
+
+* The xref:observability:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions] module is now stable. From now on, its APIs and configuration properties change only after a deprecation period. The xref:observability:semantic-conventions/generative-ai.adoc[Semantic Conventions for Generative AI] are still incubating. Learn more about xref:stability.adoc[Stability and Versioning].
+
 == Full Changelog
 
 The https://github.com/arconia-io/arconia/releases[release notes] on GitHub list every change and bug fix of this release.

@@ -22,9 +22,16 @@ import org.springframework.http.server.observation.OpenTelemetryServerRequestObs
 import org.springframework.http.server.observation.ServerRequestObservationContext;
 import org.springframework.util.StringUtils;
 
-
 /**
- * Provides the missing OpenTelemetry-compatible observation for HTTP requests.
+ * Observation convention for HTTP server requests following the OpenTelemetry Semantic Conventions,
+ * applied to servlet-based web applications.
+ * <p>
+ * It extends the convention of Spring Framework with the stable attributes it doesn't record, such as the address
+ * of the client and of the server, the query string, and the configured headers. It also includes the context path
+ * of the application in the route, and leaves out the attributes without a value.
+ *
+ * @see <a href="https://opentelemetry.io/docs/specs/semconv/http/http-spans/#http-server-span">HTTP Server Spans</a>
+ * @see <a href="https://opentelemetry.io/docs/specs/semconv/http/http-metrics/#metric-httpserverrequestduration">HTTP Server Metrics</a>
  */
 public final class ExtendedOpenTelemetryServerRequestObservationConvention extends OpenTelemetryServerRequestObservationConvention {
 
