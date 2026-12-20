@@ -18,6 +18,10 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 * In dev mode, the Dev Services now turn down the logs Testcontainers writes about its own setup, such as connecting to the container runtime, since each Dev Service logs a line when it's ready. Set `logging.level.org.testcontainers` yourself to change the level. Learn more about xref:dev-services:guides/troubleshooting.adoc#_quieting_the_testcontainers_logs[Quieting the Testcontainers Logs].
 * For xref:dev-services:guides/custom-dev-services.adoc[your own Dev Services], `DevServicesRegistrar.bindProperties()` now takes only the properties class, and binds it under the prefix of its `@ConfigurationProperties` annotation. Replace `bindProperties("acme.dev.services.fancydb", FancyDbDevServicesProperties.class)` with `bindProperties(FancyDbDevServicesProperties.class)`. The `DevServicesRegistrar.DYNAMIC_PROPERTY_SOURCE_NAME` constant is no longer public.
 
+=== Floci AWS
+
+* The xref:dev-services:floci-aws.adoc#_accessing_the_floci_ui[Floci UI] now runs on a random available port instead of always using port `4500`, so several applications can each run their own Floci AWS Dev Service and console at the same time. To use a fixed port, set the new `arconia.dev.services.floci-aws.ui-port` property.
+
 === Grafana LGTM
 
 * The titles of the xref:dev-services:lgtm.adoc#_grafana_dashboards[Grafana LGTM dashboards] that come in a version for each metrics convention now name it, such as "JVM (Micrometer)" and "JVM (OpenTelemetry)". When applications following different conventions share the Dev Service, Grafana lists both versions, which previously had the same title.

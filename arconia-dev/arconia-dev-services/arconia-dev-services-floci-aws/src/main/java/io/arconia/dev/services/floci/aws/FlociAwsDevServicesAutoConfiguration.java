@@ -1,5 +1,8 @@
 package io.arconia.dev.services.floci.aws;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.net.ServerSocket;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -14,9 +17,11 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.testcontainers.service.connection.ServiceConnectionAutoConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
+import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 import org.testcontainers.utility.DockerImageName;
 
+import io.arconia.dev.services.api.config.ReuseStrategy;
 import io.arconia.dev.services.core.autoconfigure.ConditionalOnDevServicesEnabled;
 import io.arconia.dev.services.core.container.ContainerConfigurer;
 import io.arconia.dev.services.core.registration.DevServiceCategories;
@@ -38,6 +43,11 @@ public final class FlociAwsDevServicesAutoConfiguration {
     static final String COMPATIBLE_IMAGE_NAME = "floci/floci";
 
     static final String UI_PATH = "/_floci/ui";
+
+    /**
+     * The environment variable setting the host port Floci publishes its web console on.
+     */
+    static final String UI_PORT_ENVIRONMENT_VARIABLE = "FLOCI_SERVICES_UI_PORT";
 
     /**
      * The Spring Cloud AWS property turning on path-style access for all its S3 clients.
@@ -65,6 +75,14 @@ public final class FlociAwsDevServicesAutoConfiguration {
     static FlociContainer createContainer(FlociAwsDevServicesProperties properties) {
         var container = new FlociContainer(DockerImageName.parse(properties.getImageName()).asCompatibleSubstituteFor(COMPATIBLE_IMAGE_NAME))
                 .withCreateContainerCmdModifier(FlociAwsDevServicesAutoConfiguration::disableSelinuxLabelsWithDockerSocket);
+        int uiPort = properties.getUiPort();
+        // Testcontainers only reuses a container with the same environment, which a random port would change on every run.
+        if (uiPort == 0 && properties.getReuseStrategy() != ReuseStrategy.TESTCONTAINERS) {
+            uiPort = findAvailablePort();
+        }
+        if (uiPort != 0) {
+            container.withEnv(UI_PORT_ENVIRONMENT_VARIABLE, String.valueOf(uiPort));
+        }
         List<String> initScriptPaths = properties.getInitScriptPaths();
         for (int i = 0; i < initScriptPaths.size(); i++) {
             String initScriptPath = initScriptPaths.get(i);
@@ -72,6 +90,20 @@ public final class FlociAwsDevServicesAutoConfiguration {
                     initScriptContainerPath(i, initScriptPath));
         }
         return container;
+    }
+
+    /**
+     * Find a host port for the web console, which Floci otherwise publishes on the same port for
+     * every container, so that only one console could run at a time. Floci can't choose the port
+     * itself: when it runs in a container and the port is 0, the console starts on a random port,
+     * but Floci doesn't find out which one and never takes the browser to it.
+     */
+    private static int findAvailablePort() {
+        try (var socket = new ServerSocket(0)) {
+            return socket.getLocalPort();
+        } catch (IOException ex) {
+            throw new UncheckedIOException("Could not find an available port for the Floci UI", ex);
+        }
     }
 
     /**
@@ -141,6 +173,8 @@ public final class FlociAwsDevServicesAutoConfiguration {
             }
 
             var properties = bindProperties(FlociAwsDevServicesProperties.class);
+            Assert.isTrue(properties.getUiPort() >= 0 && properties.getUiPort() <= 65535,
+                    () -> "The 'ui-port' property of the Floci AWS Dev Service must be between 0 and 65535, but was: " + properties.getUiPort());
 
             // Floci serves every bucket from a single endpoint, so the S3 clients of Spring Cloud AWS
             // use path-style access, unless the application configures otherwise.

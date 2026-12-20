@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.assertj.AssertableApplicationContext;
 import org.testcontainers.containers.GenericContainer;
 
+import io.arconia.dev.services.api.config.ReuseStrategy;
 import io.arconia.dev.services.api.registration.DevServiceLink;
 import io.arconia.dev.services.api.registration.DevServiceRegistration;
 import io.arconia.dev.services.core.container.DevServiceContainerCustomizer;
@@ -74,6 +75,45 @@ class FlociAwsDevServicesAutoConfigurationTests extends BaseDevServicesAutoConfi
             assertThat(links).extracting(DevServiceLink::url).containsExactly(
                     "http://" + container.getHost() + ":" + container.getMappedPort(FlociContainer.PORT) + "/_floci/ui");
         });
+    }
+
+    @Test
+    void uiPortAvailableByDefault() {
+        getContextRunner().run(context -> {
+            String uiPort = context.getBean(FlociContainer.class).getEnvMap().get("FLOCI_SERVICES_UI_PORT");
+            assertThat(uiPort).isNotNull();
+            assertThat(Integer.parseInt(uiPort)).isPositive().isNotEqualTo(4500);
+        });
+    }
+
+    @Test
+    void configuredUiPortKept() {
+        getContextRunner()
+                .withPropertyValues("arconia.dev.services.floci-aws.ui-port=4501")
+                .run(context -> assertThat(context.getBean(FlociContainer.class).getEnvMap())
+                        .containsEntry("FLOCI_SERVICES_UI_PORT", "4501"));
+    }
+
+    @Test
+    void uiPortOutOfRangeFailsStartup() {
+        getContextRunner()
+                .withPropertyValues("arconia.dev.services.floci-aws.ui-port=65536")
+                .run(context -> assertThat(context).hasFailed()
+                        .getFailure()
+                        .hasMessageContaining("'ui-port'")
+                        .hasMessageContaining("65536"));
+    }
+
+    @Test
+    void uiPortOnlySetWhenConfiguredWithTestcontainersReuse() {
+        var properties = new FlociAwsDevServicesProperties();
+        properties.setReuseStrategy(ReuseStrategy.TESTCONTAINERS);
+        assertThat(FlociAwsDevServicesAutoConfiguration.createContainer(properties).getEnvMap())
+                .doesNotContainKey("FLOCI_SERVICES_UI_PORT");
+
+        properties.setUiPort(4501);
+        assertThat(FlociAwsDevServicesAutoConfiguration.createContainer(properties).getEnvMap())
+                .containsEntry("FLOCI_SERVICES_UI_PORT", "4501");
     }
 
     @Test

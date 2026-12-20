@@ -41,7 +41,7 @@ include::partial$dev-ui-links.adoc[]
 
 Floci runs the console in a container of its own, which it starts the first time you open the URL. The page waits for the console to be ready, which includes pulling its image the first time, and then takes you to it. The console container is removed together with the Dev Service.
 
-The console is published on port `4500` of the host, so only one can run at a time. When several applications run their own Floci AWS Dev Service, give each console a different port through the environment of the Dev Service:
+The console is published on a random available port of the host, so several applications can each run their own Floci AWS Dev Service and console. To use a fixed port, set the `ui-port` property:
 
 [tabs]
 ======
@@ -53,19 +53,18 @@ arconia:
   dev:
     services:
       floci-aws:
-        environment:
-          FLOCI_SERVICES_UI_PORT: 4501
+        ui-port: 4500
 ----
 
 Properties::
 +
 [source,properties]
 ----
-arconia.dev.services.floci-aws.environment.FLOCI_SERVICES_UI_PORT=4501
+arconia.dev.services.floci-aws.ui-port=4500
 ----
 ======
 
-Alternatively, let the applications use the same Floci AWS Dev Service, and therefore the same console, by setting the `reuse-strategy` property to `framework`.
+With the `testcontainers` reuse strategy, the console uses port `4500` unless you set another one, since Testcontainers only reuses a container whose configuration doesn't change.
 
 [NOTE]
 ====
@@ -169,6 +168,10 @@ You can configure the Dev Service via configuration properties.
 | `arconia.dev.services.{service-name}.init-script-paths`
 | `[]`
 | Paths to scripts from the classpath or host filesystem that Floci runs once it's ready, in the order they are declared, to create AWS resources such as S3 buckets or DynamoDB tables. Shell scripts (`.sh`) and Python scripts (`.py`) are supported. See xref:_creating_aws_resources_at_startup[Creating AWS Resources at Startup].
+
+| `arconia.dev.services.{service-name}.ui-port`
+| `0`
+| Fixed port for exposing the Floci UI to the host. When it's 0 (default), a random available port is assigned dynamically, except with the `testcontainers` reuse strategy, where the port is `4500`.
 |===
 
 include::partial$disabling-dev-service.adoc[]
