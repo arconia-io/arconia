@@ -110,3 +110,6 @@ module 'arconia-testcontainers/arconia-testcontainers-openlit'
 module 'arconia-testcontainers/arconia-testcontainers-phoenix'
 module 'arconia-testcontainers/arconia-testcontainers-redis'
 module 'arconia-testcontainers/arconia-testcontainers-unleash'
+
+// Tests
+module 'arconia-tests/arconia-architecture-tests'

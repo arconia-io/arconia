@@ -67,6 +67,16 @@ Before submitting, search existing issues to avoid duplicates and ensure bugs ar
 
 The documentation lives in [docs](docs) and changes in the same pull request as the feature it describes. The [writing guide](docs/README.md) covers the structure, the voice, and the conventions, and [ADR 25](adr/0025-documentation.md) explains the decisions behind them.
 
+### Architecture Rules
+
+Some constraints on the code are checked automatically with [ArchUnit](https://www.archunit.org). The rules live in `arconia-tests/arconia-architecture-tests`, and [ADR 27](adr/0027-architecture-rules.md) explains when to add one. When a rule fails, its message tells you the reason behind it.
+
+The rules run with `./gradlew build`, but not when you build a single module. To run them on their own:
+
+```shell
+./gradlew :arconia-architecture-tests:test
+```
+
 ### Adding a Dev Service
 
 Start with a **"Request: Dev Service"** issue. A Dev Service is a module under `arconia-dev/arconia-dev-services`, and an existing module, such as the Redis one, is a good starting point. The [custom Dev Services guide](docs/modules/dev-services/pages/guides/custom-dev-services.adoc) explains the building blocks, and [ADR 5](adr/0005-dev-services.md) and [ADR 6](adr/0006-dev-services-connections-and-configuration.md) explain the main design choices. A new module needs:

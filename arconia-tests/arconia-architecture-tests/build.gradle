@@ -1,0 +1,42 @@
+plugins {
+    id "java-conventions"
+}
+
+description = "Tests checking the architecture of all the Arconia modules."
+
+tasks.withType(JavaCompile).configureEach {
+    // The highest Java version targeted by the modules being checked.
+    options.release = 25
+}
+
+dependencies {
+    // Every module with production code is checked, so a new module is covered without any setup.
+    // Their dependencies are left out: the rules only need the ones listed below.
+    rootProject.subprojects.findAll { it.file("src/main/java").exists() }.each { module ->
+        testRuntimeOnly(project(module.path)) {
+            transitive = false
+        }
+    }
+
+    testImplementation project(":arconia-core")
+    testImplementation project(":arconia-dev-services-api")
+
+    testImplementation "com.tngtech.archunit:archunit-junit6:${archUnitVersion}"
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+
+    // ArchUnit only knows the parents of a type that is on the class path. Without these, the rules
+    // would miss the Arconia types that extend Spring types.
+    testImplementation "org.springframework.boot:spring-boot-autoconfigure"
+    testRuntimeOnly "org.springframework.boot:spring-boot-testcontainers"
+
+    // Used by the fixtures that break the rules.
+    testImplementation "io.opentelemetry:opentelemetry-sdk"
+    testImplementation "io.projectreactor:reactor-core"
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "io.opentelemetry.instrumentation:opentelemetry-instrumentation-bom:${openTelemetryInstrumentationVersion}"
+    }
+}
