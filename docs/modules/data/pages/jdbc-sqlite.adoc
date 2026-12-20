@@ -160,7 +160,7 @@ spring.datasource.hikari.max-lifetime=0
 ----
 ======
 
-For tests, consider a database file in a temporary directory instead, as described in <<_testing>>.
+For tests, use a database file in a temporary directory instead, which the test starter provides, as described in <<_testing>>.
 
 === Schema Initialization
 
@@ -190,7 +190,7 @@ To manage the schema with https://docs.spring.io/spring-boot/how-to/data-initial
 
 === Testing
 
-Tests annotated with `@DataJdbcTest` need the Spring Boot Starter for testing Spring Data JDBC:
+Add the Arconia Data JDBC SQLite Spring Boot Starter for tests. It includes the Spring Boot Starters for testing, the one for Spring Data JDBC among them, so no other test dependency is needed:
 
 [tabs]
 ======
@@ -199,7 +199,7 @@ Gradle::
 [source,groovy]
 ----
 dependencies {
-    testImplementation 'org.springframework.boot:spring-boot-starter-data-jdbc-test'
+    testImplementation 'io.arconia:arconia-data-jdbc-sqlite-spring-boot-starter-test'
 }
 ----
 
@@ -208,14 +208,40 @@ Maven::
 [source,xml]
 ----
 <dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-data-jdbc-test</artifactId>
+    <groupId>io.arconia</groupId>
+    <artifactId>arconia-data-jdbc-sqlite-spring-boot-starter-test</artifactId>
     <scope>test</scope>
 </dependency>
 ----
 ======
 
-Point tests at a database file in a temporary directory, which gives each test class a new database and works with the default pool configuration. When the JDBC URL comes from a `@DynamicPropertySource` method, Spring Boot keeps the SQLite data source in tests annotated with `@DataJdbcTest` or `@JdbcTest`, instead of replacing it with an embedded database.
+With the starter, each test application context gets a temporary SQLite database of its own, whatever JDBC URL your application configures, so tests never use the database of your application. That works for tests annotated with `@SpringBootTest`, `@DataJdbcTest`, or `@JdbcTest`, without any database setup:
+
+[source,java]
+----
+@DataJdbcTest
+class BookRepositoryTests {
+
+    @Autowired
+    private BookRepository bookRepository;
+
+    // ...
+
+}
+----
+
+The temporary database is a file in a temporary directory, which is deleted after the tests. It keeps the parameters of the JDBC URL of your application, such as `foreign_keys=true`, so tests run with the same pragmas. The schema is created as in your application, by the database migration tool or the schema script that you configured (see <<_schema_initialization>>). Tests also work with <<_ahead_of_time_processing,ahead-of-time processing>>, together with the dialect bean described there.
+
+==== Using Your Own Database in a Test
+
+A test keeps its own database instead of the temporary one in the same ways as for the test database that Spring Boot provides in its test slices.
+
+* Annotate the test with `@AutoConfigureTestDatabase(replace = Replace.NONE)` to use the JDBC URL of your application properties, for example, to test against a database file that you prepared.
+* Provide the JDBC URL from a `@DynamicPropertySource` method.
+
+==== Testing Without the Starter
+
+Without the starter, tests annotated with `@DataJdbcTest` need the `org.springframework.boot:spring-boot-starter-data-jdbc-test` dependency, and they use the JDBC URL that you give them. Point them at a database file in a temporary directory, which gives each test class a new database. When the JDBC URL comes from a `@DynamicPropertySource` method, Spring Boot keeps the SQLite data source in tests annotated with `@DataJdbcTest` or `@JdbcTest`, instead of replacing it with an embedded database.
 
 [source,java]
 ----
@@ -233,9 +259,7 @@ class BookRepositoryTests {
 }
 ----
 
-If a test uses the JDBC URL from your application properties instead, annotate it with `@AutoConfigureTestDatabase(replace = Replace.NONE)`. Otherwise, Spring Boot tries to replace the data source with an embedded database.
-
-The temporary directory is created in the `@DynamicPropertySource` method rather than in a JUnit `@TempDir` field, so that the tests also work with <<_ahead_of_time_processing,ahead-of-time processing>>, together with the dialect bean described there. Ahead-of-time processing prepares the test contexts without running JUnit. The GraalVM Native Build Tools plugin, for example, does that when building the application.
+If a test uses the JDBC URL from your application properties instead, annotate it with `@AutoConfigureTestDatabase(replace = Replace.NONE)`. Otherwise, Spring Boot tries to replace the data source with an embedded database. Create the temporary directory in the `@DynamicPropertySource` method rather than in a JUnit `@TempDir` field, so that the tests also work with ahead-of-time processing, which prepares the test contexts without running JUnit.
 
 === Deployment
 
