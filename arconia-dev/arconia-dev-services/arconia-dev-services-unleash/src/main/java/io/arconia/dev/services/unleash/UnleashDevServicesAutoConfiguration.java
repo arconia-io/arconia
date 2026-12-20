@@ -29,7 +29,7 @@ public final class UnleashDevServicesAutoConfiguration {
     static final String COMPATIBLE_IMAGE_NAME = "unleashorg/unleash-server";
 
     // The file is read by the user Unleash runs as, which is not the owner of a copied file.
-    private static final int IMPORT_FILE_MODE = 0644;
+    private static final int IMPORT_FILE_MODE = 0_644;
 
     static UnleashContainer createContainer(UnleashDevServicesProperties properties) {
         UnleashContainer container = new UnleashContainer(DockerImageName.parse(properties.getImageName()).asCompatibleSubstituteFor(COMPATIBLE_IMAGE_NAME))

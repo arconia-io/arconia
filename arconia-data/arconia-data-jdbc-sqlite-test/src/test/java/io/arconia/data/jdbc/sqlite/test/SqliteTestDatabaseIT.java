@@ -9,7 +9,6 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.data.jdbc.test.autoconfigure.DataJdbcTest;
@@ -85,12 +84,9 @@ class SqliteTestDatabaseIT {
     @DataJdbcTest(properties = CONFIGURED_URL)
     class DynamicProperties {
 
-        @TempDir
-        static Path databaseDirectory;
-
         @DynamicPropertySource
         static void sqliteProperties(DynamicPropertyRegistry registry) {
-            registry.add("spring.datasource.url", () -> "jdbc:sqlite:" + databaseDirectory.resolve("dynamic.db"));
+            registry.add("spring.datasource.url", () -> "jdbc:sqlite:build/dynamic.db");
         }
 
         @Autowired

@@ -51,7 +51,7 @@ public class UnleashContainer extends GenericContainer<UnleashContainer> {
     private static final String IMPORT_FILE_PATH = "/tmp/arconia-unleash-import.json";
 
     // Unleash runs as a user that doesn't own the copied file, so the file must be readable by others.
-    private static final int IMPORT_FILE_MODE = 0644;
+    private static final int IMPORT_FILE_MODE = 0_644;
 
     // Named network used in reuse mode so the Docker network UUID is stable across JVM restarts,
     // keeping the container hash deterministic and allowing Testcontainers to find the existing container.

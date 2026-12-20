@@ -11,8 +11,6 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.DisposableBean;
-import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.beans.factory.support.BeanDefinitionRegistryPostProcessor;
 import org.springframework.beans.factory.support.DefaultSingletonBeanRegistry;
@@ -94,9 +92,6 @@ class SqliteTestDatabaseContextCustomizerFactory implements ContextCustomizerFac
         SqliteTestDatabasePostProcessor(ConfigurableEnvironment environment) {
             this.environment = environment;
         }
-
-        @Override
-        public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) {}
 
         /**
          * Runs before the configuration classes are processed, so that the conditions of
