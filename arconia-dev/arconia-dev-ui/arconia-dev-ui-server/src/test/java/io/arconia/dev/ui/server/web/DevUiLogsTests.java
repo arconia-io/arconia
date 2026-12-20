@@ -2,6 +2,7 @@ package io.arconia.dev.ui.server.web;
 
 import java.io.IOException;
 import java.io.OutputStream;
+import java.time.Duration;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -21,6 +22,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import io.arconia.dev.ui.api.LogSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 /**
  * Unit tests for {@link DevUiLogs}.
@@ -88,11 +90,9 @@ class DevUiLogsTests {
 
     @Test
     void whenTheApplicationStopsThenTheStreamIsClosedAndTheLogIsNoLongerFollowed() throws Exception {
-        CountDownLatch following = new CountDownLatch(1);
         CountDownLatch released = new CountDownLatch(1);
         LogSource endless = lines -> {
             lines.accept("started");
-            following.countDown();
             try {
                 new CountDownLatch(1).await();
             } finally {
@@ -109,7 +109,8 @@ class DevUiLogsTests {
                 throw new IllegalStateException(ex);
             }
         });
-        assertThat(following.await(5, TimeUnit.SECONDS)).isTrue();
+        await().atMost(Duration.ofSeconds(5))
+            .untilAsserted(() -> assertThat(response.getContentAsString()).startsWith("data: started\n\n"));
 
         this.logs.stop();
 
