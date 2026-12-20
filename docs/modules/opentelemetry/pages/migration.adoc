@@ -1,8 +1,6 @@
 = Migration
 
-Arconia provides unified observability for Spring Boot applications, combining full support for https://opentelemetry.io/docs/what-is-opentelemetry/[OpenTelemetry] API, SDK, and Instrumentation with full support for https://micrometer.io[Micrometer] API and Instrumentation. The goal is to provide a single, unified observability solution for Spring Boot applications that can give you the best of both worlds: the standardization and ubiquity of OpenTelemetry and the robustness and stability of Micrometer.
-
-If you're currently using Spring Boot OpenTelemetry/OTLP or the OpenTelemetry Spring Boot Starter and want to migrate to Arconia OpenTelemetry, these guides will help you understand the differences between the two and how to migrate seamlessly your existing Spring Boot applications to Arconia OpenTelemetry.
+If you're using the OpenTelemetry support in Spring Boot or the OpenTelemetry Spring Boot Starter, these guides take you through the migration of your application to xref:index.adoc[Arconia OpenTelemetry]. To see how the three relate, check the xref:index.adoc#_comparisons[comparisons].
 
 * xref:migration/migration-spring-boot.adoc[Migrating from Spring Boot OpenTelemetry/OTLP to Arconia OpenTelemetry]
 * xref:migration/migration-opentelemetry.adoc[Migrating from OpenTelemetry Spring Boot Starter to Arconia OpenTelemetry]

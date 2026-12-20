@@ -1,45 +1,14 @@
 = Migrating from Spring Boot OpenTelemetry/OTLP to Arconia OpenTelemetry
 
-Arconia provides unified observability for Spring Boot applications, combining full support for OpenTelemetry API, SDK, and Instrumentation while also providing a seamless integration with Micrometer API and Instrumentation. The goal is to provide a single, unified observability solution for Spring Boot applications that can give you the best of both worlds: the standardization and ubiquity of OpenTelemetry and the robustness and stability of Micrometer.
-
-If you're currently relying on the OpenTelemetry/OTLP support available in Spring Boot, you can easily migrate to Arconia OpenTelemetry. This page guides you through the migration process, highlighting the necessary changes to your dependencies, configuration, and code.
+If you're using the OpenTelemetry support in Spring Boot, this page guides you through the migration to xref:index.adoc[Arconia OpenTelemetry], with the changes to your dependencies, configuration, and code. To see what Arconia adds, check the xref:index.adoc#_arconia_opentelemetry_vs_spring_boot_opentelemetry[comparison].
 
 == Arconia BOM
 
-For starters, include the Arconia BOM to your project.
+First, add the Arconia BOM to your project.
 
 WARNING: The current version of Arconia requires Spring Boot 4.2. If you want to migrate an existing Spring Boot 3.5, 4.0, or 4.1 application to Arconia OpenTelemetry, it's recommended you first upgrade your application to Spring Boot 4.2 (we provide https://github.com/arconia-io/arconia-migrations/blob/main/docs/spring-boot.md[automations] for doing that). If that's not possible, you can use version 0.33.0 of Arconia, the latest one supporting Spring Boot 4.1, version 0.28.0, the latest one supporting Spring Boot 4.0, or version 0.20.1, the latest one supporting Spring Boot 3.5.
 
-[tabs]
-======
-Gradle::
-+
-[source,groovy,subs="attributes"]
-----
-dependencyManagement {
-	imports {
-		mavenBom "io.arconia:arconia-bom:{page-component-version}"
-	}
-}
-----
-
-Maven::
-+
-[source,xml,subs="attributes,verbatim"]
-----
-<dependencyManagement>
-    <dependencies>
-        <dependency>
-            <groupId>io.arconia</groupId>
-            <artifactId>arconia-bom</artifactId>
-            <version>{page-component-version}</version>
-            <type>pom</type>
-            <scope>import</scope>
-        </dependency>
-    </dependencies>
-</dependencyManagement>
-----
-======
+include::ROOT:partial$bom-dependency.adoc[]
 
 == Main Migration
 
@@ -132,7 +101,7 @@ To adopt the OpenTelemetry Semantic Conventions after the migration, remove the 
 
 == Dev Services
 
-If you're using the Grafana LGTM Testcontainers support in Spring Boot to run a full Grafana observability platform based on OpenTelemetry at development and test time, you can migrate that to the more powerful xref:dev-services:lgtm.adoc[Arconia Grafana LGTM Dev Service].
+If you're using the Grafana LGTM Testcontainers support in Spring Boot to run a full Grafana observability platform based on OpenTelemetry at development and test time, you can migrate that to the xref:dev-services:lgtm.adoc[Arconia Grafana LGTM Dev Service].
 
 First, include the Arconia Grafana LGTM Dev Service dependency to your project.
 
@@ -173,4 +142,4 @@ Arconia Dev Services requires no additional configuration or code, such as a sep
 
 Arconia Dev Services are also transparent to the user, meaning that you don't need to change your development workflow to use it. If you were previously launching the application in development from `./gradlew bootTestRun` or `./mvnw spring-boot:test-run`, you can drop the special command and run your application as usual: `./gradlew bootRun` or `./mvnw spring-boot:run`. Furthermore, your integration tests will automatically benefit from the Arconia Dev Services without any additional configuration.
 
-TIP: You can keep using other dev services as provided by Spring Boot without conflicts. Arconia Dev Services are designed to be transparent and non-intrusive.
+TIP: You can keep using the other development-time services Spring Boot provides without conflicts. Arconia Dev Services are designed to be transparent and non-intrusive.

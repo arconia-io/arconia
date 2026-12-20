@@ -1,52 +1,34 @@
 = Migrating from OpenTelemetry Spring Boot Starter to Arconia OpenTelemetry
 
-Arconia provides unified observability for Spring Boot applications, combining full support for OpenTelemetry API, SDK, and Instrumentation while also providing a seamless integration with Micrometer API and Instrumentation. The goal is to provide a single, unified observability solution for Spring Boot applications that can give you the best of both worlds: the standardization and ubiquity of OpenTelemetry and the robustness and stability of Micrometer.
-
-If you're currently using the OpenTelemetry Spring Boot Starter, you can easily migrate to Arconia OpenTelemetry and benefit from the full OpenTelemetry API, SDK, and Instrumentation support while also gaining full support for Micrometer API and Instrumentation, and developer experience improvements.
+If you're using the OpenTelemetry Spring Boot Starter, this page guides you through the migration to xref:index.adoc[Arconia OpenTelemetry]. You keep the OpenTelemetry API and SDK, and gain the Micrometer instrumentation of the Spring libraries. To see how the two relate, check the xref:index.adoc#_arconia_opentelemetry_vs_opentelemetry_spring_boot_starter[comparison].
 
 == Dependencies
 
-For starters, include the Arconia OpenTelemetry Spring Boot Starter dependency to your project.
+First, add the Arconia OpenTelemetry Spring Boot Starter dependency to your project.
 
 [tabs]
 ======
 Gradle::
 +
-[source,groovy,subs="attributes"]
+[source,groovy]
 ----
 dependencies {
     implementation 'io.arconia:arconia-opentelemetry-spring-boot-starter'
-}
-
-dependencyManagement {
-	imports {
-		mavenBom "io.arconia:arconia-bom:{page-component-version}"
-	}
 }
 ----
 
 Maven::
 +
-[source,xml,subs="attributes,verbatim"]
+[source,xml]
 ----
 <dependency>
     <groupId>io.arconia</groupId>
     <artifactId>arconia-opentelemetry-spring-boot-starter</artifactId>
 </dependency>
-
-<dependencyManagement>
-    <dependencies>
-        <dependency>
-            <groupId>io.arconia</groupId>
-            <artifactId>arconia-bom</artifactId>
-            <version>{page-component-version}</version>
-            <type>pom</type>
-            <scope>import</scope>
-        </dependency>
-    </dependencies>
-</dependencyManagement>
 ----
 ======
+
+include::ROOT:partial$bom.adoc[]
 
 Next, you can remove the dependencies you previously used for the OpenTelemetry Spring Boot Starter, including the following.
 
@@ -66,7 +48,7 @@ Arconia supports the https://opentelemetry.io/docs/specs/otel/configuration/sdk-
 
 NOTE: You can disable this support by setting the `arconia.otel.compatibility.environment-variable-specification` configuration property to `false`.
 
-If you were using the OpenTelemetry Environment Variables in your application (such as `OTEL_EXPORTER_OTLP_ENDPOINT`), you can continue to do so with Arconia OpenTelemetry, either directly as environment variables or using one of the relaxed-binding forms supported by Spring Boot (e.g. `otel.exporter.otlp.endpoint` as a configuration property or JVM system property).
+If you were using the OpenTelemetry Environment Variables in your application (such as `OTEL_EXPORTER_OTLP_ENDPOINT`), you can continue to do so with Arconia OpenTelemetry, either directly as environment variables or using one of the relaxed-binding forms supported by Spring Boot (for example, `otel.exporter.otlp.endpoint` as a configuration property or JVM system property).
 
 For the rest, Arconia OpenTelemetry provides its own set of configuration properties that are similar to the OpenTelemetry Spring Boot Starter, but with some differences in naming and structure. You can find all the configuration properties under the `arconia.otel` namespace.
 
@@ -78,4 +60,4 @@ WARNING: If you customized the OpenTelemetry SDK Autoconfigure module via code, 
 
 == Dev Services
 
-The OpenTelemetry Spring Boot Starter doesn't support dev services. Learn more about the xref:dev-services:lgtm.adoc[Arconia Grafana LGTM Dev Service] in the dedicated section.
+With Arconia, you can also run an observability platform for your application at development and test time, with no configuration. Learn more about the xref:dev-services:lgtm.adoc[Arconia Grafana LGTM Dev Service] in the dedicated section.
