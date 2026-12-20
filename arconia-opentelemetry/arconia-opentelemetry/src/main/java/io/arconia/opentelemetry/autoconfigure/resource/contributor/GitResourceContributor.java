@@ -31,11 +31,11 @@ public final class GitResourceContributor implements ResourceContributor {
     // These semantic conventions are experimental, so we define them explicitly to be able to ensure backward
     // compatibility rather than using the constants from OpenTelemetry SemConv project that may change in the future
     // without considering backward compatibility.
-    public static final AttributeKey<String> VCS_REF_HEAD_NAME = AttributeKey.stringKey("vcs.ref.head.name");
-    public static final AttributeKey<String> VCS_REF_HEAD_REVISION = AttributeKey.stringKey("vcs.ref.head.revision");
-    public static final AttributeKey<String> VCS_REF_HEAD_TYPE = AttributeKey.stringKey("vcs.ref.head.type");
-    public static final AttributeKey<String> VCS_REPOSITORY_NAME = AttributeKey.stringKey("vcs.repository.name");
-    public static final AttributeKey<String> VCS_REPOSITORY_URL_FULL = AttributeKey.stringKey("vcs.repository.url.full");
+    static final AttributeKey<String> VCS_REF_HEAD_NAME = AttributeKey.stringKey("vcs.ref.head.name");
+    static final AttributeKey<String> VCS_REF_HEAD_REVISION = AttributeKey.stringKey("vcs.ref.head.revision");
+    static final AttributeKey<String> VCS_REF_HEAD_TYPE = AttributeKey.stringKey("vcs.ref.head.type");
+    static final AttributeKey<String> VCS_REPOSITORY_NAME = AttributeKey.stringKey("vcs.repository.name");
+    static final AttributeKey<String> VCS_REPOSITORY_URL_FULL = AttributeKey.stringKey("vcs.repository.url.full");
 
     private static final String REF_TYPE_BRANCH = "branch";
 

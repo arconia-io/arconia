@@ -116,7 +116,7 @@ class OpenTelemetryResourceAutoConfigurationTests {
                 .withUserConfiguration(GitPropertiesConfiguration.class)
                 .run(context -> {
                     assertThat(context).hasSingleBean(GitResourceContributor.class);
-                    assertThat(context.getBean(Resource.class).getAttribute(GitResourceContributor.VCS_REF_HEAD_REVISION))
+                    assertThat(context.getBean(Resource.class).getAttribute(AttributeKey.stringKey("vcs.ref.head.revision")))
                             .isEqualTo("9d59409acf479dfa0df1aa568182e43e43df8bbe");
                 });
     }

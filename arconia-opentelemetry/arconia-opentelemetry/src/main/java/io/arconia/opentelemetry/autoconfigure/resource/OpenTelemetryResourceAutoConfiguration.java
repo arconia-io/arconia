@@ -40,7 +40,7 @@ import io.arconia.opentelemetry.autoconfigure.resource.contributor.ResourceContr
 @EnableConfigurationProperties(OpenTelemetryResourceProperties.class)
 public final class OpenTelemetryResourceAutoConfiguration {
 
-    public static final int DEFAULT_ORDER = Ordered.HIGHEST_PRECEDENCE + 10;
+    private static final int DEFAULT_ORDER = Ordered.HIGHEST_PRECEDENCE + 10;
 
     @Bean
     @ConditionalOnMissingBean

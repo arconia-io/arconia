@@ -34,8 +34,8 @@ public final class HostResourceContributor implements ResourceContributor {
     // These semantic conventions are experimental, so we define them explicitly to be able to ensure backward
     // compatibility rather than using the constants from OpenTelemetry SemConv project that may change in the future
     // without considering backward compatibility.
-    public static final AttributeKey<String> HOST_ARCH = AttributeKey.stringKey("host.arch");
-    public static final AttributeKey<String> HOST_NAME = AttributeKey.stringKey("host.name");
+    static final AttributeKey<String> HOST_ARCH = AttributeKey.stringKey("host.arch");
+    static final AttributeKey<String> HOST_NAME = AttributeKey.stringKey("host.name");
 
     private final Supplier<@Nullable String> hostNameSupplier;
     private final OsInfo osInfo = new OsInfo();

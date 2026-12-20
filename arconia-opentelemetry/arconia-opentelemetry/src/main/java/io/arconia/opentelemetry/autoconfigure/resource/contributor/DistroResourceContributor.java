@@ -21,7 +21,7 @@ import io.arconia.core.ArconiaVersion;
  */
 public final class DistroResourceContributor implements ResourceContributor {
 
-    public static final String DISTRO_NAME = "arconia-opentelemetry";
+    private static final String DISTRO_NAME = "arconia-opentelemetry";
 
     private final @Nullable String distroVersion;
 

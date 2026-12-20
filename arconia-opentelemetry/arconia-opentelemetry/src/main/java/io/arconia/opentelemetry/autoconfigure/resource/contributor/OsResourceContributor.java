@@ -34,10 +34,10 @@ public final class OsResourceContributor implements ResourceContributor {
     // These semantic conventions are experimental, so we define them explicitly to be able to ensure backward
     // compatibility rather than using the constants from OpenTelemetry SemConv project that may change in the future
     // without considering backward compatibility.
-    public static final AttributeKey<String> OS_DESCRIPTION = AttributeKey.stringKey("os.description");
-    public static final AttributeKey<String> OS_NAME = AttributeKey.stringKey("os.name");
-    public static final AttributeKey<String> OS_TYPE = AttributeKey.stringKey("os.type");
-    public static final AttributeKey<String> OS_VERSION = AttributeKey.stringKey("os.version");
+    static final AttributeKey<String> OS_DESCRIPTION = AttributeKey.stringKey("os.description");
+    static final AttributeKey<String> OS_NAME = AttributeKey.stringKey("os.name");
+    static final AttributeKey<String> OS_TYPE = AttributeKey.stringKey("os.type");
+    static final AttributeKey<String> OS_VERSION = AttributeKey.stringKey("os.version");
 
     /**
      * The JVM reports Solaris as "SunOS".

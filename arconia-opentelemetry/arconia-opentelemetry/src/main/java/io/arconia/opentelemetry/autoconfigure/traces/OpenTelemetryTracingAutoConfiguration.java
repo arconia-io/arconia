@@ -59,7 +59,7 @@ import io.arconia.opentelemetry.autoconfigure.traces.propagation.OpenTelemetryPr
 })
 public final class OpenTelemetryTracingAutoConfiguration {
 
-    public static final String INSTRUMENTATION_SCOPE_NAME = "org.springframework.boot";
+    private static final String INSTRUMENTATION_SCOPE_NAME = "org.springframework.boot";
 
     private static final Logger logger = LoggerFactory.getLogger(OpenTelemetryTracingAutoConfiguration.class);
 

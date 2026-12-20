@@ -28,11 +28,11 @@ public final class ProcessResourceContributor implements ResourceContributor {
     // These semantic conventions are experimental, so we define them explicitly to be able to ensure backward
     // compatibility rather than using the constants from OpenTelemetry SemConv project that may change in the future
     // without considering backward compatibility.
-    public static final AttributeKey<String> PROCESS_CREATION_TIME = AttributeKey.stringKey("process.creation.time");
-    public static final AttributeKey<String> PROCESS_OWNER = AttributeKey.stringKey("process.owner");
-    public static final AttributeKey<Long> PROCESS_PARENT_PID = AttributeKey.longKey("process.parent_pid");
-    public static final AttributeKey<Long> PROCESS_PID = AttributeKey.longKey("process.pid");
-    public static final AttributeKey<String> PROCESS_WORKING_DIRECTORY = AttributeKey.stringKey("process.working_directory");
+    static final AttributeKey<String> PROCESS_CREATION_TIME = AttributeKey.stringKey("process.creation.time");
+    static final AttributeKey<String> PROCESS_OWNER = AttributeKey.stringKey("process.owner");
+    static final AttributeKey<Long> PROCESS_PARENT_PID = AttributeKey.longKey("process.parent_pid");
+    static final AttributeKey<Long> PROCESS_PID = AttributeKey.longKey("process.pid");
+    static final AttributeKey<String> PROCESS_WORKING_DIRECTORY = AttributeKey.stringKey("process.working_directory");
 
     private final ProcessInfo processInfo = new ProcessInfo();
 
