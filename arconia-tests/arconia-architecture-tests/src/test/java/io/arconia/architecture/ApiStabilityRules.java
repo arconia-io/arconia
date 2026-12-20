@@ -34,11 +34,16 @@ final class ApiStabilityRules {
 
     /**
      * Each entry is a stable module, or a group of them. Add the ones that become stable.
+     * The OpenTelemetry entries name their packages, since the Logback and Micrometer metrics
+     * bridges and the generative AI conventions, which are incubating, live next to them.
      */
     private static final String[] STABLE_MODULES = {
             "io.arconia.core..",
             "io.arconia.data..",
             "io.arconia.dev.services..",
+            "io.arconia.observation.opentelemetry.[autoconfigure|error|grpc|http|jvm|scheduling]..",
+            "io.arconia.opentelemetry.[autoconfigure|exporter|test|testcontainers]..",
+            "io.arconia.opentelemetry.micrometer.registry..",
             "io.arconia.testcontainers.."
     };
 

@@ -34,6 +34,12 @@ A stable module keeps its public surface compatible as described on this page. A
 |xref:opentelemetry:index.adoc[OpenTelemetry]
 |Stable
 
+|xref:opentelemetry:logs.adoc#_logback_opentelemetry_bridge_from_opentelemetry_java_instrumentation[OpenTelemetry Logback Bridge]
+|Incubating
+
+|xref:opentelemetry:metrics.adoc#_micrometer_metrics_opentelemetry_bridge_from_opentelemetry_java_instrumentation[OpenTelemetry Micrometer Metrics Bridge]
+|Incubating
+
 |xref:observability:semantic-conventions/opentelemetry.adoc[OpenTelemetry Semantic Conventions]
 |Stable
 

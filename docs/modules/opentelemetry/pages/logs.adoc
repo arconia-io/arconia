@@ -213,7 +213,7 @@ Java applications typically configure logging via SLF4J and use one of the popul
 
 The Arconia OpenTelemetry Spring Boot Starter comes built-in with the Logback OpenTelemetry Bridge provided by the https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/logback/logback-appender-1.0/library[OpenTelemetry Java Instrumentation for Logback Appender], which is based on the OpenTelemetry API and integrates fully with the OpenTelemetry SDK.
 
-WARNING: The Logback OpenTelemetry Bridge from the OpenTelemetry Java Instrumentation project is still experimental.
+WARNING: This module is incubating, since the bridge from the OpenTelemetry Java Instrumentation project is still experimental. Its features, configuration, and APIs may change in any release, without a deprecation period (see xref:ROOT:stability.adoc[Stability and Versioning]).
 
 ==== Enabling/Disabling the Bridge
 

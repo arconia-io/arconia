@@ -10,6 +10,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 
 import io.arconia.core.ArconiaDocumentation;
+import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.ui.api.DevUiModule;
 
 /**
@@ -17,6 +18,7 @@ import io.arconia.dev.ui.api.DevUiModule;
  */
 @AutoConfiguration
 @ConditionalOnClass(DevUiModule.class)
+@Incubating
 public final class OpenTelemetryDevUiAutoConfiguration {
 
     @Bean
