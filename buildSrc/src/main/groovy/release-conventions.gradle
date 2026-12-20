@@ -13,6 +13,11 @@ if (!project.plugins.hasPlugin('java-platform')) {
         options.addStringOption("Xdoclint:none", "-quiet")
     }
 
+    // The content of this file is already part of the main configuration metadata.
+    tasks.named('jar') {
+        exclude 'META-INF/additional-spring-configuration-metadata.json'
+    }
+
     // The main, sources, and javadoc jars describe themselves the same way, and carry the license.
     tasks.withType(Jar).configureEach {
         def pomName = project.provider { publishing.publications.mavenJava.pom.name.getOrElse(project.name) }
