@@ -19,7 +19,9 @@ class SensitivePropertiesTests {
     @ParameterizedTest
     @ValueSource(strings = { "spring.datasource.password", "SPRING_DATASOURCE_PASSWORD", "app.client-secret", "AWS_SECRET_ACCESS_KEY",
             "github.token", "arconia.docling.bearer-token", "aws.credentials.value", "openai.api-key", "openai.apiKey", "OPENAI_API_KEY",
-            "jwt.signing-key", "sun.java.command", "spring.application.json", "vcap.services.db.name" })
+            "jwt.signing-key", "sun.java.command", "spring.application.json", "vcap.services.db.name",
+            "arconia.otel.exporter.otlp.headers.Authorization", "arconia.openfeature.unleash.headers.authorization",
+            "OTEL_EXPORTER_OTLP_HEADERS", "OTEL_EXPORTER_OTLP_TRACES_HEADERS", "otel.exporter.otlp.headers" })
     void propertyThatIsLikelyToHoldSecretIsSensitive(String name) {
         assertThat(this.sensitiveProperties.isSensitive(null, name, "value")).isTrue();
     }

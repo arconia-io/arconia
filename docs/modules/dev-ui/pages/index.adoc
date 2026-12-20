@@ -133,7 +133,7 @@ On the Properties and Environment pages, a value that is likely to be a secret i
 
 image::secret.png[A property whose value is hidden, with the button to show it]
 
-What counts as a secret is decided by the sanitizer of Spring Boot, the one the Actuator endpoints use. A value is hidden when the name of its property ends with `password`, `secret`, `key`, or `token`, or contains `credentials`. It is also hidden when it is a URL that carries a password or another secret, such as `redis://:secret@localhost` or `jdbc:postgresql://localhost/shop?password=secret`. If your application defines `SanitizingFunction` beans, the Dev UI follows them too.
+What counts as a secret is decided by the sanitizer of Spring Boot, the one the Actuator endpoints use. A value is hidden when the name of its property ends with `password`, `secret`, `key`, `token`, or `headers`, or contains `credentials` or `authorization`, such as `OTEL_EXPORTER_OTLP_HEADERS` or an `Authorization` header. It is also hidden when it is a URL that carries a password or another secret, such as `redis://:secret@localhost` or `jdbc:postgresql://localhost/shop?password=secret`. If your application defines `SanitizingFunction` beans, the Dev UI follows them too.
 
 Hiding a value protects it from someone looking at your screen. It doesn't protect it from anyone who can use the Dev UI, which is why the Dev UI only accepts requests from your own machine (see <<_accessing_the_dev_ui>>).
 

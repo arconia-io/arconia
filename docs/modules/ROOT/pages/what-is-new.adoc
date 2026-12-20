@@ -52,6 +52,10 @@ Arconia 1.0 is the first release with stable modules. Learn more about xref:stab
 
 * The Apache Pulsar Dev Service is removed. Spring Boot 4.2 deprecates its Apache Pulsar support, which moves to the https://github.com/apache/pulsar-spring[Apache Pulsar project], and the Dev Service was built on it. To keep running Pulsar as a Dev Service, xref:dev-services:guides/custom-dev-services.adoc[build your own], providing the connection details of the Pulsar library your application uses, and remove the `arconia-dev-services-pulsar` dependency and the `arconia.dev.services.pulsar` properties. If you use it and would like it back, let us know in https://github.com/arconia-io/arconia/discussions/345[this discussion]: once the Apache Pulsar project releases its Spring support, we'll consider adding it again.
 
+== Dev UI
+
+* On the Properties and Environment pages, the values of `Authorization` headers and of properties listing several headers, such as `OTEL_EXPORTER_OTLP_HEADERS`, are now hidden until you choose to show them, like other secrets. Learn more about xref:dev-ui:index.adoc#_secrets[Secrets].
+
 == Testcontainers
 
 * The containers that the Langfuse, OpenLIT, and Unleash containers start alongside them, such as PostgreSQL and ClickHouse, now have network aliases of their own, so that several instances can share a network without reaching each other's databases. Reused containers keep the fixed aliases, such as `openlit-clickhouse`. Learn more about xref:testcontainers:index.adoc#_services_with_several_containers[Services with Several Containers].

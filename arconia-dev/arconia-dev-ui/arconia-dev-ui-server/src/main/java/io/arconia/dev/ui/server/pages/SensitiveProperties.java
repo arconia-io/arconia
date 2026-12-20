@@ -17,7 +17,10 @@ import org.springframework.core.env.PropertySource;
  * The decision is made by the Spring Boot sanitizer, which the Actuator endpoints also use.
  * It applies the sanitizing functions the application defines first, then the Spring Boot
  * rules for values that are likely sensitive: credentials, judged by the name of the
- * property, and the few properties known to carry them. Spring Boot also has a rule that
+ * property, and the few properties known to carry them. On top of those, the Dev UI hides
+ * authorization headers, and the properties that list several headers at once, such as the
+ * OpenTelemetry exporter environment variables, since they usually carry credentials too.
+ * Spring Boot also has a rule that
  * treats every property named like a URL as sensitive. Here, a URL is only sensitive when it
  * contains credentials. Most URLs don't, and they are what a developer is looking for.
  * <p>
@@ -51,7 +54,8 @@ final class SensitiveProperties {
 
     SensitiveProperties(Collection<SanitizingFunction> applicationFunctions) {
         List<SanitizingFunction> functions = new ArrayList<>(applicationFunctions);
-        functions.add(SanitizingFunction.sanitizeValue().ifLikelyCredential().ifLikelySensitiveProperty().ifVcapServices());
+        functions.add(SanitizingFunction.sanitizeValue().ifLikelyCredential().ifLikelySensitiveProperty().ifVcapServices()
+                .ifKeyContains("authorization").ifKeyEndsWith("headers"));
         functions.add(SanitizingFunction.sanitizeValue()
                 .ifValueStringMatches(URL_WITH_PASSWORD, URL_WITH_SECRET_PARAMETER, ORACLE_URL_WITH_PASSWORD));
         this.sanitizer = new Sanitizer(functions);
