@@ -28,8 +28,23 @@ class LldapDiscoveredContainerConnectionDetailsFactoryTests {
 
         assertThat(connectionDetails).isNotNull();
         assertThat(connectionDetails.getUrls()).containsExactly("ldap://docker.host:49152");
-        assertThat(connectionDetails.getBase()).isEqualTo("dc=example,dc=com");
-        assertThat(connectionDetails.getPassword()).isEqualTo(LldapDevServicesAutoConfiguration.ADMIN_PASSWORD);
+        assertThat(connectionDetails.getBase()).isEqualTo("dc=arconia,dc=io");
+        assertThat(connectionDetails.getPassword()).isEqualTo("arconia");
+    }
+
+    @Test
+    void connectionDetailsUseTheConfiguredProperties() {
+        var properties = new LldapDevServicesProperties();
+        properties.setBaseDn("dc=acme,dc=org");
+        properties.setUsername("root");
+        properties.setPassword("secret");
+
+        var connectionDetails = factory.getConnectionDetails(discoveredContainer(properties));
+
+        assertThat(connectionDetails).isNotNull();
+        assertThat(connectionDetails.getBase()).isEqualTo("dc=acme,dc=org");
+        assertThat(connectionDetails.getUsername()).isEqualTo("cn=root,ou=people,dc=acme,dc=org");
+        assertThat(connectionDetails.getPassword()).isEqualTo("secret");
     }
 
     @Test
@@ -41,7 +56,7 @@ class LldapDiscoveredContainerConnectionDetailsFactoryTests {
 
         assertThat(connectionDetails).isNotNull();
         assertThat(connectionDetails.getBase()).isEqualTo("dc=acme,dc=org");
-        assertThat(connectionDetails.getUsername()).isEqualTo("cn=admin,ou=people,dc=acme,dc=org");
+        assertThat(connectionDetails.getUsername()).isEqualTo("cn=arconia,ou=people,dc=acme,dc=org");
         assertThat(connectionDetails.getPassword()).isEqualTo("secret-password");
     }
 

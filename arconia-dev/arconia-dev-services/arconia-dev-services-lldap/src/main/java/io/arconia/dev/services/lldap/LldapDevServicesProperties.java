@@ -80,6 +80,27 @@ public class LldapDevServicesProperties implements DevServicesProperties {
      */
     private int managementConsolePort = 0;
 
+    /**
+     * Username of the LLDAP administrator, which the application connects with.
+     */
+    private String username = "arconia";
+
+    /**
+     * Password of the LLDAP administrator, which the application connects with.
+     */
+    private String password = "arconia";
+
+    /**
+     * Base DN of the directory.
+     */
+    private String baseDn = "dc=arconia,dc=io";
+
+    /**
+     * Users to create in LLDAP, by username. Defaults to `isabella` (groups `admin` and
+     * `user`) and `bjorn` (group `user`), each with their username as the password.
+     */
+    private Map<String,User> users = new LinkedHashMap<>();
+
     @Override
     public boolean isEnabled() {
         return enabled;
@@ -167,6 +188,71 @@ public class LldapDevServicesProperties implements DevServicesProperties {
 
     public void setManagementConsolePort(int managementConsolePort) {
         this.managementConsolePort = managementConsolePort;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getBaseDn() {
+        return baseDn;
+    }
+
+    public void setBaseDn(String baseDn) {
+        this.baseDn = baseDn;
+    }
+
+    public Map<String,User> getUsers() {
+        return users;
+    }
+
+    public void setUsers(Map<String,User> users) {
+        this.users = users;
+    }
+
+    /**
+     * A user to create in LLDAP.
+     */
+    public static class User {
+
+        /**
+         * Password of the user.
+         */
+        private String password = "";
+
+        /**
+         * Groups the user is a member of.
+         */
+        private List<String> groups = new ArrayList<>();
+
+        public String getPassword() {
+            return password;
+        }
+
+        public void setPassword(String password) {
+            this.password = password;
+        }
+
+        public List<String> getGroups() {
+            return groups;
+        }
+
+        public void setGroups(List<String> groups) {
+            this.groups = groups;
+        }
+
     }
 
 }

@@ -33,11 +33,7 @@ class LldapDiscoveredContainerConnectionDetailsFactory extends DiscoveredContain
 
         private LldapDiscoveredConnectionDetails(DiscoveredContainer container) {
             LldapDevServicesProperties properties = container.properties(LldapDevServicesProperties.class);
-            // The container is only asked how it would be configured, it is never started. The
-            // environment variables are applied as for a container the application starts itself,
-            // since the base DN and the password can be configured through them.
-            LLdapContainer configuration = LldapDevServicesAutoConfiguration.createContainer(properties);
-            configuration.withEnv(properties.getEnvironment());
+            LLdapContainer configuration = LldapDevServicesAutoConfiguration.configuration(properties);
             this.url = "ldap://%s:%d".formatted(container.host(), container.mappedPort(LldapDevServicesAutoConfiguration.LDAP_PORT));
             this.baseDn = configuration.getBaseDn();
             this.username = configuration.getUser();

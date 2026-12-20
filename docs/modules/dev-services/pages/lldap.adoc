@@ -33,7 +33,60 @@ The application logs show the URL of the LLDAP Management Console.
 
 include::partial$dev-ui-links.adoc[]
 
-You can log in with username `admin` and password `password`. The default base DN is `dc=example,dc=com`. The same credentials are used by the application to connect to the LDAP server. To change the base DN or the password, set the `LLDAP_LDAP_BASE_DN` or `LLDAP_LDAP_USER_PASS` environment variable through the `environment` property.
+You can log in with username `arconia` and password `arconia`. The default base DN is `dc=arconia,dc=io`. The same credentials are used by the application to connect to the LDAP server. To change them, set the `username`, `password`, and `base-dn` properties.
+
+== Customizing Users and Groups
+
+Next to the `arconia` administrator, the Dev Service creates two users:
+
+[cols="1,1,1"]
+|===
+|Username |Password |Groups
+
+| `isabella`
+| `isabella`
+| `admin`, `user`
+
+| `bjorn`
+| `bjorn`
+| `user`
+|===
+
+To create other users instead, with their passwords and groups, set the `users` property:
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+arconia:
+  dev:
+    services:
+      lldap:
+        users:
+          daniel:
+            password: daniel-password
+            groups: [editor, reader]
+          emma:
+            password: emma-password
+            groups: [reader]
+----
+
+Properties::
++
+[source,properties]
+----
+arconia.dev.services.lldap.users.daniel.password=daniel-password
+arconia.dev.services.lldap.users.daniel.groups=editor,reader
+arconia.dev.services.lldap.users.emma.password=emma-password
+arconia.dev.services.lldap.users.emma.groups=reader
+----
+======
+
+Usernames must be lowercase, and each user gets the email address `<username>@arconia.io`. The groups are the ones the users are members of, and are created too.
+
+A user that already exists is left as it is, for example when the container is shared with another application or keeps its data in a volume.
 
 == Spring Security
 
@@ -51,7 +104,7 @@ AuthenticationManager authenticationManager(BaseLdapPathContextSource contextSou
 }
 ----
 
-LLDAP stores users under `ou=people` and groups under `ou=groups`. Each group of a user becomes a role, in uppercase. For example, the `admin` user is in the `lldap_admin` group, and gets the `ROLE_LLDAP_ADMIN` authority.
+LLDAP stores users under `ou=people` and groups under `ou=groups`. Each group of a user becomes a role, in uppercase. For example, `isabella` is in the `admin` and `user` groups, and gets the `ROLE_ADMIN` and `ROLE_USER` authorities.
 
 == Configuring the Dev Service
 
@@ -99,6 +152,22 @@ You can configure the Dev Service via configuration properties.
 | `arconia.dev.services.{service-name}.management-console-port`
 | `0`
 | Fixed port for exposing the LLDAP Management Console to the host. When it's 0 (default), a random available port is assigned dynamically.
+
+| `arconia.dev.services.{service-name}.username`
+| `arconia`
+| Username of the LLDAP administrator, which the application connects with.
+
+| `arconia.dev.services.{service-name}.password`
+| `arconia`
+| Password of the LLDAP administrator, which the application connects with.
+
+| `arconia.dev.services.{service-name}.base-dn`
+| `dc=arconia,dc=io`
+| Base DN of the directory.
+
+| `arconia.dev.services.{service-name}.users`
+| `isabella`, `bjorn`
+| Users to create in LLDAP, by username, each with a `password` and a list of `groups`. See <<Customizing Users and Groups>>.
 |===
 
 include::partial$disabling-dev-service.adoc[]
