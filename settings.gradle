@@ -25,6 +25,7 @@ module 'arconia-core/arconia-core-bootstrap-profiles'
 
 // Data
 module 'arconia-data/arconia-data-jdbc-sqlite'
+module 'arconia-data/arconia-data-jdbc-sqlite-test'
 
 // Dev
 module 'arconia-dev/arconia-dev'

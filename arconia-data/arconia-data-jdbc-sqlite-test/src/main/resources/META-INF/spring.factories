@@ -1,0 +1,3 @@
+# Spring Test Context Customizer Factories
+org.springframework.test.context.ContextCustomizerFactory=\
+io.arconia.data.jdbc.sqlite.test.SqliteTestDatabaseContextCustomizerFactory

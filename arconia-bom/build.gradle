@@ -20,6 +20,7 @@ dependencies {
         api project(":arconia-core-bootstrap-profiles")
 
         api project(":arconia-data-jdbc-sqlite")
+        api project(":arconia-data-jdbc-sqlite-test")
 
         api project(":arconia-dev-services-api")
         api project(":arconia-dev-services-core")
