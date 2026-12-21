@@ -22,6 +22,11 @@ dependencies {
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 
+tasks.named('test') {
+    // The Unleash engine (Yggdrasil) loads a native library.
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
+}
+
 publishing {
     publications {
         mavenJava(MavenPublication) {
