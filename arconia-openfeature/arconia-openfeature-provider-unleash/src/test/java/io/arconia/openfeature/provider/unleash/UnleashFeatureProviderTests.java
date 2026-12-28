@@ -1,5 +1,6 @@
 package io.arconia.openfeature.provider.unleash;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -28,6 +29,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.test.json.BasicJsonTester;
+import org.springframework.util.unit.DataSize;
 import org.springframework.web.client.RestClient;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -285,6 +287,43 @@ class UnleashFeatureProviderTests {
     }
 
     @Test
+    void whenResponseTooLargeAtStartupThenError() {
+        assertThatThrownBy(() -> api.setProviderAndWait(builder().maxResponseSize(DataSize.ofBytes(100)).build()))
+                .isInstanceOf(GeneralError.class)
+                .hasMessage("The feature flags could not be fetched from Unleash: Unleash returned more feature flags than the 100 bytes the provider accepts");
+        assertThat(api.getClient().getBooleanValue("book-management", false)).isFalse();
+    }
+
+    @Test
+    void whenResponseTooLargeAndItsLengthIsNotAnnouncedThenError() {
+        unleash.respondWithoutLength();
+        assertThatThrownBy(() -> api.setProviderAndWait(builder().maxResponseSize(DataSize.ofBytes(100)).build()))
+                .isInstanceOf(GeneralError.class)
+                .hasMessageEndingWith("Unleash returned more feature flags than the 100 bytes the provider accepts");
+    }
+
+    @Test
+    void whenResponseAsLargeAsAcceptedThenItIsRead() {
+        unleash.respondWithoutLength();
+        int size = UnleashStub.FEATURES.getBytes(StandardCharsets.UTF_8).length;
+        Client client = register(builder().maxResponseSize(DataSize.ofBytes(size)).build());
+        assertThat(client.getBooleanValue("book-management", false)).isTrue();
+    }
+
+    @Test
+    void whenResponseBecomesTooLargeThenTheLastFlagsAreKeptAndTheProviderWaitsTheLongest() throws InterruptedException {
+        int size = UnleashStub.FEATURES.getBytes(StandardCharsets.UTF_8).length;
+        Client client = register(builder().maxResponseSize(DataSize.ofBytes(size)).build());
+
+        unleash.changeFeatures(UnleashStub.FEATURES + " ");
+        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(client.getProviderState()).isEqualTo(ProviderState.STALE));
+        assertThat(client.getBooleanValue("book-management", false)).isTrue();
+        int requests = unleash.getRequests().size();
+        Thread.sleep(500);
+        assertThat(unleash.getRequests()).hasSize(requests);
+    }
+
+    @Test
     void whenFlagsFetchedThenTheyAreKeptInTheBackupFile(@TempDir Path directory) throws Exception {
         Path backupFile = directory.resolve("flags.json");
         register(builder().backupFile(backupFile).build());
@@ -497,6 +536,10 @@ class UnleashFeatureProviderTests {
                 .isInstanceOf(IllegalArgumentException.class).hasMessage("fetchInterval must be at least one millisecond");
         assertThatThrownBy(() -> builder().metricsInterval(Duration.ofNanos(500)).build())
                 .isInstanceOf(IllegalArgumentException.class).hasMessage("metricsInterval must be at least one millisecond");
+        assertThatThrownBy(() -> builder().maxResponseSize(DataSize.ofBytes(0)).build())
+                .isInstanceOf(IllegalArgumentException.class).hasMessage("maxResponseSize must be between one byte and 2GB");
+        assertThatThrownBy(() -> builder().maxResponseSize(DataSize.ofGigabytes(2)).build())
+                .isInstanceOf(IllegalArgumentException.class).hasMessage("maxResponseSize must be between one byte and 2GB");
     }
 
     private UnleashFeatureProvider.Builder builder() {

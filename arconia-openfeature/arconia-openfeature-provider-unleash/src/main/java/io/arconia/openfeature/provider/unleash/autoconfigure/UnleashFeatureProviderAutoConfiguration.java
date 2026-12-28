@@ -83,6 +83,7 @@ public final class UnleashFeatureProviderAutoConfiguration {
                 .fetchInterval(properties.getFetchInterval())
                 .gracePeriod(properties.getGracePeriod())
                 .backupFile(properties.getBackupFile())
+                .maxResponseSize(properties.getMaxResponseSize())
                 .metricsEnabled(properties.getMetrics().isEnabled())
                 .metricsInterval(properties.getMetrics().getInterval())
                 .observationsEnabled(properties.getObservations().isEnabled())

@@ -58,6 +58,8 @@ public final class UnleashStub implements AutoCloseable {
 
     private volatile int status = 200;
 
+    private volatile boolean lengthAnnounced = true;
+
     public UnleashStub() {
         try {
             server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
@@ -83,6 +85,13 @@ public final class UnleashStub implements AutoCloseable {
      */
     public void respondWith(int status) {
         this.status = status;
+    }
+
+    /**
+     * Sends the feature flags without saying how long they are from now on.
+     */
+    public void respondWithoutLength() {
+        this.lengthAnnounced = false;
     }
 
     /**
@@ -150,7 +159,7 @@ public final class UnleashStub implements AutoCloseable {
             byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json");
             exchange.getResponseHeaders().add("ETag", etag);
-            exchange.sendResponseHeaders(200, bytes.length);
+            exchange.sendResponseHeaders(200, lengthAnnounced ? bytes.length : 0);
             exchange.getResponseBody().write(bytes);
         }
     }

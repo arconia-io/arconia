@@ -25,6 +25,12 @@ sealed interface FetchResult {
         static final int NO_STATUS = 0;
 
         /**
+         * In place of a status, when Unleash returned more feature flags than the provider
+         * accepts.
+         */
+        static final int TOO_LARGE = -1;
+
+        /**
          * Whether Unleash rejected the API token, which trying again won't fix.
          */
         boolean tokenRejected() {

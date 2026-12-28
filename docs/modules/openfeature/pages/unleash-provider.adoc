@@ -212,6 +212,8 @@ When Unleash rejects the API token while your application starts, the provider r
 
 The provider has timeouts of its own, so that an Unleash that doesn't answer can't hold up the startup of your application for long: 5 seconds to connect and 10 seconds to get a response.
 
+The provider also accepts at most 4MB of flags from Unleash, so that a response that is far too large can't use up the memory of your application. A larger response counts as a failure to fetch the flags, after which the provider waits 5 minutes before fetching again. If you have that many flags, raise the limit with `arconia.openfeature.unleash.max-response-size`, or fetch fewer of them with `arconia.openfeature.unleash.project-name` or `arconia.openfeature.unleash.name-prefix`.
+
 === Backup File
 
 The provider can keep the flags it receives in a file, so that your application has flags to serve when it starts while Unleash can't be reached. Tell it where to keep them.
@@ -403,6 +405,10 @@ UnleashContainer unleashContainer() {
 | `arconia.openfeature.unleash.grace-period`
 | `1m`
 | How long Unleash can be unreachable before the provider reports an error. Until then, the feature flags are reported as stale.
+
+| `arconia.openfeature.unleash.max-response-size`
+| `4MB`
+| Largest response with feature flags accepted from Unleash. A larger response is treated as a failure to fetch the flags.
 
 | `arconia.openfeature.unleash.backup-file`
 |

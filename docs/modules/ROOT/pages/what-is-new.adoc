@@ -7,6 +7,7 @@ This page describes the highlights of Arconia {page-component-version}, grouped 
 
 * xref:openfeature:index.adoc[OpenFeature] and the xref:openfeature:properties-provider.adoc[Configuration Properties provider] are now stable. The xref:openfeature:unleash-provider.adoc[Unleash provider] is still incubating, and so are the xref:openfeature:guides/observability.adoc[observations] of the flag evaluations, since they follow conventions that are not stable yet. Learn more about xref:stability.adoc[Stability and Versioning].
 * The xref:openfeature:unleash-provider.adoc[Unleash provider] can keep the flags it receives in a xref:openfeature:unleash-provider.adoc#_backup_file[backup file], so that your application has flags to serve when it starts while Unleash can't be reached. Set `arconia.openfeature.unleash.backup-file` to where the file should be kept.
+* The xref:openfeature:unleash-provider.adoc[Unleash provider] now accepts at most 4MB of flags from Unleash, so that a response that is far too large can't use up the memory of your application. If you have more flags than that, raise the limit with `arconia.openfeature.unleash.max-response-size`.
 
 == Full Changelog
 

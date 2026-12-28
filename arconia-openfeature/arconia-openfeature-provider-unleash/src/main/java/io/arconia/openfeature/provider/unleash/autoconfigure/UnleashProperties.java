@@ -8,6 +8,7 @@ import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.util.unit.DataSize;
 
 /**
  * Configuration properties for the Unleash provider.
@@ -87,6 +88,11 @@ public class UnleashProperties {
      * How long Unleash can be unreachable before the provider reports an error. Until then, the feature flags are reported as stale.
      */
     private Duration gracePeriod = Duration.ofMinutes(1);
+
+    /**
+     * Largest response with feature flags accepted from Unleash. A larger response is treated as a failure to fetch the flags.
+     */
+    private DataSize maxResponseSize = DataSize.ofMegabytes(4);
 
     /**
      * File where the feature flags last received from Unleash are kept, to serve them when the application starts while Unleash can't be reached. By default, no backup is kept.
@@ -209,6 +215,14 @@ public class UnleashProperties {
 
     public void setGracePeriod(Duration gracePeriod) {
         this.gracePeriod = gracePeriod;
+    }
+
+    public DataSize getMaxResponseSize() {
+        return maxResponseSize;
+    }
+
+    public void setMaxResponseSize(DataSize maxResponseSize) {
+        this.maxResponseSize = maxResponseSize;
     }
 
     @Nullable

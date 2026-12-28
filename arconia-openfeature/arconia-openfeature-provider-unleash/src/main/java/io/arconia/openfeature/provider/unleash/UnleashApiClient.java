@@ -1,5 +1,7 @@
 package io.arconia.openfeature.provider.unleash;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -14,7 +16,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
-import org.springframework.util.StreamUtils;
 import org.springframework.web.client.RestClient;
 
 import io.arconia.openfeature.provider.unleash.FetchResult.Failed;
@@ -40,6 +41,8 @@ final class UnleashApiClient {
 
     private final String metricsInterval;
 
+    private final int maxResponseSize;
+
     /**
      * The URI of the feature flags, as a template, so that its observations, when enabled,
      * carry the path rather than nothing.
@@ -48,10 +51,12 @@ final class UnleashApiClient {
 
     private final Map<String, String> featuresUriVariables = new LinkedHashMap<>();
 
-    UnleashApiClient(RestClient restClient, @Nullable String projectName, @Nullable String namePrefix, Duration fetchInterval, Duration metricsInterval) {
+    UnleashApiClient(RestClient restClient, @Nullable String projectName, @Nullable String namePrefix, Duration fetchInterval, Duration metricsInterval,
+            int maxResponseSize) {
         this.restClient = restClient;
         this.fetchInterval = String.valueOf(fetchInterval.toMillis());
         this.metricsInterval = String.valueOf(metricsInterval.toMillis());
+        this.maxResponseSize = maxResponseSize;
         List<String> query = new ArrayList<>();
         if (projectName != null) {
             query.add("project={project}");
@@ -90,12 +95,29 @@ final class UnleashApiClient {
                         if (!status.is2xxSuccessful()) {
                             return new Failed("Unleash responded with HTTP status " + status.value(), status.value());
                         }
-                        String features = StreamUtils.copyToString(response.getBody(), StandardCharsets.UTF_8);
+                        String features = read(response.getBody(), response.getHeaders().getContentLength());
+                        if (features == null) {
+                            return new Failed("Unleash returned more feature flags than the %d bytes the provider accepts".formatted(maxResponseSize),
+                                    Failed.TOO_LARGE);
+                        }
                         return new Updated(features, response.getHeaders().getFirst(HttpHeaders.ETAG));
                     });
         } catch (RuntimeException ex) {
             return new Failed(describe(ex), Failed.NO_STATUS);
         }
+    }
+
+    /**
+     * Reads the feature flags, or nothing when they are larger than the provider accepts.
+     * No more than that is ever read, whatever length Unleash announces.
+     */
+    @Nullable
+    private String read(InputStream body, long contentLength) throws IOException {
+        if (contentLength > maxResponseSize) {
+            return null;
+        }
+        byte[] bytes = body.readNBytes(maxResponseSize + 1);
+        return bytes.length > maxResponseSize ? null : new String(bytes, StandardCharsets.UTF_8);
     }
 
     /**

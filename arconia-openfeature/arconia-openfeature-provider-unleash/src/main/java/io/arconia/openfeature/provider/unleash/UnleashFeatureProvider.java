@@ -38,6 +38,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
+import org.springframework.util.unit.DataSize;
 import org.springframework.web.client.RestClient;
 
 import tools.jackson.core.JacksonException;
@@ -146,6 +147,8 @@ public final class UnleashFeatureProvider extends EventProvider {
         Assert.notNull(builder.clock, "clock cannot be null");
 
         Assert.isTrue(builder.metricsInterval.toMillis() > 0, "metricsInterval must be at least one millisecond");
+        Assert.isTrue(builder.maxResponseSize.toBytes() > 0 && builder.maxResponseSize.toBytes() < Integer.MAX_VALUE,
+                "maxResponseSize must be between one byte and 2GB");
 
         String version = ArconiaVersion.getVersion();
         this.appName = builder.appName;
@@ -164,7 +167,8 @@ public final class UnleashFeatureProvider extends EventProvider {
                 .defaultHeader("UNLEASH-SDK", sdkVersion)
                 .defaultHeader("Unleash-Client-Spec", UnleashEngine.getSpecVersion())
                 .build();
-        this.client = new UnleashApiClient(restClient, builder.projectName, builder.namePrefix, builder.fetchInterval, builder.metricsInterval);
+        this.client = new UnleashApiClient(restClient, builder.projectName, builder.namePrefix, builder.fetchInterval, builder.metricsInterval,
+                (int) builder.maxResponseSize.toBytes());
         this.contextMapper = new UnleashContextMapper(builder.appName, builder.environment, builder.clock);
         this.fetchInterval = builder.fetchInterval;
         this.maxSkips = (int) (builder.longestBackOff.toMillis() / builder.fetchInterval.toMillis());
@@ -537,12 +541,12 @@ public final class UnleashFeatureProvider extends EventProvider {
 
     /**
      * Skips the next fetches when Unleash answers with an error, as the Unleash SDKs do. An
-     * error that won't go away on its own, such as a wrong URL or a rejected API token, makes
-     * the provider wait the longest. When Unleash is overloaded or failing, the wait grows
+     * error that won't go away on its own, such as a wrong URL, a rejected API token, or a
+     * response that is too large, makes the provider wait the longest. When Unleash is overloaded or failing, the wait grows
      * with each failure in a row. A failure to reach Unleash at all doesn't change the wait.
      */
     private void backOff(int status) {
-        if (status == 401 || status == 403 || status == 404) {
+        if (status == 401 || status == 403 || status == 404 || status == Failed.TOO_LARGE) {
             skips = maxSkips;
         } else if (status == 429 || status >= 500) {
             failuresInARow++;
@@ -648,6 +652,8 @@ public final class UnleashFeatureProvider extends EventProvider {
 
         private Duration metricsInterval = Duration.ofSeconds(60);
 
+        private DataSize maxResponseSize = DataSize.ofMegabytes(4);
+
         private boolean observationsEnabled;
 
         private Duration longestBackOff = Duration.ofMinutes(5);
@@ -740,6 +746,16 @@ public final class UnleashFeatureProvider extends EventProvider {
          */
         public Builder metricsInterval(Duration metricsInterval) {
             this.metricsInterval = metricsInterval;
+            return this;
+        }
+
+        /**
+         * Sets the largest response with feature flags the provider accepts from Unleash,
+         * so that a response that is far too large can't use up the memory of the
+         * application. A larger response is treated as a failure to fetch the flags.
+         */
+        public Builder maxResponseSize(DataSize maxResponseSize) {
+            this.maxResponseSize = maxResponseSize;
             return this;
         }
 

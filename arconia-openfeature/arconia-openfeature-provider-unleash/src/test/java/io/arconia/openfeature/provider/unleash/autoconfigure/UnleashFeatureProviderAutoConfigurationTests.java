@@ -103,6 +103,12 @@ class UnleashFeatureProviderAutoConfigurationTests {
     }
 
     @Test
+    void whenMaxResponseSizeSetThenALargerResponseIsNotAccepted() {
+        contextRunner.withPropertyValues("arconia.openfeature.unleash.max-response-size=100B")
+                .run(context -> assertThat(context.getBean(Client.class).getProviderState()).isEqualTo(ProviderState.ERROR));
+    }
+
+    @Test
     void whenBackupFileSetThenTheFlagsAreKeptInIt(@TempDir Path directory) {
         Path backupFile = directory.resolve("flags.json");
         contextRunner.withPropertyValues("arconia.openfeature.unleash.backup-file=" + backupFile)
