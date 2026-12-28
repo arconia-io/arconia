@@ -14,6 +14,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.Assert;
 
+import io.arconia.core.annotations.Internal;
+
 /**
  * A {@link TransactionContextPropagator} that builds the transaction context of each
  * evaluation from the {@link EvaluationContextContributor}s.
@@ -26,6 +28,7 @@ import org.springframework.util.Assert;
  * A contributor that fails is skipped, so that a flag evaluation never fails because of
  * it: the evaluation goes on with what the other contributors added.
  */
+@Internal
 public final class ContributorsTransactionContextPropagator implements TransactionContextPropagator {
 
     private static final Logger logger = LoggerFactory.getLogger(ContributorsTransactionContextPropagator.class);

@@ -14,6 +14,8 @@ import org.springframework.context.EmbeddedValueResolverAware;
 import org.springframework.util.StringValueResolver;
 import org.springframework.util.function.SingletonSupplier;
 
+import io.arconia.core.annotations.Internal;
+
 /**
  * Applies {@link FeatureGate} to the beans that declare it, on their class or on one of
  * their methods. A gate declared incorrectly fails the startup of the application.
@@ -21,6 +23,7 @@ import org.springframework.util.function.SingletonSupplier;
  * The gate runs before any other advice of the bean, so a feature that is off doesn't
  * start a transaction or run anything else on its way.
  */
+@Internal
 public class FeatureGateAnnotationBeanPostProcessor extends AbstractBeanFactoryAwareAdvisingPostProcessor implements EmbeddedValueResolverAware {
 
     private final FeatureGateInterceptor interceptor;

@@ -12,10 +12,13 @@ import dev.openfeature.sdk.Metadata;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
+import io.arconia.core.annotations.Internal;
+
 /**
  * Chooses the providers to use among the available ones. Providers are identified by the
  * name in their metadata.
  */
+@Internal
 public final class FeatureProviderSelector {
 
     private FeatureProviderSelector() {}
