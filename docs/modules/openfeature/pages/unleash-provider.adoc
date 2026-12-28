@@ -172,6 +172,29 @@ Value layout = client.getObjectValue("layout", new Value());
 
 When the flag is off, or on but without variants, your code gets the default value it passes. The name of the variant is available in the evaluation details.
 
+=== Reasons
+
+The evaluation details of the OpenFeature `Client` report why a flag has its value.
+
+[cols="2,1"]
+|===
+|Situation |Reason
+
+| The flag is on, or a variant is returned
+| `UNKNOWN`
+
+| A variant is asked for and the flag is off
+| `DISABLED`
+
+| A variant is asked for and the flag is on, but has no variant to return
+| `DEFAULT`
+
+| Unleash doesn't know the flag
+| `ERROR`, with the `FLAG_NOT_FOUND` error code
+|===
+
+The engine tells whether a flag is on, but not which strategy turned it on, so the reason is `UNKNOWN` in that case. It can become more precise in a later release, once the engine says more.
+
 === Evaluation Context
 
 The xref:guides/evaluation-context.adoc[evaluation context] of each evaluation becomes the https://docs.getunleash.io/reference/unleash-context[Unleash context], which your strategies and constraints in Unleash work with.
@@ -193,6 +216,19 @@ The xref:guides/evaluation-context.adoc[evaluation context] of each evaluation b
 So the `tenantId` attribute, which xref:multitenancy:index.adoc[Arconia Multitenancy] adds for you, and the `applicationVersion` attribute are context properties you can use in a constraint, once you have defined them as https://docs.getunleash.io/reference/unleash-context#custom-context-fields[custom context fields] in Unleash.
 
 The application name is always part of the Unleash context. The environment is too when you set the `environment` property, and the current time unless the evaluation context has one.
+
+== Supported Unleash Features
+
+The provider uses the client API of Unleash, and it is tested against Unleash 8.
+
+The flags are evaluated by the same engine as in the Unleash SDKs, so what you set up in Unleash works the same way: the built-in strategies, such as the gradual rollout, with their constraints and segments, the variants of a flag or of a strategy, and the flags that depend on another flag.
+
+A few features of the Unleash SDKs are not available:
+
+* Custom strategies. A custom strategy never matches, so a flag is only on when another of its strategies turns it on. Use constraints on a built-in strategy instead, with a xref:guides/evaluation-context.adoc[context attribute] of your own.
+* Impression data. To follow each evaluation, use the xref:guides/observability.adoc[observations] or an OpenFeature hook.
+* Streaming. The provider fetches the flags at a regular interval.
+* A bootstrap file. To have flags when your application starts for the first time without Unleash, chain the xref:properties-provider.adoc[Configuration Properties provider] after this one (see xref:guides/providers.adoc#_chaining_providers[Chaining Providers]), and keep a <<_backup_file,backup file>> for the next starts.
 
 == When Unleash Is Not Available
 
