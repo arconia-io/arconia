@@ -44,6 +44,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import io.arconia.core.ArconiaVersion;
+import io.arconia.core.annotations.Internal;
 import io.arconia.openfeature.provider.unleash.FetchResult.Failed;
 import io.arconia.openfeature.provider.unleash.FetchResult.NotModified;
 import io.arconia.openfeature.provider.unleash.FetchResult.Updated;
@@ -178,6 +179,7 @@ public final class UnleashFeatureProvider extends EventProvider {
     /**
      * The feature flags the provider last received from Unleash.
      */
+    @Internal
     public List<UnleashFlag> getFlags() {
         return engine.listKnownToggles().stream()
                 .map(flag -> new UnleashFlag(flag.getName(), flag.getProject(), flag.getType().orElse(null), flag.isEnabled()))
