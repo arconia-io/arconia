@@ -5,6 +5,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 
+import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.ui.api.DevUiModule;
 import io.arconia.openfeature.autoconfigure.devui.OpenFeatureDevUiModuleCustomizer;
 import io.arconia.openfeature.provider.unleash.UnleashFeatureProvider;
@@ -17,6 +18,7 @@ import io.arconia.openfeature.provider.unleash.autoconfigure.UnleashFeatureProvi
 @AutoConfiguration(after = UnleashFeatureProviderAutoConfiguration.class)
 @ConditionalOnClass(DevUiModule.class)
 @ConditionalOnBean(UnleashFeatureProvider.class)
+@Incubating
 public final class UnleashFeatureProviderDevUiAutoConfiguration {
 
     @Bean

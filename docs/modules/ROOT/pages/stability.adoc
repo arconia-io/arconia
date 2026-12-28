@@ -31,9 +31,6 @@ A stable module is generally available: it keeps its public surface compatible a
 |xref:openfeature:index.adoc[OpenFeature]
 |Stable
 
-|xref:openfeature:unleash-provider.adoc[OpenFeature Unleash Provider]
-|Incubating
-
 |xref:opentelemetry:index.adoc[OpenTelemetry]
 |Stable
 
