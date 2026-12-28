@@ -27,7 +27,7 @@ public final class PropertiesFeatureProviderAutoConfiguration {
     @Bean(destroyMethod = "")
     @ConditionalOnMissingBean
     PropertiesFeatureProvider propertiesFeatureProvider(FeatureFlagsProperties properties, ObjectProvider<Clock> clock) {
-        return new PropertiesFeatureProvider(FlagDefinitions.from(properties), clock.getIfUnique(Clock::systemUTC));
+        return PropertiesFeatureProvider.create(FlagDefinitions.from(properties), clock.getIfUnique(Clock::systemUTC));
     }
 
 }

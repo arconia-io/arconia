@@ -13,11 +13,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.Assert;
 
+import io.arconia.core.annotations.Internal;
 import io.arconia.openfeature.context.EvaluationContextAttributes;
 
 /**
  * A condition that must hold for a flag to be on.
  */
+@Internal
 public sealed interface FlagCondition {
 
     /**

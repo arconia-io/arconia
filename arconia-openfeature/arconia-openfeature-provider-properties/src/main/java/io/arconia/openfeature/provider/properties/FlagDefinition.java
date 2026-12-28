@@ -4,10 +4,13 @@ import java.util.List;
 
 import org.springframework.util.Assert;
 
+import io.arconia.core.annotations.Internal;
+
 /**
  * A feature flag defined in the configuration of the application. A flag is on when it is
  * enabled and all its conditions hold.
  */
+@Internal
 public sealed interface FlagDefinition {
 
     /**

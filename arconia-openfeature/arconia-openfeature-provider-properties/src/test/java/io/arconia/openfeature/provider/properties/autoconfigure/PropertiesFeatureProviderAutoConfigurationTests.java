@@ -72,7 +72,7 @@ class PropertiesFeatureProviderAutoConfigurationTests {
 
     @Test
     void whenCustomProviderDefinedThenDefaultBacksOff() {
-        var custom = new PropertiesFeatureProvider(Map.of(), Clock.systemUTC());
+        var custom = PropertiesFeatureProvider.create(Map.of(), Clock.systemUTC());
         contextRunner.withPropertyValues("arconia.openfeature.flags.reporting.enabled=true")
                 .withBean(PropertiesFeatureProvider.class, () -> custom)
                 .run(context -> assertThat(context.getBean(FeatureProvider.class)).isSameAs(custom));

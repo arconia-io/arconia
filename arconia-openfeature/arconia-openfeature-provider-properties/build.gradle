@@ -12,6 +12,7 @@ dependencies {
 
     api project(":arconia-openfeature")
 
+    implementation project(":arconia-core")
     implementation "org.slf4j:slf4j-api"
 
     optional project(":arconia-dev-ui-api")

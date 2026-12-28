@@ -5,6 +5,8 @@ import java.util.List;
 
 import org.springframework.util.Assert;
 
+import io.arconia.core.annotations.Internal;
+
 /**
  * A version made of numbers separated by dots, such as {@code 2.4.0}.
  * <p>
@@ -14,6 +16,7 @@ import org.springframework.util.Assert;
  * snapshot of a version is treated as that version. A qualifier after a dot needs at least
  * two numbers before it, so that {@code 2.x} is not taken for version 2.
  */
+@Internal
 public record Version(List<Integer> numbers) implements Comparable<Version> {
 
     public Version {

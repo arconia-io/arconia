@@ -20,6 +20,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.Assert;
 
+import io.arconia.core.annotations.Internal;
 import io.arconia.openfeature.context.EvaluationContextAttributes;
 import io.arconia.openfeature.provider.properties.FlagCondition.ApplicationVersionCondition;
 import io.arconia.openfeature.provider.properties.FlagCondition.AttributeCondition;
@@ -55,7 +56,7 @@ public final class PropertiesFeatureProvider implements FeatureProvider {
 
     private final Clock clock;
 
-    public PropertiesFeatureProvider(Map<String, FlagDefinition> flags, Clock clock) {
+    PropertiesFeatureProvider(Map<String, FlagDefinition> flags, Clock clock) {
         Assert.notNull(flags, "flags cannot be null");
         Assert.notNull(clock, "clock cannot be null");
         this.flags = Map.copyOf(flags);
@@ -63,8 +64,18 @@ public final class PropertiesFeatureProvider implements FeatureProvider {
     }
 
     /**
+     * Creates a provider that serves the given feature flags, by key. The clock tells the
+     * time for the flags that are on during a period.
+     */
+    @Internal
+    public static PropertiesFeatureProvider create(Map<String, FlagDefinition> flags, Clock clock) {
+        return new PropertiesFeatureProvider(flags, clock);
+    }
+
+    /**
      * The feature flags the provider serves, by key.
      */
+    @Internal
     public Map<String, FlagDefinition> getFlags() {
         return flags;
     }
