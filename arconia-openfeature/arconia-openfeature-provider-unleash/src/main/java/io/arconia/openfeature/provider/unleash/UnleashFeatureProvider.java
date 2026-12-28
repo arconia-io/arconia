@@ -1,5 +1,6 @@
 package io.arconia.openfeature.provider.unleash;
 
+import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -55,7 +56,8 @@ import io.arconia.openfeature.provider.unleash.FetchResult.Updated;
  * The provider fetches the feature flags from Unleash at a regular interval and evaluates
  * them in memory, so evaluating a flag never calls Unleash. When Unleash can't be reached,
  * the provider keeps serving the last flags it received, and recovers on its own when
- * Unleash is reachable again.
+ * Unleash is reachable again. With a backup file, it also has flags to serve when it starts
+ * while Unleash can't be reached: the last ones it received before.
  * <p>
  * A boolean evaluation tells whether the flag is enabled. Any other evaluation returns the
  * variant of the flag: its payload, converted to the requested type, or its name when it
@@ -87,6 +89,9 @@ public final class UnleashFeatureProvider extends EventProvider {
     private final Duration gracePeriod;
 
     private final Clock clock;
+
+    @Nullable
+    private final FlagsBackup backup;
 
     private final String appName;
 
@@ -165,6 +170,7 @@ public final class UnleashFeatureProvider extends EventProvider {
         this.maxSkips = (int) (builder.longestBackOff.toMillis() / builder.fetchInterval.toMillis());
         this.gracePeriod = builder.gracePeriod;
         this.clock = builder.clock;
+        this.backup = builder.backupFile != null ? new FlagsBackup(builder.backupFile) : null;
     }
 
     public static Builder builder() {
@@ -189,7 +195,8 @@ public final class UnleashFeatureProvider extends EventProvider {
     /**
      * Fetches the feature flags for the first time and starts fetching them at a regular
      * interval. When the first fetch fails, the provider keeps trying in the background,
-     * unless Unleash rejected the API token.
+     * unless Unleash rejected the API token. Until then, it serves the feature flags of the
+     * backup file, if there is one, and otherwise none.
      */
     @Override
     public void initialize(EvaluationContext evaluationContext) {
@@ -220,12 +227,39 @@ public final class UnleashFeatureProvider extends EventProvider {
             return;
         }
 
-        if (failure != null) {
+        if (failure == null) {
+            state = new Ready();
+            logger.info("Fetched {} feature flags from Unleash", engine.listKnownToggles().size());
+        } else if (restoreBackup()) {
+            // The next fetch that fails reports the flags as stale, as when Unleash becomes
+            // unreachable later on.
+            state = new Ready();
+            logger.warn("The feature flags could not be fetched from Unleash, serving the {} of the backup file {}: {}",
+                    engine.listKnownToggles().size(), backup != null ? backup.getFile() : null, failure);
+        } else {
             state = new Unavailable();
             throw new GeneralError("The feature flags could not be fetched from Unleash: " + failure);
         }
-        state = new Ready();
-        logger.info("Fetched {} feature flags from Unleash", engine.listKnownToggles().size());
+    }
+
+    /**
+     * Loads the feature flags of the backup file into the engine, if there is one that can
+     * be read. Returns whether they were loaded.
+     */
+    private boolean restoreBackup() {
+        if (backup == null) {
+            return false;
+        }
+        String features = backup.read();
+        if (features == null) {
+            return false;
+        }
+        String failure = apply(features);
+        if (failure != null) {
+            logger.warn("The backup of the feature flags at {} is ignored: it holds feature flags that cannot be read", backup.getFile());
+            return false;
+        }
+        return true;
     }
 
     @Override
@@ -464,21 +498,37 @@ public final class UnleashFeatureProvider extends EventProvider {
     }
 
     /**
-     * Loads the feature flags into the engine. Returns what went wrong, or nothing when
-     * they were loaded.
-     * <p>
-     * The engine keeps its previous flags without saying so when it is given something it
-     * can't read, so the response is checked here first.
+     * Loads the feature flags Unleash returned into the engine, and keeps them in the backup
+     * file, if there is one. Returns what went wrong, or nothing when they were loaded.
      */
     @Nullable
     private String load(Updated updated) {
+        String failure = apply(updated.features());
+        if (failure != null) {
+            return failure;
+        }
+        etag = updated.etag();
+        if (backup != null) {
+            backup.write(updated.features());
+        }
+        return null;
+    }
+
+    /**
+     * Gives the feature flags to the engine. Returns what went wrong, or nothing when the
+     * engine took them.
+     * <p>
+     * The engine keeps its previous flags without saying so when it is given something it
+     * can't read, so the feature flags are checked here first.
+     */
+    @Nullable
+    private String apply(String features) {
         try {
-            JsonNode response = jsonMapper.readTree(updated.features());
+            JsonNode response = jsonMapper.readTree(features);
             if (!response.isObject() || !response.path("features").isArray()) {
                 return "Unleash returned a response without feature flags";
             }
-            engine.takeState(updated.features());
-            etag = updated.etag();
+            engine.takeState(features);
             return null;
         } catch (YggdrasilInvalidInputException | RuntimeException ex) {
             return "Unleash returned feature flags that cannot be read: " + ex.getMessage();
@@ -602,6 +652,9 @@ public final class UnleashFeatureProvider extends EventProvider {
 
         private Duration longestBackOff = Duration.ofMinutes(5);
 
+        @Nullable
+        private Path backupFile;
+
         private Clock clock = Clock.systemUTC();
 
         private Builder() {}
@@ -697,6 +750,16 @@ public final class UnleashFeatureProvider extends EventProvider {
          */
         public Builder observationsEnabled(boolean observationsEnabled) {
             this.observationsEnabled = observationsEnabled;
+            return this;
+        }
+
+        /**
+         * Sets the file where the provider keeps the feature flags it last received, to
+         * serve them when it starts while Unleash can't be reached. By default, the provider
+         * keeps no backup.
+         */
+        public Builder backupFile(@Nullable Path backupFile) {
+            this.backupFile = backupFile;
             return this;
         }
 

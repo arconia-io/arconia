@@ -1,6 +1,7 @@
 package io.arconia.openfeature.provider.unleash.autoconfigure;
 
 import java.net.URI;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Map;
 
@@ -14,6 +15,7 @@ import io.getunleash.engine.UnleashEngine;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
 import org.springframework.boot.test.context.FilteredClassLoader;
@@ -98,6 +100,13 @@ class UnleashFeatureProviderAutoConfigurationTests {
                     assertThat(request.query()).isEqualTo("project=default&namePrefix=book-");
                     assertThat(request.header("X-Gateway-Key")).isEqualTo("gateway-secret");
                 });
+    }
+
+    @Test
+    void whenBackupFileSetThenTheFlagsAreKeptInIt(@TempDir Path directory) {
+        Path backupFile = directory.resolve("flags.json");
+        contextRunner.withPropertyValues("arconia.openfeature.unleash.backup-file=" + backupFile)
+                .run(context -> assertThat(backupFile).hasContent(UnleashStub.FEATURES));
     }
 
     @Test

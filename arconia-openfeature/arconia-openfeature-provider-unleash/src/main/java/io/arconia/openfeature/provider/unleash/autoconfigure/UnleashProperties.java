@@ -1,6 +1,7 @@
 package io.arconia.openfeature.provider.unleash.autoconfigure;
 
 import java.net.URI;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -86,6 +87,12 @@ public class UnleashProperties {
      * How long Unleash can be unreachable before the provider reports an error. Until then, the feature flags are reported as stale.
      */
     private Duration gracePeriod = Duration.ofMinutes(1);
+
+    /**
+     * File where the feature flags last received from Unleash are kept, to serve them when the application starts while Unleash can't be reached. By default, no backup is kept.
+     */
+    @Nullable
+    private Path backupFile;
 
     /**
      * Usage metrics sent to Unleash.
@@ -202,6 +209,15 @@ public class UnleashProperties {
 
     public void setGracePeriod(Duration gracePeriod) {
         this.gracePeriod = gracePeriod;
+    }
+
+    @Nullable
+    public Path getBackupFile() {
+        return backupFile;
+    }
+
+    public void setBackupFile(@Nullable Path backupFile) {
+        this.backupFile = backupFile;
     }
 
     public Metrics getMetrics() {

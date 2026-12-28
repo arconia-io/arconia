@@ -1,5 +1,7 @@
 package io.arconia.openfeature.provider.unleash;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -24,6 +26,7 @@ import io.micrometer.observation.tck.TestObservationRegistryAssert;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.test.json.BasicJsonTester;
 import org.springframework.web.client.RestClient;
 
@@ -279,6 +282,78 @@ class UnleashFeatureProviderTests {
 
         unleash.changeFeatures(UnleashStub.FEATURES);
         await().atMost(TIMEOUT).untilAsserted(() -> assertThat(client.getProviderState()).isEqualTo(ProviderState.READY));
+    }
+
+    @Test
+    void whenFlagsFetchedThenTheyAreKeptInTheBackupFile(@TempDir Path directory) throws Exception {
+        Path backupFile = directory.resolve("flags.json");
+        register(builder().backupFile(backupFile).build());
+        assertThat(Files.readString(backupFile)).isEqualTo(UnleashStub.FEATURES);
+
+        String changed = UnleashStub.FEATURES.replace("\"name\": \"reporting\", \"enabled\": false", "\"name\": \"reporting\", \"enabled\": true");
+        unleash.changeFeatures(changed);
+        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(Files.readString(backupFile)).isEqualTo(changed));
+    }
+
+    @Test
+    void whenUnleashUnreachableAtStartupThenTheBackupIsServedAsStaleUntilUnleashIsReachable(@TempDir Path directory) throws Exception {
+        Path backupFile = Files.writeString(directory.resolve("flags.json"), UnleashStub.FEATURES);
+        unleash.respondWith(503);
+
+        Client client = api.getClient();
+        List<String> events = recordEvents(client);
+        api.setProviderAndWait(builder().backupFile(backupFile).gracePeriod(Duration.ofMinutes(5)).build());
+        assertThat(client.getBooleanValue("book-management", false)).isTrue();
+        assertThat(client.getBooleanValue("reporting", true)).isFalse();
+
+        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(client.getProviderState()).isEqualTo(ProviderState.STALE));
+        assertThat(client.getBooleanValue("book-management", false)).isTrue();
+
+        unleash.respondWith(200);
+        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(client.getProviderState()).isEqualTo(ProviderState.READY));
+        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(events).containsSubsequence("stale", "ready"));
+    }
+
+    @Test
+    void whenUnleashStaysUnreachableAfterStartingFromTheBackupThenError(@TempDir Path directory) throws Exception {
+        Path backupFile = Files.writeString(directory.resolve("flags.json"), UnleashStub.FEATURES);
+        unleash.respondWith(503);
+
+        Client client = register(builder().backupFile(backupFile).build());
+        await().atMost(TIMEOUT).untilAsserted(() -> assertThat(client.getProviderState()).isEqualTo(ProviderState.ERROR));
+        assertThat(client.getBooleanValue("book-management", false)).isTrue();
+    }
+
+    @Test
+    void whenUnleashUnreachableAtStartupAndNoBackupYetThenError(@TempDir Path directory) {
+        unleash.respondWith(503);
+        assertThatThrownBy(() -> api.setProviderAndWait(builder().backupFile(directory.resolve("flags.json")).build()))
+                .isInstanceOf(GeneralError.class)
+                .hasMessage("The feature flags could not be fetched from Unleash: Unleash responded with HTTP status 503");
+    }
+
+    @Test
+    void whenBackupCannotBeUnderstoodThenItIsIgnored(@TempDir Path directory) throws Exception {
+        Path backupFile = Files.writeString(directory.resolve("flags.json"), "not json");
+        unleash.respondWith(503);
+        assertThatThrownBy(() -> api.setProviderAndWait(builder().backupFile(backupFile).build())).isInstanceOf(GeneralError.class);
+        assertThat(api.getClient().getBooleanValue("book-management", false)).isFalse();
+    }
+
+    @Test
+    void whenApiTokenRejectedAtStartupThenFatalEvenWithABackup(@TempDir Path directory) throws Exception {
+        Path backupFile = Files.writeString(directory.resolve("flags.json"), UnleashStub.FEATURES);
+        unleash.respondWith(401);
+        assertThatThrownBy(() -> api.setProviderAndWait(builder().backupFile(backupFile).build())).isInstanceOf(FatalError.class);
+        assertThat(api.getClient().getProviderState()).isEqualTo(ProviderState.FATAL);
+    }
+
+    @Test
+    void whenBackupCannotBeWrittenThenTheProviderWorksWithoutIt(@TempDir Path directory) throws Exception {
+        Path blocker = Files.writeString(directory.resolve("blocker"), "");
+        Client client = register(builder().backupFile(blocker.resolve("flags.json")).build());
+        assertThat(client.getProviderState()).isEqualTo(ProviderState.READY);
+        assertThat(client.getBooleanValue("book-management", false)).isTrue();
     }
 
     @Test

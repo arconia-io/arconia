@@ -204,13 +204,46 @@ When Unleash can't be reached, your application keeps working with the last flag
 . After the grace period, 1 minute by default, the provider reports an error, and the xref:guides/observability.adoc#_health[health] of the provider is down.
 . As soon as Unleash answers again, the provider is ready again, with the current flags.
 
-When Unleash can't be reached while your application starts, the application starts anyway, unless you chose xref:guides/providers.adoc#_when_the_provider_is_not_available[otherwise]. Flags evaluate to their default values until the provider has fetched them, which it keeps trying in the background.
+When Unleash can't be reached while your application starts, the application starts anyway, unless you chose xref:guides/providers.adoc#_when_the_provider_is_not_available[otherwise]. Flags evaluate to their default values until the provider has fetched them, which it keeps trying in the background. To start with the last flags the application received instead, keep a <<_backup_file,backup file>>.
 
 When Unleash answers with an error, the provider waits longer before fetching again, as the Unleash SDKs do, so that it doesn't add to the load of a struggling Unleash. The wait grows with each error in a row, up to about 5 minutes. An error that won't go away on its own, such as a wrong URL or a rejected API token, makes the provider wait 5 minutes straight away. A rejected token then works like any other error: the flags are first reported as stale, then as an error, and the provider recovers once the token is valid again.
 
 When Unleash rejects the API token while your application starts, the provider reports a fatal error and doesn't fetch the flags at all. Restart the application with a valid token.
 
 The provider has timeouts of its own, so that an Unleash that doesn't answer can't hold up the startup of your application for long: 5 seconds to connect and 10 seconds to get a response.
+
+=== Backup File
+
+The provider can keep the flags it receives in a file, so that your application has flags to serve when it starts while Unleash can't be reached. Tell it where to keep them.
+
+[tabs]
+======
+YAML::
++
+[source,yaml]
+----
+arconia:
+  openfeature:
+    unleash:
+      backup-file: /var/lib/bookshop/unleash-flags.json
+----
+
+Properties::
++
+[source,properties]
+----
+arconia.openfeature.unleash.backup-file=/var/lib/bookshop/unleash-flags.json
+----
+======
+
+The provider writes the file each time the flags change, and only reads it when it can't fetch the flags at startup. The application then starts with the flags of the file, which also counts as a successful start with `arconia.openfeature.startup=fail-fast`. From there on, it's the same as when Unleash becomes unreachable later: the flags are reported as stale, then as an error after the grace period, and they are replaced with the current ones as soon as Unleash answers.
+
+A few things to know:
+
+* Choose a place that outlives a restart of your application and that only your application can write to. In a container, that's a mounted volume. The flags can hold data about your users, such as the identifiers a flag is on for, and whoever can change the file decides what your flags evaluate to the next time Unleash can't be reached.
+* The file holds the flags as Unleash returns them, which is also what the Unleash SDKs keep in their backup files.
+* A file that can't be written or read doesn't stop your application: the provider logs a warning and works without the backup.
+* When Unleash rejects the API token at startup, the provider reports a fatal error as usual, and the backup is not used.
 
 == Usage in Unleash
 
@@ -370,6 +403,10 @@ UnleashContainer unleashContainer() {
 | `arconia.openfeature.unleash.grace-period`
 | `1m`
 | How long Unleash can be unreachable before the provider reports an error. Until then, the feature flags are reported as stale.
+
+| `arconia.openfeature.unleash.backup-file`
+|
+| File where the feature flags last received from Unleash are kept, to serve them when the application starts while Unleash can't be reached. By default, no backup is kept.
 
 | `arconia.openfeature.unleash.metrics.enabled`
 | `true`
