@@ -397,6 +397,7 @@ class UnleashFeatureProviderTests {
         assertThat(request.header("UNLEASH-CONNECTION-ID")).isNotBlank();
         assertThat(request.header("UNLEASH-SDK")).startsWith("arconia-openfeature-provider-unleash:");
         assertThat(request.header("Unleash-Client-Spec")).isNotBlank();
+        assertThat(request.header("UNLEASH-INTERVAL")).isEqualTo("50");
         assertThat(request.header("Authorization")).isEqualTo("secret-token");
         assertThat(request.header("Accept")).isEqualTo("application/json");
     }
@@ -418,6 +419,7 @@ class UnleashFeatureProviderTests {
         assertThat(registration).extractingJsonPathStringValue("$.started").isNotBlank();
         assertThat(registration).extractingJsonPathStringValue("$.yggdrasilVersion").isNotBlank();
         assertThat(registration).extractingJsonPathStringValue("$.specVersion").isNotBlank();
+        assertThat(unleash.getUsageRequests().getFirst().header("UNLEASH-INTERVAL")).isEqualTo("50");
         assertThat(unleash.getMetrics()).isEmpty();
 
         client.getBooleanValue("book-management", false);

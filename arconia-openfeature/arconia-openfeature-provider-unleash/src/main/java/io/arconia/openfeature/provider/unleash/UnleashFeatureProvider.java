@@ -164,7 +164,7 @@ public final class UnleashFeatureProvider extends EventProvider {
                 .defaultHeader("UNLEASH-SDK", sdkVersion)
                 .defaultHeader("Unleash-Client-Spec", UnleashEngine.getSpecVersion())
                 .build();
-        this.client = new UnleashApiClient(restClient, builder.projectName, builder.namePrefix);
+        this.client = new UnleashApiClient(restClient, builder.projectName, builder.namePrefix, builder.fetchInterval, builder.metricsInterval);
         this.contextMapper = new UnleashContextMapper(builder.appName, builder.environment, builder.clock);
         this.fetchInterval = builder.fetchInterval;
         this.maxSkips = (int) (builder.longestBackOff.toMillis() / builder.fetchInterval.toMillis());

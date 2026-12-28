@@ -50,6 +50,8 @@ public final class UnleashStub implements AutoCloseable {
 
     private final List<String> metrics = new CopyOnWriteArrayList<>();
 
+    private final List<Request> usageRequests = new CopyOnWriteArrayList<>();
+
     private volatile int usageStatus = 202;
 
     private volatile String features = FEATURES;
@@ -98,6 +100,13 @@ public final class UnleashStub implements AutoCloseable {
     }
 
     /**
+     * The requests that registered an application or reported the usage of the feature flags.
+     */
+    public List<Request> getUsageRequests() {
+        return usageRequests;
+    }
+
+    /**
      * Answers every registration and usage request with the given status from now on.
      */
     public void respondToUsageWith(int status) {
@@ -116,6 +125,7 @@ public final class UnleashStub implements AutoCloseable {
     private void record(HttpExchange exchange, List<String> bodies) throws IOException {
         try (exchange) {
             String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            usageRequests.add(new Request(exchange.getRequestURI().getQuery(), Map.copyOf(exchange.getRequestHeaders()), null));
             if (usageStatus < 300) {
                 bodies.add(body);
             }

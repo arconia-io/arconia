@@ -1,6 +1,7 @@
 package io.arconia.openfeature.provider.unleash;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,7 +28,17 @@ final class UnleashApiClient {
 
     private static final Logger logger = LoggerFactory.getLogger(UnleashApiClient.class);
 
+    /**
+     * Tells Unleash how often the application sends the request, in milliseconds, as the
+     * Unleash SDKs do.
+     */
+    private static final String INTERVAL_HEADER = "UNLEASH-INTERVAL";
+
     private final RestClient restClient;
+
+    private final String fetchInterval;
+
+    private final String metricsInterval;
 
     /**
      * The URI of the feature flags, as a template, so that its observations, when enabled,
@@ -37,8 +48,10 @@ final class UnleashApiClient {
 
     private final Map<String, String> featuresUriVariables = new LinkedHashMap<>();
 
-    UnleashApiClient(RestClient restClient, @Nullable String projectName, @Nullable String namePrefix) {
+    UnleashApiClient(RestClient restClient, @Nullable String projectName, @Nullable String namePrefix, Duration fetchInterval, Duration metricsInterval) {
         this.restClient = restClient;
+        this.fetchInterval = String.valueOf(fetchInterval.toMillis());
+        this.metricsInterval = String.valueOf(metricsInterval.toMillis());
         List<String> query = new ArrayList<>();
         if (projectName != null) {
             query.add("project={project}");
@@ -60,6 +73,7 @@ final class UnleashApiClient {
             return restClient.get()
                     .uri(featuresUri, featuresUriVariables)
                     .accept(MediaType.APPLICATION_JSON)
+                    .header(INTERVAL_HEADER, fetchInterval)
                     .headers(headers -> {
                         if (etag != null) {
                             headers.setIfNoneMatch(etag);
@@ -106,6 +120,7 @@ final class UnleashApiClient {
             HttpStatusCode status = restClient.post()
                     .uri(path)
                     .contentType(MediaType.APPLICATION_JSON)
+                    .header(INTERVAL_HEADER, metricsInterval)
                     .body(json)
                     .exchange((request, response) -> response.getStatusCode());
             if (!status.is2xxSuccessful()) {
