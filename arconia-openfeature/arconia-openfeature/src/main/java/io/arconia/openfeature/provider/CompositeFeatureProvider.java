@@ -37,8 +37,8 @@ import org.springframework.util.Assert;
  * first provider, in the given order, that knows it.
  * <p>
  * Each provider keeps its own lifecycle. The composite registers it with the OpenFeature
- * API under a domain named after the provider, so the API initializes it, tracks its state,
- * and delivers its events on its own. A provider that fails to initialize doesn't stop the
+ * API separately, so the API initializes it, tracks its state, and delivers its events on
+ * its own. A provider that fails to initialize doesn't stop the
  * others, and it can recover later.
  * <p>
  * The composite reports the worst state among its providers. It only reports a fatal error

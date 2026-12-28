@@ -75,6 +75,8 @@ That's all it takes. The provider is active as soon as one flag is defined, and 
 boolean reporting = client.getBooleanValue("reporting", false);
 ----
 
+Such a flag is `true` when it's on and `false` when it's off, whatever default value your code passes. The default value is only used when the flag is not defined.
+
 A key that contains dots goes in brackets, so that the dots are kept as part of the key.
 
 [tabs]

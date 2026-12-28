@@ -46,6 +46,8 @@ arconia.openfeature.provider=unleash
 ----
 ======
 
+Write the name as the provider reports it, including any spaces, as in `Environment Variables Provider`. Two providers that report the same name can't be used in the same application.
+
 == Chaining Providers
 
 You can also use several providers together. List their names, and a flag gets its value from the first provider in the list that knows it. That's handy to keep a few flags in the application while the others come from a flag management service.
@@ -73,16 +75,11 @@ Each provider in the chain keeps working on its own. If one of them can't be rea
 
 The providers in a chain start one after the other, so starting the chain takes as long as starting all of them. With `arconia.openfeature.startup=background`, flags evaluate as usual while a provider starts. But the events of the providers, such as one of them becoming ready, are only delivered once that provider is done, and an application that stops in the meantime waits for it. Keep the startup of each provider short, for example with timeouts, as the xref:unleash-provider.adoc[Unleash provider] does.
 
-Each provider in the chain is also available on its own, through a client for the domain named after the provider.
-
-[source,java]
-----
-Client unleashClient = api.getClient("unleash");
-----
+The chain has one state, the one your application sees and its health reports. The chain is ready when all its providers are, stale when one of them serves stale flags, and in error when one of them reports an error, even a fatal one, or is not ready. It reports a fatal error only when all its providers do, since the others still serve their flags.
 
 [NOTE]
 ====
-The hooks that a provider brings run at every evaluation when providers are chained, whichever provider supplies the value.
+The hooks that a provider brings run at every evaluation when providers are chained, whichever provider supplies the value. When one of those hooks changes the evaluation context, the change applies to every provider in the chain.
 ====
 
 == When the Provider Is Not Available

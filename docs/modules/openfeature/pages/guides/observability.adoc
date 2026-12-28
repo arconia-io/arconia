@@ -96,7 +96,7 @@ With Spring Boot Actuator, Arconia adds the state of the provider to the health 
 | The provider reports an error. Flags evaluate to their default values, or to the last values the provider received.
 |===
 
-With chained providers, the health is down as soon as one of them reports an error, and the details list the state of each one.
+The details hold the name of the provider under `provider` and its state under `state`. With chained providers, the health is down as soon as one of them reports an error, and the details also hold the state of each provider, by name, under `providers`.
 
 Your application keeps working on default values when the provider is down, so the health indicator is not part of the readiness group. If you don't want the provider to affect the health of your application at all, turn the indicator off.
 
