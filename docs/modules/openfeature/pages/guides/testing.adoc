@@ -90,3 +90,5 @@ class CheckoutTests {
 ----
 
 If your application has another provider as well, select the in-memory one for the test with `arconia.openfeature.provider=InMemoryProvider`, its name, or chain it in front of the other.
+
+NOTE: The JUnit extension of the OpenFeature project, `junit-openfeature`, sets flags on the OpenFeature API shared by the whole JVM. Arconia gives each application context its own API, so the extension has no effect on the flags of your application. Use one of the options on this page instead.

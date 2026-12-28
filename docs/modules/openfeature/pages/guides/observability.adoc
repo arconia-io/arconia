@@ -7,7 +7,7 @@ The observation follows the https://opentelemetry.io/docs/specs/semconv/feature-
 
 [WARNING]
 ====
-The semantic conventions for feature flags are a release candidate, not yet stable. The names of the observation and of its attributes can change in any release, when the conventions do.
+The semantic conventions for feature flags are a release candidate, not yet stable. The names of the observation and of its attributes can change in any release, when the conventions do. For the same reason, the observation types and the `arconia.openfeature.observations` properties are incubating (see xref:ROOT:stability.adoc[Stability and Versioning]).
 ====
 
 .Attributes of the timer and the span
@@ -126,4 +126,4 @@ With the xref:dev-ui:index.adoc[Arconia Dev UI], the OpenFeature module shows th
 
 image::dev-ui:openfeature-card.png[The card of the OpenFeature module, width=380]
 
-A provider can add to that module, for example with a page that lists its flags, by defining an `OpenFeatureDevUiModuleCustomizer` bean. The xref:properties-provider.adoc[Configuration Properties provider] does so to list the flags you define in the configuration, and the xref:unleash-provider.adoc[Unleash provider] to list the flags it receives from Unleash.
+A provider can add to that module, for example with a page that lists its flags, by defining an `OpenFeatureDevUiModuleCustomizer` bean. The xref:properties-provider.adoc[Configuration Properties provider] does so to list the flags you define in the configuration, and the xref:unleash-provider.adoc[Unleash provider] to list the flags it receives from Unleash. Like the Dev UI, this callback is incubating.

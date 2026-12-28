@@ -7,10 +7,13 @@ import io.micrometer.observation.Observation;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
+import io.arconia.core.annotations.Incubating;
+
 /**
  * Context of the observation of a feature flag evaluation. The result of the evaluation
  * is available once the evaluation has completed.
  */
+@Incubating
 public class FeatureFlagEvaluationObservationContext extends Observation.Context {
 
     private final String flagKey;

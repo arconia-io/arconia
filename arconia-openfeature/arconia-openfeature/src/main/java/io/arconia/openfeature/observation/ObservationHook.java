@@ -15,6 +15,8 @@ import io.micrometer.observation.ObservationRegistry;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.Assert;
 
+import io.arconia.core.annotations.Incubating;
+
 /**
  * A {@link Hook} that observes each flag evaluation with the Micrometer Observation API.
  * <p>
@@ -23,6 +25,7 @@ import org.springframework.util.Assert;
  * of an evaluation on the thread that asked for it, so the scope is opened and closed on
  * the same thread.
  */
+@Incubating
 public final class ObservationHook implements Hook<Object> {
 
     private static final String OBSERVATION_KEY = ObservationHook.class.getName() + ".observation";

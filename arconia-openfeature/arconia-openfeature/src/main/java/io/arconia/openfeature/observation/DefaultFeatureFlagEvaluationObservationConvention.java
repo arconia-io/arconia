@@ -10,6 +10,7 @@ import io.micrometer.common.KeyValues;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.StringUtils;
 
+import io.arconia.core.annotations.Incubating;
 import io.arconia.openfeature.observation.FeatureFlagEvaluationObservationDocumentation.HighCardinalityKeyNames;
 import io.arconia.openfeature.observation.FeatureFlagEvaluationObservationDocumentation.LowCardinalityKeyNames;
 
@@ -20,6 +21,7 @@ import io.arconia.openfeature.observation.FeatureFlagEvaluationObservationDocume
  * The identifier of the evaluation context is only included on request, since it is often
  * the targeting key, which can identify a user.
  */
+@Incubating
 public class DefaultFeatureFlagEvaluationObservationConvention implements FeatureFlagEvaluationObservationConvention {
 
     private static final String NAME = "feature_flag.evaluation";

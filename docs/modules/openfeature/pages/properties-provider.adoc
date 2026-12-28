@@ -3,8 +3,6 @@
 
 The configuration properties provider serves the feature flags you define in the configuration of your application, next to everything else you configure there. It needs no external service, which makes it a good fit to get started with feature flags, to run your tests, and for the flags you prefer to keep in the application.
 
-include::ROOT:partial$incubating.adoc[]
-
 TIP: You can refer to our https://github.com/arconia-io/arconia-examples/tree/main/arconia-openfeature/properties-provider[sample application] for a minimal example of the Configuration Properties provider.
 
 == Dependencies

@@ -5,12 +5,15 @@ import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationConvention;
 import io.micrometer.observation.docs.ObservationDocumentation;
 
+import io.arconia.core.annotations.Incubating;
+
 /**
  * Documented observation of the evaluation of a feature flag.
  * <p>
  * The names follow the OpenTelemetry Semantic Conventions for feature flags, which are a
  * release candidate, not yet stable, so they can change when the conventions do.
  */
+@Incubating
 public enum FeatureFlagEvaluationObservationDocumentation implements ObservationDocumentation {
 
     /**

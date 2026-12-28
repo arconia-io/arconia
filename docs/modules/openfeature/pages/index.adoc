@@ -5,8 +5,6 @@ Feature flags let you turn a feature on or off, or change how it behaves, withou
 
 Arconia brings OpenFeature to Spring Boot. It builds on the https://openfeature.dev/docs/reference/sdks/server/java[OpenFeature Java SDK], so you use the API you may already know, and it configures everything around it the Spring Boot way: with beans, configuration properties, and sensible defaults.
 
-include::ROOT:partial$incubating.adoc[]
-
 TIP: You can refer to our sample applications for a minimal example of each provider: the https://github.com/arconia-io/arconia-examples/tree/main/arconia-openfeature/properties-provider[Configuration Properties provider], the https://github.com/arconia-io/arconia-examples/tree/main/arconia-openfeature/unleash-provider[Unleash provider], and https://github.com/arconia-io/arconia-examples/tree/main/arconia-openfeature/multi-provider[both chained together].
 
 == How It Works

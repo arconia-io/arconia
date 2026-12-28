@@ -1,5 +1,6 @@
 package io.arconia.openfeature.autoconfigure.devui;
 
+import io.arconia.core.annotations.Incubating;
 import io.arconia.dev.ui.api.DevUiModule;
 
 /**
@@ -8,6 +9,7 @@ import io.arconia.dev.ui.api.DevUiModule;
  * order before the module is built.
  */
 @FunctionalInterface
+@Incubating
 public interface OpenFeatureDevUiModuleCustomizer {
 
     void customize(DevUiModule.Builder module);

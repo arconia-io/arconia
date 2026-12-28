@@ -1,88 +1,11 @@
 [[what-is-new]]
 = What's New in Arconia {page-component-version}
 
-With Arconia 1.0, the main modules are stable and generally available: the core features, Testcontainers, Data JDBC SQLite, OpenTelemetry, the OpenTelemetry Semantic Conventions, and Dev Services, including the API for building your own. The Dev UI, Docling, Multitenancy, OpenFeature, the Semantic Conventions for Generative AI, and the two OpenTelemetry bridges, for Logback and for the Micrometer metrics, are incubating. Learn more about xref:stability.adoc[Stability and Versioning].
+This page describes the highlights of Arconia {page-component-version}, grouped by area. When a change needs something from you, its entry says what to do. The xref:upgrading-arconia.adoc[automated upgrade] takes care of many changes for you, such as renamed modules and properties.
 
-This page describes the changes in Arconia {page-component-version}, grouped by area. When a change needs something from you, its entry says what to do. The xref:upgrading-arconia.adoc[automated upgrade] takes care of many changes for you, such as renamed modules and properties.
+== OpenFeature
 
-== Highlights
-
-* *General availability.* Thanks to the feedback of everyone who has used Arconia along the way, its main modules are now stable and generally available.
-* *SQLite tests with no setup.* A new test starter gives each test application context a temporary SQLite database of its own.
-* *Users ready to log in.* The LLDAP Dev Service creates users and groups for your application.
-* *Your choice of AWS services.* The Floci AWS Dev Service enables only the AWS services you select.
-* *Complete traces.* An application with OpenTelemetry disabled still passes on the tracing context to the services it calls.
-
-== Core
-
-* The `BootstrapMode.isDev()` and `BootstrapMode.isTest()` methods are removed. Compare the result of `BootstrapMode.detect()` instead, for example `BootstrapMode.detect() == BootstrapMode.DEV`. Learn more about the xref:core-features/bootstrap-mode.adoc[Bootstrap Mode].
-* The profile settings in the `META-INF/arconia-bootstrap.properties` file now take precedence over the default properties set with `SpringApplication.setDefaultProperties()`, which come last in Spring Boot. Learn more about the xref:core-features/profiles.adoc[Profiles].
-* When the `META-INF/arconia-bootstrap.properties` file can't be read or isn't a valid properties file, the application now fails to start with an error naming the file, as Spring Boot does for `application.properties`. Previously, an unreadable file was skipped with a warning.
-
-== Dev Services
-
-* When a Dev Service container can't be stopped, for example when the application exits or when DevTools replaces a container after a restart, the warning now names the container, so that you can find it and remove it yourself. Previously, it read `container <none>`.
-* When two Dev Services of the same kind are enabled, such as two JDBC databases, the startup failure now lists the property that disables each of them, including for xref:dev-services:guides/custom-dev-services.adoc[your own Dev Services] with a configuration prefix of their own. Previously, it suggested one `arconia.dev.services` property as an example. Learn more about xref:dev-services:guides/connections-and-lifecycle.adoc[Connections and Lifecycle].
-* In dev mode, the Dev Services now turn down the logs Testcontainers writes about its own setup, such as connecting to the container runtime, since each Dev Service logs a line when it's ready. Set `logging.level.org.testcontainers` yourself to change the level. Learn more about xref:dev-services:guides/troubleshooting.adoc#_quieting_the_testcontainers_logs[Quieting the Testcontainers Logs].
-* For xref:dev-services:guides/custom-dev-services.adoc[your own Dev Services], `DevServicesRegistrar.bindProperties()` now takes only the properties class, and binds it under the prefix of its `@ConfigurationProperties` annotation. Replace `bindProperties("acme.dev.services.fancydb", FancyDbDevServicesProperties.class)` with `bindProperties(FancyDbDevServicesProperties.class)`. The `DevServicesRegistrar.DYNAMIC_PROPERTY_SOURCE_NAME` constant is no longer public.
-* For xref:dev-services:guides/custom-dev-services.adoc#_supporting_discovery[your own Dev Services] that support discovery, the methods of `DiscoveredContainer` now start with `get`, like those of the other Dev Services types. Replace `host()` with `getHost()`, `mappedPort()` with `getMappedPort()`, `properties()` with `getProperties()`, `containerInfo()` with `getContainerInfo()`, and `serviceName()` with `getServiceName()`.
-
-=== Floci AWS
-
-* You can now choose which AWS services the xref:dev-services:floci-aws.adoc#_selecting_the_aws_services[Floci AWS Dev Service] enables, with the new `arconia.dev.services.floci-aws.services` property, for example `s3,sqs`. By default, all of them are enabled, as before.
-* The xref:dev-services:floci-aws.adoc#_accessing_the_floci_ui[Floci UI] now runs on a random available port instead of always using port `4500`, so several applications can each run their own Floci AWS Dev Service and Floci UI at the same time. To use a fixed port, set the new `arconia.dev.services.floci-aws.ui-port` property.
-
-=== Grafana LGTM
-
-* The titles of the xref:dev-services:lgtm.adoc#_grafana_dashboards[Grafana LGTM dashboards] that come in a version for each metrics convention now name it, such as "JVM (Micrometer)" and "JVM (OpenTelemetry)". When applications following different conventions share the Dev Service, Grafana lists both versions, which previously had the same title.
-
-=== Keycloak
-
-* The `arconia-dev-services-oidc` module is removed, and what it provided is now part of the xref:dev-services:keycloak.adoc[Keycloak Dev Service], its only user. If you depend on the module directly, remove the dependency: the Keycloak Dev Service works as before. `KeycloakConnectionDetails` keeps the `getIssuerUri()` method, and no longer extends `OidcConnectionDetails`.
-
-=== LLDAP
-
-* The xref:dev-services:lldap.adoc#_customizing_users_and_groups[LLDAP Dev Service] now creates two users, `isabella` and `bjorn`, and their groups, so that you can log in to your application right away. To create your own users instead, set the new `arconia.dev.services.lldap.users` property.
-* The administrator of the LLDAP Dev Service is now `arconia`, with the password `arconia`, and the base DN is `dc=arconia,dc=io`. If your application or tests rely on the previous `admin` administrator, `password` password, or `dc=example,dc=com` base DN, set them with the new `arconia.dev.services.lldap.username`, `password`, and `base-dn` properties. Learn more about the xref:dev-services:lldap.adoc#_accessing_the_management_console[LLDAP Dev Service].
-
-=== Oracle
-
-* The Oracle XE Dev Service is removed. It ran Oracle Database 21c XE, whose image is only available for x86-64 machines. Use the xref:dev-services:oracle.adoc[Oracle Dev Service] instead, which runs Oracle Database Free, the successor of XE, on both x86-64 and ARM machines.
-* To move to it, replace the `arconia-dev-services-oracle-xe` dependency with `arconia-dev-services-oracle`, and rename your `arconia.dev.services.oracle-xe` properties to `arconia.dev.services.oracle`. Leave out an `image-name` that points to an Oracle XE image.
-
-=== Pulsar
-
-* The Apache Pulsar Dev Service is removed. It was built on the Apache Pulsar support of Spring Boot, which Spring Boot 4.2 deprecates as it moves to the https://github.com/apache/pulsar-spring[Apache Pulsar project]. Remove the `arconia-dev-services-pulsar` dependency and the `arconia.dev.services.pulsar` properties.
-* To keep running Pulsar as a Dev Service, xref:dev-services:guides/custom-dev-services.adoc[build your own], providing the connection details of the Pulsar library your application uses. If you'd like it back, let us know in https://github.com/arconia-io/arconia/discussions/345[this discussion]: once the Apache Pulsar project releases its Spring support, we'll consider adding it again.
-
-== Dev UI
-
-* On the Properties and Environment pages, the values of `Authorization` headers and of properties listing several headers, such as `OTEL_EXPORTER_OTLP_HEADERS`, are now hidden until you choose to show them, like other secrets. Learn more about xref:dev-ui:index.adoc#_secrets[Secrets].
-
-== Testcontainers
-
-* The containers that the Langfuse, OpenLIT, and Unleash containers start alongside them, such as PostgreSQL and ClickHouse, now have network aliases of their own, so that several instances can share a network without reaching each other's databases. Reused containers keep the fixed aliases, such as `openlit-clickhouse`. Learn more about xref:testcontainers:index.adoc#_services_with_several_containers[Services with Several Containers].
-* `LangfuseContainer.getOtlpTracesUrl()` is replaced by `getOtlpHttpUrl()`, which returns the base URL of the OTLP endpoint, as for the Phoenix and OpenLIT containers. Append `/v1/traces` to it. The `OTLP_TRACES_PATH` constant is replaced by `OTLP_PATH`, which leaves out `/v1/traces` as well. Learn more about xref:testcontainers:langfuse.adoc[Langfuse].
-
-== Data
-
-* The new `arconia-data-jdbc-sqlite-spring-boot-starter-test` starter brings what you need to test an application using SQLite, including the Spring Boot starter for testing Spring Data JDBC. It gives each test application context a temporary SQLite database of its own, whatever SQLite JDBC URL the application configures, so tests annotated with `@SpringBootTest`, `@DataJdbcTest`, or `@JdbcTest` need no database setup and never touch the database of the application.
-* Spring Data JDBC can now save an aggregate whose only column is its generated identifier to SQLite. Before, the insert failed with a syntax error.
-* Errors that the SQLite exception translator doesn't handle, including the ones from other databases, are now translated as Spring JDBC does by default, including with the error codes of an `sql-error-codes.xml` file that your application provides.
-* When you declare an `SQLExceptionTranslator` bean of your own, Arconia now applies it to the transaction manager too, so it also translates errors raised on commit, such as a violated deferred foreign key constraint.
-* SQLite dates and times that don't exist, such as February 30 or `24:00`, now fail when read instead of being silently adjusted. A `YearMonth` after the year 9999 can now be read back, and a stored `Year` that doesn't fit or has a fraction now fails instead of being truncated.
-* A SQLite date and time now needs exactly one separator between the date and the time, a space or a `T`, to be read. Before, text without a separator, or with both, was accepted.
-* A SQLite value that doesn't match the type of its column, such as text in an `INTEGER PRIMARY KEY`, is now translated into a `DataIntegrityViolationException`.
-* A SQLite error raised in a batch of SQL statements, such as with `JdbcTemplate.batchUpdate(String...)`, is now translated like any other, for example, into a `DuplicateKeyException`.
-
-== OpenTelemetry
-
-* An application with OpenTelemetry or its traces disabled now passes on the tracing context and the baggage it receives to the services it calls, as the OpenTelemetry specification defines for `OTEL_SDK_DISABLED`. Previously, a trace going through it was split in two. Learn more about xref:opentelemetry:traces.adoc#_propagation[Propagation].
-* The OpenTelemetry `Meter` bean is removed, since the metrics recorded with it were reported as coming from Spring Boot (`org.springframework.boot`) rather than from your application. If you inject it, inject the `OpenTelemetry` bean instead and call `getMeter()` with the name of your own instrumentation scope. Learn more about the xref:opentelemetry:instrumentation.adoc#_opentelemetry_apis[OpenTelemetry APIs].
-
-== Semantic Conventions
-
-* The `uri` attribute of the HTTP client observations no longer includes the query string, which it did when your application called a full URL as a string. A query string can hold credentials, such as the signature of a presigned URL, and filled the metrics with a new `uri` value for each request. Learn more about the xref:observability:semantic-conventions/opentelemetry.adoc#_http_client[HTTP Client] conventions.
+* xref:openfeature:index.adoc[OpenFeature] and the xref:openfeature:properties-provider.adoc[Configuration Properties provider] are now stable. The xref:openfeature:unleash-provider.adoc[Unleash provider] is still incubating, and so are the xref:openfeature:guides/observability.adoc[observations] of the flag evaluations, since they follow conventions that are not stable yet. Learn more about xref:stability.adoc[Stability and Versioning].
 
 == Full Changelog
 

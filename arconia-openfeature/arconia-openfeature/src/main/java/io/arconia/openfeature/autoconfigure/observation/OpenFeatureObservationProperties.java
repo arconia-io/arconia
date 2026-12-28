@@ -2,10 +2,13 @@ package io.arconia.openfeature.autoconfigure.observation;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import io.arconia.core.annotations.Incubating;
+
 /**
  * Configuration properties for the observation of feature flag evaluations.
  */
 @ConfigurationProperties(prefix = OpenFeatureObservationProperties.CONFIG_PREFIX)
+@Incubating
 public class OpenFeatureObservationProperties {
 
     public static final String CONFIG_PREFIX = "arconia.openfeature.observations";

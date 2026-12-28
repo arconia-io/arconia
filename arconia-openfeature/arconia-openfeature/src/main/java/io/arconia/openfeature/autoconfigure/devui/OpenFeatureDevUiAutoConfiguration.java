@@ -8,6 +8,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 
+import io.arconia.core.annotations.Incubating;
 import io.arconia.core.ArconiaDocumentation;
 import io.arconia.dev.ui.api.DevUiModule;
 import io.arconia.openfeature.autoconfigure.OpenFeatureAutoConfiguration;
@@ -19,6 +20,7 @@ import io.arconia.openfeature.autoconfigure.OpenFeatureProperties;
 @AutoConfiguration(after = OpenFeatureAutoConfiguration.class)
 @ConditionalOnClass({ DevUiModule.class, OpenFeatureAPI.class })
 @ConditionalOnBean(OpenFeatureAPI.class)
+@Incubating
 public final class OpenFeatureDevUiAutoConfiguration {
 
     @Bean

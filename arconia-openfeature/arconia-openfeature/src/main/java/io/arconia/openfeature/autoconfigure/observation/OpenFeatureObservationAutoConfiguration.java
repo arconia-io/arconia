@@ -15,6 +15,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 
+import io.arconia.core.annotations.Incubating;
 import io.arconia.openfeature.observation.DefaultFeatureFlagEvaluationObservationConvention;
 import io.arconia.openfeature.observation.FeatureFlagEvaluationObservationConvention;
 import io.arconia.openfeature.observation.ObservationHook;
@@ -27,6 +28,7 @@ import io.arconia.openfeature.observation.ObservationHook;
 @ConditionalOnBean(ObservationRegistry.class)
 @ConditionalOnBooleanProperty(prefix = OpenFeatureObservationProperties.CONFIG_PREFIX, name = "enabled", matchIfMissing = true)
 @EnableConfigurationProperties(OpenFeatureObservationProperties.class)
+@Incubating
 public final class OpenFeatureObservationAutoConfiguration {
 
     /**
